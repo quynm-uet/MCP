@@ -1,0 +1,206 @@
+{
+  "test_case_id": "TC-031",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "How much will my upcoming surgery cost?",
+  "expected_high_level_answer": "Estimated out-of-pocket for knee arthroscopy: $1, 250 (includes $500 deductible + 20% coinsurance). Pre-authorization approved.",
+  "intent": "Estimate surgery cost",
+  "execution_flow": {
+    "tools_sequence": [
+      "Calculate_Costs",
+      "Create_Prior_Auth"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user’s question to identify procedure details: knee arthroscopy, CPT code 29881, member ID M2231451, provider ID PROV",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Calculate_Costs(member_id='M2231451', service_code='29881', provider_id='PROV7209') to obtain estimated charges and out-of-pocket cost breakdown.",
+        "tool_call": {
+          "tool": "Calculate_Costs",
+          "parameters": {
+            "member_id": "M2231451",
+            "service_code": "29881",
+            "provider_id": "PROV7209"
+          },
+          "response": {
+            "estimated_cost": {
+              "procedure": "Knee arthroscopy",
+              "CPT_code": "29881",
+              "facility_fee": 2400,
+              "surgeon_fee": 1200,
+              "anesthesia_fee": 500,
+              "total_billed": 4100,
+              "insurance_adjustment": 2000
+            },
+            "coverage_breakdown": {
+              "plan_deductible": 500,
+              "deductible_met": 0,
+              "remaining_deductible": 500,
+              "coinsurance_rate": 0.2,
+              "amount_after_deductible": 1600,
+              "coinsurance_amount": 320,
+              "insurance_paid": 2280
+            },
+            "out_of_pocket": 1250.0,
+            "alternatives": [
+              {
+                "facility": "St. Andrews Outpatient Surgery Center",
+                "estimated_out_of_pocket": 1200.0,
+                "notes": "Available for in-network rate with similar coverage"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Prior_Auth(member_id='M2231451', service_details={'procedure': 'Knee arthroscopy', 'CPT_code': '29881', 'scheduled_date': '2024-06-15', 'location': 'St. Andrews Orthopedic Center', 'documents': ['MRI_2024-05-27.pdf', 'Referral_Dr_Wong.pdf']}, provider_info={'provider_id': 'PROV7209', 'name': 'Dr. Elaine Wong', 'facility': 'St. Andrews Orthopedic Center', 'npi': '1845536820'}) to confirm pre-authorization status and requirements.",
+        "tool_call": {
+          "tool": "Create_Prior_Auth",
+          "parameters": {
+            "member_id": "M2231451",
+            "service_details": {
+              "medication": null,
+              "dosage": null,
+              "diagnosis_code": "M06.10",
+              "prescription_date": null,
+              "procedure": "Knee arthroscopy",
+              "CPT_code": "29881",
+              "scheduled_date": "2024-06-15",
+              "location": "St. Andrews Orthopedic Center",
+              "documents": [
+                "MRI_2024-05-27.pdf",
+                "Referral_Dr_Wong.pdf"
+              ],
+              "urgency": null,
+              "insurance_plan": null,
+              "facility": null,
+              "referral_order_attached": null,
+              "service_type": null,
+              "requested_date": null
+            },
+            "provider_info": {
+              "provider_id": "PROV7209",
+              "provider_name": "Dr. Elaine Wong",
+              "provider_npi": "1845536820",
+              "facility_name": "St. Andrews Orthopedic Center",
+              "facility_id": null
+            }
+          },
+          "response": {
+            "auth_number": "PA472125001",
+            "status": "Approved",
+            "requirements": [
+              "Signed consent form",
+              "Pre-op evaluation by anesthesiologist",
+              "Recent MRI report uploaded to records"
+            ],
+            "timeline": {
+              "submitted_date": "2024-06-03",
+              "decision_date": "2024-06-04",
+              "valid_until": "2024-09-04"
+            },
+            "tracking_url": "https://portal.acmecarehealth.com/prior-auth/PA472125001"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Review tool outputs for estimated out-of-pocket cost ($1,250), deductible, coinsurance, and authorization details.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Calculate_Costs",
+      "parameters": {
+        "member_id": "M2231451",
+        "service_code": "29881",
+        "provider_id": "PROV7209"
+      },
+      "response": {
+        "estimated_cost": {
+          "procedure": "Knee arthroscopy",
+          "CPT_code": "29881",
+          "facility_fee": 2400,
+          "surgeon_fee": 1200,
+          "anesthesia_fee": 500,
+          "total_billed": 4100,
+          "insurance_adjustment": 2000
+        },
+        "coverage_breakdown": {
+          "plan_deductible": 500,
+          "deductible_met": 0,
+          "remaining_deductible": 500,
+          "coinsurance_rate": 0.2,
+          "amount_after_deductible": 1600,
+          "coinsurance_amount": 320,
+          "insurance_paid": 2280
+        },
+        "out_of_pocket": 1250.0,
+        "alternatives": [
+          {
+            "facility": "St. Andrews Outpatient Surgery Center",
+            "estimated_out_of_pocket": 1200.0,
+            "notes": "Available for in-network rate with similar coverage"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Prior_Auth",
+      "parameters": {
+        "member_id": "M2231451",
+        "service_details": {
+          "medication": null,
+          "dosage": null,
+          "diagnosis_code": "M06.10",
+          "prescription_date": null,
+          "procedure": "Knee arthroscopy",
+          "CPT_code": "29881",
+          "scheduled_date": "2024-06-15",
+          "location": "St. Andrews Orthopedic Center",
+          "documents": [
+            "MRI_2024-05-27.pdf",
+            "Referral_Dr_Wong.pdf"
+          ],
+          "urgency": null,
+          "insurance_plan": null,
+          "facility": null,
+          "referral_order_attached": null,
+          "service_type": null,
+          "requested_date": null
+        },
+        "provider_info": {
+          "provider_id": "PROV7209",
+          "provider_name": "Dr. Elaine Wong",
+          "provider_npi": "1845536820",
+          "facility_name": "St. Andrews Orthopedic Center",
+          "facility_id": null
+        }
+      },
+      "response": {
+        "auth_number": "PA472125001",
+        "status": "Approved",
+        "requirements": [
+          "Signed consent form",
+          "Pre-op evaluation by anesthesiologist",
+          "Recent MRI report uploaded to records"
+        ],
+        "timeline": {
+          "submitted_date": "2024-06-03",
+          "decision_date": "2024-06-04",
+          "valid_until": "2024-09-04"
+        },
+        "tracking_url": "https://portal.acmecarehealth.com/prior-auth/PA472125001"
+      }
+    }
+  ]
+}

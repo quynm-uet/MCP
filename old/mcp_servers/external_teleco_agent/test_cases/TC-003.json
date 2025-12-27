@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-003",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "Is 5G available at 123 Main St Boston MA 02134?",
+  "expected_high_level_answer": "5G Ultra Wideband is available at your location with expected speeds of 300-800 Mbps.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Get_Device_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse and geocode the address '123 Main St Boston MA 02134' from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Network_Coverage(lat=42.3647, lng=-71.1238, network_type='5G_UW', address='123 Main St Boston MA 02134') to check for availability of 5G Ultra Wideband service at the ACME Manufacturing location.",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 42.3647,
+            "lng": -71.1238,
+            "network_type": "5G_UW",
+            "address": "123 Main St Boston MA 02134"
+          },
+          "response": {
+            "coverage_available": true,
+            "signal_strength": "Excellent (-60 dBm)",
+            "network_types": [
+              "4G",
+              "5G",
+              "5G_UW"
+            ],
+            "tower_distance": 0.42
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Device_Status(imei='358520083621459', check_type='settings', device_id='acme-prodcomm-x20-10012') to verify that the ACME-ProdComm X20 device at the facility supports and is enabled for 5G Ultra Wideband connectivity.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "358520083621459",
+            "check_type": "settings",
+            "device_id": "acme-prodcomm-x20-10012"
+          },
+          "response": {
+            "connection_status": "connected",
+            "last_seen": "2024-06-10T15:32:19Z",
+            "configuration": {
+              "5G_supported": true,
+              "5G_UW_enabled": true,
+              "manufacturer": "ACME Manufacturing",
+              "device_model": "ACME-ProdComm X20",
+              "location": "123 Main St Boston MA 02134"
+            },
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response confirming 5G Ultra Wideband availability at the specified ACME Manufacturing address, including expected speed ranges for on-site equipment."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 42.3647,
+        "lng": -71.1238,
+        "network_type": "5G_UW",
+        "address": "123 Main St Boston MA 02134"
+      },
+      "response": {
+        "coverage_available": true,
+        "signal_strength": "Excellent (-60 dBm)",
+        "network_types": [
+          "4G",
+          "5G",
+          "5G_UW"
+        ],
+        "tower_distance": 0.42
+      }
+    },
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "358520083621459",
+        "check_type": "settings",
+        "device_id": "acme-prodcomm-x20-10012"
+      },
+      "response": {
+        "connection_status": "connected",
+        "last_seen": "2024-06-10T15:32:19Z",
+        "configuration": {
+          "5G_supported": true,
+          "5G_UW_enabled": true,
+          "manufacturer": "ACME Manufacturing",
+          "device_model": "ACME-ProdComm X20",
+          "location": "123 Main St Boston MA 02134"
+        },
+        "diagnostics": []
+      }
+    }
+  ]
+}

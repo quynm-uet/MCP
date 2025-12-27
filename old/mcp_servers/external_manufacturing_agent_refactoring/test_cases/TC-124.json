@@ -1,0 +1,216 @@
+{
+  "test_case_id": "TC-124",
+  "user_prompt": "We need EDI setup for ZK corp. Also, confirm their parts meet CE & RoHS standards.",
+  "expected_high_level_answer": "EDI configured for ZK corp. All listed parts are CE and RoHS compliant, certificates valid through 2026",
+  "meta": {
+    "audience": "Distributor",
+    "category": "New Integration and Compliance Check"
+  },
+  "intent": "Distributor New Integration and Compliance Check",
+  "execution_flow": {
+    "tools_sequence": [
+      "Configure_EDI_AS2",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "ZK corp",
+          "protocol": "AS2",
+          "document_types": [
+            "850",
+            "810",
+            "856"
+          ],
+          "test_mode": false
+        },
+        "response": {
+          "connection_id": "EDI-AS2-ZK-20240612",
+          "status": "configured",
+          "certificates": {
+            "CE": {
+              "certificate_number": "CE-2024-56123",
+              "valid_through": "2026-12-31"
+            },
+            "RoHS": {
+              "certificate_number": "RoHS-2024-33987",
+              "valid_through": "2026-12-31"
+            }
+          },
+          "test_results": null,
+          "go_live_date": "2024-06-13"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "ZK23B0911",
+          "material_code": "ZK-PART-1920",
+          "test_standards": [
+            "EN 61000-6-2",
+            "IEC 62321"
+          ],
+          "date_range": {
+            "from": "2024-05-20",
+            "to": "2026-12-31"
+          },
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-848312",
+          "lot_number": "ZK23B0911",
+          "material": {
+            "code": "ZK-PART-1920",
+            "description": "ZK Power Module, CE/RoHS",
+            "grade": "Industrial"
+          },
+          "manufacture_date": "2024-05-20",
+          "expiry_date": "2026-12-31",
+          "test_results": [
+            {
+              "test_name": "CE Compliance (EMC Directive 2014/30/EU)",
+              "method": "EN 61000-6-2",
+              "specification": {
+                "min": null,
+                "max": 3.0,
+                "unit": "V/m"
+              },
+              "result": {
+                "value": 2.1,
+                "unit": "V/m"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "RoHS Restriction of Hazardous Substances",
+              "method": "IEC 62321",
+              "specification": {
+                "min": null,
+                "max": 0.1,
+                "unit": "% (Pb, Cd, Hg, Cr6+, PBB, PBDE)"
+              },
+              "result": {
+                "value": 0.01,
+                "unit": "%"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Elena Kim",
+            "title": "Quality Assurance Lead",
+            "signature_date": "2024-06-12"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/certificates/CoA-848312.pdf",
+          "blockchain_hash": "b42f75c69a1e1332d3aa7e8c2a5eb9dd7ca7e89f3a6c1c5c0138b5e9cd07bc3d"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "ZK corp",
+        "protocol": "AS2",
+        "document_types": [
+          "850",
+          "810",
+          "856"
+        ],
+        "test_mode": false
+      },
+      "response": {
+        "connection_id": "EDI-AS2-ZK-20240612",
+        "status": "configured",
+        "certificates": {
+          "CE": {
+            "certificate_number": "CE-2024-56123",
+            "valid_through": "2026-12-31"
+          },
+          "RoHS": {
+            "certificate_number": "RoHS-2024-33987",
+            "valid_through": "2026-12-31"
+          }
+        },
+        "test_results": null,
+        "go_live_date": "2024-06-13"
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "ZK23B0911",
+        "material_code": "ZK-PART-1920",
+        "test_standards": [
+          "EN 61000-6-2",
+          "IEC 62321"
+        ],
+        "date_range": {
+          "from": "2024-05-20",
+          "to": "2026-12-31"
+        },
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-848312",
+        "lot_number": "ZK23B0911",
+        "material": {
+          "code": "ZK-PART-1920",
+          "description": "ZK Power Module, CE/RoHS",
+          "grade": "Industrial"
+        },
+        "manufacture_date": "2024-05-20",
+        "expiry_date": "2026-12-31",
+        "test_results": [
+          {
+            "test_name": "CE Compliance (EMC Directive 2014/30/EU)",
+            "method": "EN 61000-6-2",
+            "specification": {
+              "min": null,
+              "max": 3.0,
+              "unit": "V/m"
+            },
+            "result": {
+              "value": 2.1,
+              "unit": "V/m"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "RoHS Restriction of Hazardous Substances",
+            "method": "IEC 62321",
+            "specification": {
+              "min": null,
+              "max": 0.1,
+              "unit": "% (Pb, Cd, Hg, Cr6+, PBB, PBDE)"
+            },
+            "result": {
+              "value": 0.01,
+              "unit": "%"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Elena Kim",
+          "title": "Quality Assurance Lead",
+          "signature_date": "2024-06-12"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/certificates/CoA-848312.pdf",
+        "blockchain_hash": "b42f75c69a1e1332d3aa7e8c2a5eb9dd7ca7e89f3a6c1c5c0138b5e9cd07bc3d"
+      }
+    }
+  ]
+}

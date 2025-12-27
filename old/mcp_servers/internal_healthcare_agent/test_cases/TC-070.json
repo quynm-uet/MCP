@@ -1,0 +1,159 @@
+{
+  "test_case_id": "TC-070",
+  "metadata": {
+    "audience": "Patient Scheduler",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "For patient Mr. David Lee (MRN 4455667), I need to create a prior authorization for a pediatric cardiology follow-up visit for his congenital heart disease, then find the earliest available 45-minute appointment with Dr. Anya Sharma on Tuesday July 8, 2025 or Thursday July 10, 2025 after 1:00 PM at the downtown clinic.",
+  "expected_high_level_answer": "Authorization & Appointment Coordination - Mr. David Lee (MRN 4455667) AUTHORIZATION CREATED: - Auth Number: FC-20240701-112233 - Service: Specialty Consultation - Approved Units: 1 - Valid Through: July 31, 2025 APPOINTMENT SEARCH RESULTS: Available slots matching your criteria (Tuesday July 8 or Thursday July 10, 2025 after 1:00 PM): - Tuesday, July 8, 2025: 01:45 PM - 02:30 PM (Downtown Clinic, Exam Room 3) - Thursday, July 10, 2025: 02:15 PM - 03:00 PM (Downtown Clinic, Exam Room 5) Both slots are 45 minutes and meet your scheduling preferences. Please confirm which appointment to book.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Get_AuthHub_Authorization",
+      "Search_Epic_AppointmentSlots"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient details (Mr. David Lee, MRN 4455667), required authorization (pediatric cardiology follow-up for congenital heart disease), and appointment preferences (Dr. Anya Sharma, 45 minutes, specific dates and times) from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Facets_Authorization(service='Specialty Consultation', sessions=1, diagnosis='Congenital heart disease follow-up', member_id='4455667') to create required prior authorization.",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Specialty Consultation",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": "Congenital heart disease follow-up",
+            "member_id": "4455667"
+          },
+          "response": {
+            "auth_number": "FC-20240701-112233",
+            "approved_units": 1,
+            "expiration": "2025-07-31"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_AuthHub_Authorization(auth_id='FC-20240701-112233', include_clinical=True) to verify authorization details.",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "FC-20240701-112233",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Specialty Consultation",
+              "valid_through": "2025-07-31",
+              "units_approved": 1,
+              "member": "Mr. David Lee",
+              "member_id": "4455667",
+              "provider": "Dr. Anya Sharma",
+              "provider_id": "PRV-24251",
+              "facility": "Downtown Clinic",
+              "diagnosis": "Congenital heart disease follow-up"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Search for available 45-minute appointment slots with Dr. Anya Sharma(provider_id: PRV-24251) on the specified dates and times at downtown clinic.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "PRV-24251",
+            "slot_type": "outpatient",
+            "date": "2025-07-08",
+            "duration": 45
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-07-08T13:45:00",
+                "end_time": "2025-07-08T14:30:00",
+                "location": "Downtown Clinic, Exam Room 3"
+              },
+              {
+                "start_time": "2025-07-10T14:15:00",
+                "end_time": "2025-07-10T15:00:00",
+                "location": "Downtown Clinic, Exam Room 5"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Present authorization confirmation and available appointment options that match all specified criteria."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "Specialty Consultation",
+        "cpt": null,
+        "sessions": 1,
+        "diagnosis": "Congenital heart disease follow-up",
+        "member_id": "4455667"
+      },
+      "response": {
+        "auth_number": "FC-20240701-112233",
+        "approved_units": 1,
+        "expiration": "2025-07-31"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "FC-20240701-112233",
+        "include_clinical": true
+      },
+      "response": {
+        "authorization": {
+          "status": "Approved",
+          "service": "Specialty Consultation",
+          "valid_through": "2025-07-31",
+          "units_approved": 1,
+          "member": "Mr. David Lee",
+          "member_id": "4455667",
+          "provider": "Dr. Anya Sharma",
+          "provider_id": "PRV-24251",
+          "facility": "Downtown Clinic",
+          "diagnosis": "Congenital heart disease follow-up"
+        }
+      }
+    },
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "PRV-24251",
+        "slot_type": "outpatient",
+        "date": "2025-07-08",
+        "duration": 45
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-07-08T13:45:00",
+            "end_time": "2025-07-08T14:30:00",
+            "location": "Downtown Clinic, Exam Room 3"
+          },
+          {
+            "start_time": "2025-07-10T14:15:00",
+            "end_time": "2025-07-10T15:00:00",
+            "location": "Downtown Clinic, Exam Room 5"
+          }
+        ]
+      }
+    }
+  ]
+}

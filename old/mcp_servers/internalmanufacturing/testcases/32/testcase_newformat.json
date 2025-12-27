@@ -1,0 +1,131 @@
+{
+  "test_case_id": "TC-032",
+  "metadata": {
+    "audience": "Tool Crib Attendant",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Setup sheet calls for Job-8834 tooling - verify availability and tool life remaining",
+  "expected_high_level_answer": "Job-8834 tooling available: 10x end mills (EM-4F-0.5-TiAlN) 800/1000 cuts remaining 5x drills (DR-3.175-M35Co) new. Preset in Schunk Tendo holders. Tool life monitored via Tooling Intelligence. Backup tools identified. Sister tooling at offset +100. Pickup: Crib window 3",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract job identifier (Job-8834) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_wms_inventory(job='JOB-8834', item_type='tooling')",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "job": "JOB-8834",
+            "item_type": "tooling",
+            "location": "tool_crib"
+          },
+          "response": {
+            "job_id": "JOB-8834",
+            "tooling_available": true,
+            "tools": [
+              {
+                "type": "end_mills",
+                "part_number": "EM-4F-0.5-TiAlN",
+                "quantity": 10,
+                "cuts_remaining": 800,
+                "cuts_total": 1000,
+                "condition": "good"
+              },
+              {
+                "type": "drills",
+                "part_number": "DR-3.175-M35Co",
+                "quantity": 5,
+                "cuts_remaining": 1000,
+                "cuts_total": 1000,
+                "condition": "new"
+              }
+            ],
+            "holder_type": "Schunk_Tendo",
+            "preset_status": "complete",
+            "backup_tools_identified": true,
+            "sister_tooling_offset": 100
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production(action='check_tool_life', job='JOB-8834')",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_tool_life",
+            "job": "JOB-8834",
+            "monitoring_system": "tooling_intelligence"
+          },
+          "response": {
+            "tool_life_monitoring": "active",
+            "monitoring_system": "Tooling Intelligence",
+            "pickup_location": "Crib window 3",
+            "tool_life_alerts": "enabled",
+            "replacement_threshold": 50
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "job": "JOB-8834",
+        "item_type": "tooling",
+        "location": "tool_crib"
+      },
+      "response": {
+        "job_id": "JOB-8834",
+        "tooling_available": true,
+        "tools": [
+          {
+            "type": "end_mills",
+            "part_number": "EM-4F-0.5-TiAlN",
+            "quantity": 10,
+            "cuts_remaining": 800,
+            "cuts_total": 1000,
+            "condition": "good"
+          },
+          {
+            "type": "drills",
+            "part_number": "DR-3.175-M35Co",
+            "quantity": 5,
+            "cuts_remaining": 1000,
+            "cuts_total": 1000,
+            "condition": "new"
+          }
+        ],
+        "holder_type": "Schunk_Tendo",
+        "preset_status": "complete",
+        "backup_tools_identified": true,
+        "sister_tooling_offset": 100
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_tool_life",
+        "job": "JOB-8834",
+        "monitoring_system": "tooling_intelligence"
+      },
+      "response": {
+        "tool_life_monitoring": "active",
+        "monitoring_system": "Tooling Intelligence",
+        "pickup_location": "Crib window 3",
+        "tool_life_alerts": "enabled",
+        "replacement_threshold": 50
+      }
+    }
+  ]
+}

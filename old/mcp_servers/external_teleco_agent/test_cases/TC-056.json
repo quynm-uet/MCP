@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-056",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "Can I change the delivery address for my phone order ORD-928163? My customer ID is CUST-501294.",
+  "expected_high_level_answer": "Your delivery address has been successfully updated. We’ve sent a confirmation via SMS. Please note: changes can only be made before the order ships.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Order_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse order ID ORD-928163 and customer ID CUST-501294 from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Order_Status(order_id='ORD-928163', customer_id='CUST-501294', include_tracking=True) to retrieve the current order status and shipping details for the ACME Quantum Series Mobile Phone.",
+        "tool_call": {
+          "tool": "Query_Order_Status",
+          "parameters": {
+            "order_id": "ORD-928163",
+            "customer_id": "CUST-501294",
+            "include_tracking": true
+          },
+          "response": {
+            "order_status": "Processing",
+            "items": [
+              {
+                "item_id": "PHN-82574",
+                "description": "ACME Quantum Series Mobile Phone",
+                "quantity": 1,
+                "status": "Ready for address update"
+              }
+            ],
+            "tracking_info": {
+              "carrier": null,
+              "tracking_number": null,
+              "status": "Not yet shipped - Order processing"
+            },
+            "estimated_delivery": "2024-06-18"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='CUST-501294', action='modify', service_id='ADDRCHG-DELIVERY', effective_date='2024-06-14') to process the delivery address change for the specified order before shipment.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "CUST-501294",
+            "action": "modify",
+            "service_id": "ADDRCHG-DELIVERY",
+            "effective_date": "2024-06-14"
+          },
+          "response": {
+            "confirmation_id": "ADDRCHG-ACME-49217",
+            "status": "Success",
+            "effective_date": "2024-06-14",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response confirming the successful address update, including details about the updated delivery information and a notice about address change limitations according to ACME Manufacturing’s order policy."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Order_Status",
+      "parameters": {
+        "order_id": "ORD-928163",
+        "customer_id": "CUST-501294",
+        "include_tracking": true
+      },
+      "response": {
+        "order_status": "Processing",
+        "items": [
+          {
+            "item_id": "PHN-82574",
+            "description": "ACME Quantum Series Mobile Phone",
+            "quantity": 1,
+            "status": "Ready for address update"
+          }
+        ],
+        "tracking_info": {
+          "carrier": null,
+          "tracking_number": null,
+          "status": "Not yet shipped - Order processing"
+        },
+        "estimated_delivery": "2024-06-18"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "CUST-501294",
+        "action": "modify",
+        "service_id": "ADDRCHG-DELIVERY",
+        "effective_date": "2024-06-14"
+      },
+      "response": {
+        "confirmation_id": "ADDRCHG-ACME-49217",
+        "status": "Success",
+        "effective_date": "2024-06-14",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

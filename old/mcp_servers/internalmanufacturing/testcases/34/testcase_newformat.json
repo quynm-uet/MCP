@@ -1,0 +1,127 @@
+{
+  "test_case_id": "TC-034",
+  "metadata": {
+    "audience": "Quality Auditor",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Pre-audit check: calibration status for all QC Lab instruments per ISO/IEC 17025",
+  "expected_high_level_answer": "Calibration compliance: 23/25 (92%). Current: 21 gauges 2 CMMs. Due within 7 days: Caliper-07 (Cal due 6/8 - NIST traceable) Micrometer-03 (6/10 - scheduled). All certs in Calibration Manager. Measurement uncertainty calculated. External lab: A2LA accredited. Z540.3 compliant",
+  "intent": "Quality Control",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract calibration standard (ISO/IEC 17025) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data(analysis_type='calibration_status', standard='ISO_IEC_17025')",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "calibration_status",
+            "standard": "ISO_IEC_17025",
+            "location": "QC_Lab"
+          },
+          "response": {
+            "total_instruments": 25,
+            "calibrated_current": 23,
+            "compliance_percentage": 92,
+            "instrument_breakdown": {
+              "gauges": 21,
+              "cmms": 2,
+              "other": 2
+            },
+            "due_within_7_days": [
+              {
+                "instrument": "Caliper-07",
+                "due_date": "2025-06-08",
+                "traceability": "NIST"
+              },
+              {
+                "instrument": "Micrometer-03",
+                "due_date": "2025-06-10",
+                "status": "scheduled"
+              }
+            ],
+            "measurement_uncertainty_calculated": true,
+            "external_lab_accreditation": "A2LA"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production(action='check_calibration_records')",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_calibration_records",
+            "system": "calibration_manager",
+            "compliance_standard": "Z540.3"
+          },
+          "response": {
+            "calibration_manager_current": true,
+            "certificates_stored": true,
+            "z540_3_compliant": true,
+            "record_retention": "7_years",
+            "audit_trail": "complete"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "calibration_status",
+        "standard": "ISO_IEC_17025",
+        "location": "QC_Lab"
+      },
+      "response": {
+        "total_instruments": 25,
+        "calibrated_current": 23,
+        "compliance_percentage": 92,
+        "instrument_breakdown": {
+          "gauges": 21,
+          "cmms": 2,
+          "other": 2
+        },
+        "due_within_7_days": [
+          {
+            "instrument": "Caliper-07",
+            "due_date": "2025-06-08",
+            "traceability": "NIST"
+          },
+          {
+            "instrument": "Micrometer-03",
+            "due_date": "2025-06-10",
+            "status": "scheduled"
+          }
+        ],
+        "measurement_uncertainty_calculated": true,
+        "external_lab_accreditation": "A2LA"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_calibration_records",
+        "system": "calibration_manager",
+        "compliance_standard": "Z540.3"
+      },
+      "response": {
+        "calibration_manager_current": true,
+        "certificates_stored": true,
+        "z540_3_compliant": true,
+        "record_retention": "7_years",
+        "audit_trail": "complete"
+      }
+    }
+  ]
+}

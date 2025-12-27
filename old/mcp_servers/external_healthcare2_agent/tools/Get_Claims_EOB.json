@@ -1,0 +1,1052 @@
+{
+  "tool_name": "Get_Claims_EOB",
+  "tool_metadata": {
+    "purpose": "Fetch Explanation of Benefits documents",
+    "connector_type": "FHIR/Epic MyChart",
+    "input_schema": {
+      "member_id": "string",
+      "date_range": "object",
+      "claim_id": "string"
+    },
+    "output_schema": {
+      "eob_id": "string",
+      "total_billed": "decimal",
+      "member_responsibility": "decimal",
+      "plan_paid": "decimal",
+      "service_details": "array"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-102",
+      "input": {
+        "member_id": "U123456789",
+        "date_range": {
+          "start": "2025-06-01",
+          "end": "2025-06-30"
+        },
+        "claim_id": ""
+      },
+      "output": {
+        "eob_id": "EOB-2025-CLM-67890",
+        "total_billed": 2500.0,
+        "member_responsibility": 100.0,
+        "plan_paid": 2400.0,
+        "service_details": [
+          {
+            "service_date": "2025-06-04",
+            "cpt_code": "45378",
+            "description": "Colonoscopy, diagnostic",
+            "provider": "Downtown Endoscopy Center",
+            "billed_amount": 2200.0,
+            "allowed_amount": 2100.0,
+            "plan_paid": 2000.0,
+            "member_copay": 80.0,
+            "member_coinsurance": 0.0,
+            "member_deductible": 20.0
+          },
+          {
+            "service_date": "2025-06-04",
+            "cpt_code": "99152",
+            "description": "Moderate sedation, colonoscopy",
+            "provider": "Downtown Endoscopy Center",
+            "billed_amount": 300.0,
+            "allowed_amount": 250.0,
+            "plan_paid": 240.0,
+            "member_copay": 20.0,
+            "member_coinsurance": 0.0,
+            "member_deductible": 0.0
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-102",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "I want to view my June 2025 colonoscopy EOB and check claim status.",
+        "expected_high_level_answer": "EOB: $2,500 billed, $100 copay. Claim CLM-2025-67890 paid 06/15/2025, resolution in 48h.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_EOB",
+            "Get_Claims_Status"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse June 2025 date range and member ID (U123456789) from user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_EOB(member_id='U123456789', date_range={'start': '2025-06-01', 'end': '2025-06-30'}).",
+              "tool_call": {
+                "tool": "Get_Claims_EOB",
+                "parameters": {
+                  "member_id": "U123456789",
+                  "date_range": {
+                    "start": "2025-06-01",
+                    "end": "2025-06-30"
+                  },
+                  "claim_id": ""
+                },
+                "response": {
+                  "eob_id": "EOB-2025-CLM-67890",
+                  "total_billed": 2500.0,
+                  "member_responsibility": 100.0,
+                  "plan_paid": 2400.0,
+                  "service_details": [
+                    {
+                      "service_date": "2025-06-04",
+                      "cpt_code": "45378",
+                      "description": "Colonoscopy, diagnostic",
+                      "provider": "Downtown Endoscopy Center",
+                      "billed_amount": 2200.0,
+                      "allowed_amount": 2100.0,
+                      "plan_paid": 2000.0,
+                      "member_copay": 80.0,
+                      "member_coinsurance": 0.0,
+                      "member_deductible": 20.0
+                    },
+                    {
+                      "service_date": "2025-06-04",
+                      "cpt_code": "99152",
+                      "description": "Moderate sedation, colonoscopy",
+                      "provider": "Downtown Endoscopy Center",
+                      "billed_amount": 300.0,
+                      "allowed_amount": 250.0,
+                      "plan_paid": 240.0,
+                      "member_copay": 20.0,
+                      "member_coinsurance": 0.0,
+                      "member_deductible": 0.0
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Extract claim ID (CLM-2025-67890) from EOB results."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Claims_Status(claim_id='CLM-2025-67890', member_id='U123456789').",
+              "tool_call": {
+                "tool": "Get_Claims_Status",
+                "parameters": {
+                  "claim_id": "CLM-2025-67890",
+                  "member_id": "U123456789"
+                },
+                "response": {
+                  "status": "Paid",
+                  "last_updated": "2025-06-15T14:42:00Z",
+                  "expected_completion": "2025-06-17",
+                  "amount_billed": 2500.0,
+                  "amount_approved": 2400.0,
+                  "denial_reason": null
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose response with EOB details, billed/copay amounts, and claim status, including payment and resolution dates."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "U123456789",
+              "date_range": {
+                "start": "2025-06-01",
+                "end": "2025-06-30"
+              },
+              "claim_id": ""
+            },
+            "response": {
+              "eob_id": "EOB-2025-CLM-67890",
+              "total_billed": 2500.0,
+              "member_responsibility": 100.0,
+              "plan_paid": 2400.0,
+              "service_details": [
+                {
+                  "service_date": "2025-06-04",
+                  "cpt_code": "45378",
+                  "description": "Colonoscopy, diagnostic",
+                  "provider": "Downtown Endoscopy Center",
+                  "billed_amount": 2200.0,
+                  "allowed_amount": 2100.0,
+                  "plan_paid": 2000.0,
+                  "member_copay": 80.0,
+                  "member_coinsurance": 0.0,
+                  "member_deductible": 20.0
+                },
+                {
+                  "service_date": "2025-06-04",
+                  "cpt_code": "99152",
+                  "description": "Moderate sedation, colonoscopy",
+                  "provider": "Downtown Endoscopy Center",
+                  "billed_amount": 300.0,
+                  "allowed_amount": 250.0,
+                  "plan_paid": 240.0,
+                  "member_copay": 20.0,
+                  "member_coinsurance": 0.0,
+                  "member_deductible": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "CLM-2025-67890",
+              "member_id": "U123456789"
+            },
+            "response": {
+              "status": "Paid",
+              "last_updated": "2025-06-15T14:42:00Z",
+              "expected_completion": "2025-06-17",
+              "amount_billed": 2500.0,
+              "amount_approved": 2400.0,
+              "denial_reason": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-067",
+      "input": {
+        "member_id": "M2024-10012",
+        "date_range": {
+          "start": "2025-05-01",
+          "end": "2025-05-31"
+        },
+        "claim_id": "CLM-2025-00106"
+      },
+      "output": {
+        "eob_id": "BRK-2025-00107",
+        "total_billed": 200.0,
+        "member_responsibility": 50.0,
+        "plan_paid": 150.0,
+        "service_details": [
+          {
+            "service_date": "2025-05-20",
+            "service_type": "Physical Therapy",
+            "provider_name": "Health Motion Rehabilitation Clinic",
+            "procedure_code": "97110",
+            "procedure_description": "Therapeutic exercises to develop strength and endurance",
+            "billed_amount": 200.0,
+            "allowed_amount": 200.0,
+            "member_copay": 50.0,
+            "member_coinsurance": 0.0,
+            "member_deductible": 0.0,
+            "plan_paid": 150.0,
+            "denied_reason": null,
+            "reference_id": "BRK-2025-00107"
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-067",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "I'd like a detailed breakdown of my physical therapy claim.",
+        "expected_high_level_answer": "Claim #CLM-2025-00106 breakdown: $200 billed, $50 copay. Full details are available in your member portal. Reference #BRK-2025-00107.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_EOB",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse the claim type (Physical Therapy) and claim ID (CLM-2025-00106) from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_EOB(member_id='M2024-10012', date_range={'start': '2025-05-01', 'end': '2025-05-31'}, claim_id='CLM-2025-00106') to retrieve the Explanation of Benefits details for the specified claim.",
+              "tool_call": {
+                "tool": "Get_Claims_EOB",
+                "parameters": {
+                  "member_id": "M2024-10012",
+                  "date_range": {
+                    "start": "2025-05-01",
+                    "end": "2025-05-31"
+                  },
+                  "claim_id": "CLM-2025-00106"
+                },
+                "response": {
+                  "eob_id": "BRK-2025-00107",
+                  "total_billed": 200.0,
+                  "member_responsibility": 50.0,
+                  "plan_paid": 150.0,
+                  "service_details": [
+                    {
+                      "service_date": "2025-05-20",
+                      "service_type": "Physical Therapy",
+                      "provider_name": "Health Motion Rehabilitation Clinic",
+                      "procedure_code": "97110",
+                      "procedure_description": "Therapeutic exercises to develop strength and endurance",
+                      "billed_amount": 200.0,
+                      "allowed_amount": 200.0,
+                      "member_copay": 50.0,
+                      "member_coinsurance": 0.0,
+                      "member_deductible": 0.0,
+                      "plan_paid": 150.0,
+                      "denied_reason": null,
+                      "reference_id": "BRK-2025-00107"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Coverage_Details(member_id='M2024-10012', service_type='Physical Therapy', provider_id='PRV-88347') to obtain coverage specifics for physical therapy services under the user's plan.",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "M2024-10012",
+                  "service_type": "Physical Therapy",
+                  "provider_id": "PRV-88347"
+                },
+                "response": {
+                  "covered": true,
+                  "coverage_details": {
+                    "plan_name": "Acme Health Plus PPO",
+                    "coverage_percent": 75,
+                    "copay_amount": 50.0,
+                    "deductible_applicable": false,
+                    "visit_limit_per_year": 20,
+                    "remaining_visits": 16
+                  },
+                  "cost_estimate": {
+                    "estimated_total": 200.0,
+                    "member_responsibility": 50.0,
+                    "plan_estimated_payment": 150.0
+                  },
+                  "limitations": [
+                    "Maximum of 20 physical therapy visits per benefit year",
+                    "Services must be medically necessary and provided by in-network licensed therapists"
+                  ],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a detailed response including the billed amount, copay, plan payment, claim reference number, and note about accessing full details in the member portal."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "M2024-10012",
+              "date_range": {
+                "start": "2025-05-01",
+                "end": "2025-05-31"
+              },
+              "claim_id": "CLM-2025-00106"
+            },
+            "response": {
+              "eob_id": "BRK-2025-00107",
+              "total_billed": 200.0,
+              "member_responsibility": 50.0,
+              "plan_paid": 150.0,
+              "service_details": [
+                {
+                  "service_date": "2025-05-20",
+                  "service_type": "Physical Therapy",
+                  "provider_name": "Health Motion Rehabilitation Clinic",
+                  "procedure_code": "97110",
+                  "procedure_description": "Therapeutic exercises to develop strength and endurance",
+                  "billed_amount": 200.0,
+                  "allowed_amount": 200.0,
+                  "member_copay": 50.0,
+                  "member_coinsurance": 0.0,
+                  "member_deductible": 0.0,
+                  "plan_paid": 150.0,
+                  "denied_reason": null,
+                  "reference_id": "BRK-2025-00107"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "M2024-10012",
+              "service_type": "Physical Therapy",
+              "provider_id": "PRV-88347"
+            },
+            "response": {
+              "covered": true,
+              "coverage_details": {
+                "plan_name": "Acme Health Plus PPO",
+                "coverage_percent": 75,
+                "copay_amount": 50.0,
+                "deductible_applicable": false,
+                "visit_limit_per_year": 20,
+                "remaining_visits": 16
+              },
+              "cost_estimate": {
+                "estimated_total": 200.0,
+                "member_responsibility": 50.0,
+                "plan_estimated_payment": 150.0
+              },
+              "limitations": [
+                "Maximum of 20 physical therapy visits per benefit year",
+                "Services must be medically necessary and provided by in-network licensed therapists"
+              ],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-096",
+      "input": {
+        "member_id": "MBR-20418",
+        "date_range": {
+          "from": "2025-05-01",
+          "to": "2025-06-12"
+        },
+        "claim_id": "CLM-2025-12345"
+      },
+      "output": {
+        "eob_id": "EOB-2025-78901",
+        "total_billed": 3000.0,
+        "member_responsibility": 3000.0,
+        "plan_paid": 0.0,
+        "service_details": [
+          {
+            "service_code": "D6010",
+            "description": "Surgical placement of implant body",
+            "date_of_service": "2025-05-18",
+            "provider": "Dr. Anne Kilpatrick, DDS",
+            "amount_billed": 3000.0,
+            "amount_covered": 0.0,
+            "denial_reason": "Dental implants not covered under standard benefit plan"
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-096",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "I’d like to appeal my denied dental implant claim and review the associated Explanation of Benefits",
+        "expected_high_level_answer": "Appeal #APL-2025-00101 has been initiated for claim CLM-2025-12345. The EOB indicates $3,000 was billed, and $0 was covered. Please submit all supporting documents by July 1, 2025. A resolution is expected by July 25, 2025.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Get_Claims_EOB",
+            "Get_Claims_Status"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract member ID (MBR-20418) and claim ID (CLM-2025-12345) from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal with member_id='MBR-20418', claim_id='CLM-2025-12345', and appeal_info={'type': 'dental_implant', 'reason': 'Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life', 'requested_documents': [\"Provider's clinical notes\", 'Pre-operative radiographs', 'Implant treatment plan', 'Letter of medical necessity']}."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Claims_EOB with member_id='MBR-20418', claim_id='CLM-2025-12345', and date_range={'from': '2025-05-01', 'to': '2025-06-12'}."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Claims_Status with member_id='MBR-20418', claim_id='CLM-2025-12345'."
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose response including the appeal ID, EOB summary (amount billed, amount covered, denial reason), required documentation, and key deadlines for document submission and expected resolution."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "MBR-20418",
+              "claim_id": "CLM-2025-12345",
+              "appeal_info": {
+                "type": "dental_implant",
+                "reason": "Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life",
+                "requested_documents": [
+                  "Provider's clinical notes",
+                  "Pre-operative radiographs",
+                  "Implant treatment plan",
+                  "Letter of medical necessity"
+                ]
+              }
+            },
+            "response": {
+              "appeal_id": "APL-2025-00101",
+              "case_number": "CLM-2025-12345",
+              "timeline": {
+                "appeal_submitted": "2025-06-12T10:05:00Z",
+                "documents_due": "2025-07-01",
+                "expected_resolution": "2025-07-25"
+              },
+              "required_documents": [
+                "Provider's clinical notes",
+                "Pre-operative radiographs",
+                "Implant treatment plan",
+                "Letter of medical necessity"
+              ],
+              "status": "initiated"
+            }
+          },
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "MBR-20418",
+              "date_range": {
+                "from": "2025-05-01",
+                "to": "2025-06-12"
+              },
+              "claim_id": "CLM-2025-12345"
+            },
+            "response": {
+              "eob_id": "EOB-2025-78901",
+              "total_billed": 3000.0,
+              "member_responsibility": 3000.0,
+              "plan_paid": 0.0,
+              "service_details": [
+                {
+                  "service_code": "D6010",
+                  "description": "Surgical placement of implant body",
+                  "date_of_service": "2025-05-18",
+                  "provider": "Dr. Anne Kilpatrick, DDS",
+                  "amount_billed": 3000.0,
+                  "amount_covered": 0.0,
+                  "denial_reason": "Dental implants not covered under standard benefit plan"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "CLM-2025-12345",
+              "member_id": "MBR-20418"
+            },
+            "response": {
+              "status": "denied",
+              "last_updated": "2025-06-10T16:21:00Z",
+              "expected_completion": "2025-07-25",
+              "amount_billed": 3000.0,
+              "amount_approved": 0.0,
+              "denial_reason": "Dental implants not covered under standard benefit plan"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-004",
+      "input": {
+        "member_id": "UHC1234567",
+        "date_range": {
+          "from": "2024-02-15",
+          "to": "2024-02-15"
+        },
+        "claim_id": "EOB12345678"
+      },
+      "output": {
+        "eob_id": "EOB12345678",
+        "total_billed": 3250.0,
+        "member_responsibility": 150.0,
+        "plan_paid": 3100.0,
+        "service_details": [
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "99285",
+            "description": "Emergency department visit, high severity",
+            "billed_amount": 1750.0,
+            "allowed_amount": 1700.0,
+            "plan_paid": 1650.0,
+            "member_responsibility": 50.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "80048",
+            "description": "Basic metabolic panel",
+            "billed_amount": 350.0,
+            "allowed_amount": 340.0,
+            "plan_paid": 340.0,
+            "member_responsibility": 0.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "93005",
+            "description": "Electrocardiogram, tracing only",
+            "billed_amount": 150.0,
+            "allowed_amount": 145.0,
+            "plan_paid": 145.0,
+            "member_responsibility": 0.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "71020",
+            "description": "Chest x-ray, two views",
+            "billed_amount": 350.0,
+            "allowed_amount": 340.0,
+            "plan_paid": 340.0,
+            "member_responsibility": 0.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "A0999",
+            "description": "Miscellaneous ambulance service (ER copay)",
+            "billed_amount": 650.0,
+            "allowed_amount": 625.0,
+            "plan_paid": 625.0,
+            "member_responsibility": 100.0,
+            "provider_name": "Mercy General ER"
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-004",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "Show me my EOB for the emergency room visit",
+        "expected_high_level_answer": "Here's your EOB for DOS 02/15/2024 at Mercy General ER. Total billed: $3, 250. Your responsibility: $150 copay. United Health paid: $3, 100.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_EOB",
+            "Get_Facility_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse the date of service (02/15/2024) and facility (Mercy General ER) from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_EOB(member_id='UHC1234567', date_range={'from': '2024-02-15', 'to': '2024-02-15'}, claim_id='EOB12345678') to retrieve the Explanation of Benefits for the emergency room visit.",
+              "tool_call": {
+                "tool": "Get_Claims_EOB",
+                "parameters": {
+                  "member_id": "UHC1234567",
+                  "date_range": {
+                    "from": "2024-02-15",
+                    "to": "2024-02-15"
+                  },
+                  "claim_id": "EOB12345678"
+                },
+                "response": {
+                  "eob_id": "EOB12345678",
+                  "total_billed": 3250.0,
+                  "member_responsibility": 150.0,
+                  "plan_paid": 3100.0,
+                  "service_details": [
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "99285",
+                      "description": "Emergency department visit, high severity",
+                      "billed_amount": 1750.0,
+                      "allowed_amount": 1700.0,
+                      "plan_paid": 1650.0,
+                      "member_responsibility": 50.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "80048",
+                      "description": "Basic metabolic panel",
+                      "billed_amount": 350.0,
+                      "allowed_amount": 340.0,
+                      "plan_paid": 340.0,
+                      "member_responsibility": 0.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "93005",
+                      "description": "Electrocardiogram, tracing only",
+                      "billed_amount": 150.0,
+                      "allowed_amount": 145.0,
+                      "plan_paid": 145.0,
+                      "member_responsibility": 0.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "71020",
+                      "description": "Chest x-ray, two views",
+                      "billed_amount": 350.0,
+                      "allowed_amount": 340.0,
+                      "plan_paid": 340.0,
+                      "member_responsibility": 0.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "A0999",
+                      "description": "Miscellaneous ambulance service (ER copay)",
+                      "billed_amount": 650.0,
+                      "allowed_amount": 625.0,
+                      "plan_paid": 625.0,
+                      "member_responsibility": 100.0,
+                      "provider_name": "Mercy General ER"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Facility_Info(facility_id='MG-ER-01983', facility_name='Mercy General ER') to gather additional information about the facility.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": "MG-ER-01983",
+                  "facility_name": "Mercy General ER"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "MG-ER-01983",
+                    "facility_name": "Mercy General ER",
+                    "address": "1400 Mercy Drive, Sacramento, CA 95819",
+                    "phone": "(916) 555-0100",
+                    "website": "https://www.mercygeneraler.org",
+                    "department": "Emergency Room",
+                    "network_status": "In-Network"
+                  },
+                  "ratings": {
+                    "average_rating": 4.3,
+                    "number_of_reviews": 182,
+                    "source": "Healthgrades"
+                  },
+                  "wait_times": {
+                    "average_wait_minutes": 32,
+                    "last_updated": "2024-02-15T08:00:00Z"
+                  },
+                  "services": [
+                    "Adult Emergency Care",
+                    "Pediatric Emergency Care",
+                    "Trauma Care",
+                    "Cardiac Emergency",
+                    "On-site Imaging",
+                    "Laboratory Services"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a summary response with key EOB financial details, including total billed, member responsibility, and plan payment, along with relevant facility information."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "UHC1234567",
+              "date_range": {
+                "from": "2024-02-15",
+                "to": "2024-02-15"
+              },
+              "claim_id": "EOB12345678"
+            },
+            "response": {
+              "eob_id": "EOB12345678",
+              "total_billed": 3250.0,
+              "member_responsibility": 150.0,
+              "plan_paid": 3100.0,
+              "service_details": [
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "99285",
+                  "description": "Emergency department visit, high severity",
+                  "billed_amount": 1750.0,
+                  "allowed_amount": 1700.0,
+                  "plan_paid": 1650.0,
+                  "member_responsibility": 50.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "80048",
+                  "description": "Basic metabolic panel",
+                  "billed_amount": 350.0,
+                  "allowed_amount": 340.0,
+                  "plan_paid": 340.0,
+                  "member_responsibility": 0.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "93005",
+                  "description": "Electrocardiogram, tracing only",
+                  "billed_amount": 150.0,
+                  "allowed_amount": 145.0,
+                  "plan_paid": 145.0,
+                  "member_responsibility": 0.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "71020",
+                  "description": "Chest x-ray, two views",
+                  "billed_amount": 350.0,
+                  "allowed_amount": 340.0,
+                  "plan_paid": 340.0,
+                  "member_responsibility": 0.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "A0999",
+                  "description": "Miscellaneous ambulance service (ER copay)",
+                  "billed_amount": 650.0,
+                  "allowed_amount": 625.0,
+                  "plan_paid": 625.0,
+                  "member_responsibility": 100.0,
+                  "provider_name": "Mercy General ER"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": "MG-ER-01983",
+              "facility_name": "Mercy General ER"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "MG-ER-01983",
+                "facility_name": "Mercy General ER",
+                "address": "1400 Mercy Drive, Sacramento, CA 95819",
+                "phone": "(916) 555-0100",
+                "website": "https://www.mercygeneraler.org",
+                "department": "Emergency Room",
+                "network_status": "In-Network"
+              },
+              "ratings": {
+                "average_rating": 4.3,
+                "number_of_reviews": 182,
+                "source": "Healthgrades"
+              },
+              "wait_times": {
+                "average_wait_minutes": 32,
+                "last_updated": "2024-02-15T08:00:00Z"
+              },
+              "services": [
+                "Adult Emergency Care",
+                "Pediatric Emergency Care",
+                "Trauma Care",
+                "Cardiac Emergency",
+                "On-site Imaging",
+                "Laboratory Services"
+              ],
+              "emergency_services": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-029",
+      "input": {
+        "member_id": "M123456789",
+        "date_range": {
+          "start": "2024-06-10",
+          "end": "2024-06-15"
+        },
+        "claim_id": "CLAIM20240615002456"
+      },
+      "output": {
+        "eob_id": "EOB20240615001349",
+        "total_billed": 320.0,
+        "member_responsibility": 300.0,
+        "plan_paid": 20.0,
+        "service_details": [
+          {
+            "service_code": "82306",
+            "description": "Vitamin D, 25 hydroxy panel",
+            "billed_amount": 180.0,
+            "allowed_amount": 0.0,
+            "plan_paid": 0.0,
+            "member_responsibility": 180.0,
+            "coverage_status": "Not Covered",
+            "remarks": "Non-covered service: Vitamin panel is not included in your benefits"
+          },
+          {
+            "service_code": "80053",
+            "description": "Comprehensive metabolic panel",
+            "billed_amount": 120.0,
+            "allowed_amount": 120.0,
+            "plan_paid": 0.0,
+            "member_responsibility": 120.0,
+            "coverage_status": "Applied to Deductible",
+            "remarks": "Applied to deductible"
+          },
+          {
+            "service_code": "36415",
+            "description": "Routine venipuncture",
+            "billed_amount": 20.0,
+            "allowed_amount": 20.0,
+            "plan_paid": 20.0,
+            "member_responsibility": 0.0,
+            "coverage_status": "Covered in Full",
+            "remarks": ""
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-029",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Why was I charged $300 for lab work?",
+        "expected_high_level_answer": "Lab charge includes non-covered vitamin panel ($180) and deductible portion ($120). Full itemization in your EOB.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_EOB",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Retrieve the relevant claim for lab work by invoking Get_Claims_EOB(member_id='M123456789', date_range={'start': '2024-06-10', 'end': '2024-06-15'}, claim_id='CLAIM20240615002456')"
+            },
+            {
+              "step_number": 2,
+              "description": "2. Retrieve coverage details for lab services by invoking Get_Coverage_Details(member_id='M123456789', service_type='lab', provider_id='PRV987654321')"
+            },
+            {
+              "step_number": 3,
+              "description": "3. Itemize and compare covered vs. non-covered lab services from EOB and coverage information"
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response explaining the $300 lab charge, detailing non-covered service and deductible portion, and referencing the EOB for full breakdown"
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "M123456789",
+              "date_range": {
+                "start": "2024-06-10",
+                "end": "2024-06-15"
+              },
+              "claim_id": "CLAIM20240615002456"
+            },
+            "response": {
+              "eob_id": "EOB20240615001349",
+              "total_billed": 320.0,
+              "member_responsibility": 300.0,
+              "plan_paid": 20.0,
+              "service_details": [
+                {
+                  "service_code": "82306",
+                  "description": "Vitamin D, 25 hydroxy panel",
+                  "billed_amount": 180.0,
+                  "allowed_amount": 0.0,
+                  "plan_paid": 0.0,
+                  "member_responsibility": 180.0,
+                  "coverage_status": "Not Covered",
+                  "remarks": "Non-covered service: Vitamin panel is not included in your benefits"
+                },
+                {
+                  "service_code": "80053",
+                  "description": "Comprehensive metabolic panel",
+                  "billed_amount": 120.0,
+                  "allowed_amount": 120.0,
+                  "plan_paid": 0.0,
+                  "member_responsibility": 120.0,
+                  "coverage_status": "Applied to Deductible",
+                  "remarks": "Applied to deductible"
+                },
+                {
+                  "service_code": "36415",
+                  "description": "Routine venipuncture",
+                  "billed_amount": 20.0,
+                  "allowed_amount": 20.0,
+                  "plan_paid": 20.0,
+                  "member_responsibility": 0.0,
+                  "coverage_status": "Covered in Full",
+                  "remarks": ""
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "M123456789",
+              "service_type": "lab",
+              "provider_id": "PRV987654321"
+            },
+            "response": {
+              "covered": false,
+              "coverage_details": {
+                "82306": {
+                  "service_name": "Vitamin D, 25 hydroxy panel",
+                  "covered": false,
+                  "exclusion_reason": "Plan excludes routine vitamin testing unless medically necessary"
+                },
+                "80053": {
+                  "service_name": "Comprehensive metabolic panel",
+                  "covered": true,
+                  "cost_share_type": "Deductible",
+                  "applied_to_deductible": true
+                },
+                "36415": {
+                  "service_name": "Routine venipuncture",
+                  "covered": true,
+                  "cost_share_type": "No cost share",
+                  "applied_to_deductible": false
+                }
+              },
+              "cost_estimate": {
+                "member_responsibility": 300.0,
+                "plan_paid": 20.0
+              },
+              "limitations": [
+                "Vitamin panel (82306) is only covered if ordered for a specific diagnostic indication and prior authorization may be required. Routine screening is excluded."
+              ],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

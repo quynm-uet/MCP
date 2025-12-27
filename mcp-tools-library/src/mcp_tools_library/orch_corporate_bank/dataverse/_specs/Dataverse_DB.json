@@ -1,0 +1,32 @@
+{
+  "ClientPortalAccess": {
+    "description": "Access control records for client contacts to bank systems and portals. Managed via Microsoft Dataverse. Used for granting, tracking, and revoking access to CoreBanking portal, reporting systems, and document repositories.",
+    "primary_key": { "field": "access_id", "required": true },
+    "foreign_keys": [
+      { "field": "client_employee_id", "references": "Salesforce.ClientContacts.client_employee_id", "required": true },
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true },
+      { "field": "granted_by_employee_id", "references": "Salesforce.Employees.employee_id", "required": true },
+      { "field": "revoked_by_employee_id", "references": "Salesforce.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "access_id": { "required": true, "description": "Unique identifier for the access record (GUID)." },
+      "client_employee_id": { "required": true, "description": "FK to Salesforce.ClientContacts.client_employee_id - the client contact who has access." },
+      "account_id": { "required": true, "description": "FK to Salesforce.Accounts - the client account this access is for." },
+      "contact_email": { "required": true, "description": "Email address used for portal login." },
+      "system": { "required": true, "description": "System/portal this access is for.", "enum": ["CoreBanking", "Reporting", "DocumentPortal", "All"] },
+      "access_level": { "required": true, "description": "Level of access granted.", "enum": ["Full", "ReadOnly", "Limited"] },
+      "status": { "required": true, "description": "Current status of access.", "enum": ["Active", "Revoked", "Suspended", "Pending"] },
+      "granted_by_employee_id": { "required": true, "description": "Bank employee who granted this access (FK to Salesforce.Employees)." },
+      "granted_at": { "required": true, "description": "Timestamp when access was granted (ISO-8601)." },
+      "revoked_by_employee_id": { "required": false, "description": "Bank employee who revoked this access (null if still active, FK to Salesforce.Employees)." },
+      "revoked_at": { "required": false, "description": "Timestamp when access was revoked (ISO-8601)." },
+      "revoked_reason": { "required": false, "description": "Reason for revocation (e.g., 'Employment terminated', 'Role change', 'Security concern')." }
+    },
+    "constraints": [
+      "If status='Revoked' then revoked_by_employee_id, revoked_at, and revoked_reason must be populated.",
+      "Each combination of (client_employee_id, system) should have only one Active record.",
+      "client_employee_id MUST exist in Salesforce.ClientContacts.client_employee_id.",
+      "When Salesforce.Employees.employment_status='Terminated' for a client contact → Revoke their ClientPortalAccess."
+    ]
+  }
+}

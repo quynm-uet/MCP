@@ -1,0 +1,394 @@
+{
+  "test_case_id": "TC-018",
+  "metadata": {
+    "audience": "Maintenance Planner",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Generate MTBF/MTTR report for packaging line with Pareto of failure modes per RCM analysis",
+  "expected_high_level_answer": "Packaging Line MTBF: 2156hrs (+12% YoY) MTTR: 2.3hrs (-8%). Availability: 99.89%. Pareto: 1) Photoeye misalignment (31%) 2) Servo faults (24%) 3) Film breaks (19%). Best: Wrapper-02 MTBF=3890hrs. RCM recommendation: Convert 3 PMs to PdM using thermal imaging",
+  "intent": "Reliability Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "execute_maximo_maintenance",
+      "execute_maximo_maintenance",
+      "get_azure_iot_analytics",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify packaging line MTBF/MTTR analysis with failure mode Pareto",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call execute_maximo_maintenance to get MTBF/MTTR metrics for packaging line",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "get_reliability_metrics",
+            "equipment_id": "PACK-LINE-01",
+            "metric_type": "mtbf_mttr",
+            "period": "last_year",
+            "include_trend": true
+          },
+          "response": {
+            "status": "success",
+            "equipment_id": "PACK-LINE-01",
+            "mtbf_hours": 2156,
+            "mtbf_trend": {
+              "current_year": 2156,
+              "previous_year": 1925,
+              "improvement_percent": 12
+            },
+            "mttr_hours": 2.3,
+            "mttr_trend": {
+              "current": 2.3,
+              "previous": 2.5,
+              "improvement_percent": 8
+            },
+            "availability_percent": 99.89,
+            "equipment_units": [
+              {
+                "unit_id": "Wrapper-01",
+                "mtbf": 2890
+              },
+              {
+                "unit_id": "Wrapper-02",
+                "mtbf": 3890
+              },
+              {
+                "unit_id": "Caser-01",
+                "mtbf": 1560
+              },
+              {
+                "unit_id": "Palletizer-01",
+                "mtbf": 2240
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to get failure mode Pareto analysis",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "get_failure_analysis",
+            "equipment_id": "PACK-LINE-01",
+            "analysis_type": "pareto",
+            "period": "last_6_months"
+          },
+          "response": {
+            "status": "success",
+            "failure_modes": [
+              {
+                "mode": "Photoeye misalignment",
+                "count": 45,
+                "percentage": 31,
+                "mttr_hours": 1.8,
+                "root_cause": "Vibration and mounting wear"
+              },
+              {
+                "mode": "Servo faults",
+                "count": 35,
+                "percentage": 24,
+                "mttr_hours": 3.2,
+                "root_cause": "Drive parameter drift"
+              },
+              {
+                "mode": "Film breaks",
+                "count": 28,
+                "percentage": 19,
+                "mttr_hours": 0.8,
+                "root_cause": "Film tension variability"
+              },
+              {
+                "mode": "Conveyor jams",
+                "count": 20,
+                "percentage": 14,
+                "mttr_hours": 2.5,
+                "root_cause": "Product accumulation"
+              },
+              {
+                "mode": "Other",
+                "count": 17,
+                "percentage": 12,
+                "mttr_hours": 2.1,
+                "root_cause": "Various"
+              }
+            ],
+            "total_failures": 145,
+            "analysis_period": "2025-01-01 to 2025-06-30"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call get_azure_iot_analytics to get current sensor data for RCM insights",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "predictive_maintenance",
+            "equipment_id": "PACK-LINE-01",
+            "include_sensors": true,
+            "metrics": [
+              "vibration",
+              "temperature",
+              "motor_current"
+            ]
+          },
+          "response": {
+            "status": "success",
+            "equipment_id": "PACK-LINE-01",
+            "condition_monitoring": {
+              "vibration_analysis": {
+                "units_monitored": 12,
+                "units_with_trends": 3,
+                "recommendation": "Implement thermal imaging for motor monitoring"
+              },
+              "temperature_monitoring": {
+                "coverage_percent": 45,
+                "gaps": [
+                  "Gearboxes",
+                  "Bearings"
+                ]
+              },
+              "current_monitoring": {
+                "servo_drives": "Active",
+                "main_motors": "Partial"
+              }
+            },
+            "pdm_opportunities": [
+              "Convert quarterly PM on servo drives to condition-based",
+              "Replace monthly bearing inspections with vibration monitoring",
+              "Add thermal imaging for motor health assessment"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call generate_analytics_reports to create RCM recommendations report",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "rcm_analysis",
+            "equipment_id": "PACK-LINE-01",
+            "include_recommendations": true,
+            "focus_areas": [
+              "predictive_maintenance",
+              "failure_prevention"
+            ]
+          },
+          "response": {
+            "status": "success",
+            "rcm_analysis": {
+              "current_strategy": {
+                "preventive_tasks": 28,
+                "predictive_tasks": 4,
+                "reactive_percent": 18
+              },
+              "recommended_strategy": {
+                "convert_to_pdm": 3,
+                "tasks": [
+                  "Servo drive monitoring - quarterly PM to condition-based",
+                  "Photoeye alignment - weekly PM to vibration trending",
+                  "Motor health - monthly inspection to thermal imaging"
+                ],
+                "expected_mtbf_increase": "15-20%",
+                "expected_cost_reduction": "$45,000/year"
+              },
+              "implementation_priority": [
+                "Install thermal cameras on critical motors",
+                "Expand vibration monitoring coverage",
+                "Implement servo parameter trending"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize MTBF/MTTR data, Pareto analysis, and RCM recommendations",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "get_reliability_metrics",
+        "equipment_id": "PACK-LINE-01",
+        "metric_type": "mtbf_mttr",
+        "period": "last_year",
+        "include_trend": true
+      },
+      "response": {
+        "status": "success",
+        "equipment_id": "PACK-LINE-01",
+        "mtbf_hours": 2156,
+        "mtbf_trend": {
+          "current_year": 2156,
+          "previous_year": 1925,
+          "improvement_percent": 12
+        },
+        "mttr_hours": 2.3,
+        "mttr_trend": {
+          "current": 2.3,
+          "previous": 2.5,
+          "improvement_percent": 8
+        },
+        "availability_percent": 99.89,
+        "equipment_units": [
+          {
+            "unit_id": "Wrapper-01",
+            "mtbf": 2890
+          },
+          {
+            "unit_id": "Wrapper-02",
+            "mtbf": 3890
+          },
+          {
+            "unit_id": "Caser-01",
+            "mtbf": 1560
+          },
+          {
+            "unit_id": "Palletizer-01",
+            "mtbf": 2240
+          }
+        ]
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "get_failure_analysis",
+        "equipment_id": "PACK-LINE-01",
+        "analysis_type": "pareto",
+        "period": "last_6_months"
+      },
+      "response": {
+        "status": "success",
+        "failure_modes": [
+          {
+            "mode": "Photoeye misalignment",
+            "count": 45,
+            "percentage": 31,
+            "mttr_hours": 1.8,
+            "root_cause": "Vibration and mounting wear"
+          },
+          {
+            "mode": "Servo faults",
+            "count": 35,
+            "percentage": 24,
+            "mttr_hours": 3.2,
+            "root_cause": "Drive parameter drift"
+          },
+          {
+            "mode": "Film breaks",
+            "count": 28,
+            "percentage": 19,
+            "mttr_hours": 0.8,
+            "root_cause": "Film tension variability"
+          },
+          {
+            "mode": "Conveyor jams",
+            "count": 20,
+            "percentage": 14,
+            "mttr_hours": 2.5,
+            "root_cause": "Product accumulation"
+          },
+          {
+            "mode": "Other",
+            "count": 17,
+            "percentage": 12,
+            "mttr_hours": 2.1,
+            "root_cause": "Various"
+          }
+        ],
+        "total_failures": 145,
+        "analysis_period": "2025-01-01 to 2025-06-30"
+      }
+    },
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "predictive_maintenance",
+        "equipment_id": "PACK-LINE-01",
+        "include_sensors": true,
+        "metrics": [
+          "vibration",
+          "temperature",
+          "motor_current"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "equipment_id": "PACK-LINE-01",
+        "condition_monitoring": {
+          "vibration_analysis": {
+            "units_monitored": 12,
+            "units_with_trends": 3,
+            "recommendation": "Implement thermal imaging for motor monitoring"
+          },
+          "temperature_monitoring": {
+            "coverage_percent": 45,
+            "gaps": [
+              "Gearboxes",
+              "Bearings"
+            ]
+          },
+          "current_monitoring": {
+            "servo_drives": "Active",
+            "main_motors": "Partial"
+          }
+        },
+        "pdm_opportunities": [
+          "Convert quarterly PM on servo drives to condition-based",
+          "Replace monthly bearing inspections with vibration monitoring",
+          "Add thermal imaging for motor health assessment"
+        ]
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "rcm_analysis",
+        "equipment_id": "PACK-LINE-01",
+        "include_recommendations": true,
+        "focus_areas": [
+          "predictive_maintenance",
+          "failure_prevention"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "rcm_analysis": {
+          "current_strategy": {
+            "preventive_tasks": 28,
+            "predictive_tasks": 4,
+            "reactive_percent": 18
+          },
+          "recommended_strategy": {
+            "convert_to_pdm": 3,
+            "tasks": [
+              "Servo drive monitoring - quarterly PM to condition-based",
+              "Photoeye alignment - weekly PM to vibration trending",
+              "Motor health - monthly inspection to thermal imaging"
+            ],
+            "expected_mtbf_increase": "15-20%",
+            "expected_cost_reduction": "$45,000/year"
+          },
+          "implementation_priority": [
+            "Install thermal cameras on critical motors",
+            "Expand vibration monitoring coverage",
+            "Implement servo parameter trending"
+          ]
+        }
+      }
+    }
+  ]
+}

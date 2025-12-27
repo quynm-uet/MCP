@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-057",
+  "metadata": {
+    "audience": "Compliance Officer",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "I need to investigate concerning patterns in our prior authorization approvals and denials for MRI brain imaging from May 1-June 15, 2024. Create a test authorization for member M18762435 with MRI Scan (CPT 70551) for epilepsy diagnosis, then document this as a compliance incident for elevated denial rates with 'insufficient clinical documentation' reason across commercial payers.",
+  "expected_high_level_answer": "Prior Authorization Compliance Investigation TEST AUTHORIZATION CREATED: - Patient: Member M18762435 - Service: MRI Scan (CPT 70551) - Diagnosis: Epilepsy, unspecified, not intractable, without status epilepticus - Auth Number: PA02456831 - Status: APPROVED - Approved Units: 1 - Expiration: July 2, 2024 COMPLIANCE INCIDENT DOCUMENTED: - Incident ID: GRC-2024-1612 - Type: Regulatory Compliance - Issue: Elevated prior authorization denial rates for high-cost imaging services - Period: May 1 - June 15, 2024 - Pattern: Inconsistent approval criteria, frequent 'insufficient clinical documentation' denials - Scope: Multiple commercial payers, neurology outpatients - Assigned: Compliance team for formal investigation NEXT STEPS: 1. Formal compliance investigation initiated 2. Continue monitoring authorization patterns 3. Review denial reasons and clinical documentation requirements 4. Assess provider training needs 5. Develop corrective action plan if violations confirmed",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse the user's request for testing authorization patterns for MRI brain imaging, including specific member (M18762435), service (MRI Scan, CPT 70551), diagnosis (epilepsy), and investigation period (May 1-June 15, 2024)."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Facets_Authorization(service='MRI Scan', cpt='70551', sessions=1, diagnosis='Epilepsy, unspecified, not intractable, without status epilepticus', member_id='M18762435') to create a test authorization for compliance validation.",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "MRI Scan",
+            "cpt": "70551",
+            "sessions": 1,
+            "diagnosis": "Epilepsy, unspecified, not intractable, without status epilepticus",
+            "member_id": "M18762435"
+          },
+          "response": {
+            "auth_number": "PA02456831",
+            "approved_units": 1,
+            "expiration": "2024-07-02"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='regulatory_compliance', description='Detected elevated prior authorization denial rates for high-cost imaging services (MRI) for neurology outpatients between May 1-June 15, 2024. Patterns include inconsistent approval criteria and frequent denial reason: insufficient clinical documentation across multiple commercial payers. Requires formal compliance investigation.', severity='medium', datetime='2024-06-21T10:15:42') to document the compliance concern.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "regulatory_compliance",
+            "description": "Detected elevated prior authorization denial rates for high-cost imaging services (MRI) for neurology outpatients between May 1-June 15, 2024. Patterns include inconsistent approval criteria and frequent denial reason: insufficient clinical documentation across multiple commercial payers. Requires formal compliance investigation.",
+            "severity": "medium",
+            "datetime": "2024-06-21T10:15:42"
+          },
+          "response": {
+            "incident_id": "GRC-2024-1612",
+            "created_date": "2024-06-21T10:15:42",
+            "assigned_to": "compliance_team@healthplus.org"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile comprehensive response with test authorization results, compliance incident documentation, and recommended next steps for investigation and corrective action."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "MRI Scan",
+        "cpt": "70551",
+        "sessions": 1,
+        "diagnosis": "Epilepsy, unspecified, not intractable, without status epilepticus",
+        "member_id": "M18762435"
+      },
+      "response": {
+        "auth_number": "PA02456831",
+        "approved_units": 1,
+        "expiration": "2024-07-02"
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "regulatory_compliance",
+        "description": "Detected elevated prior authorization denial rates for high-cost imaging services (MRI) for neurology outpatients between May 1-June 15, 2024. Patterns include inconsistent approval criteria and frequent denial reason: insufficient clinical documentation across multiple commercial payers. Requires formal compliance investigation.",
+        "severity": "medium",
+        "datetime": "2024-06-21T10:15:42"
+      },
+      "response": {
+        "incident_id": "GRC-2024-1612",
+        "created_date": "2024-06-21T10:15:42",
+        "assigned_to": "compliance_team@healthplus.org"
+      }
+    }
+  ]
+}

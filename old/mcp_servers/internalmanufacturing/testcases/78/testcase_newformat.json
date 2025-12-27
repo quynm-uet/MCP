@@ -1,0 +1,279 @@
+{
+  "test_case_id": "TC-078",
+  "metadata": {
+    "audience": "Maintenance Tech",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Need to check and analyze the Kaeser GA75 compressor data - show current performance metrics and maintenance status",
+  "expected_high_level_answer": "Kaeser GA75: Running at 92.5% efficiency, 7.2 bar outlet pressure, 72°C temp. Runtime: 18,745 hrs. Next PM due at 19,000 hrs (255 hrs remaining). Recent issue: Minor air leak detected on outlet manifold - WO-205879 created for repair during next PM (2025-06-10). Lockout required for repair.",
+  "intent": "Equipment Performance Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_azure_iot_analytics",
+      "execute_maximo_maintenance",
+      "execute_maximo_maintenance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify Kaeser GA75 compressor performance and maintenance status check",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_azure_iot_analytics to retrieve real-time compressor performance metrics",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "equipment_monitoring",
+            "equipment_id": "KAESER-GA75",
+            "include_sensors": true,
+            "metrics": [
+              "pressure",
+              "temperature",
+              "runtime",
+              "efficiency",
+              "power"
+            ]
+          },
+          "response": {
+            "status": "Running",
+            "equipment_id": "KAESER-GA75",
+            "equipment_type": "Rotary Screw Compressor",
+            "real_time_metrics": {
+              "outlet_pressure": 7.2,
+              "pressure_unit": "bar",
+              "outlet_temperature": 72,
+              "temperature_unit": "C",
+              "motor_current": 98.5,
+              "motor_power": 55.2,
+              "power_unit": "kW",
+              "runtime_hours": 18745,
+              "load_hours": 15234,
+              "load_percentage": 81.3
+            },
+            "performance_indicators": {
+              "efficiency": 92.5,
+              "air_delivery": 12.8,
+              "specific_power": 4.31,
+              "health_score": 88
+            },
+            "recent_alerts": [
+              {
+                "alert_type": "Minor Leak",
+                "location": "Outlet manifold",
+                "detected": "2025-06-01T10:30:00Z",
+                "severity": "Low"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to get maintenance history and PM schedule",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "get_maintenance_status",
+            "equipment_id": "KAESER-GA75",
+            "include_pm_schedule": true,
+            "include_work_orders": true
+          },
+          "response": {
+            "status": "success",
+            "equipment_id": "KAESER-GA75",
+            "last_pm_date": "2025-04-10",
+            "last_pm_hours": 18000,
+            "maintenance_history": {
+              "mtbf_hours": 2850,
+              "mttr_hours": 3.2,
+              "availability": 99.2
+            },
+            "next_pm_due": {
+              "date": "2025-06-10",
+              "hours": 19000,
+              "hours_remaining": 255,
+              "type": "1000-hour service"
+            },
+            "open_work_orders": [
+              {
+                "wo_number": "WO-205879",
+                "description": "Repair air leak on outlet manifold",
+                "priority": "Medium",
+                "scheduled_date": "2025-06-10",
+                "estimated_hours": 2,
+                "lockout_required": true,
+                "combined_with_pm": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call execute_maximo_maintenance to check spare parts availability for upcoming PM",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "check_parts_availability",
+            "equipment_id": "KAESER-GA75",
+            "work_order": "WO-205879",
+            "pm_type": "1000_hour"
+          },
+          "response": {
+            "status": "success",
+            "parts_status": "Available",
+            "required_parts": [
+              {
+                "part_number": "KAE-FILT-001",
+                "description": "Air filter element",
+                "quantity_required": 1,
+                "in_stock": 3
+              },
+              {
+                "part_number": "KAE-OIL-075",
+                "description": "Compressor oil (5L)",
+                "quantity_required": 2,
+                "in_stock": 8
+              },
+              {
+                "part_number": "KAE-SEAL-M12",
+                "description": "Outlet manifold seal",
+                "quantity_required": 1,
+                "in_stock": 5
+              }
+            ],
+            "lockout_kit": "LOTO-COMP-01",
+            "estimated_downtime": "4 hours"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize performance metrics and maintenance status",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "equipment_monitoring",
+        "equipment_id": "KAESER-GA75",
+        "include_sensors": true,
+        "metrics": [
+          "pressure",
+          "temperature",
+          "runtime",
+          "efficiency",
+          "power"
+        ]
+      },
+      "response": {
+        "status": "Running",
+        "equipment_id": "KAESER-GA75",
+        "equipment_type": "Rotary Screw Compressor",
+        "real_time_metrics": {
+          "outlet_pressure": 7.2,
+          "pressure_unit": "bar",
+          "outlet_temperature": 72,
+          "temperature_unit": "C",
+          "motor_current": 98.5,
+          "motor_power": 55.2,
+          "power_unit": "kW",
+          "runtime_hours": 18745,
+          "load_hours": 15234,
+          "load_percentage": 81.3
+        },
+        "performance_indicators": {
+          "efficiency": 92.5,
+          "air_delivery": 12.8,
+          "specific_power": 4.31,
+          "health_score": 88
+        },
+        "recent_alerts": [
+          {
+            "alert_type": "Minor Leak",
+            "location": "Outlet manifold",
+            "detected": "2025-06-01T10:30:00Z",
+            "severity": "Low"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "get_maintenance_status",
+        "equipment_id": "KAESER-GA75",
+        "include_pm_schedule": true,
+        "include_work_orders": true
+      },
+      "response": {
+        "status": "success",
+        "equipment_id": "KAESER-GA75",
+        "last_pm_date": "2025-04-10",
+        "last_pm_hours": 18000,
+        "maintenance_history": {
+          "mtbf_hours": 2850,
+          "mttr_hours": 3.2,
+          "availability": 99.2
+        },
+        "next_pm_due": {
+          "date": "2025-06-10",
+          "hours": 19000,
+          "hours_remaining": 255,
+          "type": "1000-hour service"
+        },
+        "open_work_orders": [
+          {
+            "wo_number": "WO-205879",
+            "description": "Repair air leak on outlet manifold",
+            "priority": "Medium",
+            "scheduled_date": "2025-06-10",
+            "estimated_hours": 2,
+            "lockout_required": true,
+            "combined_with_pm": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "check_parts_availability",
+        "equipment_id": "KAESER-GA75",
+        "work_order": "WO-205879",
+        "pm_type": "1000_hour"
+      },
+      "response": {
+        "status": "success",
+        "parts_status": "Available",
+        "required_parts": [
+          {
+            "part_number": "KAE-FILT-001",
+            "description": "Air filter element",
+            "quantity_required": 1,
+            "in_stock": 3
+          },
+          {
+            "part_number": "KAE-OIL-075",
+            "description": "Compressor oil (5L)",
+            "quantity_required": 2,
+            "in_stock": 8
+          },
+          {
+            "part_number": "KAE-SEAL-M12",
+            "description": "Outlet manifold seal",
+            "quantity_required": 1,
+            "in_stock": 5
+          }
+        ],
+        "lockout_kit": "LOTO-COMP-01",
+        "estimated_downtime": "4 hours"
+      }
+    }
+  ]
+}

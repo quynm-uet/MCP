@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-036",
+  "metadata": {
+    "audience": "AP Manager",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Reconcile invoice INV-394857 with receiving documents",
+  "expected_high_level_answer": "Invoice INV-394857 reconciled: $47832.50 matches received quantities. 2 price discrepancies found totaling $127.30 in our favor. Approved for payment with adjustment.",
+  "intent": "Invoice Reconciliation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Get_VendorMgmt_Analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse invoice number INV-394857 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='748392017485', store_id='accounts_payable', include_warehouse=False) to verify that received quantities for the items on the invoice match the current store inventory levels.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "748392017485",
+            "store_id": "accounts_payable",
+            "include_warehouse": false
+          },
+          "response": {
+            "sku": "748392017485",
+            "store_stock": 125,
+            "warehouse_stock": 575,
+            "reorder_point": 100,
+            "last_updated": "2024-06-13T16:32:00Z",
+            "timestamp": "2025-06-23T17:22:50.254Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='VEN-572194', metrics=['payment_adjustment'], date_range={'invoice': 'INV-394857'}) to identify any pricing discrepancies and payment adjustments related to the invoice.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "VEN-572194",
+            "metrics": [
+              "payment_adjustment"
+            ],
+            "date_range": {
+              "invoice": "INV-394857"
+            }
+          },
+          "response": {
+            "sku": "829384750192",
+            "store_stock": 89,
+            "warehouse_stock": 410,
+            "reorder_point": 75,
+            "last_updated": "2024-06-13T16:32:00Z",
+            "timestamp": "2025-06-23T17:22:50.254Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response confirming invoice reconciliation: verify that total amounts and received quantities match, highlight the 2 price discrepancies totaling $127.30 in the company\u2019s favor, and note approval for payment at the adjusted amount.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "748392017485",
+        "store_id": "accounts_payable",
+        "include_warehouse": false
+      },
+      "response": {
+        "sku": "748392017485",
+        "store_stock": 125,
+        "warehouse_stock": 575,
+        "reorder_point": 100,
+        "last_updated": "2024-06-13T16:32:00Z",
+        "timestamp": "2025-06-23T17:22:50.254Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "VEN-572194",
+        "metrics": [
+          "payment_adjustment"
+        ],
+        "date_range": {
+          "invoice": "INV-394857"
+        }
+      },
+      "response": {
+        "sku": "829384750192",
+        "store_stock": 89,
+        "warehouse_stock": 410,
+        "reorder_point": 75,
+        "last_updated": "2024-06-13T16:32:00Z",
+        "timestamp": "2025-06-23T17:22:50.254Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "test_case_id": "TC-013",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Installation Scheduling"
+  },
+  "user_prompt": "Schedule fiber installation for business customer at 789 Tech Park Drive next week",
+  "expected_high_level_answer": "3 slots available: Tue 9am, Wed 2pm, Fri 10am. Crew FT-Alpha assigned. Permit status: approved",
+  "intent": "Installation Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse address (789 Tech Park Drive), timeframe (next week), and installation type (fiber) from user prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule() to retrieve available crew slots for fiber installation at the specified location",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='permit AND (789 Tech Park Drive) AND (fiber OR installation)', index='permits', timerange='last 30 days', limit=5) to verify permit status for fiber installation at 789 Tech Park Drive",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing available slots, assigned crew (FT-Alpha), and permit approval status",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Get_Workforce_Schedule with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {},
+          "response": {
+            "slots": [
+              {
+                "date": "2024-06-11",
+                "start_time": "09:00",
+                "end_time": "12:00",
+                "crew": "FT-Alpha",
+                "location": "789 Tech Park Drive",
+                "job_type": "Fiber Installation",
+                "status": "available"
+              },
+              {
+                "date": "2024-06-12",
+                "start_time": "14:00",
+                "end_time": "17:00",
+                "crew": "FT-Alpha",
+                "location": "789 Tech Park Drive",
+                "job_type": "Fiber Installation",
+                "status": "available"
+              },
+              {
+                "date": "2024-06-14",
+                "start_time": "10:00",
+                "end_time": "13:00",
+                "crew": "FT-Alpha",
+                "location": "789 Tech Park Drive",
+                "job_type": "Fiber Installation",
+                "status": "available"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "permit AND (789 Tech Park Drive) AND (fiber OR installation)",
+            "index": "permits",
+            "timerange": "last 30 days",
+            "limit": 5
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-03T08:24:11Z",
+                "source": "PermitSystem",
+                "event": "Fiber installation permit issued for 789 Tech Park Drive. Permit ID: FP-210398. Status: Approved.",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-03T08:27:51Z",
+                "source": "PermitSystem",
+                "event": "Permit FP-210398 inspection scheduled for 2024-06-10. All documents validated.",
+                "severity": "info"
+              }
+            ],
+            "count": 2
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {},
+      "response": {
+        "slots": [
+          {
+            "date": "2024-06-11",
+            "start_time": "09:00",
+            "end_time": "12:00",
+            "crew": "FT-Alpha",
+            "location": "789 Tech Park Drive",
+            "job_type": "Fiber Installation",
+            "status": "available"
+          },
+          {
+            "date": "2024-06-12",
+            "start_time": "14:00",
+            "end_time": "17:00",
+            "crew": "FT-Alpha",
+            "location": "789 Tech Park Drive",
+            "job_type": "Fiber Installation",
+            "status": "available"
+          },
+          {
+            "date": "2024-06-14",
+            "start_time": "10:00",
+            "end_time": "13:00",
+            "crew": "FT-Alpha",
+            "location": "789 Tech Park Drive",
+            "job_type": "Fiber Installation",
+            "status": "available"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "permit AND (789 Tech Park Drive) AND (fiber OR installation)",
+        "index": "permits",
+        "timerange": "last 30 days",
+        "limit": 5
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-03T08:24:11Z",
+            "source": "PermitSystem",
+            "event": "Fiber installation permit issued for 789 Tech Park Drive. Permit ID: FP-210398. Status: Approved.",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-03T08:27:51Z",
+            "source": "PermitSystem",
+            "event": "Permit FP-210398 inspection scheduled for 2024-06-10. All documents validated.",
+            "severity": "info"
+          }
+        ],
+        "count": 2
+      }
+    }
+  ]
+}

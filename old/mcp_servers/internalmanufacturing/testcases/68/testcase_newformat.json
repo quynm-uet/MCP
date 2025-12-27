@@ -1,0 +1,135 @@
+{
+  "test_case_id": "TC-068",
+  "metadata": {
+    "audience": "Production Planner",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Run a what-if analysis: what is the projected OEE and plant utilization if we reallocate one shift from Line 2 to Line 4? Use data from the past 4 weeks.",
+  "expected_high_level_answer": "Simulation shows reallocating a shift would improve Line 4's OEE from 78.9% to a projected 87%. Line 2's OEE would see a marginal drop from 82.3% to a projected 81%. Overall plant utilization is expected to remain stable above 90%. A trial implementation is recommended.",
+  "intent": "Schedule Optimization",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "calculate_operations_cost"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call get_mes_production_data to get baseline performance for Line 2 and Line 4 over the last 4 weeks.",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": [
+              "LINE-02",
+              "LINE-04"
+            ],
+            "timeframe": "last_4_weeks",
+            "metrics": [
+              "oee",
+              "utilization"
+            ]
+          },
+          "response": {
+             "lines_data": [
+               {
+                 "line_id": "LINE-02",
+                 "oee": 82.3,
+                 "utilization": 92.0
+               },
+               {
+                 "line_id": "LINE-04",
+                 "oee": 78.9,
+                 "utilization": 85.0
+               }
+             ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call calculate_operations_cost, using its scenario analysis feature to model the shift reallocation.",
+        "tool_call": {
+          "tool": "calculate_operations_cost",
+          "parameters": {
+            "analysis_type": "capacity_analysis",
+            "scenario": "shift_reallocation_l2_to_l4",
+            "cost_elements": ["labor", "overhead"],
+            "line_id": ["LINE-02", "LINE-04"]
+          },
+          "response": {
+            "status": "success",
+            "scenario_id": "SIM-2025-45",
+            "projected_metrics": {
+              "LINE-02": {
+                "oee": 81.0
+              },
+              "LINE-04": {
+                "oee": 87.0
+              }
+            },
+            "overall_plant_utilization": 91.5,
+            "recommendation": "Trial implementation is feasible and recommended."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Synthesize the simulation results to provide a recommendation.",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": [
+          "LINE-02",
+          "LINE-04"
+        ],
+        "timeframe": "last_4_weeks",
+        "metrics": [
+          "oee",
+          "utilization"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "lines_data": [
+          {
+            "line_id": "LINE-02",
+            "oee": 82.3,
+            "utilization": 92.0
+          },
+          {
+            "line_id": "LINE-04",
+            "oee": 78.9,
+            "utilization": 85.0
+          }
+        ]
+      }
+    },
+    {
+      "tool": "calculate_operations_cost",
+      "parameters": {
+        "analysis_type": "capacity_analysis",
+        "scenario": "shift_reallocation_l2_to_l4",
+        "line_id": ["LINE-02", "LINE-04"]
+      },
+      "response": {
+        "status": "success",
+        "scenario_id": "SIM-2025-45",
+        "projected_metrics": {
+          "LINE-02": {
+            "oee": 81.0
+          },
+          "LINE-04": {
+            "oee": 87.0
+          }
+        },
+        "overall_plant_utilization": 91.5,
+        "recommendation": "Trial implementation is feasible and recommended."
+      }
+    }
+  ]
+}

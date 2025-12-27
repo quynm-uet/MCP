@@ -1,0 +1,142 @@
+{
+  "test_case_id": "TC-037",
+  "metadata": {
+    "audience": "Store Associate",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Find alternative products for discontinued item SKU 884739201847",
+  "expected_high_level_answer": "3 alternatives for discontinued facial cream: 1) SKU 884739201855 (same brand, new formula) 2) SKU 773901847329 (competitor, similar price) 3) SKU 994837261098 (premium option).",
+  "intent": "Find Product Alternatives",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProductMaster_Catalog",
+      "Get_SAP_InventoryLevel"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse discontinued item SKU 884739201847 from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductMaster_Catalog(search_term='similar_to_884739201847', category='Facial Creams', active_only=True) to find similar active facial cream products.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "search_term": "similar_to_884739201847",
+            "category": "Facial Creams",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "884739201855",
+                "name": "Radiant Glow Facial Cream - New Formula",
+                "category": "Facial Creams",
+                "price": 24.99,
+                "status": "active"
+              },
+              {
+                "sku": "773901847329",
+                "name": "Lumina Hydrate Day Cream",
+                "category": "Facial Creams",
+                "price": 22.99,
+                "status": "active"
+              },
+              {
+                "sku": "994837261098",
+                "name": "Hydra Luxe Advanced Moisturizer",
+                "category": "Facial Creams",
+                "price": 34.99,
+                "status": "active"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='884739201855,773901847329,994837261098', store_id='2145', include_warehouse=True) to check inventory levels for potential alternatives.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "884739201855,773901847329,994837261098",
+            "store_id": "2145",
+            "include_warehouse": true
+          },
+          "response": {
+            "sku": "884739201855",
+            "store_stock": 28,
+            "warehouse_stock": 17,
+            "reorder_point": 10,
+            "last_updated": "CURRENT_TIMESTAMP",
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose and provide a response listing three recommended alternatives with stock availability.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "search_term": "similar_to_884739201847",
+        "category": "Facial Creams",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "884739201855",
+            "name": "Radiant Glow Facial Cream - New Formula",
+            "category": "Facial Creams",
+            "price": 24.99,
+            "status": "active"
+          },
+          {
+            "sku": "773901847329",
+            "name": "Lumina Hydrate Day Cream",
+            "category": "Facial Creams",
+            "price": 22.99,
+            "status": "active"
+          },
+          {
+            "sku": "994837261098",
+            "name": "Hydra Luxe Advanced Moisturizer",
+            "category": "Facial Creams",
+            "price": 34.99,
+            "status": "active"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "884739201855,773901847329,994837261098",
+        "store_id": "2145",
+        "include_warehouse": true
+      },
+      "response": {
+        "sku": "884739201855",
+        "store_stock": 28,
+        "warehouse_stock": 17,
+        "reorder_point": 10,
+        "last_updated": "CURRENT_TIMESTAMP",
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

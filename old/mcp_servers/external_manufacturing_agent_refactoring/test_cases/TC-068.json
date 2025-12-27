@@ -1,0 +1,76 @@
+{
+  "test_case_id": "TC-068",
+  "user_prompt": "We want to send EDI purchase orders (850s). How do we start?",
+  "expected_high_level_answer": "Great! To set up EDI, please have your tech contact email edi-setup@acme-mfg.com with your company info and AS2 ID. They'll get our guide and schedule a test.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Account Management"
+  },
+  "intent": "Initiate EDI setup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Configure_EDI_AS2",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "User Company",
+          "protocol": "AS2",
+          "document_types": [
+            "850_PO"
+          ],
+          "test_mode": true
+        },
+        "response": {
+          "connection_id": "as2-partner-04857",
+          "status": "setup_initiated",
+          "certificates": {
+            "acme_public_cert_url": "https://partner.acme-mfg.com/certs/acme-as2-2024.pem",
+            "instructions_pdf_url": "https://partner.acme-mfg.com/edi/guides/acme-edi-as2-setup-guide.pdf"
+          },
+          "test_results": null,
+          "go_live_date": null
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "User Company",
+        "protocol": "AS2",
+        "document_types": [
+          "850_PO"
+        ],
+        "test_mode": true
+      },
+      "response": {
+        "connection_id": "as2-partner-04857",
+        "status": "setup_initiated",
+        "certificates": {
+          "acme_public_cert_url": "https://partner.acme-mfg.com/certs/acme-as2-2024.pem",
+          "instructions_pdf_url": "https://partner.acme-mfg.com/edi/guides/acme-edi-as2-setup-guide.pdf"
+        },
+        "test_results": null,
+        "go_live_date": null
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

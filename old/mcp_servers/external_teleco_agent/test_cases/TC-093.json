@@ -1,0 +1,96 @@
+{
+  "test_case_id": "TC-093",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "I got a new phone. Can I activate eSIM and keep my current number? My account is ACME-USER-67438, the device EID is 89033023453412000123450123456001, plan ID is ACME-PLN-BUS-UNLIM, and ICCID is 89012604200010000012.",
+  "expected_high_level_answer": "eSIM activated successfully. Number retained. Please restart your device to complete the setup.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_eSIM_Profile",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACME-USER-67438, device EID 89033023453412000123450123456001, plan ID ACME-PLN-BUS-UNLIM, and ICCID 89012604200010000012 from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Generate_eSIM_Profile(account_id='ACME-USER-67438', device_eid='89033023453412000123450123456001', plan_id='ACME-PLN-BUS-UNLIM', iccid='89012604200010000012')",
+        "tool_call": {
+          "tool": "Generate_eSIM_Profile",
+          "parameters": {
+            "account_id": "ACME-USER-67438",
+            "device_eid": "89033023453412000123450123456001",
+            "plan_id": "ACME-PLN-BUS-UNLIM",
+            "iccid": "89012604200010000012"
+          },
+          "response": {
+            "activation_code": "ACME-ESIM-56439278123",
+            "qr_code_url": "https://intranet.acme-mfg.com/esim/qr/56439278123.png",
+            "profile_id": "esim-profile-ACME-110958",
+            "expiry": "2024-07-21T23:59:59Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-USER-67438', action='modify', service_id='LINE-ACME-2280947', effective_date='2024-06-13')",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-USER-67438",
+            "action": "modify",
+            "service_id": "LINE-ACME-2280947",
+            "effective_date": "2024-06-13"
+          },
+          "response": {
+            "confirmation_id": "CONF-ESIM-8823345",
+            "status": "success",
+            "effective_date": "2024-06-13",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming successful eSIM activation and number retention, and provide the activation QR code link: https://intranet.acme-mfg.com/esim/qr/56439278123.png. Prompt the user to restart the device to complete setup."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_eSIM_Profile",
+      "parameters": {
+        "account_id": "ACME-USER-67438",
+        "device_eid": "89033023453412000123450123456001",
+        "plan_id": "ACME-PLN-BUS-UNLIM",
+        "iccid": "89012604200010000012"
+      },
+      "response": {
+        "activation_code": "ACME-ESIM-56439278123",
+        "qr_code_url": "https://intranet.acme-mfg.com/esim/qr/56439278123.png",
+        "profile_id": "esim-profile-ACME-110958",
+        "expiry": "2024-07-21T23:59:59Z"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-USER-67438",
+        "action": "modify",
+        "service_id": "LINE-ACME-2280947",
+        "effective_date": "2024-06-13"
+      },
+      "response": {
+        "confirmation_id": "CONF-ESIM-8823345",
+        "status": "success",
+        "effective_date": "2024-06-13",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

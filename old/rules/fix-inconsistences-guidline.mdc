@@ -1,0 +1,111 @@
+# Tool-Test Case Consistency Fix Rules
+
+## Overview
+Rules for maintaining consistency between tool definitions and test case files across any system with tool catalogs and test suites.
+
+## General Principles
+
+### Standardization Priority
+- Prefer most common values across all tools for standardization
+- Use consistent naming conventions throughout the system
+- Maintain backward compatibility when possible
+- Process one tool at a time with user confirmation between each fix
+
+## Standardization Rules
+
+### Naming Conventions
+- **Enum Fields**: Use consistent case (prefer snake_case or camelCase based on system convention)
+- **Status Values**: Use lowercase with snake_case (e.g., "in_progress", "completed", "failed")
+- **Boolean Values**: Use lowercase (true/false)
+- **Field Names**: Use consistent naming pattern (snake_case or camelCase)
+
+### Data Formats
+- **Dates**: Use ISO format consistently
+  - Dates without timezone: `YYYY-MM-DD`
+  - Datetimes with timezone: `YYYY-MM-DDTHH:MM:SSZ`
+- **Numbers**: Use consistent decimal formatting
+- **Strings**: Avoid mixed case unless semantically required
+
+### Deterministic Values
+- **Avoid Relative References**: Replace "next week", "yesterday", "this morning" with specific dates
+- **Use Fixed Test Data**: Ensure test cases remain valid over time
+- **Consistent Identifiers**: Use deterministic IDs, names, and references
+
+## Change Propagation Process
+
+### Backward Fixes Approach
+- Apply backward fixes from tool definition files to test case files (TC-*.json)
+- Tool definitions serve as the primary source of truth for schema and data formats
+- When tool definitions are incomplete, enhance them based on test case usage patterns
+
+### Critical Locations to Update
+When fixing inconsistencies, changes MUST be applied to ALL relevant locations:
+
+1. **Tool Definition Files** (Source of Truth)
+   - Update canonical schemas
+   - Standardize data formats
+   - Add missing fields
+   - Ensure input and output schemas are properly defined
+   - Consult `tool_catalog.tsv` or equivalent schema registry file
+   - Verify input/output schema definitions match tool implementations
+
+2. **Test Case Execution Flows**
+   - Update `tool_call.response` objects
+   - Update `tool_call.parameters` objects if necessary
+   - Ensure schema compliance
+   - Maintain data integrity
+
+3. **Test Case Tool Interactions**
+   - Update `response` objects in interaction arrays
+   - Keep consistent with execution flows
+   - Preserve business logic
+
+4. **Expected Answers/Results**
+   - Update to reflect new data sources
+   - Maintain business-meaningful information
+   - Ensure downstream compatibility
+
+### Change Propagation Checklist
+- [ ] Tool definition updated with enhanced schema
+- [ ] Tool catalog registry consulted and updated (tool_catalog.tsv)
+- [ ] Input/output schemas validated for consistency
+- [ ] Test case execution flows updated
+- [ ] Test case tool interactions updated
+- [ ] Expected answers/results updated
+- [ ] Cross-reference validation completed
+- [ ] No data loss confirmed
+
+## Schema Enhancement Guidelines
+
+### Adding Missing Fields
+- **Business-Critical Fields**: Add fields that support complete workflows
+- **Operational Fields**: Include status, tracking, and process information
+- **Temporal Fields**: Add timestamps for audit trails
+- **Reference Fields**: Include IDs and links for data relationships
+
+### Field Enhancement Principles
+- Preserve all existing business data
+- Support complete workflow requirements
+- Maintain backward compatibility
+- Follow system naming conventions
+
+## Validation Requirements
+
+### Post-Change Validation
+- **Schema Consistency**: Verify all schemas match between definitions and usage
+- **Input/Output Schema Validation**: Ensure tool catalog and implementations have matching input/output schemas
+- **Data Integrity**: Confirm no business data lost
+- **Format Standardization**: Ensure consistent formatting applied
+- **Cross-Reference Validation**: Verify all related files updated
+
+### Common Mistakes to Avoid
+- ❌ Updating only test cases without updating tool definitions
+- ❌ Updating only tool definitions without updating test case usage
+- ❌ Losing business-critical data during standardization
+- ❌ Breaking downstream dependencies
+- ❌ Using relative dates/times in test data
+- ❌ Inconsistent enum value casing
+
+
+
+

@@ -1,0 +1,954 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# MCP Development
+
+## Introduction
+
+This document outlines the comprehensive requirements for developing tools within the system. It provides guidelines on data models, implementation standards, quality assurance, testing, and data quality. Following these requirements ensures that all tools are consistent, reliable, and maintainable.
+
+## Architecture Pattern
+
+We use a **Library-Based Pattern** for all MCP server development:
+
+**Structure**:
+- All tools developed in `mcp-tools-library/src/mcp_tools_library/`
+- Servers only configure and connect toolsets via `extra_tools` parameter
+- Tool names use underscore notation: `{namespace}_{tool_name}` (e.g., `zendesk_get_items`)
+- No local `src/db/` or `src/tools/` directories in servers
+
+**Example**: `mcp_servers/external_retail_server_v3` integrates 11 toolsets (32 tools)
+
+**Benefits**:
+- ✅ Tools reusable across multiple servers
+- ✅ Centralized maintenance and updates
+- ✅ Consistent behavior across deployments
+- ✅ Minimal server configuration
+
+## MCP Server Creation
+
+This section outlines the key principles for creating new MCP servers.
+
+### Server Structure
+
+- Create a dedicated directory within `mcp_servers/` for your server
+- Follow the standard directory structure:
+  ```
+  mcp_servers/your_service_name/
+  ├── pyproject.toml       # Project dependencies and configuration
+  ├── README.md            # Server documentation
+  ├── src/
+  │   ├── __init__.py
+  │   ├── app.py           # Server initialization with extra_tools
+  │   ├── main.py          # Entry point
+  │   └── test_cases/      # Test case definitions (optional)
+  └── tests/
+      ├── __init__.py
+      ├── conftest.py      # Server initialization fixture
+      └── test_tool_schemas.py  # Tool schema validation
+  ```
+
+**Note**: No `src/db/` or `src/tools/` directories - all tools and data come from `mcp-tools-library`.
+
+### Server Initialization
+
+- Minimal server configuration connecting toolsets from `mcp-tools-library`:
+  ```python
+  from mcp_core import create_mcp_app
+  import os
+  
+  BASE_DIR = os.path.dirname(__file__)
+  TEST_CASES_DIR = os.path.join(BASE_DIR, "test_cases")
+  
+  def create_server(enable_sandbox_mcp_tools: bool = False):
+      return create_mcp_app(
+          server_name="your-service-mock-tools-server",
+          http_mount_path="/your-service/mcp",
+          data_dir=None,  # No local data - comes from toolsets
+          test_cases_dir=TEST_CASES_DIR,
+          tools_package_path="",  # No local tools
+          tools_package_import="",  # No local tools
+          title="Your Service Mock Tools Server",
+          description="Integrates toolsets from mcp-tools-library",
+          version="0.0.1",
+          enable_sandbox_mcp_tools=enable_sandbox_mcp_tools,
+          extra_tools={
+              # Map namespace to module path
+              "zendesk": "mcp_tools_library.zendesk",
+              "stripe": "mcp_tools_library.external_retail_toolset.stripe",
+              "oms": "mcp_tools_library.external_retail_toolset.oms",
+          },
+      )
+  ```
+
+- **Tool Naming**: Tools are automatically prefixed with namespace using **underscore notation**:
+  - `zendesk_get_items`
+  - `zendesk_create_item`
+  - `stripe_charge_customer`
+  - `oms_get_order`
+
+- **Key Points**:
+  - Set `data_dir=None` - data comes from toolsets
+  - Set `tools_package_path=""` and `tools_package_import=""` - no local tools
+  - Use `extra_tools` dictionary to map namespaces to library modules
+  - Each toolset must have `tools/`, `models.py`, and `initial_data/` directories
+
+### Tool Implementation Pattern
+
+- **All tools must be implemented in `mcp-tools-library`**
+- Each tool should be implemented as a class that inherits from `Tool` base class
+- Follow this pattern for tool implementation in `mcp-tools-library/src/mcp_tools_library/your_toolset/tools/`:
+  ```python
+  from mcp_core import Tool
+  from typing import Type
+  from pydantic import BaseModel
+  from ..models import YourModel
+  
+  class YourToolTool(Tool):
+      @property
+      def name(self) -> str:
+          return "your_tool_name"  # No namespace prefix - added automatically
+
+      @property
+      def description(self) -> str:
+          return "Clear description of what the tool does."
+
+      @property
+      def request_model(self) -> Type[BaseModel]:
+          return YourToolInput
+
+      @property
+      def output_model(self) -> Type[BaseModel]:
+          return YourToolOutput
+
+      async def run(self, db: InMemoryDatabase, request: YourToolInput) -> YourToolOutput:
+          # Implementation logic
+          return result
+  ```
+
+### OData Query Parameters for get_items Tools
+
+**When to use**: When implementing `get_items` tools that query collections of data from tables.
+
+**Reference**: See detailed implementation guide in `.cursor/rules/mcp-development/odata-tools-pattern.mdc`
+
+**Important**: Apply OData parameters only if not contradicted by tool specification files (files containing `TOOL_SPEC` in name). Specifications take precedence  in this case.
+
+All `get_items` tools must follow a standardized OData-based pattern for consistency:
+
+**Required Parameters**:
+- `filter` (Optional[str]) - OData filter query (e.g., `"status eq 'active'"`)
+- `select` (Optional[str]) - Comma-separated fields (e.g., `"id,name"`)
+- `orderby` (Optional[str]) - Sort order (e.g., `"created_date desc"`)
+- `top` (Optional[int]) - Max items to return (default 1000, max 1000)
+- `skip` (Optional[int]) - Items to skip for paging (default 0)
+
+**Key Requirements**:
+- ✅ Use OData string syntax for `filter`, NOT Dict
+- ✅ Use comma-separated string for `select`, NOT List[str]
+- ✅ Use `orderby` (snake_case), NOT `orderBy` (camelCase)
+- ✅ NO `$` prefix in parameter names (use `filter`, not `$filter`)
+- ✅ Parse filters using `odata_query.grammar` library
+- ✅ Support operators: `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `and`, `or`
+- ✅ Always include primary keys in select results
+- ✅ Enforce max 1000 items with `top` parameter
+- ✅ Raise `Tool.ExecutionError` for invalid OData syntax
+
+**Example Usage**:
+```python
+# Filter with equality
+filter="status eq 'active'"
+
+# Filter with comparison and boolean operators
+filter="created_date gt '2024-01-01' and priority eq 'high'"
+
+# Select specific fields
+select="id,name,email"
+
+# Order by field
+orderby="created_date desc"
+
+# Pagination
+top=50, skip=0  # First page of 50 items
+```
+
+**Required Tests**:
+- Filter tests: `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `and`, `or` operators
+- Invalid OData syntax handling
+- Select field projection (including auto-inclusion of primary keys)
+- Ordering (ascending and descending)
+- Pagination (skip and top parameters)
+- Combined parameters (all parameters together)
+
+See the complete implementation guide with code examples and test patterns in:
+📄 `.cursor/rules/mcp-development/odata-tools-pattern.mdc`
+
+### Description Style Requirements
+
+- **Tool and parameter descriptions must use natural, professional language without excessive capitalization**:
+  - ❌ BAD: `"Provide EITHER this OR that parameter, not BOTH"`
+  - ✅ GOOD: `"Provide either this or that parameter, not both"`
+  - ❌ BAD: `"ID of the user. REQUIRED for all operations"`
+  - ✅ GOOD: `"ID of the user. Required for all operations"`
+- Use standard sentence capitalization (capitalize only the first word and proper nouns)
+- Emphasize important information through clear wording and structure, not through CAPS LOCK
+- Exception: Acronyms and proper nouns (e.g., `ID`, `URL`, `API`) should remain uppercase
+
+### Database Handling
+
+- Use the `InMemoryDatabase` from mcp_core for data storage
+- **All data and models must be in `mcp-tools-library`**
+- Create initial data files in JSON format in `initial_data/` directory of your toolset
+- Define Pydantic models in `models.py` of your toolset
+- All models must implement `get_id()` method that returns a unique identifier
+- Use deterministic ID generation for repeatability
+- Database operations use: `db.get_all(ModelClass)`, `db.get_by_id(ModelClass, id)`, `db.create(instance)`, `db.update(instance)`
+
+## Developing Tool Sets in mcp-tools-library
+
+When creating reusable toolsets, develop them in `mcp-tools-library`:
+
+### Tool Set Structure
+
+```
+mcp-tools-library/src/mcp_tools_library/your_toolset/
+├── __init__.py          # Export models
+├── models.py            # Pydantic models
+├── README.md            # Documentation (optional)
+├── initial_data/        # JSON seed files
+│   ├── model1.json
+│   └── model2.json
+└── tools/               # Tool implementations
+    ├── __init__.py
+    ├── tool1.py
+    └── tool2.py
+```
+
+### Step-by-Step Development
+
+1. **Create toolset directory**:
+   ```bash
+   mkdir -p mcp-tools-library/src/mcp_tools_library/your_toolset/{tools,initial_data}
+   ```
+
+2. **Define models** in `models.py`:
+   ```python
+   from pydantic import BaseModel, Field
+   
+   class YourModel(BaseModel):
+       id: str = Field(..., description="Unique identifier")
+       name: str = Field(..., description="Name")
+       # ... other fields
+       
+       def get_id(self) -> str:
+           """Required for database operations."""
+           return self.id
+   ```
+
+3. **Create initial data** in `initial_data/*.json`:
+   ```json
+   [
+     {"id": "001", "name": "Example 1"},
+     {"id": "002", "name": "Example 2"}
+   ]
+   ```
+
+4. **Implement tools** in `tools/*.py`:
+   ```python
+   from mcp_core import Tool
+   from ..models import YourModel
+   
+   class YourTool(Tool):
+       @property
+       def name(self) -> str:
+           return "your_tool_name"  # No prefix - added automatically
+       
+       # ... implement required properties and run() method
+   ```
+
+5. **Export models** in `__init__.py`:
+   ```python
+   from .models import YourModel, AnotherModel
+   
+   __all__ = ["YourModel", "AnotherModel"]
+   ```
+
+6. **Test in a server**:
+   - Create or update a server to include your toolset
+   - Add to `extra_tools`: `"your_namespace": "mcp_tools_library.your_toolset"`
+   - Run tests to verify
+
+### Unstable Fields
+
+**Purpose**: The `UnstableField` marker is used to identify fields in Pydantic models that should be excluded from database hash calculations during test case validation. This is essential for fields that are dynamically generated or may vary between test runs, such as AI-generated content, timestamps, or auto-generated descriptions.
+
+**When to Use**:
+- Fields with dynamically generated content (e.g., AI-generated ticket subjects)
+- Fields that naturally vary between runs but don't affect the core business logic
+- Fields that shouldn't cause test validation failures when their values differ
+
+**How It Works**:
+- Fields marked with `UnstableField` are automatically excluded when calculating database hashes
+- This allows test case validation to pass even when these fields have different values
+- By default, `calculate_database_hash()` excludes unstable fields from the hash calculation
+- You can optionally include unstable fields by passing `exclude_unstable_fields=False`
+
+**Implementation Example**:
+
+```python
+from typing import Annotated, Optional
+from datetime import datetime
+from pydantic import BaseModel, Field
+from mcp_core.db.unstable_field import UnstableField
+
+class Ticket(BaseModel):
+    """Ticket model with stable and unstable fields."""
+    
+    # Stable fields (included in hash calculation)
+    id: str = Field(..., description="Ticket ID")
+    requester_id: str = Field(..., description="Requester user ID")
+    status: str = Field(..., description="Ticket status")
+    
+    # Unstable field (excluded from hash calculation)
+    subject: Annotated[str, UnstableField()] = Field(
+        ..., 
+        description="Ticket subject (AI-generated, may vary)"
+    )
+    
+    # Other stable fields
+    description: Optional[str] = Field(None, description="Ticket description")
+    created_at: datetime = Field(..., description="Creation timestamp")
+    
+    def get_id(self) -> str:
+        """Return unique identifier for this ticket."""
+        return self.id
+```
+
+**Testing Unstable Fields**:
+
+When writing tests for models with unstable fields, ensure that:
+1. The field is correctly detected as unstable using `UnstableField.extract_names(ModelClass)`
+2. The field is excluded from stable database state
+3. Database hashes remain unchanged when only unstable fields change
+4. Database hashes change when stable fields change
+
+Example test:
+```python
+from mcp_core.db.unstable_field import UnstableField
+from mcp_core.utils.validation import calculate_database_hash
+
+def test_subject_field_is_unstable():
+    """Verify that subject field is marked as unstable."""
+    unstable_fields = UnstableField.extract_names(Ticket)
+    assert "subject" in unstable_fields
+
+def test_hash_unchanged_when_subject_changes(db1, db2_with_different_subject):
+    """Verify hash doesn't change when only unstable fields differ."""
+    hash1 = calculate_database_hash(db1)  # exclude_unstable_fields=True by default
+    hash2 = calculate_database_hash(db2_with_different_subject)
+    assert hash1 == hash2, "Hash should be stable despite subject changes"
+```
+
+**Best Practices**:
+- Use `UnstableField` sparingly - only for fields that genuinely need to vary
+- Document why a field is marked as unstable in the field's description
+- Consider whether a field should be stable but use deterministic generation instead
+- Test both with and without unstable field exclusion to ensure correct behavior
+
+## Development Requirements
+
+### Data Models
+
+- Data models required for tool functionality must be added to the database
+- Models should be designed to support all tool operations efficiently
+- All necessary relationships between models should be properly defined
+
+### Tool Implementation Requirements
+
+- **All new tools must be placed in `mcp-tools-library/src/mcp_tools_library/your_toolset/tools/`**
+- Tests for toolsets should be added to `mcp-tools-library/tests/your_toolset/`
+- Server tests validate that tools are loaded correctly via `test_tool_schemas.py`
+- Tool implementation must follow all quality standards outlined in this document
+
+## Quality Assurance Requirements
+
+### Realism Requirements
+
+- **Critical Priority**: Tools must be realistic in their behavior and outputs
+- Each tool must have a clear description explaining when and how to use it
+- Implementation must pass general tests defined in `BaseTestToolSchemas` (see example in `mcp_servers/your_service_name/tests/test_tool_schemas.py`)
+- **All enumerable fields must be implemented as proper `Enum` types**:
+  - Do not use `Union[Literal["all"], Literal["one"]]` for type definitions; instead, create proper `Enum` types
+  - Custom validations should not be used for enumerations; use `Enum` types instead
+  - Any field with a finite set of possible values should be defined as an `Enum`
+  - If a field in `tool_spec.json` accepts values from a predefined list, it must be implemented as an enum in the code
+- **Never use `Any` type anywhere in the project**:
+  - This prohibition applies to all places in the code, not just dictionary types
+  - Create specific types with defined fields instead of using `Any`
+  - This improves type safety, code maintainability, and IDE autocompletion
+  - Use properly typed dictionaries with specific key and value types when needed
+  - If tempted to use `Any`, create a more specific type or use a generic type parameter
+- Each tool must have a properly defined `input_schema`
+
+### Repeatability Requirements
+
+Implementation of tools must not depend on:
+
+- **Execution time**: Avoid using current timestamps in identifiers (e.g., `order_no=RN_2025-08-19T12-13-14`), except for fields explicitly tracking creation or update times (`created_at`, `updated_at`)
+- **Random values**: Avoid using random libraries for generating identifiers (e.g., `order_no=RN_6368443236543`)
+
+**Best Practice for ID Generation**:
+- For generating new IDs, use a deterministic pattern following this example:
+```python
+PREFIX_FOR_PREDGENERATED_IDS = 'ACC-1'
+PREFIX_FOR_NEW_IDS = 'ACC-2'
+
+def generate_account_id(existing_items_in_db: Dict[str, str]) -> str:
+    count = 0
+    
+    while True:
+        new_id = f"{PREFIX_FOR_NEW_IDS}-{count:06d}"
+        if new_id not in existing:
+            return new_id
+        count += 1
+```
+- Always use a prefix that identifies the type of entity
+- Use zero-padded sequential numbers to ensure consistent formatting
+- Verify uniqueness against existing IDs before returning
+
+**Exception**: Realism criteria may override repeatability requirements in specific cases. For example, order creation dates cannot be in the future, even if it would make the implementation more repeatable.
+
+### Input Handling Requirements
+
+- **Tools must handle `null` values gracefully for optional fields**:
+  - Agents may send `null` instead of empty collections (e.g., `null` instead of `[]`)
+  - Tools should treat `null` the same as empty/missing values
+  - This is normal behavior and should not cause errors
+  - Example: `tags: Optional[List[str]] = None` should handle both `null` and `[]` identically
+
+### Error Tolerance Requirements
+
+- **Keep hard guards minimal in write tools**:
+  - Implement only validations that prevent breaking real-world physics or system integrity
+  - Allow agents to make mistakes that will be visible in the database
+  - This enables tracking incorrect writes instead of just showing errors
+  - Prefer fewer guards to maximize visibility of agent behavior
+  - Example of minimal guard: "Order creation date cannot be in the future"
+  - Example of excessive guard: "Product name must be between 3 and 50 characters"
+- All exceptional situations must be handled with clear, descriptive error messages
+- Database dependencies must be verified (e.g., checking if an order exists before allowing payment method changes)
+- When exceptional situations occur, use `Tool.ExecutionError` to raise appropriate errors, e.g., `raise Tool.ExecutionError(f"Order {order_id} not found")`
+
+## Testing Requirements
+
+Tests must cover all behavior scenarios:
+
+- Each error condition must have a dedicated test
+- Each successful scenario must have a dedicated test (multiple tests if there are multiple success paths)
+- Empty output scenarios for read tools must be tested (e.g., `list_orders_by_user_id` should return an empty list if the user has no orders)
+- Tests on real database configurations using the `real_db` fixture
+
+## Data Output Requirements
+
+- Tool outputs should include complete entities rather than partial data
+  - Example: `get_order_statuses` should return a list of complete `OrderItems` rather than just a list of statuses
+  - This approach reduces potential issues with missing data
+  - This may require updating the provided specifications; make necessary changes to the specs accordingly
+
+## Model Implementation Requirements
+
+- All classes necessary for tool operation must be properly developed
+  - Example: `create_order` would require both `Order` and `Product` models
+- All Pydantic models must implement a `get_id()` method that returns a unique identifier:
+  ```python
+  class YourModel(BaseModel):
+      id: str
+      # other fields...
+      
+      def get_id(self) -> str:
+          return self.id
+  ```
+- Models should interact only with the database, not with external systems
+  - Do not add simulations for third-party systems as this unnecessarily complicates the code
+
+## Specification Alignment Requirements
+
+The provided specification must match the implementation. If implementation differs for technical reasons, the input specification must be updated with proper justification. Specifically, these must match:
+
+- Tool name
+- Tool description
+- Tool parameters and their types
+- Parameter descriptions
+- Model field types and descriptions
+
+## Language Requirements
+
+- Only English language is permitted in the code
+  - This includes comments, variable names, function names, and documentation
+
+## Data Quality Requirements
+
+### Consistency Requirements
+
+- Field representation must be uniform across all data sources:
+  - Use consistent formats for values (e.g., currency in dollars, dates in ISO format)
+  - Standardize string case where applicable
+
+### Logical Consistency Requirements
+
+- Data must not contain logical contradictions
+  - Example: Bank card issue dates must be in the past, and active cards cannot be expired
+
+### Realism Requirements
+
+- Data must be realistic
+  - Example: New order numbers should be represented by large numbers
+    - Good: `RN_1644764593`
+    - Bad: `1`
+
+## MCP Server Testing
+
+### Test Structure
+
+- Create dedicated test files for each tool in the `tests/tools` directory
+- Create `tests/test_base_db.py` for database schema validation (inherits from BaseTestDatabaseSchemas)
+- Use pytest fixtures for test setup and database initialization
+- Test both success and failure scenarios for each tool
+
+### Test Pattern
+
+```python
+class TestYourTool:
+    @pytest.fixture
+    def mock_db(self, tmp_path):
+        """Create a mock database with test data"""
+        db_dir = tmp_path / "db"
+        db_dir.mkdir()
+        
+        # Create initial test data files
+        your_data_json = db_dir / "your_data.json"
+        your_data_json.write_text("[]")
+        
+        # Create .py module for discovery
+        (db_dir / "your_data.py").write_text('from src.db.models import YourModel\n__all__ = ["YourModel"]')
+        
+        return InMemoryDatabase(str(db_dir))
+    
+    @pytest.fixture
+    def your_tool(self):
+        """Create an instance of your tool"""
+        return YourTool()
+    
+    @pytest.mark.anyio
+    async def test_your_tool_success(self, your_tool, mock_db):
+        """Test successfully using the tool"""
+        # Arrange
+        request_data = {
+            "key1": "value1",
+            "key2": "value2",
+        }
+        
+        # Act
+        result = await your_tool.run_with_validation(mock_db, request_data)
+        
+        # Assert response
+        assert result["expected_field"] == "expected_value"
+        
+        # Assert database state if applicable
+        data = mock_db.get_all(YourModel)
+        assert len(data) == 1
+        assert data[0].field == "value"
+    
+    @pytest.mark.anyio
+    async def test_your_tool_error(self, your_tool, mock_db):
+        """Test error handling in the tool"""
+        # Arrange
+        invalid_request_data = {
+            "invalid_key": "value",
+        }
+        
+        # Act & Assert
+        with pytest.raises(your_tool.ExecutionError):
+            await your_tool.run_with_validation(mock_db, invalid_request_data)
+```
+
+### Running Tests
+
+- Use the provided scripts for testing:
+  ```bash
+  # Run all tests (mcp_core, mcp-tools-library, server, integration)
+  ./scripts/run-all-tests.sh
+  
+  # Run specific test groups
+  ./scripts/run-all-tests.sh core        # Run mcp_core tests only
+  ./scripts/run-all-tests.sh tools       # Run mcp-tools-library tests only
+  ./scripts/run-all-tests.sh server      # Run server tests only
+  ./scripts/run-all-tests.sh integration # Run integration tests only
+  
+  # Run with verbose output
+  ./scripts/run-all-tests.sh -v
+  
+  # Test specific component using wrapper script
+  ./scripts/pytest-wrapper.sh mcp_servers/your_service
+  ```
+
+## Deployment
+
+- Build and deploy using the provided scripts:
+  ```bash
+  ./scripts/build.sh mcp_servers/your_service --with-push
+  ./scripts/deploy.sh
+  ```
+
+## Outlook Email Tools Development Workflow
+
+This section documents the development workflow used for implementing the Microsoft Outlook email tools for the MCP server. It serves as a practical example of implementing a complete set of tools according to the requirements in this document.
+
+### Development Process Overview
+
+The following process was used to successfully implement a series of email tools:
+
+1. **Analysis & Planning**
+   - Review tool specifications and requirements
+   - Understand the MCP server architecture and patterns
+   - Analyze existing models and database structure
+   - Create a step-by-step implementation plan with clear milestones
+
+2. **Incremental Tool Implementation**
+   - Implement one tool at a time, following a consistent pattern:
+     1. Implement the tool's data models and input/output schemas
+     2. Implement the core tool functionality
+     3. Create comprehensive tests covering success and error cases
+     4. Run and verify tests, fixing any issues
+     5. Move to the next tool only after previous tool is fully verified
+
+3. **Data Model Development**
+   - Create comprehensive data models for:
+     - Email messages with all required metadata
+     - File attachments with content and metadata
+     - Sensitivity labels and other supporting structures
+   - Ensure models support all required filtering and manipulation operations
+
+### Common Implementation Pattern
+
+Each tool implementation followed this consistent pattern:
+
+```python
+class EmailToolNameTool(Tool):
+    """Tool implementation for specific email operation."""
+    
+    class ExecutionError(Exception):
+        """Exception raised when tool execution fails."""
+        pass
+    
+    @property
+    def name(self) -> str:
+        return "tool_name_vX"
+    
+    @property
+    def description(self) -> str:
+        return "Clear description of what the tool does."
+        
+    @property
+    def request_model(self) -> Type[BaseModel]:
+        return ToolInput
+    
+    @property
+    def output_model(self) -> Type[BaseModel]:
+        return ToolOutput
+    
+    async def run(self, db: InMemoryDatabase, request: ToolInput) -> ToolOutput:
+        """Tool implementation logic."""
+        # 1. Validate input and handle error conditions
+        if not valid_condition:
+            raise self.ExecutionError("Descriptive error message")
+            
+        # 2. Retrieve data from database as needed
+        data = db.get_by_id(DataModel)
+        
+        # 3. Process data according to tool requirements
+        result = process_data(data)
+        
+        # 4. Update database if needed (write operations)
+        db.update(DataModel, updated_data)
+        
+        # 5. Return successful output
+        return ToolOutput(
+            success=True,
+            message="Operation completed successfully.",
+            data=result
+        )
+```
+
+### Common Testing Pattern
+
+Each tool had comprehensive tests following this pattern:
+
+```python
+class TestEmailTool:
+    """Test cases for specific email tool"""
+
+    @pytest.fixture
+    def mock_db(self, tmp_path):
+        """Create a mock database with test email data"""
+        # Create temporary db directory
+        db_dir = tmp_path / "db"
+        db_dir.mkdir()
+
+        # Create initial test data
+        emails_json = db_dir / "emails.json"
+        emails_json.write_text("[]")  # Or pre-populated test data
+        
+        # Create .py module for discovery
+        (db_dir / "emails.py").write_text('from src.db.models import EmailMessage\n__all__ = ["EmailMessage"]')
+
+        return InMemoryDatabase(str(db_dir))
+
+    @pytest.fixture
+    def email_tool(self):
+        """Create an instance of the tool"""
+        return EmailTool()
+
+    @pytest.mark.anyio
+    async def test_success_case(self, email_tool, mock_db):
+        """Test successful operation"""
+        # Arrange - setup test data
+        request = ToolInput(param1="value1", param2="value2")
+        
+        # Act - call the tool
+        result = await email_tool.run_with_validation(mock_db, request)
+        
+        # Assert - verify the response
+        assert result["success"] is True
+        assert "expected_value" in result["result"]
+        
+        # Assert - verify database state if applicable
+        db_data = mock_db.get_all(EmailMessage)
+        assert len(db_data) == expected_count
+        assert db_data[0].field == expected_value
+
+    @pytest.mark.anyio
+    async def test_error_case(self, email_tool, mock_db):
+        """Test error handling"""
+        # Arrange - setup invalid test data
+        invalid_request = ToolInput(invalid_param="value")
+        
+        # Act & Assert - verify error is raised
+        with pytest.raises(email_tool.ExecutionError, match="Expected error message"):
+            await email_tool.run_with_validation(mock_db, invalid_request)
+```
+
+### Technical Considerations
+
+1. **Field Aliasing in Pydantic Models**
+   - When using field aliases (especially for reserved keywords like "from"), ensure the model configuration includes `populate_by_name=True`:
+   ```python
+   class InputModel(BaseModel):
+       model_config = {"populate_by_name": True}
+       
+       from_address: str = Field(..., alias="from")
+   ```
+
+2. **ID Generation**
+   - Use deterministic ID generation for consistency and testability:
+   ```python
+   message_id = f"EMAIL-{str(uuid.uuid4())[:8].upper()}"
+   ```
+
+3. **Error Handling**
+   - Use specific error messages and proper validation checks
+   - Distinguish between expected errors (raised as `ExecutionError`) and unexpected errors
+
+4. **Comprehensive Testing**
+   - Test all success paths
+   - Test all error conditions
+   - Test edge cases (empty results, special characters, etc.)
+
+This development workflow ensures consistent, high-quality tool implementations that meet all requirements specified in this document.
+
+### Standardized Tool Development Workflow
+
+Based on the successful implementation of the Outlook Email tools, the following standardized workflow template can be used for future tool development tasks:
+
+#### Phase 1: Analysis and Preparation
+1. **Analyze server structure and architecture**
+   - Examine directory structure and organization
+   - Understand existing patterns and conventions
+   - Identify key components and their relationships
+
+2. **Examine existing data models**
+   - Review database schema and model definitions
+   - Understand relationships between models
+   - Identify model validation and constraints
+
+3. **Design data models**
+   - Define new models or extend existing ones
+   - Create proper validation rules and field types
+   - Ensure models support all required operations
+
+#### Phase 2: Implementation Cycle (Repeat for Each Tool)
+For each tool, follow this consistent implementation cycle:
+
+1. **Implement tool functionality**
+   - Create tool class following the standard pattern
+   - Define input/output schemas and models
+   - Implement core business logic
+   - Add proper error handling and validation
+
+2. **Create comprehensive tests**
+   - Test happy path (successful operation)
+   - Test error conditions and edge cases
+   - Test database interactions and state changes
+   - Ensure test coverage is complete
+
+3. **Run and verify tests**
+   - Execute tests using standard test runner
+   - Fix any issues or failures
+   - Refine implementation as needed
+   - Document any special considerations
+
+4. **Proceed to next tool only after verification**
+   - Complete all tests for current tool
+   - Ensure all tests pass successfully
+   - Review code quality and documentation
+   - Update planning documentation
+
+#### Sample Development Checklist
+
+```
+Tool Development Checklist
+
+Phase 1: Analysis and Preparation
+[x] Analyze server structure and architecture
+[x] Examine existing data models
+[x] Design necessary data models
+
+Phase 2: Implementation (Tool 1 - Name)
+[x] Implement tool functionality
+[x] Create comprehensive tests
+[x] Run and verify tests
+
+Phase 2: Implementation (Tool 2 - Name)
+[x] Implement tool functionality
+[x] Create comprehensive tests
+[x] Run and verify tests
+
+...repeat for each tool...
+
+Final Phase: Verification
+[x] Run all tests to verify complete integration
+[x] Document key implementation details
+[x] Review code quality and optimization
+```
+
+This standardized workflow ensures consistent implementation quality and helps track progress effectively. It can be adapted for any set of tools while maintaining the same structured approach.
+
+## Microsoft Teams Integration Implementation Checklist
+
+The following checklist is based on the analysis of the Microsoft Teams MCP server implementation. It provides a comprehensive guide for verifying that new integrations follow the same patterns and quality standards. Use this checklist when implementing new integrations or reviewing existing ones.
+
+### 1. Project Structure Verification
+
+- [ ] **Directory Structure**
+  - [ ] Creates a dedicated directory within `mcp_servers/`
+  - [ ] Follows standard directory layout (src/db, src/tools, tests/tools, etc.)
+  - [ ] Includes required configuration files (pyproject.toml, requirements.txt)
+  - [ ] Includes comprehensive README.md
+
+- [ ] **File Organization**
+  - [ ] Data models defined in `src/db/models.py`
+  - [ ] Initial data stored in appropriate JSON files in `src/db/`
+  - [ ] Each tool implemented in its own file in `src/tools/`
+  - [ ] Each tool has a corresponding test file in `tests/tools/`
+
+### 2. Data Models Implementation
+
+- [ ] **Model Design**
+  - [ ] Models use Pydantic BaseModel
+  - [ ] All fields have proper types and descriptions
+  - [ ] Uses appropriate Field attributes (examples, validation rules)
+  - [ ] Properly handles optional vs required fields
+
+- [ ] **Model Organization**
+  - [ ] Separates base models from response/summary models when appropriate
+  - [ ] Creates specialized models for different data types
+  - [ ] Models follow naming conventions (consistency with API)
+  - [ ] Models include comprehensive docstrings
+
+### 3. Tool Implementation
+
+- [ ] **Core Structure**
+  - [ ] Inherits from `Tool` base class
+  - [ ] Implements all required properties
+  - [ ] Uses proper schema generation
+  - [ ] Input and output models defined appropriately
+
+- [ ] **Functionality**
+  - [ ] Implements clear business logic
+  - [ ] Validates inputs properly
+  - [ ] Handles errors with descriptive messages
+  - [ ] Returns expected output format
+
+- [ ] **Database Interaction**
+  - [ ] Properly retrieves data from the database
+  - [ ] Correctly updates/saves data to the database
+  - [ ] Uses deterministic ID generation
+  - [ ] Follows database operation patterns
+
+### 4. Testing Implementation
+
+- [ ] **Test Coverage**
+  - [ ] Tests all success scenarios
+  - [ ] Tests all error cases
+  - [ ] Tests edge cases (empty results, unusual inputs)
+  - [ ] Properly sets up test data and fixtures
+
+- [ ] **Test Quality**
+  - [ ] Uses clear test function names
+  - [ ] Follows AAA pattern (Arrange-Act-Assert)
+  - [ ] Tests verify both responses and database state
+  - [ ] Includes docstrings explaining test purpose
+
+### 5. Code Quality
+
+- [ ] **Documentation**
+  - [ ] All modules have docstrings
+  - [ ] All classes have descriptive docstrings
+  - [ ] Tool methods are well-documented
+  - [ ] Complex logic has explanatory comments
+
+- [ ] **Type Safety**
+  - [ ] Uses proper typing annotations
+  - [ ] Avoids using `Any` where specific types can be used
+  - [ ] Uses appropriate collection types
+  - [ ] Uses Type[BaseModel] for model references
+
+- [ ] **Error Handling**
+  - [ ] Uses appropriate error types
+  - [ ] Provides descriptive error messages
+  - [ ] Handles edge cases
+  - [ ] Distinguishes between expected and unexpected errors
+
+- [ ] **Code Style**
+  - [ ] Follows consistent naming conventions
+  - [ ] Uses appropriate indentation and formatting
+  - [ ] Avoids code duplication
+  - [ ] Functions and methods have single responsibility
+
+### 6. Integration Verification
+
+- [ ] **Tool Coordination**
+  - [ ] Tools work together as expected
+  - [ ] Data created by one tool can be retrieved by another
+  - [ ] Maintains consistent state across operations
+  - [ ] Cross-tool operations produce expected results
+
+- [ ] **End-to-End Testing**
+  - [ ] All tools pass tests independently
+  - [ ] Integration tests verify combined functionality
+  - [ ] Runs successfully in isolation
+  - [ ] Works correctly within the MCP server framework
+
+This checklist provides a comprehensive guide for ensuring your integration follows the same patterns and quality standards as the Microsoft Teams implementation. Adapt it as needed for your specific integration while maintaining the core principles.

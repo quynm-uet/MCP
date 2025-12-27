@@ -1,0 +1,257 @@
+name: Fast Domain Generator - Run Task
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: 'Task ID to run (format: domain_code/task_id, e.g., sandbox_energy_billing_and_support/billing_api)'
+        required: true
+        type: string
+
+jobs:
+  run-task:
+    runs-on: depot-ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_FAST_DOMAIN_GENERATOR }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: liinda/fast_domain_generator
+          fetch-depth: 0
+          persist-credentials: true
+          token: ${{ secrets.GH_TOKEN }}
+
+      - name: Set up Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up uv with Azure DevOps access
+        uses: toloka-partners/actions/setup-uv@v1
+        with:
+          azure_devops_token: ${{ secrets.AZURE_DEVOPS_TOKEN }}
+
+      - name: Install dependencies
+        run: |
+          cd fast_domain_generator
+          uv sync --all-extras
+
+      - name: Create working branch
+        id: branch
+        run: |
+          # Extract task parts for branch name
+          TASK_ID="${{ inputs.task_id }}"
+          SAFE_TASK_ID=$(echo "$TASK_ID" | tr '/' '-')
+          BRANCH_NAME="fast-domain-generator/${SAFE_TASK_ID}-$(date +%Y%m%d-%H%M%S)"
+          echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+          echo "task_id=$TASK_ID" >> $GITHUB_OUTPUT
+          git checkout -b "$BRANCH_NAME"
+
+      - name: Run fast-domain-generator run-task
+        id: run_task
+        run: |
+          cd fast_domain_generator
+          
+          # Capture both output and exit code
+          set +e
+          uv run fast-domain-generator run-task "${{ inputs.task_id }}" \
+            --max-iterations=4 \
+            --non-interactive 2>&1 | tee /tmp/run_task_output.txt
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          
+          echo "exit_code=$EXIT_CODE" >> $GITHUB_OUTPUT
+          
+          # Extract domain code from task_id
+          DOMAIN_CODE=$(echo "${{ inputs.task_id }}" | cut -d'/' -f1)
+          LOCAL_TASK_ID=$(echo "${{ inputs.task_id }}" | cut -d'/' -f2)
+          
+          echo "domain_code=$DOMAIN_CODE" >> $GITHUB_OUTPUT
+          echo "local_task_id=$LOCAL_TASK_ID" >> $GITHUB_OUTPUT
+
+      - name: Parse task results
+        id: results
+        run: |
+          DOMAIN_CODE="${{ steps.run_task.outputs.domain_code }}"
+          LOCAL_TASK_ID="${{ steps.run_task.outputs.local_task_id }}"
+          
+          # Read tasks.yaml to get status and iterations
+          TASKS_FILE="fast_track/workdir/${DOMAIN_CODE}/tasks.yaml"
+          
+          if [ -f "$TASKS_FILE" ]; then
+            # Extract status for the specific task
+            STATUS=$(grep -A 20 "id: ${LOCAL_TASK_ID}$" "$TASKS_FILE" | grep "status:" | head -1 | awk '{print $2}')
+            ITERATIONS=$(grep -A 20 "id: ${LOCAL_TASK_ID}$" "$TASKS_FILE" | grep "iterations:" | head -1 | awk '{print $2}')
+            
+            # Handle null iterations
+            if [ "$ITERATIONS" = "null" ] || [ -z "$ITERATIONS" ]; then
+              ITERATIONS="N/A"
+            fi
+            
+            echo "status=$STATUS" >> $GITHUB_OUTPUT
+            echo "iterations=$ITERATIONS" >> $GITHUB_OUTPUT
+            
+            # Determine verdict
+            if [ "$STATUS" = "completed" ]; then
+              echo "verdict=✅ PASSED" >> $GITHUB_OUTPUT
+            elif [ "$STATUS" = "qa_limit_reached" ]; then
+              echo "verdict=⚠️ QA LIMIT REACHED" >> $GITHUB_OUTPUT
+            elif [ "$STATUS" = "failed" ]; then
+              echo "verdict=❌ FAILED" >> $GITHUB_OUTPUT
+            else
+              echo "verdict=🔄 $STATUS" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "status=unknown" >> $GITHUB_OUTPUT
+            echo "iterations=N/A" >> $GITHUB_OUTPUT
+            echo "verdict=❓ UNKNOWN" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit changes
+        id: commit
+        run: |
+          # Add all changes
+          git add .
+          
+          if git diff --staged --quiet; then
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "No changes to commit"
+          else
+            # Create commit message
+            COMMIT_MSG="feat(fast-domain-generator): ${{ inputs.task_id }} [${{ steps.results.outputs.status }}]"
+            git commit -m "$COMMIT_MSG"
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Push changes
+        if: steps.commit.outputs.has_changes == 'true'
+        run: |
+          git remote set-url origin "https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push origin "${{ steps.branch.outputs.branch_name }}"
+
+      - name: Create Pull Request
+        id: create_pr
+        if: steps.commit.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          # Create PR body
+          cat > /tmp/pr-body.md << 'EOFBODY'
+          ## Fast Domain Generator Task Results
+          
+          **Task ID:** `${{ inputs.task_id }}`
+          **Domain:** `${{ steps.run_task.outputs.domain_code }}`
+          **Local Task:** `${{ steps.run_task.outputs.local_task_id }}`
+          
+          ### Summary
+          
+          | Metric | Value |
+          |--------|-------|
+          | **Status** | `${{ steps.results.outputs.status }}` |
+          | **Verdict** | ${{ steps.results.outputs.verdict }} |
+          | **Iterations** | ${{ steps.results.outputs.iterations }} |
+          | **Max Iterations** | 3 |
+          
+          ### What was done
+          
+          - Ran `fast-domain-generator run-task` command
+          - Developer agent implemented tools and tests
+          - QA agent validated the implementation
+          - All changes committed to this branch
+          
+          ### Run Details
+          
+          - **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          - **Base Branch:** `liinda/fast_domain_generator`
+          - **Triggered by:** @${{ github.actor }}
+          
+          ---
+          *Automated by Fast Domain Generator GitHub Action*
+          EOFBODY
+          
+          # Determine PR title based on verdict
+          if [ "${{ steps.results.outputs.status }}" = "completed" ]; then
+            PR_TITLE="✅ feat(fast-domain-generator): ${{ inputs.task_id }} completed"
+          elif [ "${{ steps.results.outputs.status }}" = "qa_limit_reached" ]; then
+            PR_TITLE="⚠️ feat(fast-domain-generator): ${{ inputs.task_id }} qa_limit_reached"
+          else
+            PR_TITLE="🔄 feat(fast-domain-generator): ${{ inputs.task_id }} ${{ steps.results.outputs.status }}"
+          fi
+          
+          # Create PR and capture URL
+          PR_URL=$(gh pr create \
+            --title "$PR_TITLE" \
+            --body-file /tmp/pr-body.md \
+            --base liinda/fast_domain_generator \
+            --head "${{ steps.branch.outputs.branch_name }}" \
+            --label "automated,fast-domain-generator" 2>&1)
+          
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "Created PR: $PR_URL"
+
+      - name: Create Job Summary
+        if: always()
+        run: |
+          cat >> $GITHUB_STEP_SUMMARY << 'EOFSUMMARY'
+          ## 🚀 Fast Domain Generator - Run Task Summary
+          
+          ### Task Information
+          
+          | Field | Value |
+          |-------|-------|
+          | **Task ID** | `${{ inputs.task_id }}` |
+          | **Domain** | `${{ steps.run_task.outputs.domain_code }}` |
+          | **Local Task** | `${{ steps.run_task.outputs.local_task_id }}` |
+          
+          ### Results
+          
+          | Metric | Value |
+          |--------|-------|
+          | **Verdict** | ${{ steps.results.outputs.verdict }} |
+          | **Final Status** | `${{ steps.results.outputs.status }}` |
+          | **Iterations Used** | ${{ steps.results.outputs.iterations }} |
+          | **Max Iterations** | 3 |
+          | **Exit Code** | ${{ steps.run_task.outputs.exit_code }} |
+          
+          ### Changes
+          
+          | Field | Value |
+          |-------|-------|
+          | **Has Changes** | `${{ steps.commit.outputs.has_changes }}` |
+          | **Branch** | `${{ steps.branch.outputs.branch_name }}` |
+          | **Base Branch** | `liinda/fast_domain_generator` |
+          
+          EOFSUMMARY
+          
+          if [ "${{ steps.commit.outputs.has_changes }}" = "true" ]; then
+            echo "### Pull Request Created ✅" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            PR_URL="${{ steps.create_pr.outputs.pr_url }}"
+            if [ -n "$PR_URL" ]; then
+              echo "🔗 **PR Link:** $PR_URL" >> $GITHUB_STEP_SUMMARY
+            fi
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "A PR has been created to merge the changes into \`liinda/fast_domain_generator\`." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "### No Changes ℹ️" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No changes were made during the task execution." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Clean up temporary files
+        if: always()
+        run: |
+          rm -f /tmp/run_task_output.txt /tmp/pr-body.md
+
+      - name: Report failure
+        if: failure()
+        run: |
+          echo "::error::Fast Domain Generator run-task failed for task: ${{ inputs.task_id }}"
+

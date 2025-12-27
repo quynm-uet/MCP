@@ -1,0 +1,424 @@
+{
+  "test_case_id": "TC-012",
+  "user_prompt": "I received defective parts in shipment #SH-445623",
+  "expected_high_level_answer": "Quality issue logged as QC-78234. RMA initiated for defective parts. Return label sent. Replacement parts will ship within 24hrs via expedited shipping at no charge. QA team investigating batch LT-2024-0756.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Handle Quality Issue",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Process_ServiceNow_RMA",
+      "Get_TMS_ShipmentTracking",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "major",
+          "source": "customer",
+          "reference": {
+            "type": "shipment",
+            "id": "SH-445623"
+          },
+          "defect_description": "Defective parts reported by customer after receipt of shipment SH-445623. Issue logged as QC-78234.",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-10345",
+          "created_date": "2024-06-12T09:37:10Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Linda Hu",
+            "department": "Quality Assurance",
+            "email": "linda.hu@acme-mfg.com"
+          },
+          "response_due": "2024-06-19T23:59:00Z",
+          "containment_actions": [
+            {
+              "action": "Quarantine all inventory from lot LT-2024-0756 in warehouse C.",
+              "completed": false,
+              "date": null
+            },
+            {
+              "action": "Notify supplier Quality contact regarding nonconformance.",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 2850.5
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "QC-78234",
+          "reason": "Return of part related to case QC-78234; requires RMA processing for defective or incorrect item.",
+          "case_type": "quality_complaint"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-10345",
+          "created_date": "2024-06-12T09:37:10Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Linda Hu",
+            "department": "Quality Assurance",
+            "email": "linda.hu@acme-mfg.com"
+          },
+          "response_due": "2024-06-19T23:59:00Z",
+          "containment_actions": [
+            {
+              "action": "Quarantine all inventory from lot LT-2024-0756 in warehouse C.",
+              "completed": false,
+              "date": ""
+            },
+            {
+              "action": "Notify supplier Quality contact regarding nonconformance.",
+              "completed": false,
+              "date": ""
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 2850.5
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "tracking",
+            "value": "1Z345W672395448621"
+          },
+          "carrier_code": "UPSX",
+          "include_pod": true,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z345W672395448621",
+          "carrier": {
+            "name": "UPS",
+            "scac": "UPSX",
+            "mode": "parcel"
+          },
+          "status": "picked_up",
+          "current_location": {
+            "facility": "ACME Distribution Center West",
+            "city": "Reno",
+            "country": "USA",
+            "coordinates": {
+              "lat": 39.5501,
+              "lng": -119.8489
+            }
+          },
+          "eta": "2024-06-13T16:00:00Z",
+          "actual_delivery": "2024-09-01T14:47:00-06:00",
+          "service_level": "Next Day",
+          "dimensions": {
+            "weight": 14.2,
+            "pieces": 3,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-12T11:03:12Z",
+              "location": "Reno, NV",
+              "status": "Label Created",
+              "details": "Return label generated for defective parts, RMA QC-78234"
+            },
+            {
+              "timestamp": "2024-06-12T12:20:45Z",
+              "location": "Reno, NV",
+              "status": "Picked Up",
+              "details": "Replacement shipment collected by UPS for expedited delivery"
+            }
+          ],
+          "pod": {
+            "signature": "J. Smith",
+            "timestamp": "2024-06-12T12:20:45Z",
+            "image_url": "https://intranet.acme-mfg.com/pod/1Z345W672395448621/signature_JSmith_20240612.png"
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "LT-2024-0756",
+          "material_code": "ACM-XY35-PL",
+          "test_standards": [
+            "ASTM D5947",
+            "ASTM D638"
+          ],
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-781233",
+          "lot_number": "LT-2024-0756",
+          "material": {
+            "code": "ACM-XY35-PL",
+            "description": "Polymer Spacer, 25mm, Engineering Grade",
+            "grade": "EG2"
+          },
+          "manufacture_date": "2024-05-22",
+          "expiry_date": "2027-05-21",
+          "test_results": [
+            {
+              "test_name": "Dimensional Inspection",
+              "method": "ASTM D5947",
+              "specification": {
+                "min": 24.95,
+                "max": 25.05,
+                "unit": "mm"
+              },
+              "result": {
+                "value": 25.01,
+                "unit": "mm"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM D638",
+              "specification": {
+                "min": 43.0,
+                "max": 55.0,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 44.2,
+                "unit": "MPa"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Rajiv Gupta",
+            "title": "Quality Manager",
+            "signature_date": "2024-05-23"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/certificates/CoA-781233.pdf",
+          "blockchain_hash": "0x6e2bc9c58b4ea421dd197f870e43adf6b4b90"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "major",
+        "source": "customer",
+        "reference": {
+          "type": "shipment",
+          "id": "SH-445623"
+        },
+        "defect_description": "Defective parts reported by customer after receipt of shipment SH-445623. Issue logged as QC-78234.",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-10345",
+        "created_date": "2024-06-12T09:37:10Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Linda Hu",
+          "department": "Quality Assurance",
+          "email": "linda.hu@acme-mfg.com"
+        },
+        "response_due": "2024-06-19T23:59:00Z",
+        "containment_actions": [
+          {
+            "action": "Quarantine all inventory from lot LT-2024-0756 in warehouse C.",
+            "completed": false,
+            "date": null
+          },
+          {
+            "action": "Notify supplier Quality contact regarding nonconformance.",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 2850.5
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "QC-78234",
+        "reason": "Return of part related to case QC-78234; requires RMA processing for defective or incorrect item.",
+        "case_type": "quality_complaint"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-10345",
+        "created_date": "2024-06-12T09:37:10Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Linda Hu",
+          "department": "Quality Assurance",
+          "email": "linda.hu@acme-mfg.com"
+        },
+        "response_due": "2024-06-19T23:59:00Z",
+        "containment_actions": [
+          {
+            "action": "Quarantine all inventory from lot LT-2024-0756 in warehouse C.",
+            "completed": false,
+            "date": ""
+          },
+          {
+            "action": "Notify supplier Quality contact regarding nonconformance.",
+            "completed": false,
+            "date": ""
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 2850.5
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "tracking",
+          "value": "1Z345W672395448621"
+        },
+        "carrier_code": "UPSX",
+        "include_pod": true,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z345W672395448621",
+        "carrier": {
+          "name": "UPS",
+          "scac": "UPSX",
+          "mode": "parcel"
+        },
+        "status": "picked_up",
+        "current_location": {
+          "facility": "ACME Distribution Center West",
+          "city": "Reno",
+          "country": "USA",
+          "coordinates": {
+            "lat": 39.5501,
+            "lng": -119.8489
+          }
+        },
+        "eta": "2024-06-13T16:00:00Z",
+        "actual_delivery": "2024-09-01T14:47:00-06:00",
+        "service_level": "Next Day",
+        "dimensions": {
+          "weight": 14.2,
+          "pieces": 3,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-12T11:03:12Z",
+            "location": "Reno, NV",
+            "status": "Label Created",
+            "details": "Return label generated for defective parts, RMA QC-78234"
+          },
+          {
+            "timestamp": "2024-06-12T12:20:45Z",
+            "location": "Reno, NV",
+            "status": "Picked Up",
+            "details": "Replacement shipment collected by UPS for expedited delivery"
+          }
+        ],
+        "pod": {
+          "signature": "J. Smith",
+          "timestamp": "2024-06-12T12:20:45Z",
+          "image_url": "https://intranet.acme-mfg.com/pod/1Z345W672395448621/signature_JSmith_20240612.png"
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "LT-2024-0756",
+        "material_code": "ACM-XY35-PL",
+        "test_standards": [
+          "ASTM D5947",
+          "ASTM D638"
+        ],
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-781233",
+        "lot_number": "LT-2024-0756",
+        "material": {
+          "code": "ACM-XY35-PL",
+          "description": "Polymer Spacer, 25mm, Engineering Grade",
+          "grade": "EG2"
+        },
+        "manufacture_date": "2024-05-22",
+        "expiry_date": "2027-05-21",
+        "test_results": [
+          {
+            "test_name": "Dimensional Inspection",
+            "method": "ASTM D5947",
+            "specification": {
+              "min": 24.95,
+              "max": 25.05,
+              "unit": "mm"
+            },
+            "result": {
+              "value": 25.01,
+              "unit": "mm"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM D638",
+            "specification": {
+              "min": 43.0,
+              "max": 55.0,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 44.2,
+              "unit": "MPa"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Rajiv Gupta",
+          "title": "Quality Manager",
+          "signature_date": "2024-05-23"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/certificates/CoA-781233.pdf",
+        "blockchain_hash": "0x6e2bc9c58b4ea421dd197f870e43adf6b4b90"
+      }
+    }
+  ]
+}

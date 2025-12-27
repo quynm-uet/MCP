@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-062",
+  "metadata": {
+    "audience": "Population Health Pharmacists",
+    "category": "Medication Adherence & Formulary"
+  },
+  "user_prompt": "Check adherence for metformin for patient 24680 and if it’s covered on Gold plan",
+  "expected_high_level_answer": "Medication Adherence: • Adherence Rate: 72% (Gap: 2025-04-10, 5 days missed) Formulary Coverage: • Tier: 1, Copay: $10, Prior Auth Required: No",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Surescripts_MedicationAdherence",
+      "Get_Formulary_Coverage"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse patient MRN 24680 and medication name \"metformin\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Surescripts_MedicationAdherence(mrn='24680', drug='metformin')",
+        "tool_call": {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "24680",
+            "drug": "metformin",
+            "period": null
+          },
+          "response": {
+            "adherence_rate": 0.72,
+            "gaps": [
+              {
+                "date": "2025-04-10",
+                "days_missed": 5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Parse plan name \"Gold\" and medication name \"metformin\" from the user prompt."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Formulary_Coverage(drug='metformin', plan='Gold')",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "metformin",
+            "strength": null,
+            "plan": "Gold"
+          },
+          "response": {
+            "tier": 1,
+            "copay": 10.0,
+            "prior_auth_required": false,
+            "alternatives": [],
+            "deductible_applies": false,
+            "plan": "Gold",
+            "drug": "metformin",
+            "strength": null,
+            "formulary_status": "Preferred Generic",
+            "quantity_limit": "120 tablets per month",
+            "generic_available": true
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose and present the response with metformin adherence rate, gap details, and formulary coverage information for the Gold plan."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Surescripts_MedicationAdherence",
+      "parameters": {
+        "mrn": "24680",
+        "drug": "metformin",
+        "period": null
+      },
+      "response": {
+        "adherence_rate": 0.72,
+        "gaps": [
+          {
+            "date": "2025-04-10",
+            "days_missed": 5
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "metformin",
+        "strength": null,
+        "plan": "Gold"
+      },
+      "response": {
+        "tier": 1,
+        "copay": 10.0,
+        "prior_auth_required": false,
+        "alternatives": [],
+        "deductible_applies": false,
+        "plan": "Gold",
+        "drug": "metformin",
+        "strength": null,
+        "formulary_status": "Preferred Generic",
+        "quantity_limit": "120 tablets per month",
+        "generic_available": true
+      }
+    }
+  ]
+}

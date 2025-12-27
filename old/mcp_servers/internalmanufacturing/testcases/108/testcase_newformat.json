@@ -1,0 +1,333 @@
+{
+  "test_case_id": "TC-108",
+  "metadata": {
+    "audience": "Supplier Quality Lead",
+    "category": "Supplier Review"
+  },
+  "user_prompt": "Show Q2 DPPM trends for supplier #SKN-2007 and link defects to SPC points if possible",
+  "expected_high_level_answer": "DPPM: 1,187 in April -> 798 in May -> 529 in June. Defects clustered in Op45. SPC shows X-bar variation triggered on 06/02. CAPA under review.",
+  "intent": "Supply Chain Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scm_suppliers",
+      "analyze_quality_data",
+      "analyze_spc_trends"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify supplier ID and Q2 DPPM analysis requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scm_suppliers to get supplier SKN-2007 Q2 DPPM trends and quality metrics",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "supplier_id": "SKN-2007",
+            "analysis_type": "quality",
+            "performance_period": "Q2_2025",
+            "metrics": [
+              "dppm_trends",
+              "defect_analysis",
+              "operation_breakdown"
+            ],
+            "action": "get_supplier_performance"
+          },
+          "response": {
+            "supplier_info": {
+              "supplier_id": "SKN-2007",
+              "name": "Advanced Components Manufacturing",
+              "overall_rating": 3.8,
+              "quality_rating": 82.3
+            },
+            "dppm_trends": {
+              "q2_2025": {
+                "april": {
+                  "dppm": 1187,
+                  "total_parts": 25000,
+                  "defects_found": 30,
+                  "trend": "declining"
+                },
+                "may": {
+                  "dppm": 798,
+                  "total_parts": 28000,
+                  "defects_found": 22,
+                  "trend": "improving"
+                },
+                "june": {
+                  "dppm": 529,
+                  "total_parts": 32000,
+                  "defects_found": 17,
+                  "trend": "improving"
+                }
+              }
+            },
+            "defect_clustering": {
+              "op45_analysis": {
+                "defect_percentage": 73.2,
+                "major_defect_operations": [
+                  "Op45"
+                ],
+                "root_causes": [
+                  "tooling_wear",
+                  "process_drift"
+                ],
+                "improvement_status": "CAPA_under_review"
+              }
+            },
+            "capa_status": {
+              "active_capas": [
+                {
+                  "capa_id": "CAPA-2025-SKN-007",
+                  "status": "under_review",
+                  "focus_area": "Op45 process control",
+                  "due_date": "2025-07-15"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to analyze supplier quality trends and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "supplier_quality",
+            "supplier_id": "SKN-2007",
+            "date_range": "Q2_2025",
+            "metrics": [
+              "dppm",
+              "defect_trends",
+              "operation_analysis"
+            ],
+            "product_id": "PROD-001"
+          },
+          "response": {
+            "supplier_quality_analysis": {
+              "overall_trend": "improving",
+              "dppm_reduction": "55.4%_improvement",
+              "major_issues": {
+                "operation": "Op45",
+                "defect_percentage": 73.2,
+                "root_cause": "process_drift_and_tooling_wear"
+              },
+              "containment_status": "100% inspection implemented",
+              "performance_metrics": {
+                "q2_average_dppm": 838,
+                "target_dppm": 200,
+                "improvement_needed": "76% reduction required"
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_spc_trends to correlate SPC control points with defect occurrences",
+        "tool_call": {
+          "tool": "analyze_spc_trends",
+          "parameters": {
+            "process_id": "SKN-2007-OP45",
+            "time_period": "Q2_2025",
+            "analysis_type": "defect_correlation",
+            "include_control_violations": true,
+            "product_id": "PROD-001"
+          },
+          "response": {
+            "spc_analysis": {
+              "process_id": "SKN-2007-OP45",
+              "in_control": false,
+              "control_violations": [
+                {
+                  "date": "2025-06-02",
+                  "type": "X-bar_variation",
+                  "trigger_value": 2.8,
+                  "control_limit": 2.5,
+                  "defect_spike_correlation": "High - 180 PPM spike"
+                },
+                {
+                  "date": "2025-05-15",
+                  "type": "R-chart_spike",
+                  "trigger_value": 1.9,
+                  "control_limit": 1.5,
+                  "defect_correlation": "Medium"
+                }
+              ],
+              "defect_correlation": {
+                "correlation_strength": "strong",
+                "correlation_coefficient": 0.87,
+                "prediction_accuracy": "85%"
+              },
+              "process_capability": {
+                "current_cpk": 1.12,
+                "target_cpk": 1.33,
+                "capability_status": "Not_Capable"
+              },
+              "recommendations": [
+                "Process capability study required",
+                "Tooling replacement schedule review",
+                "Enhanced process monitoring"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize supplier quality data with SPC correlation analysis and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "supplier_id": "SKN-2007",
+        "analysis_type": "quality",
+        "performance_period": "Q2_2025",
+        "metrics": [
+          "dppm_trends",
+          "defect_analysis",
+          "operation_breakdown"
+        ],
+        "action": "get_supplier_performance"
+      },
+      "response": {
+        "supplier_info": {
+          "supplier_id": "SKN-2007",
+          "name": "Advanced Components Manufacturing",
+          "overall_rating": 3.8,
+          "quality_rating": 82.3
+        },
+        "dppm_trends": {
+          "q2_2025": {
+            "april": {
+              "dppm": 1187,
+              "total_parts": 25000,
+              "defects_found": 30,
+              "trend": "declining"
+            },
+            "may": {
+              "dppm": 798,
+              "total_parts": 28000,
+              "defects_found": 22,
+              "trend": "improving"
+            },
+            "june": {
+              "dppm": 529,
+              "total_parts": 32000,
+              "defects_found": 17,
+              "trend": "improving"
+            }
+          }
+        },
+        "defect_clustering": {
+          "op45_analysis": {
+            "defect_percentage": 73.2,
+            "major_defect_operations": [
+              "Op45"
+            ],
+            "root_causes": [
+              "tooling_wear",
+              "process_drift"
+            ],
+            "improvement_status": "CAPA_under_review"
+          }
+        },
+        "capa_status": {
+          "active_capas": [
+            {
+              "capa_id": "CAPA-2025-SKN-007",
+              "status": "under_review",
+              "focus_area": "Op45 process control",
+              "due_date": "2025-07-15"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "supplier_quality",
+        "supplier_id": "SKN-2007",
+        "date_range": "Q2_2025",
+        "metrics": [
+          "dppm",
+          "defect_trends",
+          "operation_analysis"
+        ],
+        "product_id": "PROD-001"
+      },
+      "response": {
+        "supplier_quality_analysis": {
+          "overall_trend": "improving",
+          "dppm_reduction": "55.4%_improvement",
+          "major_issues": {
+            "operation": "Op45",
+            "defect_percentage": 73.2,
+            "root_cause": "process_drift_and_tooling_wear"
+          },
+          "containment_status": "100% inspection implemented",
+          "performance_metrics": {
+            "q2_average_dppm": 838,
+            "target_dppm": 200,
+            "improvement_needed": "76% reduction required"
+          }
+        }
+      }
+    },
+    {
+      "tool": "analyze_spc_trends",
+      "parameters": {
+        "process_id": "SKN-2007-OP45",
+        "time_period": "Q2_2025",
+        "analysis_type": "defect_correlation",
+        "include_control_violations": true,
+        "product_id": "PROD-001"
+      },
+      "response": {
+        "spc_analysis": {
+          "process_id": "SKN-2007-OP45",
+          "in_control": false,
+          "control_violations": [
+            {
+              "date": "2025-06-02",
+              "type": "X-bar_variation",
+              "trigger_value": 2.8,
+              "control_limit": 2.5,
+              "defect_spike_correlation": "High - 180 PPM spike"
+            },
+            {
+              "date": "2025-05-15",
+              "type": "R-chart_spike",
+              "trigger_value": 1.9,
+              "control_limit": 1.5,
+              "defect_correlation": "Medium"
+            }
+          ],
+          "defect_correlation": {
+            "correlation_strength": "strong",
+            "correlation_coefficient": 0.87,
+            "prediction_accuracy": "85%"
+          },
+          "process_capability": {
+            "current_cpk": 1.12,
+            "target_cpk": 1.33,
+            "capability_status": "Not_Capable"
+          },
+          "recommendations": [
+            "Process capability study required",
+            "Tooling replacement schedule review",
+            "Enhanced process monitoring"
+          ]
+        }
+      }
+    }
+  ]
+}

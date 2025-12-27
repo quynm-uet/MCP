@@ -1,0 +1,170 @@
+{
+  "test_case_id": "TC-040",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "My device IMEI 352099001234567 keeps having Bluetooth disconnection issues with my car. The device ID is BT-ACME-192837465. Why does Bluetooth keep disconnecting?",
+  "expected_high_level_answer": "This is a known compatibility issue with BMW iDrive 7. A firmware update is available at your nearest GreenTel store. In the meantime, we’ve applied a temporary workaround to stabilize your connection.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify possible BMW iDrive 7 Bluetooth compatibility issue from user prompt"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='352099001234567', check_type='settings')",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "352099001234567",
+            "check_type": "settings"
+          },
+          "response": {
+            "connection_status": "disconnected",
+            "last_seen": "2024-06-10T14:02:34Z",
+            "configuration": {
+              "bluetooth_version": "5.0",
+              "paired_devices": [
+                {
+                  "name": "BMW iDrive 7",
+                  "paired_on": "2024-05-17T11:35:22Z"
+                }
+              ],
+              "firmware_version": "ACME-BT-FW-3.2.1",
+              "car_model": "BMW 330i (2021)",
+              "recent_disconnect_reason": "protocol mismatch (Bluetooth LE stack, BMW iDrive 7)"
+            },
+            "diagnostics": [
+              {
+                "timestamp": "2024-06-10T14:01:10Z",
+                "event": "disconnect",
+                "cause": "known firmware compatibility issue with BMW iDrive 7"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='BT-ACME-192837465', test_type='signal')",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "BT-ACME-192837465",
+            "test_type": "signal"
+          },
+                "response": {
+        "test_results": [
+          {
+            "test_name": "Bluetooth Signal Quality",
+            "status": "pass",
+            "value": "good",
+            "timestamp": "2024-06-10T14:01:35Z"
+          },
+          {
+            "test_name": "Pairing Integrity",
+            "status": "fail",
+            "value": "intermittent handshake failure",
+            "timestamp": "2024-06-10T14:01:36Z"
+          }
+        ],
+            "issues_found": [
+              {
+                "issue": "Detected compatibility bug between device firmware ACME-BT-FW-3.2.1 and BMW iDrive 7 Bluetooth stack."
+              }
+            ],
+            "recommendations": [
+              {
+                "action": "Visit nearest GreenTel partner within ACME Manufacturing to apply the BMW iDrive 7 Bluetooth firmware update. See https://intranet.acme-mfg.com/support/bluetooth-bmw-idrive-fix for details."
+              },
+              {
+                "action": "Temporary workaround applied: handshake protocol fallback mode enabled to stabilize Bluetooth pairing."
+              }
+            ],
+            "test_id": "SIG-BT-20240610-192"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response explaining the detected firmware compatibility issue with BMW iDrive 7, advise the user to visit their nearest GreenTel partner within ACME Manufacturing for the Bluetooth firmware update, and confirm a temporary handshake protocol fallback has been applied. Include a reference link to https://intranet.acme-mfg.com/support/bluetooth-bmw-idrive-fix for details."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "352099001234567",
+        "check_type": "settings"
+      },
+      "response": {
+        "connection_status": "disconnected",
+        "last_seen": "2024-06-10T14:02:34Z",
+        "configuration": {
+          "bluetooth_version": "5.0",
+          "paired_devices": [
+            {
+              "name": "BMW iDrive 7",
+              "paired_on": "2024-05-17T11:35:22Z"
+            }
+          ],
+          "firmware_version": "ACME-BT-FW-3.2.1",
+          "car_model": "BMW 330i (2021)",
+          "recent_disconnect_reason": "protocol mismatch (Bluetooth LE stack, BMW iDrive 7)"
+        },
+        "diagnostics": [
+          {
+            "timestamp": "2024-06-10T14:01:10Z",
+            "event": "disconnect",
+            "cause": "known firmware compatibility issue with BMW iDrive 7"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "BT-ACME-192837465",
+        "test_type": "signal"
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "Bluetooth Signal Quality",
+            "status": "pass",
+            "value": "good",
+            "timestamp": "2024-06-10T14:01:35Z"
+          },
+          {
+            "test_name": "Pairing Integrity",
+            "status": "fail",
+            "value": "intermittent handshake failure",
+            "timestamp": "2024-06-10T14:01:36Z"
+          }
+        ],
+        "issues_found": [
+          {
+            "issue": "Detected compatibility bug between device firmware ACME-BT-FW-3.2.1 and BMW iDrive 7 Bluetooth stack."
+          }
+        ],
+        "recommendations": [
+          {
+            "action": "Visit nearest GreenTel partner within ACME Manufacturing to apply the BMW iDrive 7 Bluetooth firmware update. See https://intranet.acme-mfg.com/support/bluetooth-bmw-idrive-fix for details."
+          },
+          {
+            "action": "Temporary workaround applied: handshake protocol fallback mode enabled to stabilize Bluetooth pairing."
+          }
+        ],
+        "test_id": "SIG-BT-20240610-192"
+      }
+    }
+  ]
+}

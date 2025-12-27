@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-010",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Service Plan Lookup"
+  },
+  "user_prompt": "Check if customer can upgrade from 5G Basic to 5G Premium mid-cycle",
+  "expected_high_level_answer": "We couldn\u2019t locate account 667-890-1234 in the CRM. This may be due to a sync delay with the billing system. Please retry or escalate to billing support.",
+  "intent": "Service Plan Lookup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Query_Billing_System"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 667-890-1234 and requested upgrade from 5G Basic to 5G Premium from the user prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='667-890-1234', include_services=True)",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Billing_System(customer_id='667-890-1234', query_type='account_status', date_range={'start': '2024-06-01', 'end': '2024-06-06'})",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response indicating the CRM account was not found and suggest retrying or escalating to billing support due to a possible sync delay",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "667-890-1234",
+            "include_services": true,
+            "include_billing": false
+          },
+          "response": {
+            "customer": null
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "667-890-1234",
+            "query_type": "account_status",
+            "date_range": {
+              "start": "2024-06-01",
+              "end": "2024-06-06"
+            }
+          },
+          "response": {
+            "customer_id": "667-890-1234",
+            "details": {
+              "invoices": [],
+              "payments": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "667-890-1234",
+        "include_services": true,
+        "include_billing": false
+      },
+      "response": {
+        "customer": null
+      }
+    },
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "667-890-1234",
+        "query_type": "account_status",
+        "date_range": {
+          "start": "2024-06-01",
+          "end": "2024-06-06"
+        }
+      },
+      "response": {
+        "customer_id": "667-890-1234",
+        "details": {
+          "invoices": [],
+          "payments": []
+        }
+      }
+    }
+  ]
+}

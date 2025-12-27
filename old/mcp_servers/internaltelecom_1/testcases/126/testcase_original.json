@@ -1,0 +1,218 @@
+{
+  "test_case_id": "TC-126",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Fiber Optic Diagnostics"
+  },
+  "user_prompt": "Fiber segment F-ATL-303 is showing high error rates. What's the diagnostic say?",
+  "expected_high_level_answer": "OTDR diagnostics on fiber segment F-ATL-303 show signal degradation with no clear break. No certified fiber techs are available in the next 8 hours. A P3 ticket (INC0123482) has been created to schedule a technician visit.",
+  "intent": "Fiber Optic Diagnostics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_FiberDiagnostics",
+      "Get_WorkForce_Availability",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse fiber segment ID F-ATL-303 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='F-ATL-303', test_type=['OTDR']) to perform OTDR diagnostics on the fiber segment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 33.749, 'lon': -84.387}, skills_required=['fiber_certified'], timeframe='next 8 hours') to check for available certified fiber technicians nearby.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P3', description='High error rates detected on fiber segment F-ATL-303. OTDR diagnostics indicate signal degradation with no clear break. No certified fiber techs available in next 8 hours. Request dispatch.', assignment_group='Fiber Field Operations East', affected_ci=['F-ATL-303']) to schedule a technician visit for deferred dispatch.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing OTDR results, workforce unavailability, and ticket creation.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_FiberDiagnostics",
+          "parameters": {
+            "segment_id": "F-ATL-303",
+            "test_type": [
+              "OTDR"
+            ]
+          },
+          "response": {
+            "segment_id": "F-ATL-303",
+            "loss_db": 6.3,
+            "reflections": []
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 33.749,
+              "lon": -84.387
+            },
+            "skills_required": [
+              "fiber_certified"
+            ],
+            "timeframe": "next 8 hours"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "T09483",
+                "name": "Janet Miller",
+                "distance_km": 16.8,
+                "skills": [
+                  "copper_cabling"
+                ],
+                "available": true
+              },
+              {
+                "id": "T02177",
+                "name": "Paul Wright",
+                "distance_km": 22.3,
+                "skills": [
+                  "fiber_splicing",
+                  "fiber_testing"
+                ],
+                "available": false
+              },
+              {
+                "id": "T04568",
+                "name": "Eduardo Ruiz",
+                "distance_km": 35.9,
+                "skills": [
+                  "fiber_splicing",
+                  "fiber_certified"
+                ],
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P3",
+            "description": "High error rates detected on fiber segment F-ATL-303. OTDR diagnostics indicate signal degradation with no clear break. No certified fiber techs available in next 8 hours. Request dispatch.",
+            "assignment_group": "Fiber Field Operations East",
+            "affected_ci": [
+              "F-ATL-303"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123482",
+            "status": "created",
+            "assigned_to": "",
+            "assignment_group": "Fiber Field Operations East",
+            "affected_ci": [
+              "F-ATL-303"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "F-ATL-303",
+        "test_type": [
+          "OTDR"
+        ]
+      },
+      "response": {
+        "segment_id": "F-ATL-303",
+        "loss_db": 6.3,
+        "reflections": []
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 33.749,
+          "lon": -84.387
+        },
+        "skills_required": [
+          "fiber_certified"
+        ],
+        "timeframe": "next 8 hours"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "T09483",
+            "name": "Janet Miller",
+            "distance_km": 16.8,
+            "skills": [
+              "copper_cabling"
+            ],
+            "available": true
+          },
+          {
+            "id": "T02177",
+            "name": "Paul Wright",
+            "distance_km": 22.3,
+            "skills": [
+              "fiber_splicing",
+              "fiber_testing"
+            ],
+            "available": false
+          },
+          {
+            "id": "T04568",
+            "name": "Eduardo Ruiz",
+            "distance_km": 35.9,
+            "skills": [
+              "fiber_splicing",
+              "fiber_certified"
+            ],
+            "available": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P3",
+        "description": "High error rates detected on fiber segment F-ATL-303. OTDR diagnostics indicate signal degradation with no clear break. No certified fiber techs available in next 8 hours. Request dispatch.",
+        "assignment_group": "Fiber Field Operations East",
+        "affected_ci": [
+          "F-ATL-303"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123482",
+        "status": "created",
+        "assigned_to": "",
+        "assignment_group": "Fiber Field Operations East",
+        "affected_ci": [
+          "F-ATL-303"
+        ]
+      }
+    }
+  ]
+}

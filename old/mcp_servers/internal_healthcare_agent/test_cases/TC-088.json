@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-088",
+  "metadata": {
+    "audience": "Emergency Physician",
+    "category": "Emergency Medicine"
+  },
+  "user_prompt": "Get urgent lab results for patient MRN 9988776 and check for drug interactions with emergency medications I need to give (insulin and metformin for diabetic emergency)",
+  "expected_high_level_answer": "Emergency Drug Safety Protocol Critical Lab Results (MRN 9988776): • Glucose: 340 mg/dL (2025-01-30) - Reference: 70-100 • Creatinine: 2.1 mg/dL (2025-01-30) - Reference: 0.7-1.3 • Potassium: 5.8 mEq/L (2025-01-30) - Reference: 3.5-5.0 Drug Interaction Check - Emergency Medications: • Severity: MODERATE • Drugs: [\"insulin\", \"metformin\"] • Clinical Impact: Metformin contraindicated with elevated creatinine • Monitoring: Hold metformin, monitor kidney function closely Emergency Protocol: SAFE to administer insulin, HOLD metformin",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_LabResults",
+      "Check_FirstDatabank_Interactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse MRN 9988776 and emergency medication names (\"insulin\", \"metformin\") from user request for diabetic emergency"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Epic_LabResults(mrn='9988776', months=1)",
+        "tool_call": {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "9988776",
+            "test_type": null,
+            "months": 1
+          },
+          "response": {
+            "results": [
+              {
+                "test": "Glucose",
+                "value": "340 mg/dL",
+                "date": "2025-01-30",
+                "reference_range": "70-100"
+              },
+              {
+                "test": "Creatinine",
+                "value": "2.1 mg/dL",
+                "date": "2025-01-30",
+                "reference_range": "0.7-1.3"
+              },
+              {
+                "test": "Potassium",
+                "value": "5.8 mEq/L",
+                "date": "2025-01-30",
+                "reference_range": "3.5-5.0"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Check_FirstDatabank_Interactions(drugs=['insulin', 'metformin'], patient_factors={'creatinine':2.1, 'renal_function':'moderate_impairment', 'mrn':'9988776'})",
+        "tool_call": {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": ["insulin", "metformin"],
+            "patient_factors": {"creatinine": 2.1, "renal_function": "moderate_impairment", "mrn": "9988776"}
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "MODERATE",
+                "drugs": ["insulin", "metformin"],
+                "clinical_impact": "Metformin is contraindicated in patients with elevated creatinine due to increased risk of lactic acidosis. Initiating or continuing metformin in this patient may be unsafe.",
+                "monitoring": "Hold metformin therapy. Monitor renal function and blood glucose closely if insulin is administered. Consider alternative agents if glycemic control is needed and renal function remains impaired."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Review lab result values for critical findings (glucose, creatinine, potassium)"
+      },
+      {
+        "step_number": 5,
+        "description": "5. Assess drug interaction output for contraindications and monitoring recommendations"
+      },
+      {
+        "step_number": 6,
+        "description": "6. Compose an emergency drug safety protocol summarizing urgent lab findings, drug interaction risks, and clear clinical recommendations for patient care"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "9988776",
+        "test_type": null,
+        "months": 1
+      },
+      "response": {
+        "results": [
+          {
+            "test": "Glucose",
+            "value": "340 mg/dL",
+            "date": "2025-01-30",
+            "reference_range": "70-100"
+          },
+          {
+            "test": "Creatinine",
+            "value": "2.1 mg/dL",
+            "date": "2025-01-30",
+            "reference_range": "0.7-1.3"
+          },
+          {
+            "test": "Potassium",
+            "value": "5.8 mEq/L",
+            "date": "2025-01-30",
+            "reference_range": "3.5-5.0"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_FirstDatabank_Interactions",
+      "parameters": {
+        "drugs": [
+          "insulin",
+          "metformin"
+        ],
+        "patient_factors": {
+          "creatinine": 2.1,
+          "renal_function": "moderate_impairment",
+          "mrn": "9988776"
+        }
+      },
+      "response": {
+        "interactions": [
+          {
+            "severity": "MODERATE",
+            "drugs": [
+              "insulin",
+              "metformin"
+            ],
+            "clinical_impact": "Metformin is contraindicated in patients with elevated creatinine due to increased risk of lactic acidosis. Initiating or continuing metformin in this patient may be unsafe.",
+            "monitoring": "Hold metformin therapy. Monitor renal function and blood glucose closely if insulin is administered. Consider alternative agents if glycemic control is needed and renal function remains impaired."
+          }
+        ]
+      }
+    }
+  ]
+}

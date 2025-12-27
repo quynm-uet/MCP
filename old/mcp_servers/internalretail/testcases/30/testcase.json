@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-030",
+  "metadata": {
+    "audience": "CSR Team Lead",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Bulk order for 200 gift cards with custom amounts failed to process",
+  "expected_high_level_answer": "The bulk order for 200 gift cards failed due to exceeding the 100-card per transaction limit in our 'Bulk Gift Card Sales Policy'. Options to proceed include splitting the order into multiple transactions. Alternatively, for the full 200 cards, a manager override and regional corporate approval are both required per policy.",
+  "intent": "Bulk Gift Card Limit",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Compliance_Regulations",
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the user request to identify that a bulk order for 200 gift cards with custom amounts failed to process.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='financial', category='gift_card_limits', effective_date='2024-11-30') to retrieve current gift card policy and transaction limits for bulk gift card sales.",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "financial",
+            "category": "gift_card_limits",
+            "effective_date": "2024-11-30"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "Bulk Gift Card Sales Policy",
+                "requirements": [
+                  "Maximum single transaction value for bulk gift card purchases: $10,000 USD",
+                  "Maximum quantity per single transaction: 100 gift cards",
+                  "Orders exceeding these limits require manager override using the Bulk Gift Card Exception Form (GC-001)",
+                  "Orders over $5,000 or more than 50 gift cards require customer ID verification and signature at POS",
+                  "Orders over $10,000 or more than 100 gift cards also require regional corporate approval prior to processing"
+                ],
+                "last_updated": "2024-10-01",
+                "document_url": "https://intranet.retailcorp.com/policies/gift_card/bulk_gift_card_sales_policy_v4.pdf"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_POS_Transactions(filters={'gift_card_total': 15000, 'bulk_order': True, 'transaction_status': 'failed'}, date_range={'start': '2024-06-12', 'end': '2024-06-12'}, store_id='2145', include_voids=False) to retrieve details of the failed bulk gift card transaction.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "gift_card_total": 15000,
+              "bulk_order": true,
+              "transaction_status": "failed"
+            },
+            "date_range": {
+              "start": "2024-06-12",
+              "end": "2024-06-12"
+            },
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN54238015",
+                "amount": 15000,
+                "payment_type": "CorporateAccount",
+                "timestamp": "2024-06-12T14:18:37Z",
+                "flags": ["limit_exceeded", "bulk_order"]
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response to explain why the bulk order failed and outline available options for successful processing, referencing relevant RetailCorp policy and procedures.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "financial",
+        "category": "gift_card_limits",
+        "effective_date": "2024-11-30"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "Bulk Gift Card Sales Policy",
+            "requirements": [
+              "Maximum single transaction value for bulk gift card purchases: $10,000 USD",
+              "Maximum quantity per single transaction: 100 gift cards",
+              "Orders exceeding these limits require manager override using the Bulk Gift Card Exception Form (GC-001)",
+              "Orders over $5,000 or more than 50 gift cards require customer ID verification and signature at POS",
+              "Orders over $10,000 or more than 100 gift cards also require regional corporate approval prior to processing"
+            ],
+            "last_updated": "2024-10-01",
+            "document_url": "https://intranet.retailcorp.com/policies/gift_card/bulk_gift_card_sales_policy_v4.pdf"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "gift_card_total": 15000,
+          "bulk_order": true,
+          "transaction_status": "failed"
+        },
+        "date_range": {
+          "start": "2024-06-12",
+          "end": "2024-06-12"
+        },
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN54238015",
+            "amount": 15000,
+            "payment_type": "CorporateAccount",
+            "timestamp": "2024-06-12T14:18:37Z",
+            "flags": ["limit_exceeded", "bulk_order"]
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

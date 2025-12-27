@@ -1,0 +1,156 @@
+{
+  "test_case_id": "TC-092",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Product Discovery"
+  },
+  "user_prompt": "I'm looking for wireless earbuds under $100.",
+  "expected_high_level_answer": "Here are our earbuds under $100: Sony ABC123 ($70), Sony DEF456 ($79), Samsung G78X ($89). Would you like to know more about any of them?",
+  "intent": "Get Price-Based Recommendations",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Product_Recommendations",
+      "Search_Inventory_Products"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract price range and embeddings from prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Get recommendations within range",
+        "tool_call": {
+          "tool": "Get_Product_Recommendations",
+          "parameters": {
+            "price_from": 0,
+            "price_to": 100,
+            "limit": 5,
+            "recommendation_type": "similar_items",
+            "category": "electronics"
+          },
+          "response": {
+            "skus": [
+              "SONY-ABC123",
+              "SONY-DEF456",
+              "SAMSUNG-G78X"
+            ],
+            "timestamp": "2025-06-19T18:00:15.681Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Get product details using the SKUs",
+        "tool_call": {
+          "tool": "Search_Inventory_Products",
+          "parameters": {
+            "product_name": "",
+            "sku": "SONY-ABC123",
+            "location": "",
+            "color": "",
+            "size": "",
+            "limit": 10,
+            "offset": 0,
+            "store_id": null
+          },
+          "response": {
+            "inventory": [
+              {
+                "product_name": "Sony ABC123 Wireless Earbuds",
+                "sku": "SONY-ABC123",
+                "location": "Warehouse A - Shelf 12",
+                "quantity": 58,
+                "price": 70
+              },
+              {
+                "product_name": "Sony DEF456 true Wireless Earbuds",
+                "sku": "SONY-DEF456",
+                "location": "Warehouse A - Shelf 13",
+                "quantity": 43,
+                "price": 79
+              },
+              {
+                "product_name": "Samsung G78X Bluetooth Earbuds",
+                "sku": "SAMSUNG-G78X",
+                "location": "Warehouse B - Aisle 4",
+                "quantity": 37,
+                "price": 89
+              }
+            ],
+            "timestamp": "2025-06-19T18:00:15.681Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Return product name and prices information",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Product_Recommendations",
+      "parameters": {
+        "price_from": 0,
+        "price_to": 100,
+        "limit": 5,
+        "recommendation_type": "similar_items",
+        "category": "electronics"
+      },
+      "response": {
+        "skus": [
+          "SONY-ABC123",
+          "SONY-DEF456",
+          "SAMSUNG-G78X"
+        ],
+        "timestamp": "2025-06-19T18:00:15.681Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_Inventory_Products",
+      "parameters": {
+        "product_name": "wireless earbuds",
+        "sku": null,
+        "location": null,
+        "color": null,
+        "size": null,
+        "limit": 10,
+        "offset": 0,
+        "store_id": null
+      },
+      "response": {
+        "inventory": [
+          {
+            "product_name": "Sony ABC123 Wireless Earbuds",
+            "sku": "SONY-ABC123",
+            "location": "Warehouse A - Shelf 12",
+            "quantity": 58,
+            "price": 70
+          },
+          {
+            "product_name": "Sony DEF456 true Wireless Earbuds",
+            "sku": "SONY-DEF456",
+            "location": "Warehouse A - Shelf 13",
+            "quantity": 43,
+            "price": 79
+          },
+          {
+            "product_name": "Samsung G78X Bluetooth Earbuds",
+            "sku": "SAMSUNG-G78X",
+            "location": "Warehouse B - Aisle 4",
+            "quantity": 37,
+            "price": 89
+          }
+        ],
+        "timestamp": "2025-06-19T18:00:15.681Z",
+        "success": true
+      }
+    }
+  ]
+}

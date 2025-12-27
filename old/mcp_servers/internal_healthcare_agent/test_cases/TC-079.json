@@ -1,0 +1,142 @@
+{
+  "test_case_id": "TC-079",
+  "metadata": {
+    "audience": "Lab Manager",
+    "category": " Clinical Operations"
+  },
+  "user_prompt": "Show me cardiac lab results from December 29, 2023 to January 29, 2024 for patient MRN 5567889 and check their adherence to heart medications",
+  "expected_high_level_answer": "Cardiac Patient Monitoring Lab Results (Patient MRN 5567889): • Troponin I: 0.02 ng/mL (2024-01-29) - Reference: <0.04 • BNP: 125 pg/mL (2024-01-29) - Reference: <100 • Cholesterol Total: 195 mg/dL (2024-01-28) - Reference: <200 Medication Adherence: • Adherence Rate: 0.78 (78%) • Gaps: [{date: \"2024-01-15\", days_missed: 3}, {date: \"2024-01-22\", days_missed: 2}] Alert: Moderate adherence with recent missed doses - counseling recommended",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_LabResults",
+      "Get_Surescripts_MedicationAdherence"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse patient MRN 5567889 and identify need for recent cardiac lab results and medication adherence check from user prompt"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Epic_LabResults(mrn='5567889', test_type='cardiac', period='2023-12-29/2024-01-29')",
+        "tool_call": {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "5567889",
+            "test_type": "cardiac",
+            "period": "2023-12-29/2024-01-29"
+          },
+          "response": {
+            "results": [
+              {
+                "test": "Troponin I",
+                "value": "0.02 ng/mL",
+                "date": "2024-01-29",
+                "reference_range": "<0.04 ng/mL"
+              },
+              {
+                "test": "BNP",
+                "value": "125 pg/mL",
+                "date": "2024-01-29",
+                "reference_range": "<100 pg/mL"
+              },
+              {
+                "test": "Cholesterol Total",
+                "value": "195 mg/dL",
+                "date": "2024-01-28",
+                "reference_range": "<200 mg/dL"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Surescripts_MedicationAdherence(mrn='5567889', period='2023-12-29/2024-01-29')",
+        "tool_call": {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "5567889",
+            "drug": null,
+            "period": "2023-12-29/2024-01-29"
+          },
+          "response": {
+            "adherence_rate": 0.78,
+            "gaps": [
+              {
+                "date": "2024-01-15",
+                "days_missed": 3
+              },
+              {
+                "date": "2024-01-22",
+                "days_missed": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Extract and review cardiac lab results and medication adherence data"
+      },
+      {
+        "step_number": 5,
+        "description": "5. Generate an integrated summary of recent cardiac labs, medication adherence rate, missed dose patterns, and recommendations for patient MRN 5567889"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "5567889",
+        "test_type": "cardiac",
+        "period": "2023-12-29/2024-01-29"
+      },
+      "response": {
+        "results": [
+          {
+            "test": "Troponin I",
+            "value": "0.02 ng/mL",
+            "date": "2024-01-29",
+            "reference_range": "<0.04 ng/mL"
+          },
+          {
+            "test": "BNP",
+            "value": "125 pg/mL",
+            "date": "2024-01-29",
+            "reference_range": "<100 pg/mL"
+          },
+          {
+            "test": "Cholesterol Total",
+            "value": "195 mg/dL",
+            "date": "2024-01-28",
+            "reference_range": "<200 mg/dL"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Surescripts_MedicationAdherence",
+      "parameters": {
+        "mrn": "5567889",
+        "drug": null,
+        "period": "2023-12-29/2024-01-29"
+      },
+      "response": {
+        "adherence_rate": 0.78,
+        "gaps": [
+          {
+            "date": "2024-01-15",
+            "days_missed": 3
+          },
+          {
+            "date": "2024-01-22",
+            "days_missed": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "test_case_id": "TC-087",
+  "metadata": {
+    "audience": "Member Services Representative",
+    "category": " Member Services Support"
+  },
+  "user_prompt": "Check formulary coverage for Sumatriptan under Plan Premium and find neurologists within 15 miles of ZIP 10001",
+  "expected_high_level_answer": "Formulary Coverage - Sumatriptan - NOT COVERED: • Tier: N/A (Not on formulary) • Copay: N/A • Prior Auth Required: N/A • Alternatives: [\"sumatriptan generic - Tier 3\", \"rizatriptan - Prior auth required\"] • Generic Available: Yes • Deductible Applies: Yes Neurologists (15 miles of 10001): • Provider ID: NEURO-201, Dr. Susan Lee - 4.2 miles away, Quality Score: 4.6 • Provider ID: NEURO-202, Dr. Robert Kim - 7.9 miles away, Quality Score: 4.8 • Provider ID: NEURO-203, Dr. Lisa Patel - 12.1 miles away, Quality Score: 4.3 Recommendation: Consider discussing alternative medications with provider as Sumatriptan is not covered under Premium plan.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Formulary_Coverage",
+      "Search_ProviderDirectory_Providers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse medication (Sumatriptan), insurance plan (Premium), and location (ZIP 10001, 15-mile radius) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Formulary_Coverage(drug='Sumatriptan', plan='Premium').",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "Sumatriptan",
+            "strength": null,
+            "plan": "Premium"
+          },
+          "response": {
+            "tier": null,
+            "copay": null,
+            "prior_auth_required": null,
+            "alternatives": [
+              "sumatriptan generic - Tier 3",
+              "rizatriptan - Prior auth required"
+            ],
+            "deductible_applies": true,
+            "plan": "Premium",
+            "drug": "Sumatriptan",
+            "strength": null,
+            "formulary_status": "Not Covered",
+            "quantity_limit": null,
+            "generic_available": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Search_ProviderDirectory_Providers(specialty='Neurology', zip='10001', radius=15).",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "Neurology",
+            "zip": "10001",
+            "radius": 15,
+            "accepting": null,
+            "language": null
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "NEURO-201",
+                "name": "Dr. Susan Lee",
+                "distance": 4.2,
+                "quality_score": 4.6
+              },
+              {
+                "provider_id": "NEURO-202",
+                "name": "Dr. Robert Kim",
+                "distance": 7.9,
+                "quality_score": 4.8
+              },
+              {
+                "provider_id": "NEURO-203",
+                "name": "Dr. Lisa Patel",
+                "distance": 12.1,
+                "quality_score": 4.3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Combine formulary coverage and provider directory information to identify coverage status, alternative medications, neurologist availability, and member challenges."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose a comprehensive response summarizing formulary coverage for Sumatriptan, suggesting alternatives, listing available neurologists within 15 miles, and highlighting potential barriers to care."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "Sumatriptan",
+        "strength": null,
+        "plan": "Premium"
+      },
+      "response": {
+        "tier": null,
+        "copay": null,
+        "prior_auth_required": null,
+        "alternatives": [
+          "sumatriptan generic - Tier 3",
+          "rizatriptan - Prior auth required"
+        ],
+        "deductible_applies": true,
+        "plan": "Premium",
+        "drug": "Sumatriptan",
+        "strength": null,
+        "formulary_status": "Not Covered",
+        "quantity_limit": null,
+        "generic_available": true
+      }
+    },
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "Neurology",
+        "zip": "10001",
+        "radius": 15,
+        "accepting": null,
+        "language": null
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "NEURO-201",
+            "name": "Dr. Susan Lee",
+            "distance": 4.2,
+            "quality_score": 4.6
+          },
+          {
+            "provider_id": "NEURO-202",
+            "name": "Dr. Robert Kim",
+            "distance": 7.9,
+            "quality_score": 4.8
+          },
+          {
+            "provider_id": "NEURO-203",
+            "name": "Dr. Lisa Patel",
+            "distance": 12.1,
+            "quality_score": 4.3
+          }
+        ]
+      }
+    }
+  ]
+}

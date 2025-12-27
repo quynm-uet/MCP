@@ -1,0 +1,334 @@
+{
+  "test_case_id": "TC-098",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Network Capacity Planning"
+  },
+  "user_prompt": "We're expecting a lot of growth in the Austin suburbs, zip 78745, and need to plan a fiber densification project. Confirm the need with a 12-month capacity_forecast using 36 months of historical data and see if we have enough 'Fiber-Splitter-32x' units in the 'TX-Central' warehouse to handle it, including any reserved inventory.",
+  "expected_high_level_answer": "The capacity forecast for zip 78745 confirms a significant shortfall is expected in 8 months. However, the 'TX-Central' warehouse has only 5 'Fiber-Splitter-32x' units available, which is below the reorder point. You cannot proceed until inventory is replenished.",
+  "intent": "Network Capacity Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "Run_ML_Forecast",
+      "Query_SAP_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse target location (zip code 78745) and project details from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Run_ML_Forecast(model='capacity_forecast', location='78745', historical_months=36, forecast_months=12) to generate a 12-month fiber capacity forecast for the Austin suburb.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Analyze forecast results to identify timing and magnitude of any projected shortfalls in splitter capacity.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Query_SAP_Inventory(material_id='Fiber-Splitter-32x', warehouse='TX-Central', include_reserved=True) to check available inventory of fiber splitters in the relevant warehouse.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compare forecasted demand to available inventory and reorder point, determining if inventory is sufficient to support densification.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compose final response: summarize forecast findings, inventory status, and advise on the need to reorder before proceeding with densification in zip 78745.",
+        "tool_call": null
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Run_ML_Forecast with the provided parameters.",
+        "tool_call": {
+          "tool": "Run_ML_Forecast",
+          "parameters": {
+            "model": "capacity_forecast",
+            "location": "78745",
+            "historical_months": 36,
+            "forecast_months": 12
+          },
+          "response": {
+            "forecast": [
+              {
+                "month": "2024-07",
+                "predicted_load": 320,
+                "confidence_interval": [
+                  0.86,
+                  0.94
+                ],
+                "recommendation": "Current capacity adequate. Monitor for changes in demand."
+              },
+              {
+                "month": "2024-08",
+                "predicted_load": 335,
+                "confidence_interval": [
+                  0.86,
+                  0.94
+                ],
+                "recommendation": "Capacity nearing threshold. Prepare for scaling."
+              },
+              {
+                "month": "2024-09",
+                "predicted_load": 347,
+                "confidence_interval": [
+                  0.85,
+                  0.93
+                ],
+                "recommendation": "Add additional splitter capacity in the next quarter."
+              },
+              {
+                "month": "2024-10",
+                "predicted_load": 359,
+                "confidence_interval": [
+                  0.85,
+                  0.93
+                ],
+                "recommendation": "Begin installation planning; capacity margin narrowing."
+              },
+              {
+                "month": "2024-11",
+                "predicted_load": 370,
+                "confidence_interval": [
+                  0.85,
+                  0.93
+                ],
+                "recommendation": "Projected utilization at 92%. Schedule densification work."
+              },
+              {
+                "month": "2024-12",
+                "predicted_load": 388,
+                "confidence_interval": [
+                  0.87,
+                  0.95
+                ],
+                "recommendation": "Utilization will reach splitter limit. Critical to augment soon."
+              },
+              {
+                "month": "2025-01",
+                "predicted_load": 409,
+                "confidence_interval": [
+                  0.88,
+                  0.95
+                ],
+                "recommendation": "Capacity exceeded in 8 months. Immediate ordering of Fiber-Splitter-32x units required."
+              },
+              {
+                "month": "2025-02",
+                "predicted_load": 427,
+                "confidence_interval": [
+                  0.88,
+                  0.95
+                ],
+                "recommendation": "Shortfall expected. Orders must be fulfilled before this period."
+              },
+              {
+                "month": "2025-03",
+                "predicted_load": 444,
+                "confidence_interval": [
+                  0.88,
+                  0.95
+                ],
+                "recommendation": "Densification mandatory to avoid service degradation."
+              },
+              {
+                "month": "2025-04",
+                "predicted_load": 456,
+                "confidence_interval": [
+                  0.88,
+                  0.95
+                ],
+                "recommendation": "Shortfall persists. Expedite any pending splitter installations."
+              },
+              {
+                "month": "2025-05",
+                "predicted_load": 470,
+                "confidence_interval": [
+                  0.89,
+                  0.95
+                ],
+                "recommendation": "Utilization over 120%. Service impact without augmentation."
+              },
+              {
+                "month": "2025-06",
+                "predicted_load": 488,
+                "confidence_interval": [
+                  0.9,
+                  0.95
+                ],
+                "recommendation": "Critical: capacity gap grows. Splitter shortage now urgent."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "Fiber-Splitter-32x",
+            "warehouse": "TX-Central",
+            "include_reserved": true
+          },
+          "response": {
+            "inventory": {
+              "material_id": "Fiber-Splitter-32x",
+              "available": 5,
+              "reserved": 0,
+              "location": "TX-Central",
+              "reorder_point": 10
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Run_ML_Forecast",
+      "parameters": {
+        "model": "capacity_forecast",
+        "location": "78745",
+        "historical_months": 36,
+        "forecast_months": 12
+      },
+      "response": {
+        "forecast": [
+          {
+            "month": "2024-07",
+            "predicted_load": 320,
+            "confidence_interval": [
+              0.86,
+              0.94
+            ],
+            "recommendation": "Current capacity adequate. Monitor for changes in demand."
+          },
+          {
+            "month": "2024-08",
+            "predicted_load": 335,
+            "confidence_interval": [
+              0.86,
+              0.94
+            ],
+            "recommendation": "Capacity nearing threshold. Prepare for scaling."
+          },
+          {
+            "month": "2024-09",
+            "predicted_load": 347,
+            "confidence_interval": [
+              0.85,
+              0.93
+            ],
+            "recommendation": "Add additional splitter capacity in the next quarter."
+          },
+          {
+            "month": "2024-10",
+            "predicted_load": 359,
+            "confidence_interval": [
+              0.85,
+              0.93
+            ],
+            "recommendation": "Begin installation planning; capacity margin narrowing."
+          },
+          {
+            "month": "2024-11",
+            "predicted_load": 370,
+            "confidence_interval": [
+              0.85,
+              0.93
+            ],
+            "recommendation": "Projected utilization at 92%. Schedule densification work."
+          },
+          {
+            "month": "2024-12",
+            "predicted_load": 388,
+            "confidence_interval": [
+              0.87,
+              0.95
+            ],
+            "recommendation": "Utilization will reach splitter limit. Critical to augment soon."
+          },
+          {
+            "month": "2025-01",
+            "predicted_load": 409,
+            "confidence_interval": [
+              0.88,
+              0.95
+            ],
+            "recommendation": "Capacity exceeded in 8 months. Immediate ordering of Fiber-Splitter-32x units required."
+          },
+          {
+            "month": "2025-02",
+            "predicted_load": 427,
+            "confidence_interval": [
+              0.88,
+              0.95
+            ],
+            "recommendation": "Shortfall expected. Orders must be fulfilled before this period."
+          },
+          {
+            "month": "2025-03",
+            "predicted_load": 444,
+            "confidence_interval": [
+              0.88,
+              0.95
+            ],
+            "recommendation": "Densification mandatory to avoid service degradation."
+          },
+          {
+            "month": "2025-04",
+            "predicted_load": 456,
+            "confidence_interval": [
+              0.88,
+              0.95
+            ],
+            "recommendation": "Shortfall persists. Expedite any pending splitter installations."
+          },
+          {
+            "month": "2025-05",
+            "predicted_load": 470,
+            "confidence_interval": [
+              0.89,
+              0.95
+            ],
+            "recommendation": "Utilization over 120%. Service impact without augmentation."
+          },
+          {
+            "month": "2025-06",
+            "predicted_load": 488,
+            "confidence_interval": [
+              0.9,
+              0.95
+            ],
+            "recommendation": "Critical: capacity gap grows. Splitter shortage now urgent."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "Fiber-Splitter-32x",
+        "warehouse": "TX-Central",
+        "include_reserved": true
+      },
+      "response": {
+        "inventory": {
+          "material_id": "Fiber-Splitter-32x",
+          "available": 5,
+          "reserved": 0,
+          "location": "TX-Central",
+          "reorder_point": 10
+        }
+      }
+    }
+  ]
+}

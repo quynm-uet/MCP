@@ -1,0 +1,182 @@
+{
+  "test_case_id": "TC-021",
+  "metadata": {
+    "audience": "Machine Operator",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Lathe making weird noise!!1",
+  "expected_high_level_answer": "Insufficient data for FMEA analysis. Use 5W format: Which lathe (asset tag)? What type of noise (metallic/grinding/squealing)? When (continuous/intermittent/during specific operation)? Where on machine? Submit via CMMS mobile app with audio recording",
+  "intent": "Equipment Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "update_mes_operations",
+      "execute_maximo_maintenance",
+      "query_scada_system_data",
+      "analyze_mttr_mtbf"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call update_mes_operations for Update schedules priorities and production progress",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "action": "log_equipment_issue",
+            "equipment": "lathe",
+            "issue_type": "noise",
+            "severity": "unknown",
+            "line_id": "LINE-01"
+          },
+          "response": {
+            "issue_logged": true,
+            "insufficient_data": true,
+            "required_info": [
+              "Asset tag",
+              "Noise type",
+              "Timing",
+              "Location on machine"
+            ],
+            "next_action": "Submit via CMMS mobile app"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to create or update maintenance work orders",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "check_fmea_requirements",
+            "equipment": "lathe",
+            "issue": "noise",
+            "equipment_id": "LATHE-001",
+            "maintenance_type": "preventive"
+          },
+          "response": {
+            "fmea_analysis": "Insufficient data",
+            "required_format": "5W format",
+            "cmms_submission": "Required with audio recording"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call query_scada_system_data to get real-time equipment status and sensor readings",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment": "lathe",
+            "data_availability": "check",
+            "equipment_id": "LATHE-001",
+            "metrics": [
+              "temperature",
+              "pressure"
+            ]
+          },
+          "response": {
+            "data_available": false,
+            "reason": "Equipment not specified",
+            "recommendation": "Provide asset tag for specific lathe"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call analyze_mttr_mtbf for data processing",
+        "tool_call": {
+          "tool": "analyze_mttr_mtbf",
+          "parameters": {
+            "equipment_id": "LATHE-001",
+            "period": "last_30_days"
+          },
+          "response": {
+            "mtbf_hours": 720,
+            "mttr_hours": 2.5,
+            "availability": 99.65,
+            "reliability_trend": "Stable",
+            "next_failure_prediction": "720-840 hours"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "action": "log_equipment_issue",
+        "equipment": "lathe",
+        "issue_type": "noise",
+        "severity": "unknown",
+        "line_id": "LINE-01"
+      },
+      "response": {
+        "issue_logged": true,
+        "insufficient_data": true,
+        "required_info": [
+          "Asset tag",
+          "Noise type",
+          "Timing",
+          "Location on machine"
+        ],
+        "next_action": "Submit via CMMS mobile app"
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "check_fmea_requirements",
+        "equipment": "lathe",
+        "issue": "noise",
+        "equipment_id": "LATHE-001",
+        "maintenance_type": "preventive"
+      },
+      "response": {
+        "fmea_analysis": "Insufficient data",
+        "required_format": "5W format",
+        "cmms_submission": "Required with audio recording"
+      }
+    },
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment": "lathe",
+        "data_availability": "check",
+        "equipment_id": "LATHE-001",
+        "metrics": [
+          "temperature",
+          "pressure"
+        ]
+      },
+      "response": {
+        "data_available": false,
+        "reason": "Equipment not specified",
+        "recommendation": "Provide asset tag for specific lathe"
+      }
+    },
+    {
+      "tool": "analyze_mttr_mtbf",
+      "parameters": {
+        "equipment_id": "LATHE-001",
+        "period": "last_30_days"
+      },
+      "response": {
+        "mtbf_hours": 720,
+        "mttr_hours": 2.5,
+        "availability": 99.65,
+        "reliability_trend": "Stable",
+        "next_failure_prediction": "720-840 hours"
+      }
+    }
+  ]
+}

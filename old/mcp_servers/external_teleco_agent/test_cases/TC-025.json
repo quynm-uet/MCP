@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-025",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "How do I set up autopay with my checking account for ACME-2024-002?",
+  "expected_high_level_answer": "Autopay successfully set up using your checking account. A 5% monthly discount is applied. Your first automatic payment will be deducted on April 15th.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Update_Account_Services(account_id='ACME-2024-002', action='add', service_id='AUTOPAY_ACH', effective_date='2024-04-15') to enroll ACME Manufacturing's account in ACH autopay with the checking account, starting from April 15th.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-2024-002",
+            "action": "add",
+            "service_id": "AUTOPAY_ACH",
+            "effective_date": "2024-04-15"
+          },
+          "response": {
+            "confirmation_id": "AUTOPAY-ACME-20240401-003289",
+            "status": "success",
+            "effective_date": "2024-04-15",
+            "billing_impact": -5
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME-2024-002', billing_cycle='current') to retrieve the current invoice and confirm application of the 5% autopay discount.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-2024-002",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-ACME-202404",
+            "amount_due": 9500.0,
+            "due_date": "2024-04-15",
+            "balance": 9500.0,
+            "charges": [
+              {
+                "description": "Monthly manufacturing services",
+                "amount": 10000.0
+              },
+              {
+                "description": "ACH autopay discount (5%)",
+                "amount": -500.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose a response confirming that autopay is set up with the checking account for ACME Manufacturing, the 5% monthly discount has been applied, and the first automatic payment will be deducted on April 15th."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-2024-002",
+        "action": "add",
+        "service_id": "AUTOPAY_ACH",
+        "effective_date": "2024-04-15"
+      },
+      "response": {
+        "confirmation_id": "AUTOPAY-ACME-20240401-003289",
+        "status": "success",
+        "effective_date": "2024-04-15",
+        "billing_impact": -5
+      }
+    },
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-2024-002",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-ACME-202404",
+        "amount_due": 9500.0,
+        "due_date": "2024-04-15",
+        "balance": 9500.0,
+        "charges": [
+          {
+            "description": "Monthly manufacturing services",
+            "amount": 10000.0
+          },
+          {
+            "description": "ACH autopay discount (5%)",
+            "amount": -500.0
+          }
+        ]
+      }
+    }
+  ]
+}

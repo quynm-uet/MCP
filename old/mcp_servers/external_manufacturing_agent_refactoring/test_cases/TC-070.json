@@ -1,0 +1,186 @@
+{
+  "test_case_id": "TC-070",
+  "user_prompt": "Heads up, we're sending back a big return of bad parts, shipment ID RET-005.",
+  "expected_high_level_answer": "Thanks for the heads-up on RET-005! I've alerted receiving. Do you have the carrier and tracking info yet?",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Notify of inbound return shipment (ASN)",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Process_ServiceNow_RMA"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "RET-005"
+          },
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z245W672395447629",
+          "carrier": {
+            "name": "FedEx",
+            "scac": "FDXE",
+            "mode": "parcel"
+          },
+          "status": "picked_up",
+          "current_location": {
+            "facility": "ACME Receiving Dock B",
+            "city": "Columbus",
+            "country": "USA",
+            "coordinates": {
+              "lat": 39.9612,
+              "lng": -82.9988
+            }
+          },
+          "eta": "2024-06-14T15:00:00Z",
+          "actual_delivery": null,
+          "service_level": "LTL",
+          "dimensions": {
+            "weight": 820,
+            "pieces": 40,
+            "pallets": 4
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-13T10:35:00Z",
+              "location": "ACME Supplier Returns Dock",
+              "status": "Shipment Created",
+              "details": "Return ASN RET-005 generated for defective parts"
+            },
+            {
+              "timestamp": "2024-06-13T13:00:00Z",
+              "location": "ACME Supplier Returns Dock",
+              "status": "Picked Up",
+              "details": "Carrier picked up return shipment"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "RMA-20240611-0322",
+          "reason": "Return of part related to case RMA-20240611-0322; requires RMA processing for defective or incorrect item."
+        },
+        "response": {
+          "case_id": "RMA-20240611-0322",
+          "case_type": "refund_request",
+          "rma_number": "RMA-20240613-0217",
+          "status": "Created",
+          "asn_id": "RET-005",
+          "logged_date": "2024-06-13T13:05:00Z",
+          "receiving_status": "Alerted",
+          "receiving_facility": "ACME Receiving Dock B",
+          "linked_shipment": "RET-005",
+          "inbound_return_type": "defective_goods"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "RET-005"
+        },
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z245W672395447629",
+        "carrier": {
+          "name": "FedEx",
+          "scac": "FDXE",
+          "mode": "parcel"
+        },
+        "status": "picked_up",
+        "current_location": {
+          "facility": "ACME Receiving Dock B",
+          "city": "Columbus",
+          "country": "USA",
+          "coordinates": {
+            "lat": 39.9612,
+            "lng": -82.9988
+          }
+        },
+        "eta": "2024-06-14T15:00:00Z",
+        "actual_delivery": null,
+        "service_level": "LTL",
+        "dimensions": {
+          "weight": 820,
+          "pieces": 40,
+          "pallets": 4
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-13T10:35:00Z",
+            "location": "ACME Supplier Returns Dock",
+            "status": "Shipment Created",
+            "details": "Return ASN RET-005 generated for defective parts"
+          },
+          {
+            "timestamp": "2024-06-13T13:00:00Z",
+            "location": "ACME Supplier Returns Dock",
+            "status": "Picked Up",
+            "details": "Carrier picked up return shipment"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "RMA-20240611-0322",
+        "reason": "Return of part related to case RMA-20240611-0322; requires RMA processing for defective or incorrect item."
+      },
+      "response": {
+        "case_id": "RMA-20240611-0322",
+        "case_type": "refund_request",
+        "rma_number": "RMA-20240613-0217",
+        "status": "Created",
+        "asn_id": "RET-005",
+        "logged_date": "2024-06-13T13:05:00Z",
+        "receiving_status": "Alerted",
+        "receiving_facility": "ACME Receiving Dock B",
+        "linked_shipment": "RET-005",
+        "inbound_return_type": "defective_goods"
+      }
+    }
+  ]
+}

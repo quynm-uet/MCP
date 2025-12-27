@@ -1,0 +1,240 @@
+{
+  "test_case_id": "TC-052",
+  "metadata": {
+    "audience": "Production Planner",
+    "category": "Production Planning"
+  },
+  "user_prompt": "What's our current OEE for Line 4? We had issues last week.",
+  "expected_high_level_answer": "OEE for Line 4 is currently 82.4% (below the target of 85%). Losses due to extended changeovers and minor stoppages. Recovery plan in place to return to target by end of week.",
+  "intent": "Schedule Optimization",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "get_mes_production_data",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify Line 4 OEE request and last week's issues",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve current OEE for Line 4",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-04",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "quality"
+            ]
+          },
+          "response": {
+            "status": "success",
+            "line_id": "LINE-04",
+            "current_shift": "Day",
+            "oee": {
+              "overall": 82.4,
+              "target": 85.0,
+              "status": "below_target"
+            },
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 98.1,
+            "production_count": 1542,
+            "target_count": 1650
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call get_mes_production_data to analyze last week's issues",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-04",
+            "timeframe": "last_week",
+            "metrics": [
+              "downtime_events",
+              "changeover_times",
+              "minor_stops"
+            ]
+          },
+          "response": {
+            "line_id": "LINE-04",
+            "period": "2025-05-27 to 2025-06-02",
+            "weekly_oee": 79.8,
+            "major_issues": [
+              {
+                "issue_type": "Extended Changeovers",
+                "occurrences": 4,
+                "avg_duration_minutes": 125,
+                "vs_standard": "+45 minutes",
+                "impact_on_oee": "2.8%"
+              },
+              {
+                "issue_type": "Minor Stoppages",
+                "occurrences": 18,
+                "total_duration_minutes": 210,
+                "primary_cause": "Sensor misalignment and material jams",
+                "impact_on_oee": "1.9%"
+              }
+            ],
+            "total_downtime_hours": 11.5
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_quality_data to get recovery plan details",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "improvement_plan",
+            "line_id": "LINE-04",
+            "target_metric": "oee",
+            "target_value": 85.0
+          },
+          "response": {
+            "line_id": "LINE-04",
+            "recovery_plan": {
+              "status": "active",
+              "plan_id": "RP-2025-LINE04-001",
+              "target_date": "2025-06-07",
+              "actions": [
+                {
+                  "action": "Implement SMED techniques for changeovers",
+                  "responsible": "Production Engineering",
+                  "expected_improvement": "1.5% OEE"
+                },
+                {
+                  "action": "Sensor calibration and preventive maintenance",
+                  "responsible": "Maintenance Team",
+                  "expected_improvement": "1.2% OEE"
+                },
+                {
+                  "action": "Operator refresher training on quick clearing procedures",
+                  "responsible": "Training Department",
+                  "expected_improvement": "0.9% OEE"
+                }
+              ],
+              "total_expected_improvement": "3.6% OEE",
+              "projected_oee": 86.0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize current OEE, last week's issues, and recovery plan",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-04",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "quality"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "line_id": "LINE-04",
+        "current_shift": "Day",
+        "oee": {
+          "overall": 82.4,
+          "target": 85.0,
+          "status": "below_target"
+        },
+        "availability": 89.1,
+        "performance": 94.2,
+        "quality": 98.1,
+        "production_count": 1542,
+        "target_count": 1650
+      }
+    },
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-04",
+        "timeframe": "last_week",
+        "metrics": [
+          "downtime_events",
+          "changeover_times",
+          "minor_stops"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "line_id": "LINE-04",
+        "period": "2025-05-27 to 2025-06-02",
+        "weekly_oee": 79.8,
+        "major_issues": [
+          {
+            "issue_type": "Extended Changeovers",
+            "occurrences": 4,
+            "avg_duration_minutes": 125,
+            "vs_standard": "+45 minutes",
+            "impact_on_oee": "2.8%"
+          },
+          {
+            "issue_type": "Minor Stoppages",
+            "occurrences": 18,
+            "total_duration_minutes": 210,
+            "primary_cause": "Sensor misalignment and material jams",
+            "impact_on_oee": "1.9%"
+          }
+        ],
+        "total_downtime_hours": 11.5
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "improvement_plan",
+        "line_id": "LINE-04",
+        "target_metric": "oee",
+        "target_value": 85.0
+      },
+      "response": {
+        "line_id": "LINE-04",
+        "recovery_plan": {
+          "status": "active",
+          "plan_id": "RP-2025-LINE04-001",
+          "target_date": "2025-06-07",
+          "actions": [
+            {
+              "action": "Implement SMED techniques for changeovers",
+              "responsible": "Production Engineering",
+              "expected_improvement": "1.5% OEE"
+            },
+            {
+              "action": "Sensor calibration and preventive maintenance",
+              "responsible": "Maintenance Team",
+              "expected_improvement": "1.2% OEE"
+            },
+            {
+              "action": "Operator refresher training on quick clearing procedures",
+              "responsible": "Training Department",
+              "expected_improvement": "0.9% OEE"
+            }
+          ],
+          "total_expected_improvement": "3.6% OEE",
+          "projected_oee": 86.0
+        }
+      }
+    }
+  ]
+}

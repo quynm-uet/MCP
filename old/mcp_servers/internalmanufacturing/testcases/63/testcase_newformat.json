@@ -1,0 +1,207 @@
+{
+  "test_case_id": "TC-063",
+  "metadata": {
+    "audience": "Plant Manager",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Analyze quality metrics for Line 6 yesterday - need FPY, defect rates, and production feasibility assessment",
+  "expected_high_level_answer": "Line 6 yesterday: OEE at 84.2%, FPY at 97.9%, defect rate at 2.1% (21,068 ppm). Top defects are dimensional issues (41.7%). Statistical control good with Cpk of 1.42.",
+  "intent": "Schedule Optimization",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve current metrics using get_mes_production_data for Line 6 (OEE, production count, quality)",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-06",
+            "timeframe": "yesterday",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance"
+            ],
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Calculate 10% output increase projection",
+        "tool_call": {}
+      },
+      {
+        "step_number": 3,
+        "description": "Query FTR data using analyze_quality_data for current SKUs on Line 6",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "comprehensive",
+            "line_id": "LINE-06",
+            "metrics": [
+              "defect_rate",
+              "fpy",
+              "cpk"
+            ],
+            "product_id": "PROD-001",
+            "date_range": {
+              "start": "2025-01-01",
+              "end": "2025-01-31"
+            }
+          },
+          "response": {
+            "line_id": "LINE-06",
+            "analysis_type": "comprehensive",
+            "defect_analysis": {
+              "total_defects": 60,
+              "defect_rate_ppm": 21068,
+              "top_defects": [
+                {
+                  "type": "Dimensional",
+                  "count": 25,
+                  "percentage": 41.7
+                },
+                {
+                  "type": "Visual",
+                  "count": 18,
+                  "percentage": 30.0
+                },
+                {
+                  "type": "Functional",
+                  "count": 17,
+                  "percentage": 28.3
+                }
+              ]
+            },
+            "statistical_metrics": {
+              "cpk": 1.42,
+              "ppk": 1.35,
+              "sigma_level": 4.26
+            },
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Estimate impact on OEE and FTR based on increased output",
+        "tool_call": {}
+      },
+      {
+        "step_number": 5,
+        "description": "Compare projected OEE and FTR against targets",
+        "tool_call": {}
+      },
+      {
+        "step_number": 6,
+        "description": "Summarize feasibility of increasing output while staying within targets",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-06",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance"
+        ],
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "line_id": "LINE-06",
+        "quality_metrics": {
+          "defect_rate": 2.1,
+          "fpy": 97.9,
+          "oee": 84.2,
+          "quality_score": 97.9
+        },
+        "production_data": {
+          "units_produced": 2847,
+          "units_passed": 2787,
+          "units_failed": 60
+        },
+        "timeframe": "yesterday",
+        "status": "success"
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "comprehensive",
+        "line_id": "LINE-06",
+        "metrics": [
+          "defect_rate",
+          "fpy",
+          "cpk"
+        ],
+        "product_id": "PROD-001",
+        "date_range": {
+          "start": "2025-01-01",
+          "end": "2025-01-31"
+        }
+      },
+      "response": {
+        "line_id": "LINE-06",
+        "analysis_type": "comprehensive",
+        "defect_analysis": {
+          "total_defects": 60,
+          "defect_rate_ppm": 21068,
+          "top_defects": [
+            {
+              "type": "Dimensional",
+              "count": 25,
+              "percentage": 41.7
+            },
+            {
+              "type": "Visual",
+              "count": 18,
+              "percentage": 30.0
+            },
+            {
+              "type": "Functional",
+              "count": 17,
+              "percentage": 28.3
+            }
+          ]
+        },
+        "statistical_metrics": {
+          "cpk": 1.42,
+          "ppk": 1.35,
+          "sigma_level": 4.26
+        },
+        "status": "success"
+      }
+    }
+  ]
+}

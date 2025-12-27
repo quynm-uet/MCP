@@ -1,0 +1,151 @@
+{
+  "test_case_id": "TC-070",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "I need a list of voided transactions over \u20ac100 from last weekend",
+  "expected_high_level_answer": "4 void over \u20ac100 were found. 2 flagged as suspicious",
+  "intent": "Flag Risky Transactions",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the user request to identify the required filters: voided transactions, minimum amount \u20ac100, date range from 2024-06-15 to 2024-06-16 (last weekend).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'amount_min': 100, 'voided_only': True}, date_range={'start': '2024-06-15', 'end': '2024-06-16'}, include_voids=True).",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "amount_min": 100,
+              "voided_only": true
+            },
+            "date_range": {
+              "start": "2024-06-15",
+              "end": "2024-06-16"
+            },
+            "store_id": null,
+            "include_voids": true
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TX-18293",
+                "amount": 349.99,
+                "payment_type": "credit_card",
+                "timestamp": "2024-06-15T15:22:00Z",
+                "flags": [
+                  "voided",
+                  "suspicious"
+                ]
+              },
+              {
+                "trans_id": "TX-18307",
+                "amount": 274.6,
+                "payment_type": "cash",
+                "timestamp": "2024-06-16T11:04:00Z",
+                "flags": [
+                  "voided"
+                ]
+              },
+              {
+                "trans_id": "TX-18405",
+                "amount": 181,
+                "payment_type": "debit_card",
+                "timestamp": "2024-06-15T18:41:00Z",
+                "flags": [
+                  "voided",
+                  "suspicious"
+                ]
+              },
+              {
+                "trans_id": "TX-18521",
+                "amount": 115.2,
+                "payment_type": "credit_card",
+                "timestamp": "2024-06-16T17:20:00Z",
+                "flags": [
+                  "voided"
+                ]
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose and present a summary indicating the count of voided transactions over \u20ac100 and how many were flagged as suspicious.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "amount_min": 100,
+          "voided_only": true
+        },
+        "date_range": {
+          "start": "2024-06-15",
+          "end": "2024-06-16"
+        },
+        "store_id": null,
+        "include_voids": true
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TX-18293",
+            "amount": 349.99,
+            "payment_type": "credit_card",
+            "timestamp": "2024-06-15T15:22:00Z",
+            "flags": [
+              "voided",
+              "suspicious"
+            ]
+          },
+          {
+            "trans_id": "TX-18307",
+            "amount": 274.6,
+            "payment_type": "cash",
+            "timestamp": "2024-06-16T11:04:00Z",
+            "flags": [
+              "voided"
+            ]
+          },
+          {
+            "trans_id": "TX-18405",
+            "amount": 181,
+            "payment_type": "debit_card",
+            "timestamp": "2024-06-15T18:41:00Z",
+            "flags": [
+              "voided",
+              "suspicious"
+            ]
+          },
+          {
+            "trans_id": "TX-18521",
+            "amount": 115.2,
+            "payment_type": "credit_card",
+            "timestamp": "2024-06-16T17:20:00Z",
+            "flags": [
+              "voided"
+            ]
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

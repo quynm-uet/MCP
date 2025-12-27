@@ -1,0 +1,224 @@
+{
+  "test_case_id": "TC-007",
+  "metadata": {
+    "audience": "Member",
+    "category": "Provider Search"
+  },
+  "user_prompt": "Is Dr. Johnson (NPI: 1234567890) at Pine Medical still in network?",
+  "expected_high_level_answer": "Dr. Johnson left our network on 01/01/2024. Dr. Martinez at the same facility is in-network and accepting transfers.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Provider_Details",
+      "Search_Provider_Directory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract Dr. Johnson’s name and facility (Pine Medical Center) from the user’s question."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Provider_Details(provider_id='NPI_1234567890', include_quality_metrics=True) to check Dr. Johnson’s network status and obtain provider details.",
+        "tool_call": {
+          "tool": "Get_Provider_Details",
+          "parameters": {
+            "provider_id": "NPI_1234567890",
+            "include_quality_metrics": true
+          },
+          "response": {
+            "provider_info": {
+              "provider_id": "NPI_1234567890",
+              "name": "Dr. Linda Johnson",
+              "facility": {
+                "name": "Pine Medical Center",
+                "address": {
+                  "line1": "200 Pine Street",
+                  "city": "Springfield",
+                  "state": "IL",
+                  "zip": "62701"
+                },
+                "phone": "217-555-0134",
+                "facility_id": "FAC98765"
+              },
+              "specialties": [
+                "Internal Medicine"
+              ],
+              "npi": "1234567890"
+            },
+            "network_status": {
+              "in_network": false,
+              "network_end_date": "2024-01-01",
+              "network_start_date": "2012-03-15",
+              "reason": "Provider left the network"
+            },
+            "quality_metrics": {
+              "last_evaluation_date": "2023-09-20",
+              "patient_satisfaction_score": 4.6,
+              "compliance_score": 98,
+              "value_based_care_rating": "A"
+            },
+            "languages": [
+              "English"
+            ],
+            "accepting_new": false
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Since Dr. Johnson is out-of-network, invoke Search_Provider_Directory(specialty='Internal Medicine', location={'facility': 'Pine Medical Center', 'address': {'line1': '200 Pine Street', 'city': 'Springfield', 'state': 'IL', 'zip': '62701'}, 'facility_id': 'FAC98765'}, filters={'in_network': True, 'accepting_new_patients': True}) to find alternative in-network internal medicine providers at the same facility who are accepting new patients.",
+        "tool_call": {
+          "tool": "Search_Provider_Directory",
+          "parameters": {
+            "specialty": "Internal Medicine",
+            "location": {
+              "facility": "Pine Medical Center",
+              "address": {
+                "line1": "200 Pine Street",
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62701"
+              },
+              "facility_id": "FAC98765"
+            },
+            "filters": {
+              "in_network": true,
+              "accepting_new_patients": true
+            }
+          },
+          "response": {
+            "providers": [
+              {
+                "npi": "1098745623",
+                "name": "Dr. Miguel Martinez",
+                "specialties": [
+                  "Internal Medicine"
+                ],
+                "location": {
+                  "facility": "Pine Medical Center",
+                  "address": {
+                    "line1": "200 Pine Street",
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62701"
+                  },
+                  "facility_id": "FAC98765"
+                },
+                "availability": {
+                  "accepting_new_patients": true,
+                  "next_available_appointment": "2024-07-02"
+                },
+                "ratings": {
+                  "overall_rating": 4.8,
+                  "number_of_reviews": 132,
+                  "quality_score": 99
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and deliver a response to the user indicating Dr. Johnson is no longer in-network as of 01/01/2024, and recommend Dr. Martinez at Pine Medical Center as an in-network provider currently accepting transfers."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "NPI_1234567890",
+        "include_quality_metrics": true
+      },
+      "response": {
+        "provider_info": {
+          "provider_id": "NPI_1234567890",
+          "name": "Dr. Linda Johnson",
+          "facility": {
+            "name": "Pine Medical Center",
+            "address": {
+              "line1": "200 Pine Street",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62701"
+            },
+            "phone": "217-555-0134",
+            "facility_id": "FAC98765"
+          },
+          "specialties": [
+            "Internal Medicine"
+          ],
+          "npi": "1234567890"
+        },
+        "network_status": {
+          "in_network": false,
+          "network_end_date": "2024-01-01",
+          "network_start_date": "2012-03-15",
+          "reason": "Provider left the network"
+        },
+        "quality_metrics": {
+          "last_evaluation_date": "2023-09-20",
+          "patient_satisfaction_score": 4.6,
+          "compliance_score": 98,
+          "value_based_care_rating": "A"
+        },
+        "languages": [
+          "English"
+        ],
+        "accepting_new": false
+      }
+    },
+    {
+      "tool": "Search_Provider_Directory",
+      "parameters": {
+        "specialty": "Internal Medicine",
+        "location": {
+          "facility": "Pine Medical Center",
+          "address": {
+            "line1": "200 Pine Street",
+            "city": "Springfield",
+            "state": "IL",
+            "zip": "62701"
+          },
+          "facility_id": "FAC98765"
+        },
+        "filters": {
+          "in_network": true,
+          "accepting_new_patients": true
+        }
+      },
+      "response": {
+        "providers": [
+          {
+            "npi": "1098745623",
+            "name": "Dr. Miguel Martinez",
+            "specialties": [
+              "Internal Medicine"
+            ],
+            "location": {
+              "facility": "Pine Medical Center",
+              "address": {
+                "line1": "200 Pine Street",
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62701"
+              },
+              "facility_id": "FAC98765"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available_appointment": "2024-07-02"
+            },
+            "ratings": {
+              "overall_rating": 4.8,
+              "number_of_reviews": 132,
+              "quality_score": 99
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

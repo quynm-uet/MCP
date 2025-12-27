@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-029",
+  "metadata": {
+    "audience": "Night Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Emergency transfer request - need 50 units of infant formula to store #2147",
+  "expected_high_level_answer": "Transfer approved from Store #2145. 50 units Similac Pro-Advance available. Transfer order TRN-8947 created. Ready for pickup. ETA to #2147: 2 hours.",
+  "intent": "Emergency Inventory Transfer",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse emergency transfer request: identify product (infant formula, SKU: INFANT-001), quantity (50 units), source store (#2145), and destination store (#2147).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='INFANT-001', store_id='2145', include_warehouse=False) to confirm stock availability at Store #2145.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "INFANT-001",
+            "store_id": "2145",
+            "include_warehouse": false
+          },
+          "response": {
+            "sku": "INFANT-001",
+            "store_stock": 250,
+            "warehouse_stock": 1200,
+            "reorder_point": 50,
+            "last_updated": "2025-06-19T23:20:00Z",
+            "timestamp": "2025-06-23T17:22:50.253Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='TRANSFER', issue_description='Emergency transfer of 50 units Similac Pro-Advance infant formula (SKU: INFANT-001) from Store #2145 to Store #2147', priority='urgent', location='Store #2145 outbound dock #3') to initiate and document the emergency transfer.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "TRANSFER",
+            "issue_description": "Emergency transfer of 50 units Similac Pro-Advance infant formula (SKU: INFANT-001) from Store #2145 to Store #2147",
+            "priority": "urgent",
+            "location": "Store #2145 outbound dock #3"
+          },
+          "response": {
+            "ticket_id": "TRN-8947",
+            "status": "Approved",
+            "technician_assigned": "Logistics Team",
+            "eta": "2025-06-20T01:55:00Z",
+            "instructions": "Emergency transfer of 50 units Similac Pro-Advance infant formula (SKU: INFANT-001) from Store #2145 to Store #2147. Priority: Urgent. Ready for pickup at outbound dock #3.",
+            "timestamp": "2025-06-23T17:22:50.253Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response confirming transfer approval, transfer order number (TRN-8947), product details, pickup instructions, and ETA for delivery to Store #2147.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "INFANT-001",
+        "store_id": "2145",
+        "include_warehouse": false
+      },
+      "response": {
+        "sku": "INFANT-001",
+        "store_stock": 250,
+        "warehouse_stock": 1200,
+        "reorder_point": 50,
+        "last_updated": "2025-06-19T23:20:00Z",
+        "timestamp": "2025-06-23T17:22:50.253Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "TRANSFER",
+        "issue_description": "Emergency transfer of 50 units Similac Pro-Advance infant formula (SKU: INFANT-001) from Store #2145 to Store #2147",
+        "priority": "urgent",
+        "location": "Store #2145 outbound dock #3"
+      },
+      "response": {
+        "ticket_id": "TRN-8947",
+        "status": "Approved",
+        "technician_assigned": "Logistics Team",
+        "eta": "2025-06-20T01:55:00Z",
+        "instructions": "Emergency transfer of 50 units Similac Pro-Advance infant formula (SKU: INFANT-001) from Store #2145 to Store #2147. Priority: Urgent. Ready for pickup at outbound dock #3.",
+        "timestamp": "2025-06-23T17:22:50.253Z"
+      }
+    }
+  ]
+}

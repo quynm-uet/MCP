@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-016",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "Track my phone order #GT-ORD-458792, also how much did I spend on it? My account is ACME-CUST-458792",
+  "expected_high_level_answer": "iPhone 15 Pro shipped via FedEx. Arriving March 9th by 5 PM. Tracking: 7823649501. Total cost: $1,249.00 (device $1,199.00 + shipping $25.00 + tax $25.00).",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Order_Status",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse order ID GT-ORD-458792 from the user's request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Order_Status(order_id='GT-ORD-458792', include_tracking=True) to retrieve the shipment status and tracking details for the phone order.",
+        "tool_call": {
+          "tool": "Query_Order_Status",
+          "parameters": {
+            "order_id": "GT-ORD-458792",
+            "customer_id": null,
+            "include_tracking": true
+          },
+          "response": {
+            "order_status": "Shipped",
+            "items": [
+              {
+                "item_id": "APL-IP15P-256-SLV",
+                "name": "iPhone 15 Pro 256GB Silver",
+                "quantity": 1,
+                "sku": "APL-IP15P-256-SLV"
+              }
+            ],
+            "tracking_info": {
+              "carrier": "FedEx",
+              "tracking_number": "7823649501",
+              "carrier_url": "https://www.fedex.com/fedextrack/?tracknumbers=7823649501"
+            },
+            "estimated_delivery": "2024-03-09"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Billing_CurrentInvoice(account_id='ACME-CUST-458792', billing_cycle='current') to obtain the current invoice and detailed billing charges related to this order.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-CUST-458792",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-9841021",
+            "amount_due": 1249.0,
+            "due_date": "2024-03-15",
+            "balance": 1249.0,
+            "charges": [
+              {
+                "description": "iPhone 15 Pro 256GB Silver",
+                "amount": 1199.0
+              },
+              {
+                "description": "Shipping - FedEx 2-Day",
+                "amount": 25.0
+              },
+              {
+                "description": "Sales Tax",
+                "amount": 25.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response including the shipping status, carrier and tracking number, estimated delivery date, and a summary of invoice charges, ensuring details are tailored for ACME Manufacturing customer context."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Order_Status",
+      "parameters": {
+        "order_id": "GT-ORD-458792",
+        "customer_id": null,
+        "include_tracking": true
+      },
+      "response": {
+        "order_status": "Shipped",
+        "items": [
+          {
+            "item_id": "APL-IP15P-256-SLV",
+            "name": "iPhone 15 Pro 256GB Silver",
+            "quantity": 1,
+            "sku": "APL-IP15P-256-SLV"
+          }
+        ],
+        "tracking_info": {
+          "carrier": "FedEx",
+          "tracking_number": "7823649501",
+          "carrier_url": "https://www.fedex.com/fedextrack/?tracknumbers=7823649501"
+        },
+        "estimated_delivery": "2024-03-09"
+      }
+    },
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-CUST-458792",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-9841021",
+        "amount_due": 1249.0,
+        "due_date": "2024-03-15",
+        "balance": 1249.0,
+        "charges": [
+          {
+            "description": "iPhone 15 Pro 256GB Silver",
+            "amount": 1199.0
+          },
+          {
+            "description": "Shipping - FedEx 2-Day",
+            "amount": 25.0
+          },
+          {
+            "description": "Sales Tax",
+            "amount": 25.0
+          }
+        ]
+      }
+    }
+  ]
+}

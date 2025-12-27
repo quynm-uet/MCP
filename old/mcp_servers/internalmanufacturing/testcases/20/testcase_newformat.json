@@ -1,0 +1,209 @@
+{
+  "test_case_id": "TC-020",
+  "metadata": {
+    "audience": "Operations Director",
+    "category": "Order Management"
+  },
+  "user_prompt": "Need OTIF performance MTD with root cause for misses - preparing for QBR",
+  "expected_high_level_answer": "OTIF Performance MTD: OT=97.3% (1247/1282) IF=98.9% (1268/1282) OTIF=96.2%. Late root causes: Material shortage (42%) Capacity constraints (31%) Quality holds (18%) Transport (9%). Top customer impacts: ABC Corp (3 late) XYZ Inc (2 late). Recovery plan activated per SOP-CS-004",
+  "intent": "Order Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "analyze_quality_data",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find relevant procedures and best practices",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "OTIF performance metrics root cause analysis QBR",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "OTIF Performance Management Guide",
+                "relevance": 0.95,
+                "summary": "On-Time In-Full KPIs and root cause analysis",
+                "url": "sharepoint/otif-guide.pdf"
+              },
+              {
+                "title": "Customer Service Recovery SOP",
+                "relevance": 0.88,
+                "summary": "SOP-CS-004 recovery procedures for service failures",
+                "url": "sharepoint/sop-cs-004.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to analyze quality metrics and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "otif_performance",
+            "period": "MTD",
+            "include_root_cause": true,
+            "product_id": "PROD-001",
+            "date_range": {
+              "start": "2025-01-01",
+              "end": "2025-01-31"
+            }
+          },
+          "response": {
+            "on_time": 97.3,
+            "on_time_count": "1247/1282",
+            "in_full": 98.9,
+            "in_full_count": "1268/1282",
+            "otif": 96.2,
+            "root_causes": [
+              {
+                "cause": "Material shortage",
+                "percentage": 42
+              },
+              {
+                "cause": "Capacity constraints",
+                "percentage": 31
+              },
+              {
+                "cause": "Quality holds",
+                "percentage": 18
+              },
+              {
+                "cause": "Transport",
+                "percentage": 9
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_sap_production to check material availability and specifications",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_customer_impact",
+            "analysis_type": "otif_misses",
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "top_customer_impacts": [
+              {
+                "customer": "ABC Corp",
+                "late_orders": 3
+              },
+              {
+                "customer": "XYZ Inc",
+                "late_orders": 2
+              }
+            ],
+            "recovery_plan": "SOP-CS-004 activated"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "OTIF performance metrics root cause analysis QBR",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "OTIF Performance Management Guide",
+            "relevance": 0.95,
+            "summary": "On-Time In-Full KPIs and root cause analysis",
+            "url": "sharepoint/otif-guide.pdf"
+          },
+          {
+            "title": "Customer Service Recovery SOP",
+            "relevance": 0.88,
+            "summary": "SOP-CS-004 recovery procedures for service failures",
+            "url": "sharepoint/sop-cs-004.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "otif_performance",
+        "period": "MTD",
+        "include_root_cause": true,
+        "product_id": "PROD-001",
+        "date_range": {
+          "start": "2025-01-01",
+          "end": "2025-01-31"
+        }
+      },
+      "response": {
+        "on_time": 97.3,
+        "on_time_count": "1247/1282",
+        "in_full": 98.9,
+        "in_full_count": "1268/1282",
+        "otif": 96.2,
+        "root_causes": [
+          {
+            "cause": "Material shortage",
+            "percentage": 42
+          },
+          {
+            "cause": "Capacity constraints",
+            "percentage": 31
+          },
+          {
+            "cause": "Quality holds",
+            "percentage": 18
+          },
+          {
+            "cause": "Transport",
+            "percentage": 9
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_customer_impact",
+        "analysis_type": "otif_misses",
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "top_customer_impacts": [
+          {
+            "customer": "ABC Corp",
+            "late_orders": 3
+          },
+          {
+            "customer": "XYZ Inc",
+            "late_orders": 2
+          }
+        ],
+        "recovery_plan": "SOP-CS-004 activated"
+      }
+    }
+  ]
+}

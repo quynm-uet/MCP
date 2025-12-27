@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-086",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Why did I get charged a $99 deductible on transaction TXN-99852491? I already have protection on my device ACME-DEV-45821 and this was just for a screen crack repair.",
+  "expected_high_level_answer": "The deductible was valid per protection terms. We’ve flagged it for review and will notify you within 48 hours.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Device_Protection",
+      "Process_Charge_Reversal"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device ID (ACME-DEV-45821), damage type (screen_crack), and claim check (True) from user’s request regarding the $99 deductible charge."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Device_Protection(device_id='ACME-DEV-45821', damage_type='screen_crack', claim_check=True) to confirm protection coverage and deductible eligibility for the ACME Manufacturing device.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "ACME-DEV-45821",
+            "damage_type": "screen_crack",
+            "claim_check": true
+          },
+          "response": {
+            "protection_active": true,
+            "coverage_type": "Premium Device Protection",
+            "deductible": 99,
+            "claim_eligibility": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Process_Charge_Reversal(transaction_id='TXN-99852491', amount=99, reason='Deductible charged for device protection claim on covered device. Flagged for review per customer request.', charge_type='deductible') to initiate reversal of the deductible charge and flag it for ACME Manufacturing’s internal review.",
+        "tool_call": {
+          "tool": "Process_Charge_Reversal",
+          "parameters": {
+            "transaction_id": "TXN-99852491",
+            "amount": 99,
+            "reason": "Deductible charged for device protection claim on covered device. Flagged for review per customer request.",
+            "charge_type": "deductible"
+          },
+          "response": {
+            "reversal_id": "CRV-154372",
+            "amount_reversed": 99,
+            "credit_date": "2024-06-19",
+            "notification_sent": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Notify the user that the deductible charge has been flagged for review, will be processed within 48 hours, and provide confirmation details (including reference to any internal ACME notification or credit processes as needed)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "ACME-DEV-45821",
+        "damage_type": "screen_crack",
+        "claim_check": true
+      },
+      "response": {
+        "protection_active": true,
+        "coverage_type": "Premium Device Protection",
+        "deductible": 99,
+        "claim_eligibility": true
+      }
+    },
+    {
+      "tool": "Process_Charge_Reversal",
+      "parameters": {
+        "transaction_id": "TXN-99852491",
+        "amount": 99,
+        "reason": "Deductible charged for device protection claim on covered device. Flagged for review per customer request.",
+        "charge_type": "deductible"
+      },
+      "response": {
+        "reversal_id": "CRV-154372",
+        "amount_reversed": 99,
+        "credit_date": "2024-06-19",
+        "notification_sent": true
+      }
+    }
+  ]
+}

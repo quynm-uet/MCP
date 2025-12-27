@@ -1,0 +1,160 @@
+---
+alwaysApply: false
+---
+
+# UV Workspace Rules
+
+## Workspace Configuration
+
+When working with uv workspaces, follow these guidelines:
+
+### Project Structure
+- Define workspace members in root `pyproject.toml`
+- Each workspace member should have its own `pyproject.toml`
+
+### Dependencies Management
+- **DO NOT** use `[project.optional-dependencies]` in workspace member packages
+- **DO** specify all development dependencies in root workspace `pyproject.toml` under `[tool.uv.dev-dependencies]`
+- Workspace members can reference each other using `{ workspace = true }` in dependencies
+
+### Root pyproject.toml Structure
+```toml
+[tool.uv]
+dev-dependencies = [
+    "pytest >= 8.3.4",    # Testing framework
+    "ipython >= 8.0.0",   # Development REPL
+    # Add other dev tools here (linters, formatters, etc.)
+    "package-1",           # IMPORTANT: Add workspace packages here for dev environment
+    "package-2",           # This ensures they are installed in editable mode
+]
+
+[tool.uv.sources]
+package-1 = { workspace = true }  # Reference workspace packages
+package-2 = { workspace = true }
+
+[tool.uv.workspace]
+members = ["package-1", "package-2"]  # List all workspace members
+```
+
+### Member Package pyproject.toml Structure
+```toml
+[project]
+name = "package-name"
+version = "0.1.0"
+dependencies = [
+    "external-package",
+    "workspace-package",  # Reference other workspace packages
+]
+
+# NO optional-dependencies section needed
+# Dependencies are managed at workspace level
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# For src layout packages
+[tool.hatch.build.targets.wheel]
+packages = ["src/package_name"]
+```
+
+### Testing Configuration
+- Configure pytest in root `pyproject.toml`
+- Use `testpaths` to include all workspace member test directories
+- Import mode should be `importlib` for proper workspace package resolution
+
+### Best Practices
+1. Keep all development tools and testing dependencies in root workspace
+2. Use consistent Python version requirements across all packages
+3. Reference workspace packages by name in dependencies (uv will resolve automatically)
+4. **CRITICAL**: Add workspace packages to root `dev-dependencies` for proper editable installation
+5. Use `uv sync` to install all workspace dependencies
+6. Use `uv run` to execute commands with proper workspace context
+
+### CLI Applications
+- Define entry points in member package `[project.scripts]`
+- CLI dependencies (like typer) should be in the package's direct dependencies
+- Use workspace-managed testing tools for CLI testing
+
+## Commands
+- `uv sync` - Install all workspace dependencies
+- `uv run package-name` - Run a CLI application from workspace
+- `uv run pytest` - Run tests across all workspace packages
+# UV Workspace Rules
+
+## Workspace Configuration
+
+When working with uv workspaces, follow these guidelines:
+
+### Project Structure
+- Define workspace members in root `pyproject.toml`
+- Each workspace member should have its own `pyproject.toml`
+
+### Dependencies Management
+- **DO NOT** use `[project.optional-dependencies]` in workspace member packages
+- **DO** specify all development dependencies in root workspace `pyproject.toml` under `[tool.uv.dev-dependencies]`
+- Workspace members can reference each other using `{ workspace = true }` in dependencies
+
+### Root pyproject.toml Structure
+```toml
+[tool.uv]
+dev-dependencies = [
+    "pytest >= 8.3.4",    # Testing framework
+    "ipython >= 8.0.0",   # Development REPL
+    # Add other dev tools here (linters, formatters, etc.)
+    "package-1",           # IMPORTANT: Add workspace packages here for dev environment
+    "package-2",           # This ensures they are installed in editable mode
+]
+
+[tool.uv.sources]
+package-1 = { workspace = true }  # Reference workspace packages
+package-2 = { workspace = true }
+
+[tool.uv.workspace]
+members = ["package-1", "package-2"]  # List all workspace members
+```
+
+### Member Package pyproject.toml Structure
+```toml
+[project]
+name = "package-name"
+version = "0.1.0"
+dependencies = [
+    "external-package",
+    "workspace-package",  # Reference other workspace packages
+]
+
+# NO optional-dependencies section needed
+# Dependencies are managed at workspace level
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# For src layout packages
+[tool.hatch.build.targets.wheel]
+packages = ["src/package_name"]
+```
+
+### Testing Configuration
+- Configure pytest in root `pyproject.toml`
+- Use `testpaths` to include all workspace member test directories
+- Import mode should be `importlib` for proper workspace package resolution
+
+### Best Practices
+1. Keep all development tools and testing dependencies in root workspace
+2. Use consistent Python version requirements across all packages
+3. Reference workspace packages by name in dependencies (uv will resolve automatically)
+4. **CRITICAL**: Add workspace packages to root `dev-dependencies` for proper editable installation
+5. Use `uv sync` to install all workspace dependencies
+6. Use `uv run` to execute commands with proper workspace context
+
+### CLI Applications
+- Define entry points in member package `[project.scripts]`
+- CLI dependencies (like typer) should be in the package's direct dependencies
+- Use workspace-managed testing tools for CLI testing
+
+## Commands
+- `uv sync` - Install all workspace dependencies
+- `uv run package-name` - Run a CLI application from workspace
+- `uv run pytest` - Run tests across all workspace packages

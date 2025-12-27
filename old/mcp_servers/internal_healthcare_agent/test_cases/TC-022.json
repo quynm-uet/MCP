@@ -1,0 +1,71 @@
+{
+  "test_case_id": "TC-022",
+  "metadata": {
+    "audience": "Nurse",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "I need vaccine lot numbers for all patients from January 23-29, 2025 - the system was down during that period and we need to retrieve the immunization data",
+  "expected_high_level_answer": "Vaccine lot numbers for January 23-29, 2025 were not found. An incident report has been created regarding this data unavailability. Incident ID: GRC-20250127-0521 (example)",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_LabResults",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract the request for vaccine lot numbers from January 23-29, 2025 from the user prompt and note the mention of system downtime."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Epic_LabResults(mrn='*', test_type='Immunization', period='2025-01-23/2025-01-29') to attempt retrieval of vaccine lot numbers for all patients from January 23-29, 2025.",
+        "tool_call": {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "*",
+            "test_type": "Immunization",
+            "period": "2025-01-23/2025-01-29"
+          },
+          "response": {
+            "results": []
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Since Get_Epic_LabResults returns no results, invoke Create_GRC_Incident(type='Data Unavailability', description='Vaccine lot numbers for last week could not be retrieved due to system downtime. Please investigate root cause and restore data access.', severity='medium') to log the data unavailability incident."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response informing the user that vaccine lot numbers for January 23-29, 2025 could not be found due to system downtime, and provide the incident ID GRC-20240610-0287 for reference."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "*",
+        "test_type": "Immunization",
+        "period": "2025-01-23/2025-01-29"
+      },
+      "response": {
+        "results": []
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Data Unavailability",
+        "description": "Vaccine lot numbers for January 23-29, 2025 could not be retrieved due to system downtime. Please investigate root cause and restore data access.",
+        "severity": "medium"
+      },
+      "response": {
+        "incident_id": "GRC-20240610-0287",
+        "created_date": "2024-06-10T10:19:23Z",
+        "assigned_to": "it.support@healthcare-system.org"
+      }
+    }
+  ]
+}

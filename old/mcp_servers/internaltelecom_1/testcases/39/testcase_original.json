@@ -1,0 +1,146 @@
+{
+  "test_case_id": "TC-039",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Alert: Global chip shortage affecting 5G radio deliveries, need alternatives",
+  "expected_high_level_answer": "Primary vendor delayed 16 weeks. Alternative: Vendor-B has compatible units, 15% higher cost, 4-week lead",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the affected component type (5G radio) and specific material ID (5G-RADIO-VENDOR-A-X9000) from the user alert.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='5G-RADIO-VENDOR-A-X9000', warehouse='WH-TX-DALLAS-TELECOM', include_reserved=True) to check current and reserved inventory in the Dallas Telecom warehouse.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='(Vendor-A OR Vendor-B) AND (5G radio OR 5G-RADIO-VENDOR-A-X9000 OR 5G-RADIO-VENDOR-B-Y8700)', index='sap_procurement_logs', timerange='last30d', limit=10) to find recent procurement updates, delay notifications, and alternative supplier options.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize the findings: confirm the 16-week delay from Vendor-A, identify Vendor-B\u2019s compatible unit with a 4-week lead and 15% higher cost, and compose a response summarizing available alternatives.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "5G-RADIO-VENDOR-A-X9000",
+            "warehouse": "WH-TX-DALLAS-TELECOM",
+            "include_reserved": true
+          },
+          "response": {
+            "inventory": {
+              "material_id": "5G-RADIO-VENDOR-A-X9000",
+              "available": 0,
+              "reserved": 52,
+              "location": "WH-TX-DALLAS-TELECOM",
+              "reorder_point": 20
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "(Vendor-A OR Vendor-B) AND (5G radio OR 5G-RADIO-VENDOR-A-X9000 OR 5G-RADIO-VENDOR-B-Y8700)",
+            "index": "sap_procurement_logs",
+            "timerange": "last30d",
+            "limit": 10
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-21T09:14:20Z",
+                "source": "SAP-Procurement",
+                "event": "Delay notification received from Vendor-A for material 5G-RADIO-VENDOR-A-X9000; revised delivery: 2024-10-16; cause: global chip shortage",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-21T10:37:02Z",
+                "source": "Procurement-Email",
+                "event": "Alternative proposal: Vendor-B offers compatible 5G radio units (5G-RADIO-VENDOR-B-Y8700), delivery in 4 weeks, cost per unit USD 3450 (15% higher than Vendor-A)",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-21T11:10:15Z",
+                "source": "SAP-Procurement",
+                "event": "Lead time for Vendor-B confirmed: 4 weeks for 60 units (material: 5G-RADIO-VENDOR-B-Y8700)",
+                "severity": "info"
+              }
+            ],
+            "count": 3
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "5G-RADIO-VENDOR-A-X9000",
+        "warehouse": "WH-TX-DALLAS-TELECOM",
+        "include_reserved": true
+      },
+      "response": {
+        "inventory": {
+          "material_id": "5G-RADIO-VENDOR-A-X9000",
+          "available": 0,
+          "reserved": 52,
+          "location": "WH-TX-DALLAS-TELECOM",
+          "reorder_point": 20
+        }
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "(Vendor-A OR Vendor-B) AND (5G radio OR 5G-RADIO-VENDOR-A-X9000 OR 5G-RADIO-VENDOR-B-Y8700)",
+        "index": "sap_procurement_logs",
+        "timerange": "last30d",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-21T09:14:20Z",
+            "source": "SAP-Procurement",
+            "event": "Delay notification received from Vendor-A for material 5G-RADIO-VENDOR-A-X9000; revised delivery: 2024-10-16; cause: global chip shortage",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-21T10:37:02Z",
+            "source": "Procurement-Email",
+            "event": "Alternative proposal: Vendor-B offers compatible 5G radio units (5G-RADIO-VENDOR-B-Y8700), delivery in 4 weeks, cost per unit USD 3450 (15% higher than Vendor-A)",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-21T11:10:15Z",
+            "source": "SAP-Procurement",
+            "event": "Lead time for Vendor-B confirmed: 4 weeks for 60 units (material: 5G-RADIO-VENDOR-B-Y8700)",
+            "severity": "info"
+          }
+        ],
+        "count": 3
+      }
+    }
+  ]
+}

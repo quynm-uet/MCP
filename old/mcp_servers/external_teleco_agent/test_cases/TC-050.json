@@ -1,0 +1,124 @@
+{
+  "test_case_id": "TC-050",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "I need to enable accessibility options for visually impaired customers on my account ACME-CUST-1000123. What options do you have and can you enable them for me?",
+  "expected_high_level_answer": "We’ve enabled large-print billing. Our app is screen reader compatible, and Braille statements are available upon request.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify the accessibility needs for visually impaired customers based on the user’s inquiry."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Catalog_AddOns(service_type='data', category='accessibility') to retrieve a list of available accessibility services for ACME Manufacturing customers.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "category": "accessibility"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "ACME-VIS-001",
+                "price": 0.0,
+                "description": "Large-print billing statements for visually impaired customers of ACME Manufacturing. Statements can be mailed or accessed via secure digital download.",
+                "eligibility": true
+              },
+              {
+                "service_id": "ACME-VIS-002",
+                "price": 0.0,
+                "description": "Braille-format billing statements available upon request for visually impaired customers. Physical delivery only.",
+                "eligibility": true
+              },
+              {
+                "service_id": "ACME-VIS-003",
+                "price": 0.0,
+                "description": "ACME Customer Portal app supports screen readers (JAWS, NVDA, VoiceOver), with accessibility-certified navigation and alternative text.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-CUST-1000123', action='add', service_id='ACME-VIS-001', effective_date='2024-06-05') to enable large-print billing statements for the specified customer account.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-CUST-1000123",
+            "action": "add",
+            "service_id": "ACME-VIS-001",
+            "effective_date": "2024-06-05"
+          },
+          "response": {
+            "confirmation_id": "CONF20240605-52948",
+            "status": "success",
+            "effective_date": "2024-06-05",
+            "billing_impact": 0.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response summarizing the enabled accessibility services, including large-print billing, Braille statements (available upon request), and screen reader compatibility for the ACME Customer Portal app."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "category": "accessibility"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "ACME-VIS-001",
+            "price": 0.0,
+            "description": "Large-print billing statements for visually impaired customers of ACME Manufacturing. Statements can be mailed or accessed via secure digital download.",
+            "eligibility": true
+          },
+          {
+            "service_id": "ACME-VIS-002",
+            "price": 0.0,
+            "description": "Braille-format billing statements available upon request for visually impaired customers. Physical delivery only.",
+            "eligibility": true
+          },
+          {
+            "service_id": "ACME-VIS-003",
+            "price": 0.0,
+            "description": "ACME Customer Portal app supports screen readers (JAWS, NVDA, VoiceOver), with accessibility-certified navigation and alternative text.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-CUST-1000123",
+        "action": "add",
+        "service_id": "ACME-VIS-001",
+        "effective_date": "2024-06-05"
+      },
+      "response": {
+        "confirmation_id": "CONF20240605-52948",
+        "status": "success",
+        "effective_date": "2024-06-05",
+        "billing_impact": 0.0
+      }
+    }
+  ]
+}

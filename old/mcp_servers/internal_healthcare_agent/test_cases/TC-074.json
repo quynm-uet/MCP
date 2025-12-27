@@ -1,0 +1,356 @@
+{
+  "test_case_id": "TC-074",
+  "metadata": {
+    "audience": "Clinical Risk Manager",
+    "category": "Medical Operations"
+  },
+  "user_prompt": "Identify patients with an INR lab value greater than 3.5 from May 16 - June 19, 2025. For these patients, summarize their adherence to prescribed anticoagulation medications from March 1, 2025 to June 19, 2025 to flag potential bleeding risks.",
+  "expected_high_level_answer": "Anticoagulation Adherence Review - High INR Patients  PATIENTS IDENTIFIED (INR > 3.5): - Total: 2 patients - Identified on: 2025-06-19  SAMPLE PATIENT ADHERENCE SUMMARIES (Last 3 Months): 1. Patient ID: MRN-INR-001    INR: 3.8 (Date: 2025-06-18)    Anticoagulant (Warfarin) Adherence: 98% (No significant gaps)    Risk Flag: Monitor closely for bleeding. Adherence seems good, other factors may influence INR. 2. Patient ID: MRN-INR-002    INR: 4.1 (Date: 2025-06-17)    Anticoagulant (Warfarin) Adherence: 65% (Multiple missed doses in May)    Risk Flag: High bleeding risk due to high INR and poor adherence. Requires immediate intervention.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_LabResults",
+      "Get_Surescripts_MedicationAdherence"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse request to identify patients with recent INR lab values greater than"
+      },
+      {
+        "step_number": 2,
+        "description": "3.5 and summarize their adherence to anticoagulation medications over the past 3 months."
+      },
+      {
+        "step_number": 3,
+        "description": "2. Invoke Get_Epic_LabResults(test_type='INR', period='2025-05-16/2025-06-19', mrn='*') to retrieve recent INR results for all patients within the last month.",
+        "tool_call": {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "*",
+            "test_type": "INR",
+            "period": "2025-05-16/2025-06-19"
+          },
+          "response": {
+            "results": [
+              {
+                "test": "INR",
+                "value": "3.8",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-001"
+              },
+              {
+                "test": "INR",
+                "value": "4.1",
+                "date": "2025-06-17",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-002"
+              },
+              {
+                "test": "INR",
+                "value": "3.1",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-003"
+              },
+              {
+                "test": "INR",
+                "value": "2.7",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-004"
+              },
+              {
+                "test": "INR",
+                "value": "3.1",
+                "date": "2025-06-19",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-005"
+              },
+              {
+                "test": "INR",
+                "value": "3.1",
+                "date": "2025-06-17",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-006"
+              },
+              {
+                "test": "INR",
+                "value": "1.0",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-007"
+              },
+              {
+                "test": "INR",
+                "value": "3.0",
+                "date": "2025-06-17",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-008"
+              },
+              {
+                "test": "INR",
+                "value": "3.0",
+                "date": "2025-06-17",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-009"
+              },
+              {
+                "test": "INR",
+                "value": "2.9",
+                "date": "2025-06-16",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-010"
+              },
+              {
+                "test": "INR",
+                "value": "2.7",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-011"
+              },
+              {
+                "test": "INR",
+                "value": "2.7",
+                "date": "2025-06-16",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-012"
+              },
+              {
+                "test": "INR",
+                "value": "2.7",
+                "date": "2025-06-19",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-013"
+              },
+              {
+                "test": "INR",
+                "value": "1.7",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-014"
+              },
+              {
+                "test": "INR",
+                "value": "1.0",
+                "date": "2025-06-18",
+                "reference_range": "0.8-3.5",
+                "mrn": "MRN-INR-015"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Surescripts_MedicationAdherence(mrn='MRN-INR-001', period='2025-03-01/2025-06-19')",
+        "tool_call": {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "MRN-INR-001",
+            "drug": null,
+            "period": "2025-03-01/2025-06-19"
+          },
+          "response": {
+            "adherence_summaries": [
+              {
+                "mrn": "MRN-INR-001",
+                "drug": "Warfarin",
+                "adherence_rate": 0.98,
+                "gaps": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Invoke Get_Surescripts_MedicationAdherence(mrn='MRN-INR-002', period='2025-03-01/2025-06-19')",
+        "tool_call": {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "MRN-INR-002",
+            "drug": null,
+            "period": "2025-03-01/2025-06-19"
+          },
+          "response": {
+            "adherence_summaries": [
+              {
+                "mrn": "MRN-INR-002",
+                "drug": "Warfarin",
+                "adherence_rate": 0.65,
+                "gaps": [
+                  {
+                    "date": "2025-05-05",
+                    "days_missed": 2
+                  },
+                  {
+                    "date": "2025-05-18",
+                    "days_missed": 4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "6. Formulate a clinical report summarizing high-INR patients, their medication adherence, and flagging potential bleeding risks based on combined lab and adherence information."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "*",
+        "test_type": "INR",
+        "period": "2025-05-16/2025-06-19"
+      },
+      "response": {
+        "results": [
+          {
+            "test": "INR",
+            "value": "3.8",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-001"
+          },
+          {
+            "test": "INR",
+            "value": "4.1",
+            "date": "2025-06-17",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-002"
+          },
+          {
+            "test": "INR",
+            "value": "3.1",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-003"
+          },
+          {
+            "test": "INR",
+            "value": "2.7",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-004"
+          },
+          {
+            "test": "INR",
+            "value": "3.1",
+            "date": "2025-06-19",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-005"
+          },
+          {
+            "test": "INR",
+            "value": "3.1",
+            "date": "2025-06-17",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-006"
+          },
+          {
+            "test": "INR",
+            "value": "1.0",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-007"
+          },
+          {
+            "test": "INR",
+            "value": "3.0",
+            "date": "2025-06-17",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-008"
+          },
+          {
+            "test": "INR",
+            "value": "3.0",
+            "date": "2025-06-17",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-009"
+          },
+          {
+            "test": "INR",
+            "value": "2.9",
+            "date": "2025-06-16",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-010"
+          },
+          {
+            "test": "INR",
+            "value": "2.7",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-011"
+          },
+          {
+            "test": "INR",
+            "value": "2.7",
+            "date": "2025-06-16",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-012"
+          },
+          {
+            "test": "INR",
+            "value": "2.7",
+            "date": "2025-06-19",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-013"
+          },
+          {
+            "test": "INR",
+            "value": "1.7",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-014"
+          },
+          {
+            "test": "INR",
+            "value": "1.0",
+            "date": "2025-06-18",
+            "reference_range": "0.8-3.5",
+            "mrn": "MRN-INR-015"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Surescripts_MedicationAdherence",
+      "parameters": {
+        "mrn": "MRN-INR-001",
+        "drug": null,
+        "period": "2025-03-01/2025-06-19"
+      },
+      "response": {
+        "adherence_rate": 0.98,
+        "gaps": []
+      }
+    },
+    {
+      "tool": "Get_Surescripts_MedicationAdherence",
+      "parameters": {
+        "mrn": "MRN-INR-002",
+        "drug": null,
+        "period": "2025-03-01/2025-06-19"
+      },
+      "response": {
+        "adherence_rate": 0.65,
+        "gaps": [
+          {
+            "date": "2025-05-05",
+            "days_missed": 2
+          },
+          {
+            "date": "2025-05-18",
+            "days_missed": 4
+          }
+        ]
+      }
+    }
+  ]
+}

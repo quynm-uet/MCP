@@ -1,0 +1,103 @@
+{
+  "test_case_id": "TC-062",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "I'm gonna meet with customer CUST-4321 tomorrow. Give me a quick health check: their company name, any P1 or P2 tickets opened in the last month, and their current network uptime metric.",
+  "expected_high_level_answer": "Customer CUST-4321 is 'Tesla Solutions Inc.'. In the last month, one P2 ticket (INC0123450) was opened for a brief outage. Their current network uptime is 99.98%, which is compliant with their SLA.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Query_Splunk_Logs",
+      "Query_NetworkMetrics_KPI"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'CUST-4321' from the user prompt and determine the required time frame ('last 30 days').",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-4321', include_services=True, include_billing=True) to retrieve the company name and active service information.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query=\"severity IN (P1, P2) AND customer_id = 'CUST-4321'\", index='incident-tracker.cust.teslasolutions.net', timerange='last 30 days', limit=10) to retrieve any P1 or P2 incident tickets opened in the last month.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='CUST-4321', metrics=['uptime'], period='last 30 days') to obtain the customer's current network uptime.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize and summarize the findings into a health check response for Tesla Solutions Inc., including company name, recent high-severity tickets, and current network uptime status.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-4321",
+        "include_services": true,
+        "include_billing": true
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-4321",
+          "name": "Tesla Solutions Inc.",
+          "services": [
+            {
+              "type": "Enterprise Fiber",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "severity IN (P1, P2) AND customer_id = 'CUST-4321'",
+        "index": "incident-tracker.cust.teslasolutions.net",
+        "timerange": "last 30 days",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-05T14:23:00Z",
+            "severity": "P2",
+            "ticket": "INC0123450",
+            "description": "Brief outage on primary circuit",
+            "customer_id": "CUST-4321"
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "CUST-4321",
+        "metrics": ["uptime"],
+        "period": "last 30 days"
+      },
+      "response": {
+        "metrics": {
+          "uptime": 99.98,
+          "period": "last 30 days",
+          "sla_compliant": true
+        }
+      }
+    }
+  ]
+}

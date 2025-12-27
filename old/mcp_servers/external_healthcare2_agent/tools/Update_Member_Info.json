@@ -1,0 +1,1761 @@
+{
+  "tool_name": "Update_Member_Info",
+  "tool_metadata": {
+    "purpose": "Update member profile and preferences",
+    "connector_type": "Salesforce Health Cloud",
+    "input_schema": {
+      "member_id": "string",
+      "updates": "object",
+      "effective_date": "date"
+    },
+    "output_schema": {
+      "update_status": "string",
+      "updated_fields": "array",
+      "confirmation_id": "string",
+      "next_steps": "array"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-020",
+      "input": {
+        "member_id": "HM4521967",
+        "updates": {
+          "autopay_status": "enrolled",
+          "autopay_bank_account_last4": "4521",
+          "autopay_enrollment_date": "2024-06-15"
+        },
+        "effective_date": "2024-06-15"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "autopay_status",
+          "autopay_bank_account_last4",
+          "autopay_enrollment_date"
+        ],
+        "confirmation_id": "ENR-AP-20240615-958271",
+        "next_steps": [
+          "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+          "No further action required. You will be notified before each scheduled payment."
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-020",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Set up automatic monthly payments",
+        "expected_high_level_answer": "AutoPay enrolled successfully. $487.32 will be deducted from checking account ending in 4521 on the 15th monthly.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Update_Member_Info",
+            "Get_Billing_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Update_Member_Info(member_id='HM4521967', updates={'autopay_status': 'enrolled', 'autopay_bank_account_last4': '4521', 'autopay_enrollment_date': '2024-06-15'}, effective_date='2024-06-15') to enroll the member in AutoPay and update the billing method to the specified checking account.",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "HM4521967",
+                  "updates": {
+                    "autopay_status": "enrolled",
+                    "autopay_bank_account_last4": "4521",
+                    "autopay_enrollment_date": "2024-06-15"
+                  },
+                  "effective_date": "2024-06-15"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "autopay_status",
+                    "autopay_bank_account_last4",
+                    "autopay_enrollment_date"
+                  ],
+                  "confirmation_id": "ENR-AP-20240615-958271",
+                  "next_steps": [
+                    "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+                    "No further action required. You will be notified before each scheduled payment."
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='HM4521967', include_history=True, date_range={'start': '2024-05-15', 'end': '2024-07-15'}) to confirm successful enrollment and retrieve upcoming payment schedule and recent payment history.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "HM4521967",
+                  "include_history": true,
+                  "date_range": {
+                    "start": "2024-05-15",
+                    "end": "2024-07-15"
+                  }
+                },
+                "response": {
+                  "current_balance": 487.32,
+                  "due_date": "2024-07-15",
+                  "payment_history": [
+                    {
+                      "payment_date": "2024-06-15",
+                      "amount": 487.32,
+                      "method": "bank_transfer",
+                      "account_last4": "4521",
+                      "status": "completed"
+                    },
+                    {
+                      "payment_date": "2024-05-15",
+                      "amount": 487.32,
+                      "method": "bank_transfer",
+                      "account_last4": "4521",
+                      "status": "completed"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enrolled": true,
+                    "enrollment_date": "2024-06-15",
+                    "next_payment_date": "2024-07-15",
+                    "payment_method": {
+                      "type": "checking_account",
+                      "bank_name": "HealthFirst Credit Union",
+                      "account_last4": "4521"
+                    },
+                    "amount": 487.32,
+                    "frequency": "monthly",
+                    "payment_day_of_month": 15
+                  },
+                  "premium_details": {
+                    "plan_name": "CarePlus Gold",
+                    "monthly_premium": 487.32,
+                    "coverage_period": {
+                      "start": "2024-07-01",
+                      "end": "2024-07-31"
+                    },
+                    "member_id": "HM4521967"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response to confirm AutoPay enrollment, specify that $487.32 will be deducted monthly from the checking account ending in 4521 on the 15th, and note the plan (\"CarePlus Gold\") and the next scheduled payment date."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "HM4521967",
+              "updates": {
+                "autopay_status": "enrolled",
+                "autopay_bank_account_last4": "4521",
+                "autopay_enrollment_date": "2024-06-15"
+              },
+              "effective_date": "2024-06-15"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "autopay_status",
+                "autopay_bank_account_last4",
+                "autopay_enrollment_date"
+              ],
+              "confirmation_id": "ENR-AP-20240615-958271",
+              "next_steps": [
+                "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+                "No further action required. You will be notified before each scheduled payment."
+              ]
+            }
+          },
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "HM4521967",
+              "include_history": true,
+              "date_range": {
+                "start": "2024-05-15",
+                "end": "2024-07-15"
+              }
+            },
+            "response": {
+              "current_balance": 487.32,
+              "due_date": "2024-07-15",
+              "payment_history": [
+                {
+                  "payment_date": "2024-06-15",
+                  "amount": 487.32,
+                  "method": "bank_transfer",
+                  "account_last4": "4521",
+                  "status": "completed"
+                },
+                {
+                  "payment_date": "2024-05-15",
+                  "amount": 487.32,
+                  "method": "bank_transfer",
+                  "account_last4": "4521",
+                  "status": "completed"
+                }
+              ],
+              "autopay_status": {
+                "enrolled": true,
+                "enrollment_date": "2024-06-15",
+                "next_payment_date": "2024-07-15",
+                "payment_method": {
+                  "type": "checking_account",
+                  "bank_name": "HealthFirst Credit Union",
+                  "account_last4": "4521"
+                },
+                "amount": 487.32,
+                "frequency": "monthly",
+                "payment_day_of_month": 15
+              },
+              "premium_details": {
+                "plan_name": "CarePlus Gold",
+                "monthly_premium": 487.32,
+                "coverage_period": {
+                  "start": "2024-07-01",
+                  "end": "2024-07-31"
+                },
+                "member_id": "HM4521967"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-041",
+      "input": {
+        "member_id": "UHN12345678",
+        "updates": {
+          "technical_issue": "Fitbit not syncing with United Health app"
+        },
+        "effective_date": "2024-06-09"
+      },
+      "output": {
+        "update_status": "logged",
+        "updated_fields": [
+          {
+            "field": "technical_issue",
+            "value": "Fitbit not syncing with United Health app"
+          }
+        ],
+        "confirmation_id": "SUP-2024-8234",
+        "next_steps": [
+          "A support case has been opened. Refer to confirmation ID SUP-2024-8234 when contacting technical support.",
+          "Continue troubleshooting per recommended steps.",
+          "Contact United Health support via https://member.unitedhealth.com/support/fitbit-integration if issue persists."
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-041",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "My wellness tracker won't sync",
+        "expected_high_level_answer": "Fitbit sync error with United Health app. Try: 1) Update app 2) Re-pair device 3) Check permissions. Tech support: #SUP-2024-8234.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Identify device type (Fitbit) and sync issue from the user's message regarding the United Health app."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='UHN12345678', interests=['fitness_tracking', 'wellness_app_integration'], location={'state': 'CA', 'country': 'USA'}) to check program compatibility and obtain relevant troubleshooting recommendations.",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "UHN12345678",
+                  "interests": [
+                    "fitness_tracking",
+                    "wellness_app_integration"
+                  ],
+                  "location": {
+                    "state": "CA",
+                    "country": "USA"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "name": "United Health App Wellness Tracker",
+                      "description": "A program supporting integrated health tracking with select wearables, including Fitbit.",
+                      "device_compatibility": [
+                        {
+                          "device": "Fitbit Charge 5",
+                          "status": "compatible",
+                          "sync_issue_reported": true,
+                          "last_tested": "2024-05-22"
+                        }
+                      ],
+                      "support_url": "https://member.unitedhealth.com/support/fitbit-integration"
+                    }
+                  ],
+                  "preventive_gaps": [],
+                  "recommendations": [
+                    {
+                      "type": "sync_troubleshooting",
+                      "steps": [
+                        "Update both United Health and Fitbit apps to latest versions.",
+                        "Re-pair the Fitbit device with the United Health app.",
+                        "Ensure Bluetooth and all app permissions are enabled for both apps."
+                      ]
+                    }
+                  ],
+                  "enrollment_options": {
+                    "program_id": "UHW-TRK-2024",
+                    "is_enrolled": true,
+                    "next_steps": []
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='UHN12345678', updates={'technical_issue': 'Fitbit not syncing with United Health app'}, effective_date='2024-06-09') to log the technical issue and open a support case.",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "UHN12345678",
+                  "updates": {
+                    "technical_issue": "Fitbit not syncing with United Health app"
+                  },
+                  "effective_date": "2024-06-09"
+                },
+                "response": {
+                  "update_status": "logged",
+                  "updated_fields": [
+                    {
+                      "field": "technical_issue",
+                      "value": "Fitbit not syncing with United Health app"
+                    }
+                  ],
+                  "confirmation_id": "SUP-2024-8234",
+                  "next_steps": [
+                    "A support case has been opened. Refer to confirmation ID SUP-2024-8234 when contacting technical support.",
+                    "Continue troubleshooting per recommended steps.",
+                    "Contact United Health support via https://member.unitedhealth.com/support/fitbit-integration if issue persists."
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response with recommended troubleshooting steps, confirmation ID (SUP-2024-8234), and support contact details."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "UHN12345678",
+              "interests": [
+                "fitness_tracking",
+                "wellness_app_integration"
+              ],
+              "location": {
+                "state": "CA",
+                "country": "USA"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "name": "United Health App Wellness Tracker",
+                  "description": "A program supporting integrated health tracking with select wearables, including Fitbit.",
+                  "device_compatibility": [
+                    {
+                      "device": "Fitbit Charge 5",
+                      "status": "compatible",
+                      "sync_issue_reported": true,
+                      "last_tested": "2024-05-22"
+                    }
+                  ],
+                  "support_url": "https://member.unitedhealth.com/support/fitbit-integration"
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [
+                {
+                  "type": "sync_troubleshooting",
+                  "steps": [
+                    "Update both United Health and Fitbit apps to latest versions.",
+                    "Re-pair the Fitbit device with the United Health app.",
+                    "Ensure Bluetooth and all app permissions are enabled for both apps."
+                  ]
+                }
+              ],
+              "enrollment_options": {
+                "program_id": "UHW-TRK-2024",
+                "is_enrolled": true,
+                "next_steps": []
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "UHN12345678",
+              "updates": {
+                "technical_issue": "Fitbit not syncing with United Health app"
+              },
+              "effective_date": "2024-06-09"
+            },
+            "response": {
+              "update_status": "logged",
+              "updated_fields": [
+                {
+                  "field": "technical_issue",
+                  "value": "Fitbit not syncing with United Health app"
+                }
+              ],
+              "confirmation_id": "SUP-2024-8234",
+              "next_steps": [
+                "A support case has been opened. Refer to confirmation ID SUP-2024-8234 when contacting technical support.",
+                "Continue troubleshooting per recommended steps.",
+                "Contact United Health support via https://member.unitedhealth.com/support/fitbit-integration if issue persists."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-099",
+      "input": {
+        "member_id": "MEM-2024-109865",
+        "updates": {
+          "email": "john.doe@example.com"
+        },
+        "effective_date": "2024-06-27"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "email"
+        ],
+        "confirmation_id": "CNF-20240627-47921",
+        "next_steps": []
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-099",
+        "metadata": {
+          "audience": "Customer",
+          "category": "Member Services"
+        },
+        "user_prompt": "Download my 2024 1095-C form and update my email to john.doe@example.com for notifications",
+        "expected_high_level_answer": "2024 Form 1095-C (ID: #TAX-2025-00103) generated successfully. Email updated to john.doe@example.com",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Generate_Documents",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID MEM-2024-109865, tax year 2024, and updated email john.doe@example.com from user request"
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Generate_Documents(member_id='MEM-2024-109865', document_type='1095-C', parameters={'tax_year': 2024})",
+              "tool_call": {
+                "tool": "Generate_Documents",
+                "parameters": {
+                  "member_id": "MEM-2024-109865",
+                  "document_type": "1095-C",
+                  "parameters": {
+                    "tax_year": 2024
+                  }
+                },
+                "response": {
+                  "document_id": "TAX-2025-00103",
+                  "download_url": "https://portal.healthnetworks.com/documents/2024/1095C/TAX-2025-00103.pdf",
+                  "expiration": "2024-08-30T23:59:59Z",
+                  "format": "pdf"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='MEM-2024-109865', updates={'email': 'john.doe@example.com'}, effective_date='2024-06-27')",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "MEM-2024-109865",
+                  "updates": {
+                    "email": "john.doe@example.com"
+                  },
+                  "effective_date": "2024-06-27"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "email"
+                  ],
+                  "confirmation_id": "CNF-20240627-47921",
+                  "next_steps": []
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with generated 2024 Form 1095-C download link and confirmation of email update"
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "MEM-2024-109865",
+              "document_type": "1095-C",
+              "parameters": {
+                "tax_year": 2024
+              }
+            },
+            "response": {
+              "document_id": "TAX-2025-00103",
+              "download_url": "https://portal.healthnetworks.com/documents/2024/1095C/TAX-2025-00103.pdf",
+              "expiration": "2024-08-30T23:59:59Z",
+              "format": "pdf"
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "MEM-2024-109865",
+              "updates": {
+                "email": "john.doe@example.com"
+              },
+              "effective_date": "2024-06-27"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "email"
+              ],
+              "confirmation_id": "CNF-20240627-47921",
+              "next_steps": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-018",
+      "input": {
+        "member_id": "HP-2049381",
+        "updates": {
+          "payment_method": {
+            "card_type": "Visa",
+            "card_last4": "7890",
+            "expiry": "07/27",
+            "cardholder_name": "Maria L. Perez",
+            "billing_zip": "94016"
+          }
+        },
+        "effective_date": "2024-03-15"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "payment_method"
+        ],
+        "confirmation_id": "UMI-443112",
+        "next_steps": []
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-018",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Pay my premium with a different card",
+        "expected_high_level_answer": "Payment of $487.32 processed successfully with card ending in 7890. Confirmation #PMT-2024-88234. Next due: April 15th.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Process_Payment",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID (HP-2049381) and new card details (Visa, ending in 7890, exp 07/27, cardholder Maria L. Perez, zip 94016) from user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Process_Payment(member_id='HP-2049381', payment_info={'card_type': 'Visa', 'card_last4': '7890', 'expiry': '07/27', 'cardholder_name': 'Maria L. Perez', 'billing_zip': '94016'}, payment_type='premium').",
+              "tool_call": {
+                "tool": "Process_Payment",
+                "parameters": {
+                  "member_id": "HP-2049381",
+                  "payment_info": {
+                    "card_type": "Visa",
+                    "card_last4": "7890",
+                    "expiry": "07/27",
+                    "cardholder_name": "Maria L. Perez",
+                    "billing_zip": "94016"
+                  },
+                  "payment_type": "premium"
+                },
+                "response": {
+                  "transaction_id": "TXN-4738219",
+                  "status": "success",
+                  "confirmation": "PMT-2024-88234",
+                  "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+                  "next_due": {
+                    "amount": 487.32,
+                    "due_date": "2024-04-15",
+                    "currency": "USD"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='HP-2049381', updates={'payment_method': {'card_type': 'Visa', 'card_last4': '7890', 'expiry': '07/27', 'cardholder_name': 'Maria L. Perez', 'billing_zip': '94016'}}, effective_date='2024-03-15').",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "HP-2049381",
+                  "updates": {
+                    "payment_method": {
+                      "card_type": "Visa",
+                      "card_last4": "7890",
+                      "expiry": "07/27",
+                      "cardholder_name": "Maria L. Perez",
+                      "billing_zip": "94016"
+                    }
+                  },
+                  "effective_date": "2024-03-15"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "payment_method"
+                  ],
+                  "confirmation_id": "UMI-443112",
+                  "next_steps": []
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose confirmation for user, including processed payment amount ($487.32), card ending, confirmation number (PMT-2024-88234), and next premium due date (April 15th), along with a link to the healthcare portal receipt (https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf)."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Process_Payment",
+            "parameters": {
+              "member_id": "HP-2049381",
+              "payment_info": {
+                "card_type": "Visa",
+                "card_last4": "7890",
+                "expiry": "07/27",
+                "cardholder_name": "Maria L. Perez",
+                "billing_zip": "94016"
+              },
+              "payment_type": "premium"
+            },
+            "response": {
+              "transaction_id": "TXN-4738219",
+              "status": "success",
+              "confirmation": "PMT-2024-88234",
+              "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+              "next_due": {
+                "amount": 487.32,
+                "due_date": "2024-04-15",
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "HP-2049381",
+              "updates": {
+                "payment_method": {
+                  "card_type": "Visa",
+                  "card_last4": "7890",
+                  "expiry": "07/27",
+                  "cardholder_name": "Maria L. Perez",
+                  "billing_zip": "94016"
+                }
+              },
+              "effective_date": "2024-03-15"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "payment_method"
+              ],
+              "confirmation_id": "UMI-443112",
+              "next_steps": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-015",
+      "input": {
+        "provider_id": "bayhealth_dr_emily_williams_4532",
+        "include_quality_metrics": true
+      },
+      "output": {
+        "provider_info": {
+          "provider_id": "bayhealth_dr_emily_williams_4532",
+          "name": "Dr. Emily Williams",
+          "specialty": "Primary Care",
+          "facility": {
+            "name": "Bay Health Primary Care",
+            "address": "2110 Shoreline Blvd, Dover, DE 19901",
+            "phone": "(302) 555-1245"
+          },
+          "npi": "1659342852"
+        },
+        "network_status": {
+          "in_network": true,
+          "plan_ids": [
+            "BAYHEALTH-PPO-2024",
+            "BAYHEALTH-HMO-2024"
+          ]
+        },
+        "quality_metrics": {
+          "star_rating": 4.8,
+          "patient_satisfaction_score": 94,
+          "annual_appointments": 3200,
+          "board_certified": true
+        },
+        "languages": [
+          "English",
+          "Spanish"
+        ],
+        "accepting_new": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-015",
+        "metadata": {
+          "audience": "Member",
+          "category": "Member Services"
+        },
+        "user_prompt": "Change my PCP to Dr. Williams at Bay Health",
+        "expected_high_level_answer": "PCP changed to Dr. Emily Williams effective immediately. New member materials and welcome packet being sent.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Update_Member_Info",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse request to change PCP to Dr. Williams at Bay Health from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Provider_Details(provider_id='bayhealth_dr_emily_williams_4532', include_quality_metrics=True) to verify Dr. Emily Williams is in-network and gather provider information.",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "provider_id": "bayhealth_dr_emily_williams_4532",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "provider_id": "bayhealth_dr_emily_williams_4532",
+                    "name": "Dr. Emily Williams",
+                    "specialty": "Primary Care",
+                    "facility": {
+                      "name": "Bay Health Primary Care",
+                      "address": "2110 Shoreline Blvd, Dover, DE 19901",
+                      "phone": "(302) 555-1245"
+                    },
+                    "npi": "1659342852"
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "plan_ids": [
+                      "BAYHEALTH-PPO-2024",
+                      "BAYHEALTH-HMO-2024"
+                    ]
+                  },
+                  "quality_metrics": {
+                    "star_rating": 4.8,
+                    "patient_satisfaction_score": 94,
+                    "annual_appointments": 3200,
+                    "board_certified": true
+                  },
+                  "languages": [
+                    "English",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='U1234567', updates={'pcp': 'bayhealth_dr_emily_williams_4532'}, effective_date='2024-06-14') to update the member's PCP assignment.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "member_id": "U1234567",
+                  "updates": {
+                    "pcp": "bayhealth_dr_emily_williams_4532"
+                  },
+                  "effective_date": "2024-06-14"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    {
+                      "field": "pcp",
+                      "old_value": "Dr. Howard Ramsey",
+                      "new_value": "Dr. Emily Williams"
+                    }
+                  ],
+                  "confirmation_id": "CHANGEPCP-117623",
+                  "next_steps": [
+                    "Member welcome packet for Dr. Emily Williams at Bay Health will be mailed within 3 business days.",
+                    "Updated insurance card with new PCP information will be generated and available via member portal.",
+                    "Primary Care transfer effective date: 2024-06-14"
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response confirming that the PCP has been changed to Dr. Emily Williams, including new member materials dispatch, updated insurance card, and effective date details."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "provider_id": "bayhealth_dr_emily_williams_4532",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "provider_id": "bayhealth_dr_emily_williams_4532",
+                "name": "Dr. Emily Williams",
+                "specialty": "Primary Care",
+                "facility": {
+                  "name": "Bay Health Primary Care",
+                  "address": "2110 Shoreline Blvd, Dover, DE 19901",
+                  "phone": "(302) 555-1245"
+                },
+                "npi": "1659342852"
+              },
+              "network_status": {
+                "in_network": true,
+                "plan_ids": [
+                  "BAYHEALTH-PPO-2024",
+                  "BAYHEALTH-HMO-2024"
+                ]
+              },
+              "quality_metrics": {
+                "star_rating": 4.8,
+                "patient_satisfaction_score": 94,
+                "annual_appointments": 3200,
+                "board_certified": true
+              },
+              "languages": [
+                "English",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "member_id": "U1234567",
+              "updates": {
+                "pcp": "bayhealth_dr_emily_williams_4532"
+              },
+              "effective_date": "2024-06-14"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                {
+                  "field": "pcp",
+                  "old_value": "Dr. Howard Ramsey",
+                  "new_value": "Dr. Emily Williams"
+                }
+              ],
+              "confirmation_id": "CHANGEPCP-117623",
+              "next_steps": [
+                "Member welcome packet for Dr. Emily Williams at Bay Health will be mailed within 3 business days.",
+                "Updated insurance card with new PCP information will be generated and available via member portal.",
+                "Primary Care transfer effective date: 2024-06-14"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-074",
+      "input": {
+        "member_id": "MEM-2025-00456",
+        "updates": {
+          "emergency_contact": {
+            "name": "Jordan Lee",
+            "relationship": "Spouse",
+            "phone": "+1-415-555-4311",
+            "email": "jordan.lee@healthwise-med.org"
+          }
+        },
+        "effective_date": "2025-06-11"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "emergency_contact"
+        ],
+        "confirmation_id": "EMC-2025-05518",
+        "next_steps": []
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-074",
+        "metadata": {
+          "audience": "Subscriber",
+          "category": "Member Services"
+        },
+        "user_prompt": "I want to replace my lost ID card and update my emergency contact",
+        "expected_high_level_answer": "ID card replacement #IDR-2025-00120 processed. Emergency contact updated. New card mailed, tracking #TRK-2025-00121.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Manage_ID_Cards",
+            "Update_Member_Info",
+            "Send_Secure_Message",
+            "Generate_Documents"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID (MEM-2025-00456), lost ID card replacement request, and emergency contact update details from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Manage_ID_Cards with parameters: member_id='MEM-2025-00456', card_type='primary_id', delivery_info={'recipient_name': 'Alex Martinez', 'address': {'line1': '1276 Willow Creek Rd', 'city': 'Riverview', 'state': 'CA', 'zip': '93221'}, 'delivery_method': 'mail', 'preferred_carrier': 'FedEx'} to initiate ID card replacement."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info with parameters: member_id='MEM-2025-00456', updates={'emergency_contact': {'name': 'Jordan Lee', 'relationship': 'Spouse', 'phone': '+1-415-555-4311', 'email': 'jordan.lee@healthwise-med.org'}}, effective_date='2025-06-11' to update the emergency contact."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Send_Secure_Message with parameters: member_id='MEM-2025-00456', provider_id='HWMED-PROV-08231', message={'subject': 'ID Card Replacement & Emergency Contact Update', 'body': 'Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed.', 'priority': 'normal'} to notify the provider about the changes."
+            },
+            {
+              "step_number": 5,
+              "description": "5. Invoke Generate_Documents with parameters: member_id='MEM-2025-00456', document_type='id_card', parameters={'order_id': 'IDR-2025-00120', 'name_on_card': 'Alex Martinez', 'issue_date': '2025-06-11', 'expiration_date': '2027-06-11'} to create the new ID card document."
+            },
+            {
+              "step_number": 6,
+              "description": "6. Compose response confirming the ID card replacement (order IDR-2025-00120), emergency contact update, and provide the new card’s FedEx tracking number (TRK-2025-00121). Include digital card and document download links as appropriate."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Manage_ID_Cards",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "card_type": "primary_id",
+              "delivery_info": {
+                "recipient_name": "Alex Martinez",
+                "address": {
+                  "line1": "1276 Willow Creek Rd",
+                  "city": "Riverview",
+                  "state": "CA",
+                  "zip": "93221"
+                },
+                "delivery_method": "mail",
+                "preferred_carrier": "FedEx"
+              }
+            },
+            "response": {
+              "order_id": "IDR-2025-00120",
+              "digital_card_url": "https://memberportal.healthwise-med.org/cards/digital/IDR-2025-00120.pdf",
+              "physical_delivery_date": "2025-06-18",
+              "tracking_info": {
+                "carrier": "FedEx",
+                "tracking_number": "TRK-2025-00121",
+                "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=TRK-2025-00121"
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "updates": {
+                "emergency_contact": {
+                  "name": "Jordan Lee",
+                  "relationship": "Spouse",
+                  "phone": "+1-415-555-4311",
+                  "email": "jordan.lee@healthwise-med.org"
+                }
+              },
+              "effective_date": "2025-06-11"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "emergency_contact"
+              ],
+              "confirmation_id": "EMC-2025-05518",
+              "next_steps": []
+            }
+          },
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "provider_id": "HWMED-PROV-08231",
+              "message": {
+                "subject": "ID Card Replacement & Emergency Contact Update",
+                "body": "Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed.",
+                "priority": "normal"
+              }
+            },
+            "response": {
+              "message_id": "MSG-2025-08912",
+              "sent_timestamp": "2025-06-11T10:32:41Z",
+              "expected_response": "none",
+              "delivery_status": "delivered"
+            }
+          },
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "document_type": "id_card",
+              "parameters": {
+                "order_id": "IDR-2025-00120",
+                "name_on_card": "Alex Martinez",
+                "issue_date": "2025-06-11",
+                "expiration_date": "2027-06-11"
+              }
+            },
+            "response": {
+              "document_id": "DOC-2025-00745",
+              "download_url": "https://secure.healthwise-med.org/documents/download/DOC-2025-00745",
+              "expiration": "2026-06-11T23:59:59Z",
+              "format": "PDF"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-091",
+      "input": {
+        "member_id": "UH123456",
+        "updates": {
+          "tax_form_status": "revised_issued",
+          "revision_issue_date": "2024-06-11"
+        },
+        "effective_date": "2024-06-11"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "tax_form_status",
+          "revision_issue_date"
+        ],
+        "confirmation_id": "UH-TAX-REV-20240611-8723",
+        "next_steps": [
+          "Member notified via portal messaging",
+          "Document available for download until 2024-12-31"
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-091",
+        "metadata": {
+          "audience": "Member",
+          "category": "Member Services"
+        },
+        "user_prompt": "I want to have a revised tax form for 2024",
+        "expected_high_level_answer": "Revised form #TAX-2024-1000B-500 issued, available in portal",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Generate_Documents",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID UH123456 and request for a revised 2024 tax form from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Generate_Documents(member_id='UH123456', document_type='tax_form_revised', parameters={'tax_year': 2024, 'form_version': '1000B-500', 'reason': 'Member requested correction to 2024 tax form', 'issue_date': '2024-06-11'})",
+              "tool_call": {
+                "tool": "Generate_Documents",
+                "parameters": {
+                  "member_id": "UH123456",
+                  "document_type": "tax_form_revised",
+                  "parameters": {
+                    "tax_year": 2024,
+                    "form_version": "1000B-500",
+                    "reason": "Member requested correction to 2024 tax form",
+                    "issue_date": "2024-06-11"
+                  }
+                },
+                "response": {
+                  "document_id": "TAX-2024-1000B-500",
+                  "download_url": "https://portal.unityhealthcare.org/taxforms/2024/revised/TAX-2024-1000B-500.pdf",
+                  "expiration": "2024-12-31T23:59:59Z",
+                  "format": "PDF"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='UH123456', updates={'tax_form_status': 'revised_issued', 'revision_issue_date': '2024-06-11'}, effective_date='2024-06-11')",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "UH123456",
+                  "updates": {
+                    "tax_form_status": "revised_issued",
+                    "revision_issue_date": "2024-06-11"
+                  },
+                  "effective_date": "2024-06-11"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "tax_form_status",
+                    "revision_issue_date"
+                  ],
+                  "confirmation_id": "UH-TAX-REV-20240611-8723",
+                  "next_steps": [
+                    "Member notified via portal messaging",
+                    "Document available for download until 2024-12-31"
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response confirming that revised form TAX-2024-1000B-500 is issued and available in the member portal with the download link."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "UH123456",
+              "document_type": "tax_form_revised",
+              "parameters": {
+                "tax_year": 2024,
+                "form_version": "1000B-500",
+                "reason": "Member requested correction to 2024 tax form",
+                "issue_date": "2024-06-11"
+              }
+            },
+            "response": {
+              "document_id": "TAX-2024-1000B-500",
+              "download_url": "https://portal.unityhealthcare.org/taxforms/2024/revised/TAX-2024-1000B-500.pdf",
+              "expiration": "2024-12-31T23:59:59Z",
+              "format": "PDF"
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "UH123456",
+              "updates": {
+                "tax_form_status": "revised_issued",
+                "revision_issue_date": "2024-06-11"
+              },
+              "effective_date": "2024-06-11"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "tax_form_status",
+                "revision_issue_date"
+              ],
+              "confirmation_id": "UH-TAX-REV-20240611-8723",
+              "next_steps": [
+                "Member notified via portal messaging",
+                "Document available for download until 2024-12-31"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-044",
+      "input": {
+        "member_id": "M123456789",
+        "updates": {
+          "preferred_pharmacy": {
+            "pharmacy_name": "OptumRx Mail Order Pharmacy",
+            "pharmacy_id": "OPTUM12345"
+          },
+          "delivery_method": "mail_order"
+        },
+        "effective_date": "2024-03-12"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "preferred_pharmacy",
+          "delivery_method"
+        ],
+        "confirmation_id": "CONF4830291",
+        "next_steps": [
+          "Wait for email confirmation from OptumRx regarding shipment tracking.",
+          "Ensure home address is correct for delivery.",
+          "Medications will ship in 90-day supplies monthly starting 2024-03-12."
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-044",
+        "metadata": {
+          "audience": "Member",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "Transfer prescription to mail order",
+        "expected_high_level_answer": "Prescription transfer initiated for 3 medications to OptumRx. 90-day supplies will ship monthly. First delivery: March 12th.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Manage_Prescriptions",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Manage_Prescriptions(member_id='M123456789', action='transfer', prescription_details={'prescription_ids': ['RX01938472', 'RX01938473', 'RX01938474'], 'target_pharmacy': {'pharmacy_name': 'OptumRx Mail Order Pharmacy', 'pharmacy_id': 'OPTUM12345', 'address': '2300 Main Street, Suite 400, Irvine, CA 92614', 'contact_number': '1-800-562-6223', 'website': 'https://www.optumrx.com/'}, 'supply_type': '90-day', 'delivery_start_date': '2024-03-12'})",
+              "tool_call": {
+                "tool": "Manage_Prescriptions",
+                "parameters": {
+                  "member_id": "M123456789",
+                  "action": "transfer",
+                  "prescription_details": {
+                    "prescription_ids": [
+                      "RX01938472",
+                      "RX01938473",
+                      "RX01938474"
+                    ],
+                    "target_pharmacy": {
+                      "pharmacy_name": "OptumRx Mail Order Pharmacy",
+                      "pharmacy_id": "OPTUM12345",
+                      "address": "2300 Main Street, Suite 400, Irvine, CA 92614",
+                      "contact_number": "1-800-562-6223",
+                      "website": "https://www.optumrx.com/"
+                    },
+                    "supply_type": "90-day",
+                    "delivery_start_date": "2024-03-12"
+                  }
+                },
+                "response": {
+                  "prescription_id": "RX01938472,RX01938473,RX01938474",
+                  "status": "transfer_initiated",
+                  "pharmacy_info": {
+                    "pharmacy_name": "OptumRx Mail Order Pharmacy",
+                    "pharmacy_id": "OPTUM12345",
+                    "address": "2300 Main Street, Suite 400, Irvine, CA 92614",
+                    "contact_number": "1-800-562-6223",
+                    "website": "https://www.optumrx.com/"
+                  },
+                  "pickup_date": "2024-03-12",
+                  "copay": 45.0
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Update_Member_Info(member_id='M123456789', updates={'preferred_pharmacy': {'pharmacy_name': 'OptumRx Mail Order Pharmacy', 'pharmacy_id': 'OPTUM12345'}, 'delivery_method': 'mail_order'}, effective_date='2024-03-12')",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "M123456789",
+                  "updates": {
+                    "preferred_pharmacy": {
+                      "pharmacy_name": "OptumRx Mail Order Pharmacy",
+                      "pharmacy_id": "OPTUM12345"
+                    },
+                    "delivery_method": "mail_order"
+                  },
+                  "effective_date": "2024-03-12"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "preferred_pharmacy",
+                    "delivery_method"
+                  ],
+                  "confirmation_id": "CONF4830291",
+                  "next_steps": [
+                    "Wait for email confirmation from OptumRx regarding shipment tracking.",
+                    "Ensure home address is correct for delivery.",
+                    "Medications will ship in 90-day supplies monthly starting 2024-03-12."
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response confirming the prescription transfer to OptumRx for 3 medications, 90-day supplies, with first delivery on March 12th and next steps for shipment tracking and address verification."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Manage_Prescriptions",
+            "parameters": {
+              "member_id": "M123456789",
+              "action": "transfer",
+              "prescription_details": {
+                "prescription_ids": [
+                  "RX01938472",
+                  "RX01938473",
+                  "RX01938474"
+                ],
+                "target_pharmacy": {
+                  "pharmacy_name": "OptumRx Mail Order Pharmacy",
+                  "pharmacy_id": "OPTUM12345",
+                  "address": "2300 Main Street, Suite 400, Irvine, CA 92614",
+                  "contact_number": "1-800-562-6223",
+                  "website": "https://www.optumrx.com/"
+                },
+                "supply_type": "90-day",
+                "delivery_start_date": "2024-03-12"
+              }
+            },
+            "response": {
+              "prescription_id": "RX01938472,RX01938473,RX01938474",
+              "status": "transfer_initiated",
+              "pharmacy_info": {
+                "pharmacy_name": "OptumRx Mail Order Pharmacy",
+                "pharmacy_id": "OPTUM12345",
+                "address": "2300 Main Street, Suite 400, Irvine, CA 92614",
+                "contact_number": "1-800-562-6223",
+                "website": "https://www.optumrx.com/"
+              },
+              "pickup_date": "2024-03-12",
+              "copay": 45.0
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "M123456789",
+              "updates": {
+                "preferred_pharmacy": {
+                  "pharmacy_name": "OptumRx Mail Order Pharmacy",
+                  "pharmacy_id": "OPTUM12345"
+                },
+                "delivery_method": "mail_order"
+              },
+              "effective_date": "2024-03-12"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "preferred_pharmacy",
+                "delivery_method"
+              ],
+              "confirmation_id": "CONF4830291",
+              "next_steps": [
+                "Wait for email confirmation from OptumRx regarding shipment tracking.",
+                "Ensure home address is correct for delivery.",
+                "Medications will ship in 90-day supplies monthly starting 2024-03-12."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-101",
+      "input": {
+        "member_id": "USER123456",
+        "updates": {
+          "hra_progress": "5%",
+          "hra_current_question": 1
+        },
+        "effective_date": "2025-06-13"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          {
+            "field": "hra_progress",
+            "old_value": "0%",
+            "new_value": "5%"
+          },
+          {
+            "field": "hra_current_question",
+            "old_value": "none",
+            "new_value": 1
+          }
+        ],
+        "confirmation_id": "UPD-HRA-69832",
+        "next_steps": [
+          "Continue the HRA assessment at https://portal.healthsys.com/wellness/hra2025"
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-101",
+        "metadata": {
+          "audience": "Member",
+          "category": " Health & Wellness"
+        },
+        "user_prompt": "Start a 2025 Health Risk Assessment (HRA) and track my current fitness goals.",
+        "expected_high_level_answer": "Your 2025 HRA has been started — 5% complete (Question 1 of 20). Fitness progress: 7,500 steps/day, which is 75% of your 10,000 step goal. Current engagement level: 60%. Continue your assessment and wellness tracking in the Health Portal.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Update_Member_Info",
+            "Get_Health_Records"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Wellness_Programs with member_id='USER123456', interests=['health risk assessment', 'fitness tracking'], and location={'city': 'Chicago', 'state': 'IL', 'country': 'USA'} to identify available wellness programs and start the 2025 Health Risk Assessment."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Update_Member_Info with member_id='USER123456', updates={'hra_progress': '5%', 'hra_current_question': 1}, and effective_date='2025-06-13' to update the member’s HRA progress."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Health_Records with member_id='USER123456', record_type='fitness_tracking', and date_range={'start': '2025-06-13', 'end': '2025-06-13'} to retrieve the user's current fitness data (steps)."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response summarizing the HRA progress (5% complete, Question 1 of 20), current step count (7,500 steps/day, 75% of goal), engagement level (60%), and provide a link to continue the assessment in the Health Portal."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "USER123456",
+              "interests": [
+                "health risk assessment",
+                "fitness tracking"
+              ],
+              "location": {
+                "city": "Chicago",
+                "state": "IL",
+                "country": "USA"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "HRA2025-START",
+                  "name": "2025 Health Risk Assessment",
+                  "description": "A comprehensive health risk assessment covering medical history, lifestyle, and biometric screening for 2025.",
+                  "status": "in_progress",
+                  "completion_percent": 5,
+                  "current_question": 1,
+                  "total_questions": 20,
+                  "engagement_level": 60,
+                  "program_url": "https://portal.healthsys.com/wellness/hra2025",
+                  "next_action": "Continue to question 2"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "FITNESS-GOALS",
+                  "description": "You are at 75% of your daily step target.",
+                  "recommendation": "Aim for 10,000 steps/day for optimal wellness."
+                }
+              ],
+              "recommendations": [
+                {
+                  "type": "fitness",
+                  "text": "Maintain or increase daily physical activity to reach your 10,000 step goal."
+                },
+                {
+                  "type": "engagement",
+                  "text": "Complete your HRA to receive personalized wellness recommendations."
+                }
+              ],
+              "enrollment_options": {
+                "available": [
+                  {
+                    "program_id": "WELLSTEP-TRACK",
+                    "name": "Step Tracking Challenge",
+                    "enroll_url": "https://portal.healthsys.com/wellness/enroll/step-track"
+                  }
+                ],
+                "current_enrollment": [
+                  "HRA2025-START"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "USER123456",
+              "updates": {
+                "hra_progress": "5%",
+                "hra_current_question": 1
+              },
+              "effective_date": "2025-06-13"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                {
+                  "field": "hra_progress",
+                  "old_value": "0%",
+                  "new_value": "5%"
+                },
+                {
+                  "field": "hra_current_question",
+                  "old_value": "none",
+                  "new_value": 1
+                }
+              ],
+              "confirmation_id": "UPD-HRA-69832",
+              "next_steps": [
+                "Continue the HRA assessment at https://portal.healthsys.com/wellness/hra2025"
+              ]
+            }
+          },
+          {
+            "tool": "Get_Health_Records",
+            "parameters": {
+              "member_id": "USER123456",
+              "record_type": "fitness_tracking",
+              "date_range": {
+                "start": "2025-06-13",
+                "end": "2025-06-13"
+              }
+            },
+            "response": {
+              "records": [
+                {
+                  "type": "fitness_tracking",
+                  "metric": "steps",
+                  "date": "2025-06-13",
+                  "value": 7500,
+                  "goal": 10000,
+                  "goal_percent": 75
+                }
+              ],
+              "immunizations": [],
+              "medications": [],
+              "download_options": {
+                "pdf_url": "https://portal.healthsys.com/records/download?record=fitness_steps&date=2025-06-13",
+                "csv_url": "https://portal.healthsys.com/records/download-csv?record=fitness_steps&date=2025-06-13"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-013",
+      "input": {
+        "member_id": "MEM1234567",
+        "updates": {
+          "address": {
+            "street": "123 Oak Street",
+            "city": "San Francisco",
+            "state": "CA",
+            "zip": "94102"
+          }
+        },
+        "effective_date": "2024-06-06"
+      },
+      "output": {
+        "update_status": "success",
+        "updated_fields": [
+          "address"
+        ],
+        "confirmation_id": "UPD48273920",
+        "next_steps": [
+          "Your new address (123 Oak Street, San Francisco) is now on file.",
+          "A new member ID card reflecting your updated address will be sent."
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-013",
+        "metadata": {
+          "audience": "Member",
+          "category": "Member Services"
+        },
+        "user_prompt": "Update my address to 123 Oak Street San Francisco",
+        "expected_high_level_answer": "Address updated successfully. New member ID cards will arrive at 123 Oak Street,  San Francisco within 5-7 business days.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Update_Member_Info",
+            "Manage_ID_Cards"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse the new address \"123 Oak Street, San Francisco, CA 94102\" and member ID \"MEM1234567\" from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Update_Member_Info(member_id='MEM1234567', updates={'address': {'street': '123 Oak Street', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}}, effective_date='2024-06-06')",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "MEM1234567",
+                  "updates": {
+                    "address": {
+                      "street": "123 Oak Street",
+                      "city": "San Francisco",
+                      "state": "CA",
+                      "zip": "94102"
+                    }
+                  },
+                  "effective_date": "2024-06-06"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "address"
+                  ],
+                  "confirmation_id": "UPD48273920",
+                  "next_steps": [
+                    "Your new address (123 Oak Street, San Francisco) is now on file.",
+                    "A new member ID card reflecting your updated address will be sent."
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Manage_ID_Cards(member_id='MEM1234567', card_type='physical', delivery_info={'recipient_name': 'Member Name', 'address': {'street': '123 Oak Street', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}})",
+              "tool_call": {
+                "tool": "Manage_ID_Cards",
+                "parameters": {
+                  "member_id": "MEM1234567",
+                  "card_type": "physical",
+                  "delivery_info": {
+                    "recipient_name": "Member Name",
+                    "address": {
+                      "street": "123 Oak Street",
+                      "city": "San Francisco",
+                      "state": "CA",
+                      "zip": "94102"
+                    }
+                  }
+                },
+                "response": {
+                  "order_id": "IDCARD9328742",
+                  "digital_card_url": "https://memberportal.careconnecthealth.com/cards/digital/IDCARD9328742",
+                  "physical_delivery_date": "2024-06-13",
+                  "tracking_info": {
+                    "carrier": "FedEx",
+                    "tracking_number": "784913287465",
+                    "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=784913287465"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response confirming the address update and providing ID card delivery timeline, including FedEx tracking information."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "MEM1234567",
+              "updates": {
+                "address": {
+                  "street": "123 Oak Street",
+                  "city": "San Francisco",
+                  "state": "CA",
+                  "zip": "94102"
+                }
+              },
+              "effective_date": "2024-06-06"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "address"
+              ],
+              "confirmation_id": "UPD48273920",
+              "next_steps": [
+                "Your new address (123 Oak Street, San Francisco) is now on file.",
+                "A new member ID card reflecting your updated address will be sent."
+              ]
+            }
+          },
+          {
+            "tool": "Manage_ID_Cards",
+            "parameters": {
+              "member_id": "MEM1234567",
+              "card_type": "physical",
+              "delivery_info": {
+                "recipient_name": "Member Name",
+                "address": {
+                  "street": "123 Oak Street",
+                  "city": "San Francisco",
+                  "state": "CA",
+                  "zip": "94102"
+                }
+              }
+            },
+            "response": {
+              "order_id": "IDCARD9328742",
+              "digital_card_url": "https://memberportal.careconnecthealth.com/cards/digital/IDCARD9328742",
+              "physical_delivery_date": "2024-06-13",
+              "tracking_info": {
+                "carrier": "FedEx",
+                "tracking_number": "784913287465",
+                "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=784913287465"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

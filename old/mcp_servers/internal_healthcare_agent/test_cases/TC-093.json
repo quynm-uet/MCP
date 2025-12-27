@@ -1,0 +1,198 @@
+{
+  "test_case_id": "TC-093",
+  "metadata": {
+    "audience": "Care Manager",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "For diabetic patient MRN 4455667, check their medication adherence, review HbA1c results from February 2024 to February 2025, update their care plan for intensified management, and find available 60-minute endocrinologist appointments starting March 1, 2025",
+  "expected_high_level_answer": "Comprehensive Diabetes Management Medication Adherence (MRN 4455667): • Adherence Rate: 0.82 (82%) • Gaps: [{date: \"2024-01-10\", days_missed: 2}, {date: \"2024-01-20\", days_missed: 1}] HbA1c Lab Results: • HbA1c: 8.2% (2025-01-25) - Reference: <7.0% (ABOVE TARGET) Care Plan Update: • Care Plan ID: CP-2025-DM667 • Status: updated • Effective Date: 2025-02-01 • Service: Intensive diabetes management Available Endocrinologist Slots: • 2025-03-15 09:00-10:00: Diabetes Center Room 3 • 2025-03-22 14:30-15:30: Diabetes Center Room 1 Comprehensive diabetes intensification plan implemented",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Surescripts_MedicationAdherence",
+      "Get_Epic_LabResults",
+      "Update_Epic_CarePlan",
+      "Search_Epic_AppointmentSlots"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient MRN 4455667 from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Surescripts_MedicationAdherence(mrn='4455667') to retrieve diabetes medication adherence data.",
+        "tool_call": {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "4455667",
+            "drug": null,
+            "period": null
+          },
+          "response": {
+            "adherence_rate": 0.82,
+            "gaps": [
+              {
+                "date": "2024-01-10",
+                "days_missed": 2
+              },
+              {
+                "date": "2024-01-20",
+                "days_missed": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Epic_LabResults(mrn='4455667', test_type='HbA1c', period='2024-02-01/2025-02-28') to obtain HbA1c lab results from February 2024 to February 2025.",
+        "tool_call": {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "4455667",
+            "test_type": "HbA1c",
+            "period": "2024-02-01/2025-02-28"
+          },
+          "response": {
+            "results": [
+              {
+                "test": "Hemoglobin A1c",
+                "value": "8.2%",
+                "date": "2025-01-25",
+                "reference_range": "<7.0%"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Update_Epic_CarePlan(patient_id='4455667', service='Intensive diabetes management', frequency='as needed') to update the care plan for intensified diabetes management.",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "4455667",
+            "service": "Intensive diabetes management",
+            "frequency": "as needed",
+            "provider": null
+          },
+          "response": {
+            "care_plan_id": "CP-2025-DM667",
+            "status": "updated",
+            "effective_date": "2025-02-01"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Invoke Search_Epic_AppointmentSlots(provider_id='endocrinology', slot_type='outpatient', date='2025-03-01', duration=60) to find available endocrinologist appointment slots.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "endocrinology",
+            "slot_type": "outpatient",
+            "date": "2025-03-01",
+            "duration": 60
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-03-15T09:00:00",
+                "end_time": "2025-03-15T10:00:00",
+                "location": "Diabetes Center Room 3"
+              },
+              {
+                "start_time": "2025-03-22T14:30:00",
+                "end_time": "2025-03-22T15:30:00",
+                "location": "Diabetes Center Room 1"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "6. Integrate and summarize medication adherence, HbA1c results, updated care plan, and appointment availability into a comprehensive diabetes care intensification response."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Surescripts_MedicationAdherence",
+      "parameters": {
+        "mrn": "4455667",
+        "drug": null,
+        "period": null
+      },
+      "response": {
+        "adherence_rate": 0.82,
+        "gaps": [
+          {
+            "date": "2024-01-10",
+            "days_missed": 2
+          },
+          {
+            "date": "2024-01-20",
+            "days_missed": 1
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "4455667",
+        "test_type": "HbA1c",
+        "period": "2024-02-01/2025-02-28"
+      },
+      "response": {
+        "results": [
+          {
+            "test": "Hemoglobin A1c",
+            "value": "8.2%",
+            "date": "2025-01-25",
+            "reference_range": "<7.0%"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "4455667",
+        "service": "Intensive diabetes management",
+        "frequency": "as needed",
+        "provider": null
+      },
+      "response": {
+        "care_plan_id": "CP-2025-DM667",
+        "status": "updated",
+        "effective_date": "2025-02-01"
+      }
+    },
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "endocrinology",
+        "slot_type": "outpatient",
+        "date": "2025-03-01",
+        "duration": 60
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-03-15T09:00:00",
+            "end_time": "2025-03-15T10:00:00",
+            "location": "Diabetes Center Room 3"
+          },
+          {
+            "start_time": "2025-03-22T14:30:00",
+            "end_time": "2025-03-22T15:30:00",
+            "location": "Diabetes Center Room 1"
+          }
+        ]
+      }
+    }
+  ]
+}

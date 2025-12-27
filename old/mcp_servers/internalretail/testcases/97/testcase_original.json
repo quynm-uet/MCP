@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-097",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Air conditioning is not functioning properly at Store 1283. Kindly raise a maintenance ticket and evaluate any drop in foot traffic from 2024-06-01 to 2024-06-20.",
+  "expected_high_level_answer": "I've reported the air conditioning issue at Store 1283. Ticket MT-2024-0215 has been created, and a technician is scheduled to visit on June 25 at 10 AM. Foot traffic dropped by 12.7% during the first week of the malfunction and remained 10\u201311% lower over the following days, suggesting a noticeable impact due to the air conditioning failure.",
+  "intent": "Report Equipment Issues",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse Store ID (1283), equipment (Air conditioner), issue description (air conditioning not functioning properly), and relevant date range (2024-06-01 to 2024-06-20) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='Air conditioner', issue_description='Air conditioning is not functioning properly at Store 1283. Customers and staff have reported discomfort and inconsistent cooling.', priority='high', location='Store 1283').",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "Air conditioner",
+            "issue_description": "Air conditioning is not functioning properly at Store 1283. Customers and staff have reported discomfort and inconsistent cooling.",
+            "priority": "high",
+            "location": "Store 1283"
+          },
+          "response": {
+            "ticket_id": "MT-2024-0215",
+            "status": "open",
+            "technician_assigned": "John Hughes (HVAC_Tech)",
+            "eta": "2024-06-25T10:00:00-05:00",
+            "instructions": "Technician scheduled to visit Store 1283 on June 25 at 10:00 AM. Please ensure access to the AC unit in back hallway. For status updates, visit https://intranet.retailco.com/maintenance/MT-2024-0215",
+            "timestamp": "2025-06-23T17:22:50.261Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['1283'], date_range={'start': '2024-06-01', 'end': '2024-06-20'}, metrics=['revenue', 'transactions'], group_by='week').",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "1283"
+            ],
+            "date_range": {
+              "start": "2024-06-01",
+              "end": "2024-06-20"
+            },
+            "metrics": [
+              "revenue",
+              "transactions"
+            ],
+            "group_by": "week"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "1283",
+                "period": "2024-06-01_to_2024-06-07",
+                "revenue": 10450,
+                "transactions": 890,
+                "yoy_change": -12.7
+              },
+              {
+                "store_id": "1283",
+                "period": "2024-06-08_to_2024-06-14",
+                "revenue": 10800,
+                "transactions": 930,
+                "yoy_change": -10.8
+              },
+              {
+                "store_id": "1283",
+                "period": "2024-06-15_to_2024-06-20",
+                "revenue": 11570,
+                "transactions": 1000,
+                "yoy_change": -10.2
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response summarizing maintenance ticket status, scheduled technician visit, and the analysis of foot traffic impact due to the air conditioning failure.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "Air conditioner",
+        "issue_description": "Air conditioning is not functioning properly at Store 1283. Customers and staff have reported discomfort and inconsistent cooling.",
+        "priority": "high",
+        "location": "Store 1283"
+      },
+      "response": {
+        "ticket_id": "MT-2024-0215",
+        "status": "open",
+        "technician_assigned": "John Hughes (HVAC_Tech)",
+        "eta": "2024-06-25T10:00:00-05:00",
+        "instructions": "Technician scheduled to visit Store 1283 on June 25 at 10:00 AM. Please ensure access to the AC unit in back hallway. For status updates, visit https://intranet.retailco.com/maintenance/MT-2024-0215",
+        "timestamp": "2025-06-23T17:22:50.261Z"
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "1283"
+        ],
+        "date_range": {
+          "start": "2024-06-01",
+          "end": "2024-06-20"
+        },
+        "metrics": [
+          "revenue",
+          "transactions"
+        ],
+        "group_by": "week"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "1283",
+            "period": "2024-06-01_to_2024-06-07",
+            "revenue": 10450,
+            "transactions": 890,
+            "yoy_change": -12.7
+          },
+          {
+            "store_id": "1283",
+            "period": "2024-06-08_to_2024-06-14",
+            "revenue": 10800,
+            "transactions": 930,
+            "yoy_change": -10.8
+          },
+          {
+            "store_id": "1283",
+            "period": "2024-06-15_to_2024-06-20",
+            "revenue": 11570,
+            "transactions": 1000,
+            "yoy_change": -10.2
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-136",
+  "user_prompt": "Has batch PZ-7209 entered final assembly and is it stocked in warehouse 4?",
+  "expected_high_level_answer": "MES shows final assembly completed 4 hours ago. WMS confirms 320 units received in warehouse 4.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Production Status and Real-Time Inventory Coordination"
+  },
+  "intent": "Distributor Production Status and Inventory Coordination",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_MES_ProductionProgress",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "PZ-7209",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "PZ-7209",
+          "routing_step": "Final Assembly",
+          "operation": "mechanical assembly",
+          "progress_percentage": 100,
+          "cycle_time_actual": 185,
+          "cycle_time_standard": 180,
+          "estimated_completion": "2024-06-14T08:15:00Z",
+          "oee_metrics": {
+            "availability": 0.97,
+            "performance": 0.93,
+            "quality": 0.995
+          },
+          "bottlenecks": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "PZ-7209"
+          ],
+          "warehouse": "DC-East",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "PZ-7209",
+              "gtin": "00689012345678",
+              "description": "ACME Servo Motor Batch PZ-7209",
+              "available_qty": 320,
+              "reserved_qty": 0,
+              "quarantine_qty": 0,
+              "incoming": [],
+              "locations": [
+                {
+                  "warehouse": "Warehouse 4",
+                  "zone": "Finished Goods",
+                  "bin": "FG-142",
+                  "qty": 320,
+                  "lot_number": "PZ-7209"
+                }
+              ],
+              "reorder_point": 100,
+              "safety_stock": 50,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "PZ-7209",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "PZ-7209",
+        "routing_step": "Final Assembly",
+        "operation": "mechanical assembly",
+        "progress_percentage": 100,
+        "cycle_time_actual": 185,
+        "cycle_time_standard": 180,
+        "estimated_completion": "2024-06-14T08:15:00Z",
+        "oee_metrics": {
+          "availability": 0.97,
+          "performance": 0.93,
+          "quality": 0.995
+        },
+        "bottlenecks": []
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "PZ-7209"
+        ],
+        "warehouse": "DC-East",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "PZ-7209",
+            "gtin": "00689012345678",
+            "description": "ACME Servo Motor Batch PZ-7209",
+            "available_qty": 320,
+            "reserved_qty": 0,
+            "quarantine_qty": 0,
+            "incoming": [],
+            "locations": [
+              {
+                "warehouse": "Warehouse 4",
+                "zone": "Finished Goods",
+                "bin": "FG-142",
+                "qty": 320,
+                "lot_number": "PZ-7209"
+              }
+            ],
+            "reorder_point": 100,
+            "safety_stock": 50,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

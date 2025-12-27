@@ -1,0 +1,198 @@
+{
+  "Users": {
+    "description": "Concur users (employees) used for routing and ownership of requests/expenses.",
+    "primary_key": { "field": "user_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "user_id": { "required": true, "description": "Unique Concur user identifier." },
+      "email": { "required": true, "description": "User's primary work email." }
+    }
+  },
+  "TravelRequests": {
+    "description": "Travel request drafts and submissions with approver routing.",
+    "primary_key": { "field": "request_id", "required": true },
+    "foreign_keys": [
+      { "field": "user_id", "references": "Users.user_id", "required": true },
+      { "field": "approver_id", "references": "Users.user_id", "required": false }
+    ],
+    "fields": {
+      "request_id": { "required": true, "description": "Unique travel request identifier." },
+      "user_id": { "required": true, "description": "Owner of the travel request." },
+      "destinations": { "required": false, "description": "Array of destination strings." },
+      "dates.start": { "required": false, "description": "Trip start date (ISO-8601)." },
+      "dates.end": { "required": false, "description": "Trip end date (ISO-8601)." },
+      "purpose": { "required": false, "description": "Purpose text for the trip." },
+      "cost_estimate": { "required": false, "description": "Estimated trip cost (numeric)." },
+      "approver_id": { "required": false, "description": "Approver user_id when explicitly routed." },
+      "status": { "required": false, "description": "Workflow status (e.g., Draft, Submitted)." }
+    },
+    "enums": {
+      "status": ["Draft", "Submitted"]
+    }
+  },
+  "CorporateCardTransactions": {
+    "description": "Corporate card transactions for reconciliation and disputes.",
+    "primary_key": { "field": "txn_id", "required": true },
+    "foreign_keys": [
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "txn_id": { "required": true, "description": "Unique transaction identifier." },
+      "user_id": { "required": true, "description": "Cardholder user_id." },
+      "post_date": { "required": false, "description": "Transaction post date (ISO-8601)." },
+      "amount": { "required": false, "description": "Transaction amount." },
+      "currency": { "required": false, "description": "Transaction currency code (e.g., USD)." },
+      "merchant": { "required": false, "description": "Merchant name." },
+      "category": { "required": false, "description": "Spending category (e.g., Meals, Lodging, Airfare, GroundTransport, Rideshare, ParkingTolls)." },
+      "card_last4": { "required": false, "description": "Last 4 digits of the corporate card." },
+      "report_id": { "required": false, "description": "Matched expense report id (use null/omitted when unmatched)." },
+      "matched_report_id": { "required": false, "description": "Alias for report_id for backward compatibility." },
+      "is_personal": { "required": false, "description": "Whether the transaction is marked personal (true/false)." },
+      "has_receipt": { "required": false, "description": "Indicates if a receipt is already attached (true/false)." },
+      "comments": { "required": false, "description": "Array or text of comments for reconciliation.", "note": "Use string or array depending on engine support." },
+      "receipt_link": { "required": false, "description": "Link to supporting receipt in SharePoint." },
+      "status": { "required": false, "description": "Record status for filters (e.g., Open)." }
+    },
+    "enums": {
+      "status": ["Open"]
+    }
+  },
+  "CardTransactionDisputes": {
+    "description": "Dispute metadata for corporate card transactions (split from base to reduce field load).",
+    "primary_key": { "field": "txn_id", "required": true },
+    "foreign_keys": [
+      { "field": "txn_id", "references": "CorporateCardTransactions.txn_id", "required": true }
+    ],
+    "fields": {
+      "txn_id": { "required": true, "description": "Transaction id being disputed." },
+      "dispute_status": { "required": false, "description": "Dispute workflow status (e.g., pending)." },
+      "dispute_reason": { "required": false, "description": "Program code for dispute reason." },
+      "updated_at": { "required": false, "description": "Last update timestamp for dispute (ISO-8601)." }
+    },
+    "enums": {
+      "dispute_status": ["pending", "opened", "closed"]
+    }
+  },
+  "ExpenseItems": {
+    "description": "Expense report line items used for matching and attachments.",
+    "primary_key": { "field": "id", "required": true },
+    "foreign_keys": [
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "id": { "required": true, "description": "Expense item id." },
+      "user_id": { "required": true, "description": "Owner user_id." },
+      "report_status": { "required": false, "description": "Status of the expense report (e.g., open)." },
+      "status": { "required": false, "description": "Item status (e.g., open)." },
+      "category": { "required": false, "description": "Category (e.g., Lodging, Rideshare)." },
+      "merchant": { "required": false, "description": "Merchant name." },
+      "date": { "required": false, "description": "Transaction date (ISO-8601)." },
+      "amount": { "required": false, "description": "Transaction amount." },
+      "receipt_link": { "required": false, "description": "Link to supporting receipt in SharePoint." }
+    },
+    "enums": {
+      "report_status": ["open"],
+      "status": ["open"],
+      "category": ["Lodging", "Rideshare"]
+    }
+  },
+  "ExpenseReports": {
+    "description": "Expense report container for one or more expense lines.",
+    "primary_key": { "field": "report_id", "required": true },
+    "foreign_keys": [
+      { "field": "owner_user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "report_id": { "required": true, "description": "Unique expense report identifier." },
+      "owner_user_id": { "required": true, "description": "Report owner (Concur user_id)." },
+      "title": { "required": false, "description": "Report title." },
+      "status": { "required": false, "description": "Workflow status (e.g., draft, submitted)." },
+      "created_at": { "required": false, "description": "Creation timestamp (ISO-8601)." },
+      "submitted_at": { "required": false, "description": "Submission timestamp (ISO-8601)." }
+    },
+    "enums": {
+      "status": ["draft", "submitted", "approved", "rejected"]
+    }
+  },
+  "ExpenseLines": {
+    "description": "Detailed expense lines associated to expense reports.",
+    "primary_key": { "field": "line_id", "required": true },
+    "foreign_keys": [
+      { "field": "report_id", "references": "ExpenseReports.report_id", "required": true },
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "line_id": { "required": true, "description": "Unique line identifier." },
+      "report_id": { "required": true, "description": "Parent expense report id." },
+      "user_id": { "required": true, "description": "Owner user_id (for matching convenience)." },
+      "type": { "required": false, "description": "Type: card/mileage/other." },
+      "merchant": { "required": false, "description": "Merchant or description." },
+      "amount": { "required": false, "description": "Amount of the line." },
+      "currency": { "required": false, "description": "Currency code (e.g., USD)." },
+      "category": { "required": false, "description": "Category (e.g., Lodging, Meals, GroundTransport, Rideshare)." },
+      "attendees": { "required": false, "description": "List of attendee names/emails." },
+      "receipt_id": { "required": false, "description": "Linked receipt id (see Receipts table)." },
+      "cost_center": { "required": false, "description": "Cost center code applied." },
+      "project_code": { "required": false, "description": "Project code applied." },
+      "allocation_percent": { "required": false, "description": "Allocation percent (0-100)." },
+      "status": { "required": false, "description": "Line status (e.g., open, submitted)." },
+      "date": { "required": false, "description": "Transaction date (ISO-8601)." }
+    },
+    "enums": {
+      "type": ["card", "mileage", "other"],
+      "status": ["open", "submitted"]
+    }
+  },
+  "Receipts": {
+    "description": "Receipt metadata for uploaded images/PDFs.",
+    "primary_key": { "field": "receipt_id", "required": true },
+    "foreign_keys": [
+      { "field": "uploaded_by_user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "receipt_id": { "required": true, "description": "Unique receipt identifier." },
+      "file_name": { "required": true, "description": "Original file name." },
+      "url": { "required": true, "description": "Link to the uploaded file (e.g., SharePoint URL)." },
+      "uploaded_by_user_id": { "required": true, "description": "Who uploaded the receipt (user_id)." },
+      "uploaded_at": { "required": false, "description": "Upload timestamp (ISO-8601)." }
+    }
+  },
+  "CostCenters": {
+    "description": "Available cost centers for allocation.",
+    "primary_key": { "field": "cost_center_code", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "cost_center_code": { "required": true, "description": "Unique cost center code." },
+      "cost_center_name": { "required": true, "description": "Display name for the cost center." },
+      "is_active": { "required": false, "description": "Whether the cost center is active." }
+    }
+  },
+  "Projects": {
+    "description": "Available projects for allocation.",
+    "primary_key": { "field": "project_code", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "project_code": { "required": true, "description": "Unique project code." },
+      "project_name": { "required": true, "description": "Display name for the project." },
+      "is_active": { "required": false, "description": "Whether the project is active." }
+    }
+  },
+  "ReportExports": {
+    "description": "Export metadata for reports (e.g., PDF URL).",
+    "primary_key": { "field": "export_id", "required": true },
+    "foreign_keys": [
+      { "field": "report_id", "references": "ExpenseReports.report_id", "required": true }
+    ],
+    "fields": {
+      "export_id": { "required": true, "description": "Unique export job identifier." },
+      "report_id": { "required": true, "description": "Report id that was exported." },
+      "export_url": { "required": true, "description": "URL for the exported artifact." },
+      "exported_at": { "required": false, "description": "Export completion timestamp (ISO-8601)." },
+      "format": { "required": false, "description": "Export format (e.g., PDF)." }
+    },
+    "enums": {
+      "format": ["PDF"]
+    }
+  }
+}
+

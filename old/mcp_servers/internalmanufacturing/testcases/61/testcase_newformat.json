@@ -1,0 +1,132 @@
+{
+  "test_case_id": "TC-061",
+  "metadata": {
+    "audience": "Warehouse Supervisor",
+    "category": "Order Management"
+  },
+  "user_prompt": "Analyze our order cycle time KPI performance this week and identify bottlenecks",
+  "expected_high_level_answer": "Average order cycle time is 18.5 hours (target 16 hrs). KPI efficiency at 86.5%. Main bottlenecks identified in Assembly and Quality Check operations.",
+  "intent": "Status Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "update_mes_operations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call manage_sap_production to get order cycle time KPIs for this week",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_orders",
+            "date": "2025-06-Week1"
+          },
+          "response": {
+            "action": "get_orders",
+            "orders": {
+              "total_this_week": 47,
+              "completed": 42,
+              "in_process": 5,
+              "average_cycle_time_hours": 18.5,
+              "target_cycle_time_hours": 16.0,
+              "efficiency": 86.5
+            },
+            "kpi_metrics": {
+              "on_time_delivery": 89.4,
+              "cycle_time_variance": 2.5,
+              "bottleneck_operations": [
+                "Assembly",
+                "Quality Check"
+              ]
+            },
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query detailed operation analysis to understand bottleneck causes",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "action": "query_progress",
+            "line_id": "LINE-03"
+          },
+          "response": {
+            "operation_analysis": {
+              "cycle_time_breakdown": {
+                "processing": 12.5,
+                "waiting": 4.2,
+                "transport": 1.8
+              },
+              "efficiency_metrics": {
+                "value_added_time": 67.6,
+                "non_value_added": 32.4
+              }
+            },
+            "recommendations": [
+              "Reduce waiting time between operations",
+              "Optimize transport routes"
+            ],
+            "status": "success"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_orders",
+        "date": "2025-06-Week1"
+      },
+      "response": {
+        "action": "get_orders",
+        "orders": {
+          "total_this_week": 47,
+          "completed": 42,
+          "in_process": 5,
+          "average_cycle_time_hours": 18.5,
+          "target_cycle_time_hours": 16.0,
+          "efficiency": 86.5
+        },
+        "kpi_metrics": {
+          "on_time_delivery": 89.4,
+          "cycle_time_variance": 2.5,
+          "bottleneck_operations": [
+            "Assembly",
+            "Quality Check"
+          ]
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "line_id": "LINE-03",
+        "action": "query_progress"
+      },
+      "response": {
+        "operation_analysis": {
+          "cycle_time_breakdown": {
+            "processing": 12.5,
+            "waiting": 4.2,
+            "transport": 1.8
+          },
+          "efficiency_metrics": {
+            "value_added_time": 67.6,
+            "non_value_added": 32.4
+          }
+        },
+        "recommendations": [
+          "Reduce waiting time between operations",
+          "Optimize transport routes"
+        ],
+        "status": "success"
+      }
+    }
+  ]
+}

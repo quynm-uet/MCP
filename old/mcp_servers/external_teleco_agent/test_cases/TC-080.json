@@ -1,0 +1,96 @@
+{
+  "test_case_id": "TC-080",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "My eSIM profile got corrupted, can I regenerate it? My account ID is acme_user_84527, device EID is 89049032000008924563172619485612, I'm on the acme_standard_m2m_2024 plan, and the ICCID is 8945001803223357834.",
+  "expected_high_level_answer": "New eSIM profile generated. Check your email for the QR code and activate via Settings.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_eSIM_Profile",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID (acme_user_84527), device EID (89049032000008924563172619485612), plan ID (acme_standard_m2m_2024), and ICCID (8945001803223357834) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Generate_eSIM_Profile(account_id='acme_user_84527', device_eid='89049032000008924563172619485612', plan_id='acme_standard_m2m_2024', iccid='8945001803223357834').",
+        "tool_call": {
+          "tool": "Generate_eSIM_Profile",
+          "parameters": {
+            "account_id": "acme_user_84527",
+            "device_eid": "89049032000008924563172619485612",
+            "plan_id": "acme_standard_m2m_2024",
+            "iccid": "8945001803223357834"
+          },
+          "response": {
+            "activation_code": "ACME-ESIM-20240620-K2S8J4X9L6",
+            "qr_code_url": "https://esim.acme-mfg.com/profiles/activate?code=K2S8J4X9L6",
+            "profile_id": "acmeesimp20240620A1B2C3",
+            "expiry": "2024-07-20T23:59:59Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='acme_user_84527', action='modify', service_id='esim_m2m_connectivity', effective_date='2024-06-20').",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "acme_user_84527",
+            "action": "modify",
+            "service_id": "esim_m2m_connectivity",
+            "effective_date": "2024-06-20"
+          },
+          "response": {
+            "confirmation_id": "ACME-UPDATE-76219",
+            "status": "success",
+            "effective_date": "2024-06-20",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with the new eSIM activation QR code (https://esim.acme-mfg.com/profiles/activate?code=K2S8J4X9L6) and instructions to check email and activate via device settings."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_eSIM_Profile",
+      "parameters": {
+        "account_id": "acme_user_84527",
+        "device_eid": "89049032000008924563172619485612",
+        "plan_id": "acme_standard_m2m_2024",
+        "iccid": "8945001803223357834"
+      },
+      "response": {
+        "activation_code": "ACME-ESIM-20240620-K2S8J4X9L6",
+        "qr_code_url": "https://esim.acme-mfg.com/profiles/activate?code=K2S8J4X9L6",
+        "profile_id": "acmeesimp20240620A1B2C3",
+        "expiry": "2024-07-20T23:59:59Z"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "acme_user_84527",
+        "action": "modify",
+        "service_id": "esim_m2m_connectivity",
+        "effective_date": "2024-06-20"
+      },
+      "response": {
+        "confirmation_id": "ACME-UPDATE-76219",
+        "status": "success",
+        "effective_date": "2024-06-20",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

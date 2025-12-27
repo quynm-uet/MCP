@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-082",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Fiber Optic Diagnostics"
+  },
+  "user_prompt": "Let's get ahead of a truck roll for customer C-451. They're reporting major latency spikes. I need to know if there's a physical issue on their fiber line before we dispatch anyone. If there is, get a ticket ready for Field Ops.",
+  "expected_high_level_answer": "The OTDR test on customer C-451's fiber segment (FS-901-B) shows a significant reflection at 1.5 km with 2.1 dB signal loss, indicating a physical fault. A P3 ticket INC0123458 for Field Operations with these diagnostic details is created.",
+  "intent": "Fiber Optic Diagnostics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Get_NetworkOps_FiberDiagnostics",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID C-451 from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='C-451', include_services=True, include_billing=False) to retrieve customer and service details.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='FS-901-B', test_type=['OTDR']) to perform OTDR diagnostics on the relevant fiber segment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P3', description='OTDR diagnostics on fiber segment FS-901-B for customer C-451 (Jupiter Data Services LLC) detected a significant reflection at 1.5 km with 2.1 dB signal loss, indicating a likely physical fault on the fiber line. Recommend dispatch to inspect and repair. See attached diagnostic results.', assignment_group='Field Operations - Fiber Repairs', affected_ci=['FS-901-B']) to open a Field Operations ticket.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the detected fiber fault and confirming that ticket INC0123458 has been created for Field Operations.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "C-451",
+            "include_services": true,
+            "include_billing": false
+          },
+          "response": {
+            "customer": {
+              "id": "C-451",
+              "name": "Jupiter Data Services LLC",
+              "services": [
+                {
+                  "type": "Fiber Internet - Enterprise",
+                  "status": "active"
+                },
+                {
+                  "type": "DIA 10Gbps",
+                  "status": "active"
+                }
+              ],
+              "balance": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_FiberDiagnostics",
+          "parameters": {
+            "segment_id": "FS-901-B",
+            "test_type": [
+              "OTDR"
+            ]
+          },
+          "response": {
+            "segment_id": "FS-901-B",
+            "loss_db": 2.1,
+            "reflections": [
+              {
+                "distance_m": 1500,
+                "loss_db": 2.1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P3",
+            "description": "OTDR diagnostics on fiber segment FS-901-B for customer C-451 (Jupiter Data Services LLC) detected a significant reflection at 1.5 km with 2.1 dB signal loss, indicating a likely physical fault on the fiber line. Recommend dispatch to inspect and repair. See attached diagnostic results.",
+            "assignment_group": "Field Operations - Fiber Repairs",
+            "affected_ci": [
+              "FS-901-B"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123458",
+            "status": "created",
+            "assigned_to": "Field Operations - Fiber Repairs"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "C-451",
+        "include_services": true,
+        "include_billing": false
+      },
+      "response": {
+        "customer": {
+          "id": "C-451",
+          "name": "Jupiter Data Services LLC",
+          "services": [
+            {
+              "type": "Fiber Internet - Enterprise",
+              "status": "active"
+            },
+            {
+              "type": "DIA 10Gbps",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "FS-901-B",
+        "test_type": [
+          "OTDR"
+        ]
+      },
+      "response": {
+        "segment_id": "FS-901-B",
+        "loss_db": 2.1,
+        "reflections": [
+          {
+            "distance_m": 1500,
+            "loss_db": 2.1
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P3",
+        "description": "OTDR diagnostics on fiber segment FS-901-B for customer C-451 (Jupiter Data Services LLC) detected a significant reflection at 1.5 km with 2.1 dB signal loss, indicating a likely physical fault on the fiber line. Recommend dispatch to inspect and repair. See attached diagnostic results.",
+        "assignment_group": "Field Operations - Fiber Repairs",
+        "affected_ci": [
+          "FS-901-B"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123458",
+        "status": "created",
+        "assigned_to": "Field Operations - Fiber Repairs"
+      }
+    }
+  ]
+}

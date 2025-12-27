@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-091",
+  "metadata": {
+    "audience": "Employee Health Nurse",
+    "category": " Employee Resources"
+  },
+  "user_prompt": "Create an incident report for workplace injury and update employee's care plan to include occupational therapy.",
+  "expected_high_level_answer": "Workplace Injury Management Incident Report Created: • Incident ID: WC-2025-0123 • Created Date: 2025-01-30T16:45:00Z • Assigned To: Safety Manager • Type: Workplace injury Care Plan Update - Employee: • Care Plan ID: CP-2025-EMP567 • Status: updated • Effective Date: 2025-01-31 • Service: Occupational therapy Workers' compensation case initiated with appropriate care coordination",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_GRC_Incident",
+      "Update_Epic_CarePlan"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse workplace injury details from user input: employee sustained a lower back strain during patient transfer in Unit 4B; reporter is Maria Lopez, RN; severity is Moderate; immediate first aid provided; employee sent to Employee Health."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_GRC_Incident(type='Workplace injury', description='Employee sustained a lower back strain while transferring a patient from bed to wheelchair in Unit 4B. Incident occurred during normal shift hours. Immediate first aid administered and employee sent to Employee Health for evaluation.', severity='Moderate').",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "Workplace injury",
+            "description": "Employee sustained a lower back strain while transferring a patient from bed to wheelchair in Unit 4B. Incident occurred during normal shift hours. Immediate first aid administered and employee sent to Employee Health for evaluation.",
+            "severity": "medium"
+          },
+          "response": {
+            "incident_id": "WC-2025-0123",
+            "created_date": "2025-01-30T16:45:00Z",
+            "assigned_to": "Jessica Carter, Safety Manager",
+            "type": "Workplace injury",
+            "severity": "medium",
+            "description": "Employee sustained a lower back strain while transferring a patient from bed to wheelchair in Unit 4B. Incident occurred during normal shift hours. Immediate first aid administered and employee sent to Employee Health for evaluation."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Epic_CarePlan(patient_id='EMP567', service='Occupational therapy', frequency='as per protocol').",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "EMP567",
+            "service": "Occupational therapy",
+            "frequency": "as per protocol"
+          },
+          "response": {
+            "care_plan_id": "CP-2025-EMP567",
+            "status": "updated",
+            "effective_date": "2025-01-31"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile response summarizing the incident report creation (including incident ID, created date, and assigned safety manager), care plan update (care plan ID, updated status, effective date), and initiation of workers' compensation case with appropriate care coordination."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Workplace injury",
+        "description": "Employee sustained a lower back strain while transferring a patient from bed to wheelchair in Unit 4B. Incident occurred during normal shift hours. Immediate first aid administered and employee sent to Employee Health for evaluation.",
+        "severity": "medium"
+      },
+      "response": {
+        "incident_id": "WC-2025-0123",
+        "created_date": "2025-01-30T16:45:00Z",
+        "assigned_to": "Jessica Carter, Safety Manager",
+        "type": "Workplace injury",
+        "severity": "medium",
+        "description": "Employee sustained a lower back strain while transferring a patient from bed to wheelchair in Unit 4B. Incident occurred during normal shift hours. Immediate first aid administered and employee sent to Employee Health for evaluation."
+      }
+    },
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "EMP567",
+        "service": "Occupational therapy",
+        "frequency": "as per protocol"
+      },
+      "response": {
+        "care_plan_id": "CP-2025-EMP567",
+        "status": "updated",
+        "effective_date": "2025-01-31"
+      }
+    }
+  ]
+}

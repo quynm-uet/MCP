@@ -1,0 +1,187 @@
+{
+  "test_case_id": "TC-051",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Fiber Optic Diagnostics"
+  },
+  "user_prompt": "High packet loss detected on tower EU-SW-101. Run fiber diagnostics on segment FS-998 connected to it. If a physical fault is found, find me the closest available field technician with 'Fiber Splicing' certification to dispatch to location 59.3293\u00b0 N, 18.0686\u00b0 E.",
+  "expected_high_level_answer": "Fiber diagnostics on segment FS-998 show a significant loss of 4.5 dB and a reflection point at 1250m, indicating a physical fault. The closest available technician is Elon Musk, who is 15km away and has the required 'Fiber Splicing' certification. He is available for dispatch.",
+  "intent": "Fiber Optic Diagnostics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_FiberDiagnostics",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower ID (EU-SW-101), fiber segment ID (FS-998), location coordinates (59.3293\u00b0 N, 18.0686\u00b0 E), and required skill ('Fiber Splicing') from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='FS-998', test_type=['OTDR']) to run fiber diagnostics on segment FS-998.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Analyze diagnostic output to determine if a physical fault exists (check for significant loss or reflection point).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "If a physical fault is found, invoke Get_WorkForce_Availability(location={'lat': 59.3293, 'lon': 18.0686}, skills_required=['Fiber Splicing'], timeframe='immediate') to identify the closest available field technician with the required certification.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the diagnostic result and recommending dispatch of the nearest qualified technician.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_FiberDiagnostics",
+          "parameters": {
+            "segment_id": "FS-998",
+            "test_type": [
+              "OTDR"
+            ]
+          },
+          "response": {
+            "segment_id": "FS-998",
+            "loss_db": 4.5,
+            "reflections": [
+              {
+                "distance_m": 1250,
+                "loss_db": 3.8
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 59.3293,
+              "lon": 18.0686
+            },
+            "skills_required": [
+              "Fiber Splicing"
+            ],
+            "timeframe": "immediate"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "tech-1209",
+                "name": "Elon Musk",
+                "distance_km": 15,
+                "skills": [
+                  "Fiber Splicing",
+                  "OTDR Testing",
+                  "Network Restoration"
+                ],
+                "available": true
+              },
+              {
+                "id": "tech-1212",
+                "name": "Ada Lovelace",
+                "distance_km": 28.7,
+                "skills": [
+                  "Fiber Splicing",
+                  "Fusion Splicing"
+                ],
+                "available": false
+              },
+              {
+                "id": "tech-1281",
+                "name": "Linus Torvalds",
+                "distance_km": 32.4,
+                "skills": [
+                  "Copper Cabling",
+                  "Fiber Splicing"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "FS-998",
+        "test_type": [
+          "OTDR"
+        ]
+      },
+      "response": {
+        "segment_id": "FS-998",
+        "loss_db": 4.5,
+        "reflections": [
+          {
+            "distance_m": 1250,
+            "loss_db": 3.8
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 59.3293,
+          "lon": 18.0686
+        },
+        "skills_required": [
+          "Fiber Splicing"
+        ],
+        "timeframe": "immediate"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "tech-1209",
+            "name": "Elon Musk",
+            "distance_km": 15,
+            "skills": [
+              "Fiber Splicing",
+              "OTDR Testing",
+              "Network Restoration"
+            ],
+            "available": true
+          },
+          {
+            "id": "tech-1212",
+            "name": "Ada Lovelace",
+            "distance_km": 28.7,
+            "skills": [
+              "Fiber Splicing",
+              "Fusion Splicing"
+            ],
+            "available": false
+          },
+          {
+            "id": "tech-1281",
+            "name": "Linus Torvalds",
+            "distance_km": 32.4,
+            "skills": [
+              "Copper Cabling",
+              "Fiber Splicing"
+            ],
+            "available": true
+          }
+        ]
+      }
+    }
+  ]
+}

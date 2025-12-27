@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-084",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "Can I still get the trade-in value I saw last month? My previous quote was for order TRD-2024-11827 for my iPhone 11 (64GB) with device ID IPH11-64GB-ACME789456. I also want to check if my device protection is still active.",
+  "expected_high_level_answer": "Your previous quote was $220 for the iPhone 11 (64GB). Offer expired March 15, but resubmission is possible.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Order_Status",
+      "Check_Device_Protection"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse order ID TRD-2024-11827 from the user's inquiry regarding the previous trade-in offer."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Order_Status(order_id='TRD-2024-11827') to retrieve details about the expired trade-in quote for the iPhone 11 (64GB).",
+        "tool_call": {
+          "tool": "Query_Order_Status",
+          "parameters": {
+            "order_id": "TRD-2024-11827",
+            "customer_id": null,
+            "include_tracking": false
+          },
+          "response": {
+            "order_status": "Expired",
+            "items": [
+              {
+                "device": "iPhone 11 (64GB)",
+                "trade_in_value": 220,
+                "offer_expiry": "2024-03-15"
+              }
+            ],
+            "tracking_info": {
+              "carrier": null,
+              "tracking_number": null,
+              "status": "Not applicable - Trade-in order"
+            },
+            "estimated_delivery": null
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Check_Device_Protection(device_id='IPH11-64GB-ACME789456', claim_check=True) to verify the current device protection status and eligibility for claims.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "IPH11-64GB-ACME789456",
+            "damage_type": null,
+            "claim_check": true
+          },
+          "response": {
+            "protection_active": true,
+            "coverage_type": "Standard Device Protection",
+            "deductible": 50,
+            "claim_eligibility": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response informing the user of the expired offer ($220, expired March 15), current device protection coverage, and guidance on how to resubmit their trade-in request with ACME Manufacturing."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Order_Status",
+      "parameters": {
+        "order_id": "TRD-2024-11827",
+        "customer_id": null,
+        "include_tracking": false
+      },
+      "response": {
+        "order_status": "Expired",
+        "items": [
+          {
+            "device": "iPhone 11 (64GB)",
+            "trade_in_value": 220,
+            "offer_expiry": "2024-03-15"
+          }
+        ],
+        "tracking_info": {
+          "carrier": null,
+          "tracking_number": null,
+          "status": "Not applicable - Trade-in order"
+        },
+        "estimated_delivery": null
+      }
+    },
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "IPH11-64GB-ACME789456",
+        "damage_type": null,
+        "claim_check": true
+      },
+      "response": {
+        "protection_active": true,
+        "coverage_type": "Standard Device Protection",
+        "deductible": 50,
+        "claim_eligibility": true
+      }
+    }
+  ]
+}

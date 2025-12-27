@@ -1,0 +1,92 @@
+{
+  "test_case_id": "TC-046",
+  "metadata": {
+    "audience": "Referral Coordinator",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Process stat referral to neurology provider NEURO-1201 for patient with new seizures - need urgent 60-minute appointment slot for June 14, 2024",
+  "expected_high_level_answer": "Urgent Referral - No Availability Patient: Current (New seizures) Specialty needed: Neurology Urgency: STAT (within 48 hours) Availability check: No appointments found  Escalation initiated: • Medical Director notified: Dr. Patricia Johnson • Ticket #: ESC-2025-0156 • Alternative options explored:   - Telemedicine consult: Available tomorrow 10 AM   - Partner facility: 45 min drive, available today   - ED evaluation: Recommended if symptoms worsen  Medical Director response pending Expected callback: Within 1 hour",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_Epic_AppointmentSlots",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract referral details from user request: STAT neurology referral for patient with new-onset seizures to provider NEURO-1201, requesting 60-minute appointment slot for June 14, 2024."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Search_Epic_AppointmentSlots(provider_id='NEURO-1201', slot_type='stat', date='2024-06-14', duration=60) to check for urgent neurology appointment availability.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "NEURO-1201",
+            "slot_type": "stat",
+            "date": "2024-06-14",
+            "duration": 60
+          },
+          "response": {
+            "slots": []
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='escalation', description='Urgent neurology referral for patient with new-onset seizures. No appointment slots available within 48 hours. Escalated to Medical Director (Dr. Patricia Johnson). Alternative options: Telemedicine consult available 2024-06-15 10:00, partner facility available today (45 min drive), ED evaluation recommended if symptoms worsen.', severity='critical') to escalate the issue.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "escalation",
+            "description": "Urgent neurology referral for patient with new-onset seizures. No appointment slots available within 48 hours. Escalated to Medical Director (Dr. Patricia Johnson). Alternative options: Telemedicine consult available 2024-06-15 10:00, partner facility available today (45 min drive), ED evaluation recommended if symptoms worsen.",
+            "severity": "critical"
+          },
+          "response": {
+            "incident_id": "ESC-2025-0156",
+            "created_date": "2024-06-14T09:17:00Z",
+            "assigned_to": "Dr. Patricia Johnson",
+            "type": "escalation",
+            "severity": "critical",
+            "description": "Urgent neurology referral for patient with new-onset seizures. No appointment slots available within 48 hours. Escalated to Medical Director (Dr. Patricia Johnson). Alternative options: Telemedicine consult available 2024-06-15 10:00, partner facility available today (45 min drive), ED evaluation recommended if symptoms worsen."
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Summarize and communicate findings to the user, including slot availability, escalation status, Medical Director assignment, ticket number, alternative care options, and expected response time."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "NEURO-1201",
+        "slot_type": "stat",
+        "date": "2024-06-14",
+        "duration": 60
+      },
+      "response": {
+        "slots": []
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "escalation",
+        "description": "Urgent neurology referral for patient with new-onset seizures. No appointment slots available within 48 hours. Escalated to Medical Director (Dr. Patricia Johnson). Alternative options: Telemedicine consult available 2024-06-15 10:00, partner facility available today (45 min drive), ED evaluation recommended if symptoms worsen.",
+        "severity": "critical"
+      },
+      "response": {
+        "incident_id": "ESC-2025-0156",
+        "created_date": "2024-06-14T09:17:00Z",
+        "assigned_to": "Dr. Patricia Johnson",
+        "type": "escalation",
+        "severity": "critical",
+        "description": "Urgent neurology referral for patient with new-onset seizures. No appointment slots available within 48 hours. Escalated to Medical Director (Dr. Patricia Johnson). Alternative options: Telemedicine consult available 2024-06-15 10:00, partner facility available today (45 min drive), ED evaluation recommended if symptoms worsen."
+      }
+    }
+  ]
+}

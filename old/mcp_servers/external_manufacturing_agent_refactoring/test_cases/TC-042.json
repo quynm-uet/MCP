@@ -1,0 +1,238 @@
+{
+  "test_case_id": "TC-042",
+  "user_prompt": "Third-party lab testing required per automotive IATF 16949",
+  "expected_high_level_answer": "Third-party testing arranged with SGS Labs (ISO/IEC 17025 accredited). Tests: tensile per ASTM E8/E8M, hardness per ASTM E18, PMI per ASTM E1479. PPAP Level 3 documentation. 5-day TAT. Cost: $2,450. Results include GR&R study, Cpk ≥1.33. Sample size: 30 pieces per AIAG MSA.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Arrange Third-party Testing",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_LIMS_Certificate",
+      "Update_Dynamics_Pricing"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "ACME-20240607-784",
+          "material_code": "STL-1005CR",
+          "test_standards": [
+            "ASTM E8/E8M",
+            "ASTM E18",
+            "ASTM E1479"
+          ],
+          "date_range": {
+            "from": "2024-06-01",
+            "to": "2024-06-07"
+          },
+          "include_raw_data": true
+        },
+        "response": {
+          "certificate_id": "CoA-821563",
+          "lot_number": "ACME-20240607-784",
+          "material": {
+            "code": "STL-1005CR",
+            "description": "Cold Rolled Low Carbon Steel, automotive grade",
+            "grade": "SAE 1005"
+          },
+          "manufacture_date": "2024-06-01",
+          "expiry_date": null,
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM E8/E8M",
+              "specification": {
+                "min": 300,
+                "max": 380,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 336,
+                "unit": "MPa"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Hardness (HRB)",
+              "method": "ASTM E18",
+              "specification": {
+                "min": 45,
+                "max": 55,
+                "unit": "HRB"
+              },
+              "result": {
+                "value": 48.2,
+                "unit": "HRB"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Positive Material Identification",
+              "method": "ASTM E1479",
+              "specification": {
+                "min": null,
+                "max": null,
+                "unit": ""
+              },
+              "result": {
+                "value": 100,
+                "unit": "%"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Angela Peterson",
+            "title": "Lead Metallurgist, SGS Labs Detroit",
+            "signature_date": "2024-06-07"
+          },
+          "pdf_url": "https://qms.acme-mfg.com/certificates/CoA-821563.pdf",
+          "blockchain_hash": "0xac88c5117aefbb542aa3e9881c2f0eaa0122451e45f9c1f69bedd77f971dcc0b"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "product_id": "STL-1005CR",
+          "new_price": 2450,
+          "currency": "USD",
+          "discount_rate": 0,
+          "effective_date": "2024-06-07",
+          "customer_id": "ACME-AUTOMOTIVE-DIV",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "SGS Lab Testing Cost",
+            "IATF PPAP3 Documentation",
+            "5-day TAT",
+            "GR&R Analysis",
+            "Cpk Value",
+            "Sample Size"
+          ],
+          "message": "SGS third-party lab cost of $2,450 confirmed for tensile (ASTM E8/E8M), hardness (ASTM E18), PMI (ASTM E1479), 30 samples total as per AIAG MSA, PPAP Level 3 docs included. 5-day turnaround. Results include GR&R study with Cpk ≥1.33.",
+          "timestamp": "2024-06-07T10:23:51Z"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "ACME-20240607-784",
+        "material_code": "STL-1005CR",
+        "test_standards": [
+          "ASTM E8/E8M",
+          "ASTM E18",
+          "ASTM E1479"
+        ],
+        "date_range": {
+          "from": "2024-06-01",
+          "to": "2024-06-07"
+        },
+        "include_raw_data": true
+      },
+      "response": {
+        "certificate_id": "CoA-821563",
+        "lot_number": "ACME-20240607-784",
+        "material": {
+          "code": "STL-1005CR",
+          "description": "Cold Rolled Low Carbon Steel, automotive grade",
+          "grade": "SAE 1005"
+        },
+        "manufacture_date": "2024-06-01",
+        "expiry_date": null,
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM E8/E8M",
+            "specification": {
+              "min": 300,
+              "max": 380,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 336,
+              "unit": "MPa"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Hardness (HRB)",
+            "method": "ASTM E18",
+            "specification": {
+              "min": 45,
+              "max": 55,
+              "unit": "HRB"
+            },
+            "result": {
+              "value": 48.2,
+              "unit": "HRB"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Positive Material Identification",
+            "method": "ASTM E1479",
+            "specification": {
+              "min": null,
+              "max": null,
+              "unit": ""
+            },
+            "result": {
+              "value": 100,
+              "unit": "%"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Angela Peterson",
+          "title": "Lead Metallurgist, SGS Labs Detroit",
+          "signature_date": "2024-06-07"
+        },
+        "pdf_url": "https://qms.acme-mfg.com/certificates/CoA-821563.pdf",
+        "blockchain_hash": "0xac88c5117aefbb542aa3e9881c2f0eaa0122451e45f9c1f69bedd77f971dcc0b"
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "product_id": "STL-1005CR",
+        "new_price": 2450,
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-07",
+        "customer_id": "ACME-AUTOMOTIVE-DIV",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "SGS Lab Testing Cost",
+          "IATF PPAP3 Documentation",
+          "5-day TAT",
+          "GR&R Analysis",
+          "Cpk Value",
+          "Sample Size"
+        ],
+        "message": "SGS third-party lab cost of $2,450 confirmed for tensile (ASTM E8/E8M), hardness (ASTM E18), PMI (ASTM E1479), 30 samples total as per AIAG MSA, PPAP Level 3 docs included. 5-day turnaround. Results include GR&R study with Cpk ≥1.33.",
+        "timestamp": "2024-06-07T10:23:51Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-020",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "What time does the Mall location in Springfield close today? Also, how busy is it right now - can I book an appointment for device repairs to avoid waiting?",
+  "expected_high_level_answer": "The GreenTel Mall location in Springfield is open until 9 PM today. Current wait time is about 15 minutes, but you can reserve a spot online to skip the wait.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Store_Locations",
+      "Create_Appointment_Booking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify that the user is requesting today's closing time for the Mall location in Springfield and wants to know about appointment availability to avoid waiting."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Store_Locations(area='Mall', city='Springfield') to retrieve store details for the Mall location in Springfield, including today's hours.",
+        "tool_call": {
+          "tool": "Query_Store_Locations",
+          "parameters": {
+            "area": "Mall",
+            "city": "Springfield",
+            "radius_miles": null,
+            "services": []
+          },
+          "response": {
+            "stores": [
+              {
+                "store_id": "GRNTEL_MALL_042",
+                "address": "GreenTel Kiosk, ACME Mall, 1452 Main St, Springfield",
+                "hours": {
+                  "monday": "10:00-21:00",
+                  "tuesday": "10:00-21:00",
+                  "wednesday": "10:00-21:00",
+                  "thursday": "10:00-21:00",
+                  "friday": "10:00-21:00",
+                  "saturday": "10:00-21:00",
+                  "sunday": "11:00-18:00",
+                  "today": "10:00-21:00"
+                },
+                "services": [
+                  "Device Repairs",
+                  "Plan Upgrades",
+                  "SIM Swap",
+                  "Accessory Purchase"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Appointment_Booking(store_id='GRNTEL_MALL_042', date='2024-06-18', time_preference='next_available', service_type='Device Repairs', customer_id='current_user') to check current wait times and provide online reservation option as requested by the user.",
+        "tool_call": {
+          "tool": "Create_Appointment_Booking",
+          "parameters": {
+            "store_id": "GRNTEL_MALL_042",
+            "date": "2024-06-18",
+            "time_preference": "next_available",
+            "service_type": "Device Repairs",
+            "customer_id": "current_user"
+          },
+          "response": {
+            "confirmation_number": "APT-39820155",
+            "appointment_time": "2024-06-18T19:15:00",
+            "estimated_wait_time_minutes": 15,
+            "store_details": {
+              "store_id": "GRNTEL_MALL_042",
+              "address": "GreenTel Kiosk, ACME Mall, 1452 Main St, Springfield",
+              "hours": {
+                "today": "10:00-21:00"
+              }
+            },
+            "qr_code": "https://intranet.acme-mfg.com/queue/apt-39820155-qr.png"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response including today's closing time (9 PM), current wait time (15 minutes), and online reservation option to skip the wait as requested."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Store_Locations",
+      "parameters": {
+        "area": "Mall",
+        "city": "Springfield",
+        "radius_miles": null,
+        "services": []
+      },
+      "response": {
+        "stores": [
+          {
+            "store_id": "GRNTEL_MALL_042",
+            "address": "GreenTel Kiosk, ACME Mall, 1452 Main St, Springfield",
+            "hours": {
+              "monday": "10:00-21:00",
+              "tuesday": "10:00-21:00",
+              "wednesday": "10:00-21:00",
+              "thursday": "10:00-21:00",
+              "friday": "10:00-21:00",
+              "saturday": "10:00-21:00",
+              "sunday": "11:00-18:00",
+              "today": "10:00-21:00"
+            },
+            "services": [
+              "Device Repairs",
+              "Plan Upgrades",
+              "SIM Swap",
+              "Accessory Purchase"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Appointment_Booking",
+      "parameters": {
+        "store_id": "GRNTEL_MALL_042",
+        "date": "2024-06-18",
+        "time_preference": "next_available",
+        "service_type": "Device Repairs",
+        "customer_id": "current_user"
+      },
+      "response": {
+        "confirmation_number": "APT-39820155",
+        "appointment_time": "2024-06-18T19:15:00",
+        "estimated_wait_time_minutes": 15,
+        "store_details": {
+          "store_id": "GRNTEL_MALL_042",
+          "address": "GreenTel Kiosk, ACME Mall, 1452 Main St, Springfield",
+          "hours": {
+            "today": "10:00-21:00"
+          }
+        },
+        "qr_code": "https://intranet.acme-mfg.com/queue/apt-39820155-qr.png"
+      }
+    }
+  ]
+}

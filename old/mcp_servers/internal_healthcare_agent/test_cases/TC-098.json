@@ -1,0 +1,161 @@
+{
+  "test_case_id": "TC-098",
+  "metadata": {
+    "audience": "Operations Director",
+    "category": "Member Services Support"
+  },
+  "user_prompt": "Analyze call center performance for authorization requests from June 1-19, 2025, track formulary call patterns for high-cost medications like Humira under Commercial PPO plan, and create process improvement incidents",
+  "expected_high_level_answer": "Operations Performance Crisis Authorization Call Metrics - FAILING: • Abandonment Rate: 0.35 (35% - CRITICAL FAILURE) • Hold Time: PT25M15S (25 minutes 15 seconds - UNACCEPTABLE) • SLA Performance: 0.42 (42% - WELL BELOW TARGET) Formulary Call Crisis (High-cost medications): • Humira - 156 frustrated calls, 78% require escalation • Enbrel - 134 denials, 89% appeal requests Process Improvement Incidents - URGENT: • Incident ID: OPS-2025-0067, PRIORITY: CRITICAL - System overhaul needed • Incident ID: OPS-2025-0068, PRIORITY: HIGH - Staff training emergency CRISIS: Operations failing across all metrics - immediate executive intervention required",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Genesys_CallMetrics",
+      "Get_Formulary_Coverage",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Genesys_CallMetrics(metrics=['abandonment_rate', 'hold_time', 'sla_performance', 'call_volume'], time_period='2025-06-01/2025-06-19', queue='authorization_requests')",
+        "tool_call": {
+          "tool": "Get_Genesys_CallMetrics",
+          "parameters": {
+            "metrics": [
+              "abandonment_rate",
+              "hold_time",
+              "sla_performance",
+              "call_volume"
+            ],
+            "time_period": "2025-06-01/2025-06-19",
+            "queue": "authorization_requests"
+          },
+          "response": {
+            "metrics": {
+              "abandonment_rate": 0.35,
+              "hold_time": "PT25M15S",
+              "sla_performance": 0.42
+            }
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Formulary_Coverage(drug='Humira', plan='Commercial PPO')",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "Humira",
+            "strength": null,
+            "plan": "Commercial PPO"
+          },
+          "response": {
+            "tier": 4,
+            "copay": 650.0,
+            "prior_auth_required": true,
+            "alternatives": [
+              "Amjevita",
+              "Cyltezo"
+            ],
+            "deductible_applies": true,
+            "plan": "Commercial PPO",
+            "drug": "Humira",
+            "strength": null,
+            "formulary_status": "Specialty Tier",
+            "pa_criteria": [
+              "Documented inflammatory condition",
+              "Failed conventional therapy",
+              "Specialist approval required"
+            ],
+            "quantity_limit": "2 syringes per month",
+            "generic_available": false
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='Process Improvement', description='Critical system-wide authorization operations failure: 35% call abandonment rate, 25+ minute hold times, 42% SLA compliance, frequent provider escalation (CARD-401, ORTH-501), formulary crisis (Humira/Enbrel high call volume and denials). Immediate system overhaul and staff retraining required.', severity='Critical')",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "Process Improvement",
+            "description": "Critical system-wide authorization operations failure: 35% call abandonment rate, 25+ minute hold times, 42% SLA compliance, frequent provider escalation (CARD-401, ORTH-501), formulary crisis (Humira/Enbrel high call volume and denials). Immediate system overhaul and staff retraining required.",
+            "severity": "Critical"
+          },
+          "response": {
+            "incident_id": "OPS-2025-0067",
+            "created_date": "2025-06-19T08:32:10Z",
+            "assigned_to": "Operations Crisis Response Team"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a comprehensive analysis integrating call center performance metrics, top provider inquiries, formulary call crisis patterns, and process improvement incident details for executive reporting and immediate action"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Genesys_CallMetrics",
+      "parameters": {
+        "metrics": [
+          "abandonment_rate",
+          "hold_time",
+          "sla_performance",
+          "call_volume"
+        ],
+        "time_period": "2025-06-01/2025-06-19",
+        "queue": "authorization_requests"
+      },
+      "response": {
+        "metrics": {
+          "abandonment_rate": 0.35,
+          "hold_time": "PT25M15S",
+          "sla_performance": 0.42
+        }
+      }
+    },
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "Humira",
+        "strength": null,
+        "plan": "Commercial PPO"
+      },
+      "response": {
+        "tier": 4,
+        "copay": 650.0,
+        "prior_auth_required": true,
+        "alternatives": [
+          "Amjevita",
+          "Cyltezo"
+        ],
+        "deductible_applies": true,
+        "plan": "Commercial PPO",
+        "drug": "Humira",
+        "strength": null,
+        "formulary_status": "Specialty Tier",
+        "pa_criteria": [
+          "Documented inflammatory condition",
+          "Failed conventional therapy",
+          "Specialist approval required"
+        ],
+        "quantity_limit": "2 syringes per month",
+        "generic_available": false
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Process Improvement",
+        "description": "Critical system-wide authorization operations failure: 35% call abandonment rate, 25+ minute hold times, 42% SLA compliance, frequent provider escalation (CARD-401, ORTH-501), formulary crisis (Humira/Enbrel high call volume and denials). Immediate system overhaul and staff retraining required.",
+        "severity": "Critical"
+      },
+      "response": {
+        "incident_id": "OPS-2025-0067",
+        "created_date": "2025-06-19T08:32:10Z",
+        "assigned_to": "Operations Crisis Response Team"
+      }
+    }
+  ]
+}

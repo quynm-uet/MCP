@@ -1,0 +1,90 @@
+{
+  "test_case_id": "TC-024",
+  "metadata": {
+    "audience": "Network Manager",
+    "category": "Provider Network"
+  },
+  "user_prompt": "Add Westside Medical Clinic (Clinic State License CA-CL-1023947, expires May 31, 2027) to our network but they haven't completed credentialing yet",
+  "expected_high_level_answer": "Credentialing Required - Cannot Add Provider Clinic: Westside Medical Clinic Status: Not credentialed Required steps: 1. Complete CAQH application 2. Submit required documents:    • State license    • DEA certificate    • Malpractice insurance    • Board certification 3. Background verification (10 days) 4. Committee review (meets monthly) Estimated timeline: 30-45 days Next committee meeting: February 15, 2025",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_CAQH_Credentials",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract clinic information (name, license type, license number, expiry) from the user request: Westside Medical Clinic, Clinic State License, CA-CL-1023947, expiry 2027-05-31."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_CAQH_Credentials(provider='Westside Medical Clinic', license_type='Clinic State License', number='CA-CL-1023947', expiry='2027-05-31') to check and update credentialing status.",
+        "tool_call": {
+          "tool": "Update_CAQH_Credentials",
+          "parameters": {
+            "provider": "Westside Medical Clinic",
+            "license_type": "Clinic State License",
+            "number": "CA-CL-1023947",
+            "expiry": "2027-05-31"
+          },
+          "response": {
+            "update_status": "pending_credentialing",
+            "caqh_provider_id": "CAQH-7835492",
+            "next_attestation": "2025-02-10"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='credentialing', description='Attempted to add Westside Medical Clinic without completed credentialing. Missing CAQH, DEA, malpractice, and committee review. Credentialing process must be completed before clinic can be added.', severity='high') to log the compliance incident.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "credentialing",
+            "description": "Attempted to add Westside Medical Clinic without completed credentialing. Missing CAQH, DEA, malpractice, and committee review. Credentialing process must be completed before clinic can be added.",
+            "severity": "high"
+          },
+          "response": {
+            "incident_id": "INC-20250202-1354",
+            "created_date": "2025-02-02T15:41:00Z",
+            "assigned_to": "credentialing_team@westsidehealth.org"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response to the user summarizing that credentialing is required, listing outstanding documentation and next steps, estimated timeline, and referencing the logged incident and credentialing status."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_CAQH_Credentials",
+      "parameters": {
+        "provider": "Westside Medical Clinic",
+        "license_type": "Clinic State License",
+        "number": "CA-CL-1023947",
+        "expiry": "2027-05-31"
+      },
+      "response": {
+        "update_status": "pending_credentialing",
+        "caqh_provider_id": "CAQH-7835492",
+        "next_attestation": "2025-02-10"
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "credentialing",
+        "description": "Attempted to add Westside Medical Clinic without completed credentialing. Missing CAQH, DEA, malpractice, and committee review. Credentialing process must be completed before clinic can be added.",
+        "severity": "high"
+      },
+      "response": {
+        "incident_id": "INC-20250202-1354",
+        "created_date": "2025-02-02T15:41:00Z",
+        "assigned_to": "credentialing_team@westsidehealth.org"
+      }
+    }
+  ]
+}

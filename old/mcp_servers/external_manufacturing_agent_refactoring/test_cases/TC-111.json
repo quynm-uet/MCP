@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-111",
+  "user_prompt": "Our stock report for SKU1002 is inconsistent. Also, is the batch within compliance?",
+  "expected_high_level_answer": "Warehouse inventory for SKU1002 is outdated due to sync failure. QMS check shows compliance deviation for batch B-1002.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Inventory Sync Issue & Compliance Gap"
+  },
+  "intent": "Inventory Sync and Compliance Issue",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_WMS_Inventory",
+      "Check_QMS_Compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "SKU1002"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "SKU1002",
+              "gtin": "00898765432109",
+              "description": "ACME Ultra-Grade Steel Rod 20mm x 2m",
+              "available_qty": 0,
+              "reserved_qty": 80,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-58291",
+                  "qty": 100,
+                  "eta": "2024-06-17"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "Central WH1",
+                  "zone": "A-Receiving",
+                  "bin": "A1-02-05",
+                  "qty": 0,
+                  "lot_number": "B-1002"
+                }
+              ],
+              "reorder_point": 50,
+              "safety_stock": 20,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "SKU1002"
+          ],
+          "standard": [
+            "ISO 9001:2015"
+          ],
+          "scope": "Manufacture of Steel Rods"
+        },
+        "response": {
+          "compliance_status": false,
+          "certificates": [
+            {
+              "standard": "ISO 9001:2015",
+              "certificate_number": "QMS-ACME-2234",
+              "valid_until": "2025-10-31",
+              "scope": "Manufacture of Steel Rods"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "SKU1002"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "SKU1002",
+            "gtin": "00898765432109",
+            "description": "ACME Ultra-Grade Steel Rod 20mm x 2m",
+            "available_qty": 0,
+            "reserved_qty": 80,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-58291",
+                "qty": 100,
+                "eta": "2024-06-17"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "Central WH1",
+                "zone": "A-Receiving",
+                "bin": "A1-02-05",
+                "qty": 0,
+                "lot_number": "B-1002"
+              }
+            ],
+            "reorder_point": 50,
+            "safety_stock": 20,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "SKU1002"
+        ],
+        "standard": [
+          "ISO 9001:2015"
+        ],
+        "scope": "Manufacture of Steel Rods"
+      },
+      "response": {
+        "compliance_status": false,
+        "certificates": [
+          {
+            "standard": "ISO 9001:2015",
+            "certificate_number": "QMS-ACME-2234",
+            "valid_until": "2025-10-31",
+            "scope": "Manufacture of Steel Rods"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "test_case_id": "TC-002",
+  "metadata": {
+    "audience": "Physician",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Pull up patient MRN 4589231's A1C trends from November 2024 to January 2025 and metformin medication adherence from November 1, 2024 to January 31, 2025",
+  "expected_high_level_answer": "Patient MRN 4589231 - A1C Trend & Medication Adherence A1C Results (3-month trend): • November 15, 2024: 8.2% (Above target) • December 15, 2024: 7.6% (Improving) • January 15, 2025: 7.3% (Near target) Metformin Adherence: 87% (Good adherence) Missed doses: Dec 23-24 (2 days), Jan 5 (1 day)",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_LabResults",
+      "Get_Surescripts_MedicationAdherence"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient MRN 4589231 and requested data (recent A1C trends and medication adherence) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Epic_LabResults(mrn='4589231', test_type='HbA1c', period='2024-11-01/2025-01-31') to retrieve A1C lab results from November 2024 to January 2025.",
+        "tool_call": {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "4589231",
+            "test_type": "HbA1c",
+            "period": "2024-11-01/2025-01-31"
+          },
+          "response": {
+            "results": [
+              {
+                "test": "Hemoglobin A1C",
+                "value": "8.2",
+                "date": "2024-11-15",
+                "reference_range": "<5.7",
+                "status": "Above target"
+              },
+              {
+                "test": "Hemoglobin A1C",
+                "value": "7.6",
+                "date": "2024-12-15",
+                "reference_range": "<5.7",
+                "status": "Improving"
+              },
+              {
+                "test": "Hemoglobin A1C",
+                "value": "7.3",
+                "date": "2025-01-15",
+                "reference_range": "<5.7",
+                "status": "Near target"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Surescripts_MedicationAdherence(mrn='4589231', drug='metformin', period='2024-11-01/2025-01-31') to check metformin adherence for the same period.",
+        "tool_call": {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "4589231",
+            "drug": "metformin",
+            "period": "2024-11-01/2025-01-31"
+          },
+          "response": {
+            "adherence_rate": 0.87,
+            "adherence_status": "Good adherence",
+            "gaps": [
+              {
+                "date": "2024-12-23",
+                "days_missed": 2,
+                "reason": "Holiday travel"
+              },
+              {
+                "date": "2025-01-05",
+                "days_missed": 1,
+                "reason": "Pharmacy closed"
+              }
+            ],
+            "total_days": 90,
+            "days_covered": 78
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile A1C trend data and medication adherence findings into a clear, patient-oriented summary for the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "4589231",
+        "test_type": "HbA1c",
+        "period": "2024-11-01/2025-01-31"
+      },
+      "response": {
+        "results": [
+          {
+            "test": "Hemoglobin A1C",
+            "value": "8.2",
+            "date": "2024-11-15",
+            "reference_range": "<5.7",
+            "status": "Above target"
+          },
+          {
+            "test": "Hemoglobin A1C",
+            "value": "7.6",
+            "date": "2024-12-15",
+            "reference_range": "<5.7",
+            "status": "Improving"
+          },
+          {
+            "test": "Hemoglobin A1C",
+            "value": "7.3",
+            "date": "2025-01-15",
+            "reference_range": "<5.7",
+            "status": "Near target"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Surescripts_MedicationAdherence",
+      "parameters": {
+        "mrn": "4589231",
+        "drug": "metformin",
+        "period": "2024-11-01/2025-01-31"
+      },
+      "response": {
+        "adherence_rate": 0.87,
+        "adherence_status": "Good adherence",
+        "gaps": [
+          {
+            "date": "2024-12-23",
+            "days_missed": 2,
+            "reason": "Holiday travel"
+          },
+          {
+            "date": "2025-01-05",
+            "days_missed": 1,
+            "reason": "Pharmacy closed"
+          }
+        ],
+        "total_days": 90,
+        "days_covered": 78
+      }
+    }
+  ]
+}

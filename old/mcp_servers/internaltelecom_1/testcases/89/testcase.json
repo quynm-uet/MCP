@@ -1,0 +1,185 @@
+{
+  "test_case_id": "TC-089",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "A customer CUST-8819 on the phone, very upset about their internet dropping all morning. Their zip is 90210. Give me the the necessary information, are they in an outage zone or is this specific to them?",
+  "expected_high_level_answer": "Yes, there is a major outage (ID: OUT-54321) for fiber services reported in zip code 90210, which started 3 hours ago. Their personal network metrics show 100% packet loss since then, consistent with the outage. You can inform the customer we are aware of the issue and working on it.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Service_Outage_By_Location",
+      "Query_NetworkMetrics_KPI"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID (CUST-8819) and zip code (90210) from the user's message.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Service_Outage_By_Location(location={'zip_code': '90210'}, service_type='fiber') to determine if there are any active outages in the customer's area.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='CUST-8819', metrics=['latency', 'packet_loss', 'jitter', 'uptime'], period='3h') to review recent network performance for this customer.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Correlate the outage status with the customer's network KPIs to confirm if the issue is due to a regional outage or specific to the customer.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose and deliver a response to the customer, explaining the outage and confirming the alignment with their service interruption.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Check_Service_Outage_By_Location with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Service_Outage_By_Location",
+          "parameters": {
+            "location": {
+              "address": null,
+              "zip_code": "90210"
+            },
+            "service_type": "fiber"
+          },
+          "response": {
+            "outages": [
+              {
+                "outage_id": "OUT-54321",
+                "status": "active",
+                "type": "fiber",
+                "start_time": "2024-06-21T06:50:00-07:00",
+                "estimated_end_time": "2024-06-21T12:30:00-07:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_NetworkMetrics_KPI with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_NetworkMetrics_KPI",
+          "parameters": {
+            "customer_id": "CUST-8819",
+            "metrics": [
+              "latency",
+              "packet_loss",
+              "jitter",
+              "uptime"
+            ],
+            "period": "3h"
+          },
+          "response": {
+            "metrics": [
+              {
+                "name": "latency",
+                "value": 0,
+                "unit": "ms",
+                "sla_target": 30,
+                "compliant": false
+              },
+              {
+                "name": "packet_loss",
+                "value": 100,
+                "unit": "%",
+                "sla_target": 1,
+                "compliant": false
+              },
+              {
+                "name": "jitter",
+                "value": 0,
+                "unit": "ms",
+                "sla_target": 5,
+                "compliant": false
+              },
+              {
+                "name": "uptime",
+                "value": 0,
+                "unit": "%",
+                "sla_target": 99.9,
+                "compliant": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": null,
+          "zip_code": "90210"
+        },
+        "service_type": "fiber"
+      },
+      "response": {
+        "outages": [
+          {
+            "outage_id": "OUT-54321",
+            "status": "active",
+            "type": "fiber",
+            "start_time": "2024-06-21T06:50:00-07:00",
+            "estimated_end_time": "2024-06-21T12:30:00-07:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "CUST-8819",
+        "metrics": [
+          "latency",
+          "packet_loss",
+          "jitter",
+          "uptime"
+        ],
+        "period": "3h"
+      },
+      "response": {
+        "metrics": [
+          {
+            "name": "latency",
+            "value": 0,
+            "unit": "ms",
+            "sla_target": 30,
+            "compliant": false
+          },
+          {
+            "name": "packet_loss",
+            "value": 100,
+            "unit": "%",
+            "sla_target": 1,
+            "compliant": false
+          },
+          {
+            "name": "jitter",
+            "value": 0,
+            "unit": "ms",
+            "sla_target": 5,
+            "compliant": false
+          },
+          {
+            "name": "uptime",
+            "value": 0,
+            "unit": "%",
+            "sla_target": 99.9,
+            "compliant": false
+          }
+        ]
+      }
+    }
+  ]
+}

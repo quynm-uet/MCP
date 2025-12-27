@@ -1,0 +1,207 @@
+{
+  "test_case_id": "TC-108",
+  "metadata": {
+    "audience": "District Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Can you show me how sales looked Q1 2024 for store #1010, and check if there were any anomalies in transactions?",
+  "expected_high_level_answer": "Sales performance for Store #1010 in Q1 2024 showed steady growth, especially in March (+4.5% YoY). However, February had two notable anomalies: a voided $720 transaction and a $650 manual override. These may warrant further review despite overall positive trends.",
+  "intent": "View Sales Performance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Analytics_Sales",
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract store ID (#1010) and date range (Q1 2024: 2024-01-01 to 2024-03-31) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['1010'], date_range={'start': '2024-01-01', 'end': '2024-03-31'}, metrics=['revenue', 'transactions', 'yoy_change'], group_by='month') to retrieve monthly sales performance.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "1010"
+            ],
+            "date_range": {
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            },
+            "metrics": [
+              "revenue",
+              "transactions",
+              "yoy_change"
+            ],
+            "group_by": "month"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "1010",
+                "period": "2024-01",
+                "revenue": 125000,
+                "transactions": 3400,
+                "yoy_change": 3.2
+              },
+              {
+                "store_id": "1010",
+                "period": "2024-02",
+                "revenue": 118000,
+                "transactions": 3150,
+                "yoy_change": -1
+              },
+              {
+                "store_id": "1010",
+                "period": "2024-03",
+                "revenue": 133500,
+                "transactions": 3600,
+                "yoy_change": 4.5
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_POS_Transactions(filters={'amount_gt': 500, 'flags': ['void', 'manual_override']}, date_range={'start': '2024-01-01', 'end': '2024-03-31'}, store_id='1010', include_voids=True) to identify any high-value voided or manually overridden transactions.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "amount_gt": 500,
+              "flags": [
+                "void",
+                "manual_override"
+              ]
+            },
+            "date_range": {
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            },
+            "store_id": "1010",
+            "include_voids": true
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TX-928374",
+                "amount": 720,
+                "payment_type": "credit",
+                "timestamp": "2024-02-18T16:22:00Z",
+                "flags": [
+                  "void"
+                ]
+              },
+              {
+                "trans_id": "TX-932184",
+                "amount": 650,
+                "payment_type": "cash",
+                "timestamp": "2024-02-23T12:14:00Z",
+                "flags": [
+                  "manual_override"
+                ]
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "1010"
+        ],
+        "date_range": {
+          "start": "2024-01-01",
+          "end": "2024-03-31"
+        },
+        "metrics": [
+          "revenue",
+          "transactions",
+          "yoy_change"
+        ],
+        "group_by": "month"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "1010",
+            "period": "2024-01",
+            "revenue": 125000,
+            "transactions": 3400,
+            "yoy_change": 3.2
+          },
+          {
+            "store_id": "1010",
+            "period": "2024-02",
+            "revenue": 118000,
+            "transactions": 3150,
+            "yoy_change": -1
+          },
+          {
+            "store_id": "1010",
+            "period": "2024-03",
+            "revenue": 133500,
+            "transactions": 3600,
+            "yoy_change": 4.5
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "amount_gt": 500,
+          "flags": [
+            "void",
+            "manual_override"
+          ]
+        },
+        "date_range": {
+          "start": "2024-01-01",
+          "end": "2024-03-31"
+        },
+        "store_id": "1010",
+        "include_voids": true
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TX-928374",
+            "amount": 720,
+            "payment_type": "credit",
+            "timestamp": "2024-02-18T16:22:00Z",
+            "flags": [
+              "void"
+            ]
+          },
+          {
+            "trans_id": "TX-932184",
+            "amount": 650,
+            "payment_type": "cash",
+            "timestamp": "2024-02-23T12:14:00Z",
+            "flags": [
+              "manual_override"
+            ]
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

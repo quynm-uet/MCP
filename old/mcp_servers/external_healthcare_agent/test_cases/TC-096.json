@@ -1,0 +1,209 @@
+{
+  "test_case_id": "TC-096",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "I’d like to appeal my denied dental implant claim and review the associated Explanation of Benefits",
+  "expected_high_level_answer": "Appeal #APL-2025-00101 has been initiated for claim CLM-2025-12345. The EOB indicates $3,000 was billed, and $0 was covered. Please submit all supporting documents by July 1, 2025. A resolution is expected by July 25, 2025.",
+  "intent": "Appeal denial",
+  "execution_flow": {
+    "tools_sequence": [
+      "File_Appeal",
+      "Get_Claims_EOB",
+      "Get_Claims_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract member ID (MBR-20418) and claim ID (CLM-2025-12345) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke File_Appeal with member_id='MBR-20418', claim_id='CLM-2025-12345', and appeal_info={'type': 'dental_implant', 'reason': 'Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life', 'requested_documents': [\"Provider's clinical notes\", 'Pre-operative radiographs', 'Implant treatment plan', 'Letter of medical necessity']}.",
+        "tool_call": {
+          "tool": "File_Appeal",
+          "parameters": {
+            "member_id": "MBR-20418",
+            "claim_id": "CLM-2025-12345",
+            "appeal_info": {
+              "appeal_reason": "Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life",
+              "physician_name": null,
+              "facility": null,
+              "submitted_by": null,
+              "submitted_on": null,
+              "case_type": "dental_implant",
+              "amount_disputed": null,
+              "supporting_documents": [
+                "Provider's clinical notes",
+                "Pre-operative radiographs",
+                "Implant treatment plan",
+                "Letter of medical necessity"
+              ],
+              "attachments": null,
+              "requested_resolution": null
+            }
+          },
+          "response": {
+            "appeal_id": "APL-2025-00101",
+            "case_number": "CLM-2025-12345",
+            "timeline": {
+              "appeal_submitted": "2025-06-12T10:05:00Z",
+              "documents_due": "2025-07-01",
+              "expected_resolution": "2025-07-25"
+            },
+            "required_documents": [
+              "Provider's clinical notes",
+              "Pre-operative radiographs",
+              "Implant treatment plan",
+              "Letter of medical necessity"
+            ],
+            "status": "initiated"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_Claims_EOB with member_id='MBR-20418', claim_id='CLM-2025-12345', and date_range={'from': '2025-05-01', 'to': '2025-06-12'}.",
+        "tool_call": {
+          "tool": "Get_Claims_EOB",
+          "parameters": {
+            "member_id": "MBR-20418",
+            "date_range": {
+              "from": "2025-05-01",
+              "to": "2025-06-12"
+            },
+            "claim_id": "CLM-2025-12345"
+          },
+          "response": {
+            "eob_id": "EOB-2025-78901",
+            "total_billed": 3000.0,
+            "member_responsibility": 3000.0,
+            "plan_paid": 0.0,
+            "service_details": [
+              {
+                "service_code": "D6010",
+                "description": "Surgical placement of implant body",
+                "date_of_service": "2025-05-18",
+                "provider": "Dr. Anne Kilpatrick, DDS",
+                "amount_billed": 3000.0,
+                "amount_covered": 0.0,
+                "denial_reason": "Dental implants not covered under standard benefit plan"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Get_Claims_Status with member_id='MBR-20418', claim_id='CLM-2025-12345'.",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "member_id": "MBR-20418",
+            "claim_id": "CLM-2025-12345"
+          },
+          "response": {
+            "status": "denied",
+            "last_updated": "2025-06-10T16:21:00Z",
+            "expected_completion": "2025-07-25",
+            "amount_billed": 3000.0,
+            "amount_approved": 0.0,
+            "denial_reason": "Dental implants not covered under standard benefit plan"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response including the appeal ID, EOB summary (amount billed, amount covered, denial reason), required documentation, and key deadlines for document submission and expected resolution.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "File_Appeal",
+      "parameters": {
+        "member_id": "MBR-20418",
+        "claim_id": "CLM-2025-12345",
+        "appeal_info": {
+          "appeal_reason": "Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life",
+          "physician_name": null,
+          "facility": null,
+          "submitted_by": null,
+          "submitted_on": null,
+          "case_type": "dental_implant",
+          "amount_disputed": null,
+          "supporting_documents": [
+            "Provider's clinical notes",
+            "Pre-operative radiographs",
+            "Implant treatment plan",
+            "Letter of medical necessity"
+          ],
+          "attachments": null,
+          "requested_resolution": null
+        }
+      },
+      "response": {
+        "appeal_id": "APL-2025-00101",
+        "case_number": "CLM-2025-12345",
+        "timeline": {
+          "appeal_submitted": "2025-06-12T10:05:00Z",
+          "documents_due": "2025-07-01",
+          "expected_resolution": "2025-07-25"
+        },
+        "required_documents": [
+          "Provider's clinical notes",
+          "Pre-operative radiographs",
+          "Implant treatment plan",
+          "Letter of medical necessity"
+        ],
+        "status": "initiated"
+      }
+    },
+    {
+      "tool": "Get_Claims_EOB",
+      "parameters": {
+        "member_id": "MBR-20418",
+        "date_range": {
+          "from": "2025-05-01",
+          "to": "2025-06-12"
+        },
+        "claim_id": "CLM-2025-12345"
+      },
+      "response": {
+        "eob_id": "EOB-2025-78901",
+        "total_billed": 3000.0,
+        "member_responsibility": 3000.0,
+        "plan_paid": 0.0,
+        "service_details": [
+          {
+            "service_code": "D6010",
+            "description": "Surgical placement of implant body",
+            "date_of_service": "2025-05-18",
+            "provider": "Dr. Anne Kilpatrick, DDS",
+            "amount_billed": 3000.0,
+            "amount_covered": 0.0,
+            "denial_reason": "Dental implants not covered under standard benefit plan"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "member_id": "MBR-20418",
+        "claim_id": "CLM-2025-12345"
+      },
+      "response": {
+        "status": "denied",
+        "last_updated": "2025-06-10T16:21:00Z",
+        "expected_completion": "2025-07-25",
+        "amount_billed": 3000.0,
+        "amount_approved": 0.0,
+        "denial_reason": "Dental implants not covered under standard benefit plan"
+      }
+    }
+  ]
+}

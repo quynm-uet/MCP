@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-034",
+  "metadata": {
+    "audience": "Front End Supervisor",
+    "category": "Employee Support"
+  },
+  "user_prompt": "Three cashiers called out sick for tomorrow's morning shift",
+  "expected_high_level_answer": "Coverage plan created: Lisa moved from afternoon, Tom extended 2 hours, Maria called in from day off (overtime approved). Register 6 closed until 10 AM. Break schedule adjusted.",
+  "intent": "Staff Coverage Crisis",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse staffing shortage details from user prompt: Three morning cashiers called out sick for 2024-06-18 at store 2145 (front_end department).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule(date_range={'date': '2024-06-18', 'shift': 'morning'}, store_id='2145', department='front_end', shift='morning') to review available staff for the morning shift.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {
+            "date_range": {
+              "date": "2024-06-18",
+              "shift": "morning"
+            },
+            "store_id": "2145",
+            "department": "front_end",
+            "shift": "morning"
+          },
+          "response": {
+            "schedules": [
+              {
+                "employee_id": "E1423",
+                "name": "Lisa Bennett",
+                "shift": "morning",
+                "hours": 8,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E1451",
+                "name": "Tom Riley",
+                "shift": "morning",
+                "hours": 6,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E1324",
+                "name": "Maria Gonzalez",
+                "shift": "morning",
+                "hours": 8,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E1542",
+                "name": "Jenna Lee",
+                "shift": "morning",
+                "hours": 8,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E1389",
+                "name": "Mark Santos",
+                "shift": "morning",
+                "hours": 8,
+                "confirmed": true
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.254Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='STAFFING', issue_description='Urgent coverage required: Three morning cashiers called out sick. Lisa Bennett reassigned from afternoon to morning, Tom Riley extending by 2 hours, Maria Gonzalez called in from day off (overtime required). Register 6 will be closed until 10 AM and break schedule for cashiers adjusted accordingly.', priority='urgent', location='front_end') to approve overtime, document coverage changes, and adjust operational plans.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "STAFFING",
+            "issue_description": "Urgent coverage required: Three morning cashiers called out sick. Lisa Bennett reassigned from afternoon to morning, Tom Riley extending by 2 hours, Maria Gonzalez called in from day off (overtime required). Register 6 will be closed until 10 AM and break schedule for cashiers adjusted accordingly.",
+            "priority": "urgent",
+            "location": "front_end"
+          },
+          "response": {
+            "ticket_id": "OT-20240618-0039",
+            "status": "approved",
+            "technician_assigned": null,
+            "eta": null,
+            "instructions": "Overtime approved for Maria Gonzalez (E1324). Coverage plan implemented: Lisa Bennett moved from afternoon to morning shift; Tom Riley extends 2 hours; Maria Gonzalez called in from day off (overtime). Register 6 closed until 10 AM per revised staffing. Break schedule adjusted for all morning cashiers. See full coverage plan on intranet.westside-retail.com/scheduling/shiftupdate/20240618.",
+            "timestamp": "2025-06-23T17:22:50.254Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing coverage plan (Lisa moved from afternoon, Tom extends 2 hours, Maria called in on overtime), register closure, and break adjustments with reference link: intranet.westside-retail.com/scheduling/shiftupdate/20240618.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {
+        "date_range": {
+          "date": "2024-06-18",
+          "shift": "morning"
+        },
+        "store_id": "2145",
+        "department": "front_end",
+        "shift": "morning"
+      },
+      "response": {
+        "schedules": [
+          {
+            "employee_id": "E1423",
+            "name": "Lisa Bennett",
+            "shift": "morning",
+            "hours": 8,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E1451",
+            "name": "Tom Riley",
+            "shift": "morning",
+            "hours": 6,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E1324",
+            "name": "Maria Gonzalez",
+            "shift": "morning",
+            "hours": 8,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E1542",
+            "name": "Jenna Lee",
+            "shift": "morning",
+            "hours": 8,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E1389",
+            "name": "Mark Santos",
+            "shift": "morning",
+            "hours": 8,
+            "confirmed": true
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.254Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "STAFFING",
+        "issue_description": "Urgent coverage required: Three morning cashiers called out sick. Lisa Bennett reassigned from afternoon to morning, Tom Riley extending by 2 hours, Maria Gonzalez called in from day off (overtime required). Register 6 will be closed until 10 AM and break schedule for cashiers adjusted accordingly.",
+        "priority": "urgent",
+        "location": "front_end"
+      },
+      "response": {
+        "ticket_id": "OT-20240618-0039",
+        "status": "approved",
+        "technician_assigned": null,
+        "eta": null,
+        "instructions": "Overtime approved for Maria Gonzalez (E1324). Coverage plan implemented: Lisa Bennett moved from afternoon to morning shift; Tom Riley extends 2 hours; Maria Gonzalez called in from day off (overtime). Register 6 closed until 10 AM per revised staffing. Break schedule adjusted for all morning cashiers. See full coverage plan on intranet.westside-retail.com/scheduling/shiftupdate/20240618.",
+        "timestamp": "2025-06-23T17:22:50.254Z"
+      }
+    }
+  ]
+}

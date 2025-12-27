@@ -1,0 +1,212 @@
+{
+  "test_case_id": "TC-058",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Request a billing statement for the second quarter of 2025",
+  "expected_high_level_answer": "Q2 2025 statement generated. Total: $267. Download #DOC-2025-00105 available.",
+  "intent": "Request billing statement",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_Info",
+      "Generate_Documents"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Set billing period date range to Q2 2025 (start: 2025-04-01, end: 2025-06-30) as requested by the user.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Billing_Info(member_id='SMITH1980J', include_history=True, date_range={'start': '2025-04-01', 'end': '2025-06-30'}) to retrieve the account billing details and payment history for the second quarter of",
+        "tool_call": {
+          "tool": "Get_Billing_Info",
+          "parameters": {
+            "member_id": "SMITH1980J",
+            "include_history": true,
+            "date_range": {
+              "from": "2025-04-01",
+              "to": "2025-06-30"
+            }
+          },
+          "response": {
+            "current_balance": "267.00",
+            "due_date": "2025-07-15",
+            "payment_history": [
+              {
+                "date": "2025-04-10",
+                "amount": "95.00",
+                "method": "Credit Card",
+                "status": "Completed"
+              },
+              {
+                "date": "2025-05-11",
+                "amount": "86.00",
+                "method": "Bank Transfer",
+                "status": "Completed"
+              },
+              {
+                "date": "2025-06-09",
+                "amount": "86.00",
+                "method": "Credit Card",
+                "status": "Completed"
+              }
+            ],
+            "autopay_status": {
+              "enrolled": true,
+              "last_payment_date": "2025-06-09",
+              "payment_method": "Visa **** 5432"
+            },
+            "premium_details": {
+              "plan": "Standard Healthcare Plus",
+              "coverage_period_start": "2025-04-01",
+              "coverage_period_end": "2025-06-30",
+              "dependents": [
+                {
+                  "name": "John Smith",
+                  "relationship": "Primary",
+                  "dob": "1980-07-25"
+                },
+                {
+                  "name": "Lisa Smith",
+                  "relationship": "Spouse",
+                  "dob": "1982-09-18"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Generate_Documents(member_id='SMITH1980J', document_type='billing_statement', parameters={'period': 'Q2-2025', 'coverage_period_start': '2025-04-01', 'coverage_period_end': '2025-06-30', 'dependents': [{'name': 'John Smith', 'relationship': 'Primary', 'dob': '1980-07-25'}, {'name': 'Lisa Smith', 'relationship': 'Spouse', 'dob': '1982-09-18'}]}) to create the official billing statement.",
+        "tool_call": {
+          "tool": "Generate_Documents",
+          "parameters": {
+            "member_id": "SMITH1980J",
+            "document_type": "billing_statement",
+            "parameters": {
+              "period": "Q2-2025",
+              "coverage_period_start": "2025-04-01",
+              "coverage_period_end": "2025-06-30",
+              "dependents": [
+                {
+                  "name": "John Smith",
+                  "relationship": "Primary",
+                  "dob": "1980-07-25"
+                },
+                {
+                  "name": "Lisa Smith",
+                  "relationship": "Spouse",
+                  "dob": "1982-09-18"
+                }
+              ]
+            }
+          },
+          "response": {
+            "document_id": "DOC-2025-00105",
+            "download_url": "https://billing.healthcareallied.com/statements/2025/Q2/DOC-2025-00105.pdf",
+            "expiration": "2025-08-15T23:59:59Z",
+            "format": "pdf"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Provide the user with the total due for Q2 2025 and the secure download link to the generated billing statement (https://billing.healthcareallied.com/statements/2025/Q2/DOC-2025-00105.pdf).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_Info",
+      "parameters": {
+        "member_id": "SMITH1980J",
+        "include_history": true,
+        "date_range": {
+          "from": "2025-04-01",
+          "to": "2025-06-30"
+        }
+      },
+      "response": {
+        "current_balance": "267.00",
+        "due_date": "2025-07-15",
+        "payment_history": [
+          {
+            "date": "2025-04-10",
+            "amount": "95.00",
+            "method": "Credit Card",
+            "status": "Completed"
+          },
+          {
+            "date": "2025-05-11",
+            "amount": "86.00",
+            "method": "Bank Transfer",
+            "status": "Completed"
+          },
+          {
+            "date": "2025-06-09",
+            "amount": "86.00",
+            "method": "Credit Card",
+            "status": "Completed"
+          }
+        ],
+        "autopay_status": {
+          "enrolled": true,
+          "last_payment_date": "2025-06-09",
+          "payment_method": "Visa **** 5432"
+        },
+        "premium_details": {
+          "plan": "Standard Healthcare Plus",
+          "coverage_period_start": "2025-04-01",
+          "coverage_period_end": "2025-06-30",
+          "dependents": [
+            {
+              "name": "John Smith",
+              "relationship": "Primary",
+              "dob": "1980-07-25"
+            },
+            {
+              "name": "Lisa Smith",
+              "relationship": "Spouse",
+              "dob": "1982-09-18"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Generate_Documents",
+      "parameters": {
+        "member_id": "SMITH1980J",
+        "document_type": "billing_statement",
+        "parameters": {
+          "period": "Q2-2025",
+          "coverage_period_start": "2025-04-01",
+          "coverage_period_end": "2025-06-30",
+          "dependents": [
+            {
+              "name": "John Smith",
+              "relationship": "Primary",
+              "dob": "1980-07-25"
+            },
+            {
+              "name": "Lisa Smith",
+              "relationship": "Spouse",
+              "dob": "1982-09-18"
+            }
+          ]
+        }
+      },
+      "response": {
+        "document_id": "DOC-2025-00105",
+        "download_url": "https://billing.healthcareallied.com/statements/2025/Q2/DOC-2025-00105.pdf",
+        "expiration": "2025-08-15T23:59:59Z",
+        "format": "pdf"
+      }
+    }
+  ]
+}

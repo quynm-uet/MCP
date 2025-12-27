@@ -1,0 +1,146 @@
+{
+  "test_case_id": "TC-071",
+  "user_prompt": "Can I reorder everything from PO-2024-65000?",
+  "expected_high_level_answer": "Sure can. PO-2024-65000 had [Item 1, Qty X; Item 2, Qty Y]. At today's prices, that would be $Z.ZZ. Sound good to go ahead?",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Reorder previous items",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Update_Dynamics_Pricing"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-65000",
+          "include_history": false,
+          "include_holds": false
+        },
+        "response": {
+          "order_id": "PO-2024-65000",
+          "status": "delivered",
+          "creation_date": "2024-03-12T08:21:00Z",
+          "items": [
+            {
+              "sku": "SKU-44201",
+              "quantity": 40,
+              "unit_price": 18.45,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-11873",
+              "quantity": 125,
+              "unit_price": 3.1,
+              "uom": "KG"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "currency": "USD",
+          "discount_rate": 0,
+          "effective_date": "2024-06-22",
+          "customer_id": "ACME Aerospace",
+          "apply_credit_limit": false,
+          "items_list": [
+            {
+              "sku": "SKU-44201",
+              "quantity": 40,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-11873",
+              "quantity": 125,
+              "uom": "KG"
+            }
+          ]
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "pricing",
+            "draft_order"
+          ],
+          "message": "Draft order created for customer ACME Aerospace with current pricing: SKU-44201 (40 EA @ $19.30/EA), SKU-11873 (125 KG @ $3.42/KG). Total: $1,359.50.",
+          "timestamp": "2024-06-22T14:41:27Z"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-65000",
+        "include_history": false,
+        "include_holds": false
+      },
+      "response": {
+        "order_id": "PO-2024-65000",
+        "status": "delivered",
+        "creation_date": "2024-03-12T08:21:00Z",
+        "items": [
+          {
+            "sku": "SKU-44201",
+            "quantity": 40,
+            "unit_price": 18.45,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-11873",
+            "quantity": 125,
+            "unit_price": 3.1,
+            "uom": "KG"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-22",
+        "customer_id": "ACME Aerospace",
+        "apply_credit_limit": false,
+        "items_list": [
+          {
+            "sku": "SKU-44201",
+            "quantity": 40,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-11873",
+            "quantity": 125,
+            "uom": "KG"
+          }
+        ]
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "pricing",
+          "draft_order"
+        ],
+        "message": "Draft order created for customer ACME Aerospace with current pricing: SKU-44201 (40 EA @ $19.30/EA), SKU-11873 (125 KG @ $3.42/KG). Total: $1,359.50.",
+        "timestamp": "2024-06-22T14:41:27Z"
+      }
+    }
+  ]
+}

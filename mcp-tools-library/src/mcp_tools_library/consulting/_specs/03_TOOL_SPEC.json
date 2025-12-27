@@ -1,0 +1,430 @@
+[
+  {
+    "function_name": "workday_api",
+    "app": "Workday HCM",
+    "summary": "Access employee profile data.",
+    "description": "Retrieves employee profiles from the HR system. Use action parameter to specify the operation:\n\n- action='get_employee': Fetches complete employee record including name, email, level, office_location, manager_email, partner_email, start_date, onboarding_phase, availability_status, and backup_approver_email. REQUIRES: email. Returns employee_data object from employees table.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "get_employee" },
+      { "name": "email", "type": "string", "required": false, "example": "jane.doe@msg.com" }
+    ],
+    "output_schema": [
+      { "name": "employee_data", "type": "object", "required": false, "explanation": "Employee record from employees table including name, level, office_location, manager_email, partner_email, start_date, onboarding_phase, availability_status, and backup_approver_email." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Data retrieved successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "workday_api(action='get_employee', email='jane.doe@msg.com')",
+    "call_instructions": "Always fetch employee context at the start of workflows to retrieve level, manager_email, partner_email, office_location, and onboarding_phase for approval routing and business logic.",
+    "implementation_instructions": "For get_employee, query employees table by email and return full record including name, email, level, office_location, manager_email, partner_email, start_date, onboarding_phase, availability_status, and backup_approver_email."
+  },
+  {
+    "function_name": "okta_provision_access",
+    "app": "Okta Identity Management",
+    "summary": "Provision application access via SSO.",
+    "description": "Provisions application access for a user in the identity management system. Grants or modifies user access to applications via single sign-on.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john@msg.com" },
+      { "name": "app_name", "type": "string", "required": true, "example": "Tableau" },
+      { "name": "access_type", "type": "enum.access_type", "required": false, "example": "full_access" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "Indicates if provisioning was successful." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access provisioned successfully." },
+      { "code": 400, "meaning": "Missing required parameter." },
+      { "code": 404, "meaning": "User or application not found." }
+    ],
+    "example_call": "okta_provision_access(email='john@msg.com', app_name='Tableau', access_type='full_access')",
+    "call_instructions": "Use after license allocation to grant actual application access. Always pair with license_management_api to ensure license is allocated before provisioning.",
+    "implementation_instructions": "Insert record into application_access_logs table with employee_email, app_name, access_type (enum: full_access, read_only, contributor, admin - defaults to full_access if not specified)."
+  },
+  {
+    "function_name": "mavenlink_api",
+    "app": "Mavenlink Resource Management",
+    "summary": "Access engagement and employee assignment data.",
+    "description": "Retrieves engagement details and validates employee assignments to engagements. Use action parameter to specify the operation:\n\n- action='get_engagement': Fetches engagement details including status, start_date, end_date, and senior_manager_email. REQUIRES: engagement_code. Returns engagement_data object from mv_engagements table.\n\n- action='get_employee_assignments': Retrieves all active and booked engagement assignments for an employee. REQUIRES: email. Returns assignments array with engagement_code, assignment_status (active or booked), start_date, end_date, and senior_manager_email for each assignment from employee_assignments table.\n\n- action='validate_engagement_code': Checks if engagement code exists in the system. REQUIRES: engagement_code. Returns valid boolean.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "get_engagement" },
+      { "name": "engagement_code", "type": "string", "required": false, "example": "ENG-0012345" },
+      { "name": "email", "type": "string", "required": false, "example": "alice@msg.com" }
+    ],
+    "output_schema": [
+      { "name": "engagement_data", "type": "object", "required": false, "explanation": "Engagement record from mv_engagements table (for action=get_engagement)." },
+      { "name": "assignments", "type": "array<object>", "required": false, "explanation": "Array of assignment records from employee_assignments table (for action=get_employee_assignments)." },
+      { "name": "valid", "type": "boolean", "required": false, "explanation": "Indicates if engagement code is valid (for action=validate_engagement_code)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Data retrieved successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Engagement not found." }
+    ],
+    "example_call": "mavenlink_api(action='get_employee_assignments', email='alice@msg.com')",
+    "call_instructions": "Use get_employee_assignments to retrieve all active and booked engagements for approval routing and training overlap checks. Use get_engagement to fetch engagement details and senior manager information.",
+    "implementation_instructions": "For get_engagement, query mv_engagements WHERE engagement_code = ? and return engagement_data. For get_employee_assignments, query employee_assignments WHERE employee_email = ? AND assignment_status IN ('active', 'booked'). For validate_engagement_code, return {valid: true} if EXISTS(SELECT 1 FROM mv_engagements WHERE engagement_code = ?), else {valid: false}. Do NOT check status field - just check if record exists."
+  },
+  {
+    "function_name": "concur_api",
+    "app": "SAP Concur Travel & Expense",
+    "summary": "Manage travel and expense reporting.",
+    "description": "Retrieves expense reports and overrides expense rejections. Use action parameter to specify the operation:\n\n- action='get_expense_report': Fetches expense report details including employee_email, amount, category, trip_location_city, trip_location_state, expense_date, receipt_status, rejection_reason, override_approved, override_approved_by, and override_reason. REQUIRES: expense_report_id. Returns expense_report object from expense_reports table.\n\n- action='override_expense_rejection': Approves a previously rejected expense report. REQUIRES: expense_report_id, override_reason (enum: justified_exception, system_error, receipt_exception), approver_email. Returns success boolean.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "get_expense_report" },
+      { "name": "expense_report_id", "type": "string", "required": false, "example": "EXP-0012345" },
+      { "name": "override_reason", "type": "enum.override_reason", "required": false, "example": "justified_exception" },
+      { "name": "approver_email", "type": "string", "required": false, "example": "manager@msg.com" }
+    ],
+    "output_schema": [
+      { "name": "expense_report", "type": "object", "required": false, "explanation": "Expense report record from expense_reports table (for action=get_expense_report)." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if override was successful (for action=override_expense_rejection)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Expense report not found." }
+    ],
+    "example_call": "concur_api(action='override_expense_rejection', expense_report_id='EXP-0012345', override_reason='justified_exception', approver_email='manager@msg.com')",
+    "call_instructions": "Use get_expense_report to retrieve expense details including rejection_reason for validation before approving overrides. Use override_expense_rejection to approve flagged reports with proper override_reason enum value.",
+    "implementation_instructions": "For get_expense_report, query expense_reports by id and return full record; for override_expense_rejection, update expense_reports table setting override_approved=true, override_approved_by=approver_email, override_reason=provided enum value, and DO NOT clear rejection_reason field."
+  },
+  {
+    "function_name": "asset_management_api",
+    "app": "Internal IT Asset Management System",
+    "summary": "Manage hardware inventory and device assignments.",
+    "description": "Tracks devices, checks inventory availability, reserves and assigns hardware to employees. Use action parameter to specify the operation:\n\n- action='get_employee_devices': Lists all devices currently assigned to an employee. REQUIRES: email. Returns devices array with device assignment records from device_assignments table.\n\n- action='get_device_details': Retrieves detailed device information. REQUIRES: asset_id. Returns device_data object from devices table with ALL fields including id (asset_id), device_type, model, age_months, inventory_status, and location.\n\n- action='check_inventory': Checks availability of specific device type at a location. REQUIRES: device_type, location. Returns available_count integer (number of devices with inventory_status=available).\n\n- action='reserve_device': Reserves an available device from inventory using FIFO (first-in-first-out). REQUIRES: device_type, location. Returns reserved_asset_id string. Selects first available device by lowest asset_id (FIFO ordering). Updates device inventory_status to reserved.\n\n- action='assign_device': Assigns a device to an employee. REQUIRES: email, asset_id. Returns success boolean. Creates record in device_assignments and updates device inventory_status to assigned.\n\n- action='retire_device': Marks device for return and removal from active inventory. REQUIRES: asset_id. Returns success boolean. Updates device inventory_status to retired.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "get_employee_devices" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "asset_id", "type": "string", "required": false, "example": "MSG00012345" },
+      { "name": "device_type", "type": "enum.device_type", "required": false, "example": "laptop" },
+      { "name": "location", "type": "enum.office_location", "required": false, "example": "New York" }
+    ],
+    "output_schema": [
+      { "name": "devices", "type": "array<object>", "required": false, "explanation": "Array of device assignment records (for action=get_employee_devices)." },
+      { "name": "device_data", "type": "object", "required": false, "explanation": "Device record from devices table (for action=get_device_details)." },
+      { "name": "available_count", "type": "integer", "required": false, "explanation": "Number of available devices (for action=check_inventory)." },
+      { "name": "reserved_asset_id", "type": "string", "required": false, "explanation": "Asset ID of reserved device (for action=reserve_device)." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if operation was successful (for assign_device, retire_device)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Device or employee not found." }
+    ],
+    "example_call": "asset_management_api(action='check_inventory', device_type='laptop', location='New York')",
+    "call_instructions": "Always check inventory availability before promising device to user. Use get_employee_devices and get_device_details to assess current device eligibility for replacement.",
+    "implementation_instructions": "For get_device_details, query devices WHERE id = asset_id and return ALL fields from devices table. For check_inventory, query devices table WHERE device_type = ? AND location = ? AND inventory_status=available and COUNT. For reserve_device, SELECT * FROM devices WHERE device_type = ? AND location = ? AND inventory_status=available ORDER BY id ASC LIMIT 1 (FIFO), then UPDATE inventory_status to reserved. For assign_device, INSERT into device_assignments and UPDATE device inventory_status to assigned. For retire_device, UPDATE inventory_status to retired."
+  },
+  {
+    "function_name": "license_management_api",
+    "app": "Internal License Management Platform",
+    "summary": "Manage software licenses and allocations.",
+    "description": "Checks license availability, allocates licenses to employees, and retrieves license costs. Use action parameter to specify the operation:\n\n- action='check_availability': Checks available license count for a specific software and pool type. REQUIRES: catalog_id, pool_type. Returns available_count integer or null. NOTE: null means unlimited, not zero.\n\n- action='allocate': Allocates a license to an employee for a specific engagement. REQUIRES: catalog_id, email, pool_type. OPTIONAL: engagement_code. Returns success boolean. Creates record in license_allocations table.\n\n- action='get_cost': Retrieves annual cost of a software license for approval threshold calculations. REQUIRES: catalog_id. Returns annual_cost integer from software_catalog table.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "check_availability" },
+      { "name": "catalog_id", "type": "string", "required": false, "example": "CAT-0012345" },
+      { "name": "pool_type", "type": "enum.license_pool", "required": false, "example": "standard" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "engagement_code", "type": "string", "required": false, "example": "ENG-0012345" }
+    ],
+    "output_schema": [
+      { "name": "available_count", "type": "integer", "required": false, "explanation": "Number of available licenses, or null if unlimited capacity (for action=check_availability). NOTE: null means unlimited, not zero." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if allocation was successful (for action=allocate)." },
+      { "name": "annual_cost", "type": "integer", "required": false, "explanation": "Annual cost of the license (for action=get_cost)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Software catalog entry not found." }
+    ],
+    "example_call": "license_management_api(action='allocate', catalog_id='CAT-0012345', email='user@msg.com', engagement_code='ENG-0012345', pool_type='standard')",
+    "call_instructions": "Agent must first call software_catalog_get_details to retrieve pool_type before calling check_availability or allocate. Always check availability before allocating. Use get_cost to determine approval thresholds based on software annual cost. Remember that available_count: null means unlimited capacity for enterprise pools.",
+    "implementation_instructions": "For check_availability: Query license_pools table for total_licenses by catalog_id and pool_type. If total_licenses is NULL (enterprise pool), return available_count: null. If total_licenses is a number (standard pool), calculate available = total_licenses - COUNT(license_allocations WHERE catalog_id AND pool_type AND deallocated_at IS NULL). For allocate, insert into license_allocations. For get_cost, query software_catalog annual_cost field."
+  },
+  {
+    "function_name": "degreed_api",
+    "app": "Degreed Learning Management System",
+    "summary": "Access training courses, enrollment, and certification tracking.",
+    "description": "Searches training catalog, retrieves course details, checks enrollment availability, enrolls employees, retrieves training history and certifications. Use action parameter to specify the operation:\n\n- action='search_courses': Searches training catalog by keyword. REQUIRES: keyword. OPTIONAL: category (must_have, nice_to_have, conference). Returns courses array from training_courses table.\n\n- action='get_course_details': Retrieves complete course information including title, cost, training_category, max_seats, start_date, end_date, and prerequisites. REQUIRES: course_id. Returns course_data object from training_courses table.\n\n- action='check_enrollment': Checks available seat capacity for a course. REQUIRES: course_id. Returns available_seats integer or null. If max_seats is NULL, it indicates unlimited capacity.\n\n- action='enroll_employee': Enrolls an employee in a training course. REQUIRES: email, course_id. Returns success boolean. Creates record in training_enrollments table.\n\n- action='get_training_history': Retrieves completed trainings and all certifications for an employee. REQUIRES: email. Returns two separate arrays: completed_trainings[] (from training_enrollments) and certifications[] (all certifications for employee from certifications table).\n\n- action='check_certification_status': Verifies if employee has a specific certification. REQUIRES: email, certification_name. Returns has_certification boolean. Checks certifications table for employee - returns true if certification exists regardless of expiry.\n\n- action='get_required_trainings': Retrieves list of required training courses for a client. REQUIRES: client_id. Returns required_courses array of course IDs from clients.required_training_courses field.\n\n- action='assign_training': Assigns mandatory training to an employee. REQUIRES: email, course_id. Returns success boolean. Creates record in training_enrollments table.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "search_courses" },
+      { "name": "keyword", "type": "string", "required": false, "example": "Python" },
+      { "name": "category", "type": "enum.training_category", "required": false, "example": "must_have" },
+      { "name": "course_id", "type": "string", "required": false, "example": "CRS-0012345" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "certification_name", "type": "string", "required": false, "example": "HIPAA" },
+      { "name": "client_id", "type": "string", "required": false, "example": "CLT-0012345" }
+    ],
+    "output_schema": [
+      { "name": "courses", "type": "array<object>", "required": false, "explanation": "Array of course records from training_courses table (for action=search_courses)." },
+      { "name": "course_data", "type": "object", "required": false, "explanation": "Course record from training_courses table (for action=get_course_details)." },
+      { "name": "available_seats", "type": "integer", "required": false, "explanation": "Number of available seats, or null if unlimited capacity (for action=check_enrollment)." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if enrollment or assignment was successful (for enroll_employee, assign_training)." },
+      { "name": "completed_trainings", "type": "array<object>", "required": false, "explanation": "Array of completed training enrollment records from training_enrollments table (for action=get_training_history)." },
+      { "name": "certifications", "type": "array<object>", "required": false, "explanation": "Array of all certification records from certifications table (for action=get_training_history)." },
+      { "name": "has_certification", "type": "boolean", "required": false, "explanation": "Indicates if employee has certification (for action=check_certification_status)." },
+      { "name": "required_courses", "type": "array<string>", "required": false, "explanation": "Array of required course IDs (for action=get_required_trainings)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Course or employee not found." }
+    ],
+    "example_call": "degreed_api(action='get_course_details', course_id='CRS-0012345')",
+    "call_instructions": "Use get_course_details to retrieve training category, cost, and dates for approval logic. Use get_training_history to check prerequisite completion before enrollment - returns separate completed_trainings and certifications arrays.",
+    "implementation_instructions": "For search_courses, query training_courses WHERE title LIKE '%keyword%'. If category is provided, add AND training_category = category. For check_enrollment, calculate available_seats = max_seats - COUNT(enrollments WHERE completion_date IS NULL), return null if max_seats is null. For enroll_employee, insert into training_enrollments. For get_training_history, query training_enrollments WHERE employee_email = ? AND completion_date IS NOT NULL to get completed_trainings array (return course_id values), and query certifications table WHERE employee_email = ? for certifications array. For check_certification_status, query certifications table WHERE employee_email = ? AND LOWER(certification_name) = LOWER(?) (case-insensitive exact match, no expiry check). For get_required_trainings, query clients table required_training_courses field by client_id."
+  },
+  {
+    "function_name": "client_access_api",
+    "app": "Internal Client Access Management Platform",
+    "summary": "Manage VPN access and client system provisioning.",
+    "description": "Provisions VPN access, checks VPN entitlements, revokes access, provisions client system access, checks client security requirements, and retrieves employee prerequisites. Use action parameter to specify the operation:\n\n- action='provision_vpn': Grants VPN access to an employee. REQUIRES: email. OPTIONAL: client_id (for client-specific VPN). Returns success boolean.\n\n- action='check_vpn_access': Retrieves current VPN entitlements for an employee. REQUIRES: email. Returns vpn_access array from vpn_access table where revoked_at is null.\n\n- action='revoke_vpn': Removes VPN access from an employee. REQUIRES: email. OPTIONAL: client_id (to revoke specific client VPN). Returns success boolean.\n\n- action='provision_client_system': Grants access to a specific client system or application. REQUIRES: email, client_id, system_name, access_type (full_access, read_only, contributor, admin). Returns success boolean.\n\n- action='check_client_requirements': Retrieves security and compliance requirements for a client. REQUIRES: client_id. Returns requirements object with clearance_level, requires_nda boolean, and required_training_courses array from clients table.\n\n- action='get_employee_prerequisites': Retrieves employee's current prerequisite status for client access. REQUIRES: email, client_id. Returns clearance_status enum (cleared, in_progress, not_initiated), nda_status enum (signed, not_signed, sent_for_signature), and completed_training_courses array.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "provision_vpn" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "client_id", "type": "string", "required": false, "example": "CLT-0012345" },
+      { "name": "system_name", "type": "string", "required": false, "example": "Client Salesforce" },
+      { "name": "access_type", "type": "enum.access_type", "required": false, "example": "read_only" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if operation was successful (for provision_vpn, revoke_vpn, provision_client_system)." },
+      { "name": "vpn_access", "type": "array<object>", "required": false, "explanation": "Array of VPN access records (for action=check_vpn_access)." },
+      { "name": "requirements", "type": "object", "required": false, "explanation": "Client requirements including clearance_level, requires_nda, and required_training_courses (for action=check_client_requirements)." },
+      { "name": "clearance_status", "type": "enum.clearance_status", "required": false, "explanation": "Employee clearance status: cleared, in_progress, or not_initiated (for action=get_employee_prerequisites)." },
+      { "name": "nda_status", "type": "enum.nda_status", "required": false, "explanation": "Employee NDA status: signed, not_signed, or sent_for_signature (for action=get_employee_prerequisites)." },
+      { "name": "completed_training_courses", "type": "array<string>", "required": false, "explanation": "Array of completed training course IDs (for action=get_employee_prerequisites)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Client or employee not found." }
+    ],
+    "example_call": "client_access_api(action='get_employee_prerequisites', email='user@msg.com', client_id='CLT-0012345')",
+    "call_instructions": "Always check employee prerequisites using get_employee_prerequisites before provisioning client access. Use check_client_requirements to retrieve security requirements from client record.",
+    "implementation_instructions": "For provision_vpn, insert into vpn_access (no vpn_profile field). For check_client_requirements, query clients table for clearance_level, requires_nda, and required_training_courses. For get_employee_prerequisites: query clearance_records by employee_email (if not found, return clearance_status='not_initiated'), query nda_records by employee_email and client_id (if not found, return nda_status='not_signed'), query training_enrollments WHERE employee_email = ? AND completion_date IS NOT NULL and return array of course_id strings (e.g. ['CRS-0012345', 'CRS-0067890']). Agent compares completed vs required courses."
+  },
+  {
+    "function_name": "approval_create_request",
+    "app": "Internal Approval Workflow System",
+    "summary": "Create approval request in workflow system.",
+    "description": "Creates a new approval request that routes to designated approvers for software access, hardware, training, client access, and other request types. Generates approval record in the workflow system.",
+    "input_schema": [
+      { "name": "request_type", "type": "enum.request_type", "required": true, "example": "software_access" },
+      { "name": "requester_email", "type": "string", "required": true, "example": "user@msg.com" },
+      { "name": "approver_email", "type": "string", "required": true, "example": "manager@msg.com" },
+      { "name": "amount", "type": "integer", "required": false, "example": "500" },
+      { "name": "engagement_code", "type": "string", "required": false, "example": "ENG-0012345" }
+    ],
+    "output_schema": [
+      { "name": "approval_id", "type": "string", "required": true, "explanation": "Unique ID of created approval request." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Approval request created successfully." },
+      { "code": 400, "meaning": "Missing required parameter." },
+      { "code": 404, "meaning": "Requester or approver not found." }
+    ],
+    "example_call": "approval_create_request(request_type='software_access', requester_email='user@msg.com', approver_email='manager@msg.com', amount=500, engagement_code='ENG-0012345')",
+    "call_instructions": "Create approval requests after determining required approvers based on policy rules. Always include engagement_code when applicable.",
+    "implementation_instructions": "Insert into approval_requests table. Generate sequential approval_id in format APR-####### (APR-0000001, APR-0000002, etc. using simple counter)."
+  },
+  {
+    "function_name": "background_check_api",
+    "app": "Sterling BackCheck",
+    "summary": "Manage background checks and security clearances.",
+    "description": "Checks clearance status, initiates background checks, and retrieves processing timelines. Use action parameter to specify the operation:\n\n- action='get_status': Retrieves current background check and clearance status for an employee. REQUIRES: email. Returns clearance_data object from clearance_records table with fields: clearance_level, status (not_initiated, in_progress, cleared, failed, expired). If no record found, returns clearance_status='not_initiated'.\n\n- action='initiate': Starts a new background check process for an employee. REQUIRES: email, clearance_level (standard or high_security). Returns success boolean. UPSERT on (employee_email, clearance_level): if exists UPDATE status=in_progress, if not exists INSERT new record.\n\n- action='get_timeline': Retrieves estimated processing time for a clearance level. REQUIRES: clearance_level. Returns estimated_days integer.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "get_status" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "clearance_level", "type": "enum.clearance_level", "required": false, "example": "standard" }
+    ],
+    "output_schema": [
+      { "name": "clearance_data", "type": "object", "required": false, "explanation": "Clearance record from clearance_records table (for action=get_status)." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if initiation was successful (for action=initiate)." },
+      { "name": "estimated_days", "type": "integer", "required": false, "explanation": "Estimated days to completion (for action=get_timeline)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "background_check_api(action='get_status', email='user@msg.com')",
+    "call_instructions": "Check clearance status before provisioning client access. Initiate clearance if not already in progress.",
+    "implementation_instructions": "For get_status, query clearance_records WHERE employee_email = ? and return clearance_level, status (if no record found, return clearance_status='not_initiated'). For initiate, UPSERT on (employee_email, clearance_level): if record exists UPDATE status=in_progress, if not INSERT new record. For get_timeline, return 14 days for standard or 28 days for high_security."
+  },
+  {
+    "function_name": "nda_api",
+    "app": "Internal NDA Management System",
+    "summary": "Manage NDA signing and tracking.",
+    "description": "Checks NDA status and sends NDAs for signature. Use action parameter to specify the operation:\n\n- action='check_status': Checks if employee has signed NDA for a specific client. REQUIRES: email, client_id. Returns signed boolean and nda_data object from nda_records table with fields: status (not_signed, sent_for_signature, signed, expired). If no record found, returns nda_status='not_signed'.\n\n- action='send_for_signature': Sends NDA document to employee for electronic signature via DocuSign. REQUIRES: email, client_id. Returns success boolean. UPSERT on (employee_email, client_id): if exists UPDATE status=sent_for_signature, if not exists INSERT new record with status=sent_for_signature.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "check_status" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "client_id", "type": "string", "required": false, "example": "CLT-0012345" }
+    ],
+    "output_schema": [
+      { "name": "signed", "type": "boolean", "required": false, "explanation": "Indicates if NDA is signed (for action=check_status)." },
+      { "name": "nda_data", "type": "object", "required": false, "explanation": "NDA record from nda_records table (for action=check_status)." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if NDA was sent successfully (for action=send_for_signature)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Employee or client not found." }
+    ],
+    "example_call": "nda_api(action='check_status', email='user@msg.com', client_id='CLT-0012345')",
+    "call_instructions": "Check NDA status before provisioning client access. Send for signature if not already sent.",
+    "implementation_instructions": "For check_status, query nda_records WHERE employee_email = ? AND client_id = ? and return status field (if no record found, return nda_status='not_signed'). For send_for_signature, UPSERT on (employee_email, client_id): if record exists UPDATE status=sent_for_signature, if not INSERT new record."
+  },
+  {
+    "function_name": "box_api",
+    "app": "Box Document Management",
+    "summary": "Manage document folder access.",
+    "description": "Retrieves folder details and grants folder access to employees. Use action parameter to specify the operation:\n\n- action='get_folder_details': Retrieves folder information and metadata. REQUIRES: folder_id. Returns folder_data object from folders table including folder_name, confidentiality_level (public, internal, confidential, client_confidential), owner_email, client_id (if client folder), and engagement_code (if engagement-specific).\n\n- action='grant_folder_access': Grants access to a folder with specified permission level. REQUIRES: email, folder_id, permission_level (viewer, editor, co_owner). Returns success boolean.",
+    "input_schema": [
+      { "name": "action", "type": "string", "required": true, "example": "get_folder_details" },
+      { "name": "folder_id", "type": "string", "required": false, "example": "FLD-0012345" },
+      { "name": "email", "type": "string", "required": false, "example": "user@msg.com" },
+      { "name": "permission_level", "type": "enum.permission_level", "required": false, "example": "viewer" }
+    ],
+    "output_schema": [
+      { "name": "folder_data", "type": "object", "required": false, "explanation": "Folder record from folders table (for action=get_folder_details)." },
+      { "name": "success", "type": "boolean", "required": false, "explanation": "Indicates if access was granted successfully (for action=grant_folder_access)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Operation completed successfully." },
+      { "code": 400, "meaning": "Invalid action or missing required parameter." },
+      { "code": 404, "meaning": "Folder not found." }
+    ],
+    "example_call": "box_api(action='grant_folder_access', email='user@msg.com', folder_id='FLD-0012345', permission_level='viewer')",
+    "call_instructions": "Use get_folder_details to check confidentiality level and validate access requirements before granting access.",
+    "implementation_instructions": "For get_folder_details, query folders table by id; for grant_folder_access, insert into folder_access_logs with employee_email, folder_id, permission_level."
+  },
+  {
+    "function_name": "approver_lookup_get_contact",
+    "app": "Internal Approver Lookup Service",
+    "summary": "Retrieve approver contact information and availability.",
+    "description": "Fetches approver details including availability status and backup approver information. Retrieves approver information and current availability from employees table including name, email, availability_status (available or on_leave), and backup_approver_email (always returned, can be null). Use this before creating approval requests to route to backup approver if primary approver is on leave.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "manager@msg.com" }
+    ],
+    "output_schema": [
+      { "name": "email", "type": "string", "required": true, "explanation": "Approver email address." },
+      { "name": "name", "type": "string", "required": true, "explanation": "Approver full name." },
+      { "name": "availability_status", "type": "enum.approver_availability", "required": true, "explanation": "Current availability status (available or on_leave)." },
+      { "name": "backup_approver_email", "type": "string", "required": true, "explanation": "Backup approver email. Always returned (can be null if no backup assigned). Agent uses this when availability_status is on_leave." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Approver details retrieved successfully." },
+      { "code": 400, "meaning": "Missing required parameter." },
+      { "code": 404, "meaning": "Approver not found." }
+    ],
+    "example_call": "approver_lookup_get_contact(email='manager@msg.com')",
+    "call_instructions": "Always check approver availability before creating approval requests. Route to backup approver if primary is on leave.",
+    "implementation_instructions": "Query employees table by email and return name, availability_status, and backup_approver_email fields."
+  },
+  {
+    "function_name": "salesforce_get_engagement",
+    "app": "Salesforce CRM",
+    "summary": "Retrieve engagement details from CRM.",
+    "description": "Fetches engagement information including client, engagement manager, status, and dates from the CRM system.",
+    "input_schema": [
+      { "name": "engagement_code", "type": "string", "required": true, "example": "ENG-0012345" }
+    ],
+    "output_schema": [
+      { "name": "engagement_data", "type": "object", "required": true, "explanation": "Complete engagement record from sf_engagements table with ALL fields: engagement_code, client_id, engagement_manager_email, status, start_date, end_date." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Engagement found." },
+      { "code": 404, "meaning": "Engagement not found." }
+    ],
+    "example_call": "salesforce_get_engagement(engagement_code='ENG-0012345')",
+    "call_instructions": "Use to validate engagement codes and retrieve client information for access requests.",
+    "implementation_instructions": "Query sf_engagements table WHERE engagement_code = ? and return ALL fields: engagement_code, client_id, engagement_manager_email, status, start_date, end_date."
+  },
+  {
+    "function_name": "salesforce_check_employee_assignment",
+    "app": "Salesforce CRM",
+    "summary": "Validate employee assignment to engagement.",
+    "description": "Checks if an employee is assigned to a specific engagement and returns assignment details.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "user@msg.com" },
+      { "name": "engagement_code", "type": "string", "required": true, "example": "ENG-0012345" }
+    ],
+    "output_schema": [
+      { "name": "assigned", "type": "boolean", "required": true, "explanation": "Indicates if employee is assigned to the engagement." },
+      { "name": "assignment_status", "type": "enum.assignment_status", "required": false, "explanation": "Status of assignment (active, booked) if assigned." },
+      { "name": "start_date", "type": "datetime", "required": false, "explanation": "Assignment start date if assigned." },
+      { "name": "end_date", "type": "datetime", "required": false, "explanation": "Assignment end date if assigned." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Assignment check completed." },
+      { "code": 404, "meaning": "Engagement or employee not found." }
+    ],
+    "example_call": "salesforce_check_employee_assignment(email='user@msg.com', engagement_code='ENG-0012345')",
+    "call_instructions": "Use to validate that employee is authorized to request resources for an engagement before provisioning.",
+    "implementation_instructions": "Query employee_assignments table (Mavenlink DB) for matching employee_email and engagement_code. Return assigned=true with assignment_status, start_date, end_date if found. Return assigned=false if not found."
+  },
+  {
+    "function_name": "hardware_procurement_create_order",
+    "app": "Internal Hardware Procurement Connector",
+    "summary": "Place hardware order with vendor.",
+    "description": "Creates a purchase order for hardware procurement from external suppliers.",
+    "input_schema": [
+      { "name": "device_model", "type": "string", "required": true, "example": "Google Pixel 7a" },
+      { "name": "quantity", "type": "integer", "required": true, "example": "1" },
+      { "name": "deliver_to", "type": "enum.office_location", "required": true, "example": "New York" }
+    ],
+    "output_schema": [
+      { "name": "order_id", "type": "string", "required": true, "explanation": "Purchase order identifier in format HWO-XXXXXXX." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Purchase order created successfully." },
+      { "code": 400, "meaning": "Invalid device model or delivery location." }
+    ],
+    "example_call": "hardware_procurement_create_order(device_model='Google Pixel 7a', quantity=1, deliver_to='New York')",
+    "call_instructions": "Use when inventory is unavailable and procurement is approved. Lead times are: Laptops 18 days, Phones 14 days, Other devices 21 days. Inform user of expected delivery timeline.",
+    "implementation_instructions": "Always generate same order ID HWO-0056435 (always!!!). No database write needed - this is a vendor API call that returns order ID."
+  },
+  {
+    "function_name": "software_catalog_search",
+    "app": "Internal Software Catalog",
+    "summary": "Search for software in approved catalog.",
+    "description": "Finds software in the approved catalog by name, returning matching entries with basic information.",
+    "input_schema": [
+      { "name": "software_name", "type": "string", "required": true, "example": "Tableau" }
+    ],
+    "output_schema": [
+      { "name": "results", "type": "array<object>", "required": true, "explanation": "Array of matching software catalog entries with id (catalog_id), name, annual_cost, and pool_type." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Search completed successfully." },
+      { "code": 404, "meaning": "No matching software found in catalog." }
+    ],
+    "example_call": "software_catalog_search(software_name='Tableau')",
+    "call_instructions": "Use as first step in software access requests to find catalog_id for the requested software.",
+    "implementation_instructions": "Query software_catalog table WHERE LOWER(name) LIKE LOWER('%' || ? || '%') (case-insensitive contains matching) and return matching records with id, name, annual_cost, pool_type."
+  },
+  {
+    "function_name": "software_catalog_get_details",
+    "app": "Internal Software Catalog",
+    "summary": "Retrieve detailed software information.",
+    "description": "Fetches complete software details including name, annual cost, and pool type.",
+    "input_schema": [
+      { "name": "catalog_id", "type": "string", "required": true, "example": "CAT-0012345" }
+    ],
+    "output_schema": [
+      { "name": "software_data", "type": "object", "required": true, "explanation": "Software catalog record including id, name, annual_cost, and pool_type (enum: standard, enterprise)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Software details retrieved successfully." },
+      { "code": 404, "meaning": "Software not found in catalog." }
+    ],
+    "example_call": "software_catalog_get_details(catalog_id='CAT-0012345')",
+    "call_instructions": "Use after catalog search to retrieve full details including annual cost for approval threshold calculations and pool_type for license allocation.",
+    "implementation_instructions": "Query software_catalog table by id and return record with id, name, annual_cost, and pool_type."
+  }
+]
+

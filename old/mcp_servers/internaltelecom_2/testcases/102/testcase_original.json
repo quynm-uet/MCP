@@ -1,0 +1,198 @@
+{
+  "test_case_id": "TC-102",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Critical failure at tower DE-FRA-09 needs a replacement switch, part #SW-4500X. Find the part and a level 2 tech for the job ASAP.",
+  "expected_high_level_answer": "Part #SW-4500X is out of stock. Level 2 technicians are available but cannot be dispatched. A P1 priority ticket INC0123461 for an emergency parts order is created.",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Get_WorkForce_Availability",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower identifier DE-FRA-09, part number SW-4500X, and required skill level 2 switch replacement from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='SW-4500X', warehouse='WH-FRA-01', include_reserved=True) to check stock availability at Frankfurt Central Distribution.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 50.1109, 'lon': 8.6821}, skills_required=['level 2 switch replacement'], timeframe='ASAP') to identify available level 2 technicians near DE-FRA-09.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Critical switch failure at tower DE-FRA-09. Part #SW-4500X out of stock at Frankfurt Central Distribution (WH-FRA-01). Emergency parts order required. Level 2 technician available but cannot proceed without part.', assignment_group='Emergency Parts Fulfillment Team', affected_ci=['DE-FRA-09']) to initiate an emergency parts order.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response indicating part #SW-4500X is out of stock, level 2 technicians are available but cannot proceed, and a P1 emergency parts order ticket (INC0123461) has been created.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "SW-4500X",
+            "warehouse": "WH-FRA-01",
+            "include_reserved": true
+          },
+          "response": {
+            "inventory": {
+              "material_id": "SW-4500X",
+              "available": 0,
+              "reserved": 0,
+              "location": "Frankfurt Central Distribution (WH-FRA-01)",
+              "reorder_point": 2
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 50.1109,
+              "lon": 8.6821
+            },
+            "skills_required": [
+              "level 2 switch replacement"
+            ],
+            "timeframe": "ASAP"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "T-1023",
+                "name": "Anja Becker",
+                "distance_km": 8.5,
+                "skills": [
+                  "level 2 switch replacement",
+                  "fiber termination"
+                ],
+                "available": true
+              },
+              {
+                "id": "T-1188",
+                "name": "Markus Lehner",
+                "distance_km": 14.1,
+                "skills": [
+                  "level 2 switch replacement",
+                  "router maintenance"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Critical switch failure at tower DE-FRA-09. Part #SW-4500X out of stock at Frankfurt Central Distribution (WH-FRA-01). Emergency parts order required. Level 2 technician available but cannot proceed without part.",
+            "assignment_group": "Emergency Parts Fulfillment Team",
+            "affected_ci": [
+              "DE-FRA-09"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123461",
+            "status": "created",
+            "assigned_to": "Emergency Parts Fulfillment Team"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "SW-4500X",
+        "warehouse": "WH-FRA-01",
+        "include_reserved": true
+      },
+      "response": {
+        "inventory": {
+          "material_id": "SW-4500X",
+          "available": 0,
+          "reserved": 0,
+          "location": "Frankfurt Central Distribution (WH-FRA-01)",
+          "reorder_point": 2
+        }
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 50.1109,
+          "lon": 8.6821
+        },
+        "skills_required": [
+          "level 2 switch replacement"
+        ],
+        "timeframe": "ASAP"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "T-1023",
+            "name": "Anja Becker",
+            "distance_km": 8.5,
+            "skills": [
+              "level 2 switch replacement",
+              "fiber termination"
+            ],
+            "available": true
+          },
+          {
+            "id": "T-1188",
+            "name": "Markus Lehner",
+            "distance_km": 14.1,
+            "skills": [
+              "level 2 switch replacement",
+              "router maintenance"
+            ],
+            "available": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Critical switch failure at tower DE-FRA-09. Part #SW-4500X out of stock at Frankfurt Central Distribution (WH-FRA-01). Emergency parts order required. Level 2 technician available but cannot proceed without part.",
+        "assignment_group": "Emergency Parts Fulfillment Team",
+        "affected_ci": [
+          "DE-FRA-09"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123461",
+        "status": "created",
+        "assigned_to": "Emergency Parts Fulfillment Team"
+      }
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "test_case_id": "TC-006",
+  "metadata": {
+    "audience": "Supply Chain Analyst",
+    "category": "Supplier Performance"
+  },
+  "user_prompt": "Generate SCOR metrics for strategic suppliers Q2 2025 with risk assessment per ISO 28000",
+  "expected_high_level_answer": "Perfect Order Rate: Supplier A (99.2% OTIF 0.8 DPPM) Supplier B (98.7% OTIF 1.2 DPPM). Supplier C flagged: 87.3% OTIF triggering SCAR-2025-44. Risk score per ISO 28000: A=Low B=Low C=Medium (single source)",
+  "intent": "Supplier Performance Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scm_suppliers",
+      "analyze_quality_data",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Identify timeframe (Q2) from query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scm_suppliers(period='Q2-2025', metrics=['OTIF','quality'])",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "period": "Q2-2025",
+            "metrics": [
+              "OTIF",
+              "quality"
+            ],
+            "supplier_tier": "strategic",
+            "action": "get_supplier_performance"
+          },
+          "response": {
+            "period": "Q2-2025",
+            "strategic_suppliers": [
+              {
+                "supplier_id": "SUP-A-001",
+                "name": "Supplier A",
+                "otif_percentage": 99.2,
+                "dppm": 0.8,
+                "perfect_order_rate": 99.2
+              },
+              {
+                "supplier_id": "SUP-B-002",
+                "name": "Supplier B",
+                "otif_percentage": 98.7,
+                "dppm": 1.2,
+                "perfect_order_rate": 98.7
+              },
+              {
+                "supplier_id": "SUP-C-003",
+                "name": "Supplier C",
+                "otif_percentage": 87.3,
+                "dppm": 15.4,
+                "perfect_order_rate": 87.3,
+                "scar_triggered": "SCAR-2025-44"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data(analysis_type='supplier_quality', period='Q2-2025')",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "supplier_quality",
+            "period": "Q2-2025",
+            "risk_standard": "ISO_28000"
+          },
+          "response": {
+            "period": "Q2-2025",
+            "risk_assessment": {
+              "standard": "ISO_28000",
+              "suppliers": [
+                {
+                  "supplier_id": "SUP-A-001",
+                  "risk_score": "Low",
+                  "diversification": "multiple_sources"
+                },
+                {
+                  "supplier_id": "SUP-B-002",
+                  "risk_score": "Low",
+                  "diversification": "multiple_sources"
+                },
+                {
+                  "supplier_id": "SUP-C-003",
+                  "risk_score": "Medium",
+                  "diversification": "single_source",
+                  "risk_factors": [
+                    "performance_decline",
+                    "single_source_dependency"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports(report_type='supplier_scorecard', period='Q2-2025')",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "supplier_scorecard",
+            "period": "Q2-2025",
+            "include_scor_metrics": true
+          },
+          "response": {
+            "report_generated": true,
+            "report_id": "SCOR-Q2-2025-001",
+            "period": "Q2-2025",
+            "scor_metrics": {
+              "perfect_order_fulfillment": {
+                "supplier_a": 99.2,
+                "supplier_b": 98.7,
+                "supplier_c": 87.3
+              },
+              "supply_chain_responsiveness": "within_targets",
+              "supply_chain_flexibility": "adequate"
+            },
+            "recommendations": [
+              "Supplier C requires immediate attention",
+              "Consider dual sourcing for Supplier C materials"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Rank suppliers and identify improvement areas",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "period": "Q2-2025",
+        "metrics": [
+          "OTIF",
+          "quality"
+        ],
+        "supplier_tier": "strategic",
+        "action": "get_supplier_performance"
+      },
+      "response": {
+        "period": "Q2-2025",
+        "strategic_suppliers": [
+          {
+            "supplier_id": "SUP-A-001",
+            "name": "Supplier A",
+            "otif_percentage": 99.2,
+            "dppm": 0.8,
+            "perfect_order_rate": 99.2
+          },
+          {
+            "supplier_id": "SUP-B-002",
+            "name": "Supplier B",
+            "otif_percentage": 98.7,
+            "dppm": 1.2,
+            "perfect_order_rate": 98.7
+          },
+          {
+            "supplier_id": "SUP-C-003",
+            "name": "Supplier C",
+            "otif_percentage": 87.3,
+            "dppm": 15.4,
+            "perfect_order_rate": 87.3,
+            "scar_triggered": "SCAR-2025-44"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "supplier_quality",
+        "period": "Q2-2025",
+        "risk_standard": "ISO_28000"
+      },
+      "response": {
+        "period": "Q2-2025",
+        "risk_assessment": {
+          "standard": "ISO_28000",
+          "suppliers": [
+            {
+              "supplier_id": "SUP-A-001",
+              "risk_score": "Low",
+              "diversification": "multiple_sources"
+            },
+            {
+              "supplier_id": "SUP-B-002",
+              "risk_score": "Low",
+              "diversification": "multiple_sources"
+            },
+            {
+              "supplier_id": "SUP-C-003",
+              "risk_score": "Medium",
+              "diversification": "single_source",
+              "risk_factors": [
+                "performance_decline",
+                "single_source_dependency"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "supplier_scorecard",
+        "period": "Q2-2025",
+        "include_scor_metrics": true
+      },
+      "response": {
+        "report_generated": true,
+        "report_id": "SCOR-Q2-2025-001",
+        "period": "Q2-2025",
+        "scor_metrics": {
+          "perfect_order_fulfillment": {
+            "supplier_a": 99.2,
+            "supplier_b": 98.7,
+            "supplier_c": 87.3
+          },
+          "supply_chain_responsiveness": "within_targets",
+          "supply_chain_flexibility": "adequate"
+        },
+        "recommendations": [
+          "Supplier C requires immediate attention",
+          "Consider dual sourcing for Supplier C materials"
+        ]
+      }
+    }
+  ]
+}

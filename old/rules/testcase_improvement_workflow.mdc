@@ -1,0 +1,185 @@
+---
+description: Workflow for analyzing test cases and improving agent instructions to ensure successful tool calls
+globs: 
+alwaysApply: false
+---
+# **TEST CASE IMPROVEMENT WORKFLOW**
+
+## **🎯 OBJECTIVE**
+Analyze test cases to identify parameter extraction issues and unclear tool sequences, then improve agent instructions and create custom providers as needed.
+
+## **🔑 CORE PRINCIPLE**
+**Only modify the user prompt or instruction.txt** - Avoid changing test case structure, tool interactions, or expected responses. The goal is to make the agent work with existing test cases by improving guidance, not by changing the tests themselves.
+
+**CRITICAL**: Instructions should be modified if the tool call chain is not derivable from the user prompt. A derivable tool chain means the agent can logically determine which tools to call and in what sequence based solely on the user's request and available context.
+
+## **📋 WORKFLOW STEPS**
+
+### **1. Analyze Test Cases for Issues**
+
+#### **Review Tool Definitions**
+- [ ] Check agent_name/src/app.py for tool definitions
+- [ ] Review the [`get_all_tools()`](mdc:external_teleco_agent/src/app.py:594) function for complete tool specifications
+- [ ] Note input schemas, required/optional parameters, and parameter descriptions
+- [ ] Check for custom response providers that handle special parameter matching
+- [ ] **IMPORTANT**: If a tool definition doesn't explicitly support something (e.g., "current_user" literal), DO NOT add it to parameter handlers or instructions
+
+#### **Check for Non-Derivable Parameters**
+- [ ] Identify tool calls with IDs/values not present in user prompt
+- [ ] Flag "magic" required values like specific account_id, device_id, store_id
+- [ ] Note parameters that require session context or user profile
+
+#### **Check for Non-Derivable Tool Call Chains**
+- [ ] Identify cases where the tool sequence cannot be logically derived from the user prompt
+- [ ] Flag tool calls that require information not present in the user's request
+- [ ] Note sequences where the logical progression is not self-evident from the prompt
+- [ ] Compare against derivable examples like [`TC-037`](mdc:external_teleco_agent/test_cases/TC-037.json) where user mentions "account acme-3697" and "$200 charge", making the billing investigation sequence logical
+
+#### **Check for Unclear Tool Sequences**
+- [ ] Identify multi-tool flows without clear logical progression
+- [ ] Flag sequences where tool order isn't self-evident
+- [ ] Note missing context for why specific tools are called
+
+### **2. Update Agent Instructions**
+
+**⚠️ IMPORTANT**: When modifying instruction.txt, DO NOT remove previous statements - they are needed for previous test cases. Only add new guidelines or clarify existing ones.
+
+#### **Add Tool Call Chain Derivability Guidelines**
+```markdown
+## TOOL CALL CHAIN DERIVABILITY GUIDELINES
+
+### When tool call chains are not derivable from user prompts and tool definitions:
+- Add explicit guidance on when and why to use specific tool sequences
+- Provide logical reasoning for tool selection and ordering
+- Include context clues that should trigger specific tool chains
+
+### For [specific scenario]:
+1. First use [Tool1] to [reason based on user prompt indicators]
+2. Then use [Tool2] to [reason based on previous tool output]
+3. [Final action/response based on gathered information]
+
+### Example of derivable chain (like TC-037):
+- User mentions account ID and specific charge → Get billing info → Process reversal
+- Clear logical progression from user request to tool sequence
+```
+
+### **4. Document Findings**
+
+Create a summary document with:
+- Issues identified per test case
+- Improvements made to instructions
+- Custom providers created
+- Recommendations for test case fixes
+
+## **✅ VALIDATION CHECKLIST**
+
+### **Before Changes**
+- [ ] Can the agent extract all required parameters from the prompt?
+- [ ] Is the tool sequence logical and explained?
+- [ ] Do tool responses contain data needed for expected answer?
+
+### **After Changes**
+- [ ] Instructions provide default values for missing parameters
+- [ ] Tool sequences have clear explanations
+- [ ] Custom providers handle parameter flexibility
+- [ ] Test cases can succeed with minimal modifications
+
+## **📝 EXAMPLE ISSUES AND FIXES**
+
+### **Issue: Non-derivable IDs**
+```json
+// BAD - User says "my account" but test uses specific ID
+"user_prompt": "Why can't I remove the insurance from my plan?",
+"parameters": {
+  "account_id": "ACME-MFG-ACC-1297"  // Not in prompt and required it tool spec in app.py!
+}
+
+// FIX - Update prompt
+"... my account is ACME-MFG-ACC-1297"
+```
+
+### **Issue: Non-Derivable Tool Call Chain**
+```json
+// BAD - Tool sequence not derivable from user prompt
+"user_prompt": "My phone isn't working properly",
+"tools_sequence": [
+  "Get_Device_Status",
+  "Execute_Network_Diagnostics"
+]
+// Agent cannot determine this specific sequence from vague prompt
+
+// FIX - Add to instruction.txt
+"### For connectivity issues:
+When user reports general device problems:
+1. First use Get_Device_Status to identify specific issues
+2. If network-related problems found, use Execute_Network_Diagnostics
+3. Base tool selection on symptoms mentioned in user prompt"
+```
+
+### **Issue: Unclear Tool Sequence**
+```json
+// BAD - No explanation why these tools in this order
+"tools_sequence": [
+  "Get_Device_Status",
+  "Execute_Network_Diagnostics"
+]
+
+// FIX - Add to instruction.txt
+"### For MMS/APN Configuration:
+1. First use Get_Device_Status to retrieve current settings
+2. Then use Execute_Network_Diagnostics to verify settings are applied"
+```
+
+### **Issue: Optional Parameters**
+```python
+# BAD - Test cases fail when optional param not provided
+def get_device_status(imei, check_type, device_id=None):
+    # Fails if device_id doesn't match exactly
+
+# FIX - Create custom provider
+def get_device_status_response_provider(parameters, tool_responses):
+    # Match only on required fields, ignore device_id
+```
+
+## **🚀 BENEFITS**
+
+1. **Reduced Test Case Modifications**: Fix issues in instructions rather than changing many test cases
+2. **Clearer Agent Behavior**: Agent understands when and why to call tools
+3. **Flexible Parameter Handling**: Optional parameters don't break test matching
+4. **Better Documentation**: Clear guidelines for future test case creation
+
+## **⚠️ IMPORTANT NOTES**
+
+- **ONLY MODIFY**: User prompts (to include missing required IDs) OR instruction.txt (to handle missing IDs)
+- **NEVER MODIFY**: Tool sequences, parameters, responses, or expected answers in test cases
+- **PRESERVE EXISTING INSTRUCTIONS**: When modifying instruction.txt, do not remove previous statements - they are needed for previous test cases
+- Prefer updating instructions over modifying test cases
+- Only create custom providers for tools with systematic parameter issues
+- Document all changes for team awareness
+- Test the agent with updated instructions before finalizing
+
+## **🎨 MODIFICATION HIERARCHY**
+
+When fixing test case issues, follow this priority order:
+
+1. **First Choice: Update user prompt**
+   - Add missing IDs that can't be inferred
+   - Include necessary context for tool calls
+   - Make implicit information explicit
+
+2. **Second Choice: Update instruction.txt**
+   - Add tool sequence explanations
+   - Provide default values and fallback strategies
+
+
+
+3. **Last Resort: Create custom provider**
+   - Only for systematic issues across many test cases
+   - When optional parameters cause matching problems
+   - For special matching logic (fuzzy matching, synonyms)
+
+4. **AVOID: Modifying test case internals**
+   - Don't change tool_interactions
+   - Don't modify expected responses
+   - Don't alter tool sequences
+   - Don't change expected answers

@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-095",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "Can you alert me if there's a future outage in my area? My account is ACME-MFG-CLIENT-0021 and I'm located at 100 Foundry Rd, Newark, NJ 07105.",
+  "expected_high_level_answer": "Outage alerts activated for your ZIP code. You’ll be notified of any disruptions in real time.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse facility address \"100 Foundry Rd, Newark, NJ 07105\" and extract ZIP code 07105 from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Network_Coverage(lat=40.73845, lng=-74.18299, network_type='5G', address='100 Foundry Rd, Newark, NJ 07105') to confirm network coverage and signal quality at the ACME Manufacturing Newark facility.",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 40.73845,
+            "lng": -74.18299,
+            "network_type": "5G",
+            "address": "100 Foundry Rd, Newark, NJ 07105"
+          },
+          "response": {
+            "coverage_available": true,
+            "signal_strength": "Excellent (-70 dBm)",
+            "network_types": [
+              "4G",
+              "5G"
+            ],
+            "tower_distance": 0.8
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-MFG-CLIENT-0021', action='add', service_id='OUTAGE_ALERTS_ZIP_07105', effective_date='2024-06-16') to activate outage alerts for the Newark location.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-MFG-CLIENT-0021",
+            "action": "add",
+            "service_id": "OUTAGE_ALERTS_ZIP_07105",
+            "effective_date": "2024-06-16"
+          },
+          "response": {
+            "confirmation_id": "ACME-SVC-OUTAGE-45623",
+            "status": "activated",
+            "effective_date": "2024-06-16",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming that outage alerts have been activated for ZIP code 07105 and that the user will be notified in real time if there are any disruptions affecting the ACME Manufacturing facility."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 40.73845,
+        "lng": -74.18299,
+        "network_type": "5G",
+        "address": "100 Foundry Rd, Newark, NJ 07105"
+      },
+      "response": {
+        "coverage_available": true,
+        "signal_strength": "Excellent (-70 dBm)",
+        "network_types": [
+          "4G",
+          "5G"
+        ],
+        "tower_distance": 0.8
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-MFG-CLIENT-0021",
+        "action": "add",
+        "service_id": "OUTAGE_ALERTS_ZIP_07105",
+        "effective_date": "2024-06-16"
+      },
+      "response": {
+        "confirmation_id": "ACME-SVC-OUTAGE-45623",
+        "status": "activated",
+        "effective_date": "2024-06-16",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

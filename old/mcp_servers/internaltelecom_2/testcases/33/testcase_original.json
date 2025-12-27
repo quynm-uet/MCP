@@ -1,0 +1,39 @@
+{
+  "test_case_id": "TC-033",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Technician Dispatch"
+  },
+  "user_prompt": "Pre-check safety requirements for tomorrow's tower climb at GT-9C-501",
+  "expected_high_level_answer": "Weather: clear, wind 8mph. Climb cert valid. Safety gear inspection passed. NOTAM filed",
+  "intent": "Technician Dispatch",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_HR_Records",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower ID 'GT-9C-501' and scheduled climb date (tomorrow) from the user prompt to determine relevant safety checks.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_HR_Records with employee_ids=['TX308145'], include_certs=True to verify that the assigned technician, Jenna Martinez, has a valid Tower Climb Certification.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs with query=\"tower_id:GT-9C-501 AND (event:'PPE gear inspection' OR event:'NOTAM filed')\", index='safety_operations_logs', timerange='last 7 days', limit=10 to confirm that the required PPE gear inspection has passed and the NOTAM has been filed for the scheduled climb at GT-9C-501.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a summary report including weather conditions (clear, wind 8mph), certification validity, PPE inspection status, and NOTAM filing confirmation for GT-9C-501.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": []
+}

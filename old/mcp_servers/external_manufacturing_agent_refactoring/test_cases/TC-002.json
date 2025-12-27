@@ -1,0 +1,143 @@
+{
+  "test_case_id": "TC-002",
+  "user_prompt": "I need to cancel order SO-445892 due to customer request",
+  "expected_high_level_answer": "Order SO-445892 successfully cancelled. Refund of $45,230 will be processed within 3-5 business days. Cancellation confirmation #CAN-98234 sent to purchasing@distributor.com",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Order Management"
+  },
+  "intent": "Cancel Order",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Process_ServiceNow_RMA",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "SO-445892",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "SO-445892",
+          "status": "confirmed",
+          "creation_date": "2024-06-05T15:18:12Z",
+          "items": [
+            {
+              "sku": "SKU-29217",
+              "quantity": 100,
+              "unit_price": 452.3,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_type": "refund_request",
+          "case_id": "SO-445892",
+          "items": [
+            {
+              "sku": "SKU-29217",
+              "quantity": 100,
+              "unit_price": 452.3,
+              "uom": "EA"
+            }
+          ],
+          "reason": "Order cancelled by customer",
+          "priority": "urgent"
+        },
+        "response": {
+          "status": "cancelled",
+          "creation_date": "2024-06-05T15:18:12Z",
+          "items": [
+            {
+              "sku": "SKU-29217",
+              "quantity": 100,
+              "unit_price": 452.3,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "SO-445892",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "SO-445892",
+        "status": "confirmed",
+        "creation_date": "2024-06-05T15:18:12Z",
+        "items": [
+          {
+            "sku": "SKU-29217",
+            "quantity": 100,
+            "unit_price": 452.3,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_type": "refund_request",
+        "case_id": "SO-445892",
+        "items": [
+          {
+            "sku": "SKU-29217",
+            "quantity": 100,
+            "unit_price": 452.3,
+            "uom": "EA"
+          }
+        ],
+        "reason": "Order cancelled by customer",
+        "priority": "urgent"
+      },
+      "response": {
+        "status": "cancelled",
+        "creation_date": "2024-06-05T15:18:12Z",
+        "items": [
+          {
+            "sku": "SKU-29217",
+            "quantity": 100,
+            "unit_price": 452.3,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

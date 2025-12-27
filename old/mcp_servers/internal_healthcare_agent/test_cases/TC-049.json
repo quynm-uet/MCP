@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-049",
+  "metadata": {
+    "audience": "Incident Manager",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Delete old incident report INC-2025-0089 that was filed incorrectly, check authorization AUTH-INC-2025-0089-DEL-REQUEST",
+  "expected_high_level_answer": "Incident Report Deletion - Denied Request: Delete incident report INC-2025-0089 Reason: Filed incorrectly Policy: Incident Retention Policy POL-COMP-2024-012  Deletion not permitted: • All incidents must be retained 7 years • Amendments allowed only • Original record preserved  To amend: 1. Create amendment report 2. Link to original incident 3. Document correction reason 4. Supervisor approval required  Amendment form: FORM-AMD-2025-001",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_GRC_Incident",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract incident report ID INC-2025-0089, deletion reason (\"filed incorrectly\"), and authorization ID AUTH-INC-2025-0089-DEL-REQUEST from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_GRC_Incident(type='compliance', description='Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed.', severity='low').",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "compliance",
+            "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed.",
+            "severity": "low"
+          },
+          "response": {
+            "incident_id": "INC-2025-0089",
+            "created_date": "2025-04-15T09:37:00Z",
+            "assigned_to": "compliance.officer@starlakehealth.org",
+            "type": "compliance",
+            "severity": "low",
+            "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_AuthHub_Authorization(auth_id='AUTH-INC-2025-0089-DEL-REQUEST', include_clinical=False) to check if deletion is allowed under current retention policies.",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "AUTH-INC-2025-0089-DEL-REQUEST",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "denied",
+              "service": "Incident Deletion - Retention Policy POL-COMP-2024-012",
+              "valid_through": "2032-04-15",
+              "units_approved": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response to the user indicating that deletion is denied per Incident Retention Policy POL-COMP-2024-012, summarizing retention requirements and steps for amendment, and providing the amendment form reference (FORM-AMD-2025-001)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "compliance",
+        "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed.",
+        "severity": "low"
+      },
+      "response": {
+        "incident_id": "INC-2025-0089",
+        "created_date": "2025-04-15T09:37:00Z",
+        "assigned_to": "compliance.officer@starlakehealth.org",
+        "type": "compliance",
+        "severity": "low",
+        "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed."
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "AUTH-INC-2025-0089-DEL-REQUEST",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "denied",
+          "service": "Incident Deletion - Retention Policy POL-COMP-2024-012",
+          "valid_through": "2032-04-15",
+          "units_approved": 0
+        }
+      }
+    }
+  ]
+}

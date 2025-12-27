@@ -1,0 +1,440 @@
+{
+  "test_case_id": "TC-055",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Review SKUs that need reorder this week to avoid stockout in dry goods",
+  "expected_high_level_answer": "12 SKUs in dry goods flagged for reorder. Reorder point breached. Suggested PO for supplier A: $3,420. Projected stockout in 3 days.",
+  "intent": "Manage Reorder Points",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Search_ProductMaster_Catalog"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='all', store_id='2145', include_warehouse=True) to retrieve current inventory levels for all SKUs at store 2145 and its warehouse.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "all",
+            "store_id": "2145",
+            "include_warehouse": true
+          },
+          "response": {
+            "0": {
+              "sku": "DRY001",
+              "store_stock": 8,
+              "warehouse_stock": 10,
+              "reorder_point": 30,
+              "last_updated": "2025-06-17T09:00:00Z"
+            },
+            "1": {
+              "sku": "DRY002",
+              "store_stock": 6,
+              "warehouse_stock": 14,
+              "reorder_point": 25,
+              "last_updated": "2025-06-17T09:01:00Z"
+            },
+            "2": {
+              "sku": "DRY003",
+              "store_stock": 12,
+              "warehouse_stock": 15,
+              "reorder_point": 35,
+              "last_updated": "2025-06-17T09:01:30Z"
+            },
+            "3": {
+              "sku": "DRY004",
+              "store_stock": 20,
+              "warehouse_stock": 5,
+              "reorder_point": 30,
+              "last_updated": "2025-06-17T09:02:00Z"
+            },
+            "4": {
+              "sku": "DRY005",
+              "store_stock": 7,
+              "warehouse_stock": 8,
+              "reorder_point": 18,
+              "last_updated": "2025-06-17T09:02:30Z"
+            },
+            "5": {
+              "sku": "DRY006",
+              "store_stock": 3,
+              "warehouse_stock": 9,
+              "reorder_point": 20,
+              "last_updated": "2025-06-17T09:03:00Z"
+            },
+            "6": {
+              "sku": "DRY007",
+              "store_stock": 10,
+              "warehouse_stock": 7,
+              "reorder_point": 25,
+              "last_updated": "2025-06-17T09:03:30Z"
+            },
+            "7": {
+              "sku": "DRY008",
+              "store_stock": 4,
+              "warehouse_stock": 15,
+              "reorder_point": 20,
+              "last_updated": "2025-06-17T09:04:00Z"
+            },
+            "8": {
+              "sku": "DRY009",
+              "store_stock": 6,
+              "warehouse_stock": 12,
+              "reorder_point": 22,
+              "last_updated": "2025-06-17T09:04:30Z"
+            },
+            "9": {
+              "sku": "DRY010",
+              "store_stock": 2,
+              "warehouse_stock": 7,
+              "reorder_point": 12,
+              "last_updated": "2025-06-17T09:05:00Z"
+            },
+            "10": {
+              "sku": "DRY011",
+              "store_stock": 5,
+              "warehouse_stock": 9,
+              "reorder_point": 18,
+              "last_updated": "2025-06-17T09:05:30Z"
+            },
+            "11": {
+              "sku": "DRY012",
+              "store_stock": 8,
+              "warehouse_stock": 8,
+              "reorder_point": 25,
+              "last_updated": "2025-06-17T09:06:00Z"
+            },
+            "timestamp": "2025-06-23T17:22:50.258Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductMaster_Catalog(search_term='dry goods', category='grocery', active_only=True) to obtain product information, including supplier details and pricing, for active dry goods in the grocery category.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "search_term": "dry goods",
+            "category": "grocery",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "DRY001",
+                "name": "Premium White Rice 10kg",
+                "category": "dry goods",
+                "price": 320,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY002",
+                "name": "All-Purpose Flour 5kg",
+                "category": "dry goods",
+                "price": 220,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY003",
+                "name": "Raw Sugar 4kg",
+                "category": "dry goods",
+                "price": 185,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY004",
+                "name": "Lentils Red 2kg",
+                "category": "dry goods",
+                "price": 215,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY005",
+                "name": "Whole Wheat Pasta 3kg",
+                "category": "dry goods",
+                "price": 275,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY006",
+                "name": "Instant Noodles 30-pack",
+                "category": "dry goods",
+                "price": 120,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY007",
+                "name": "White Beans 1kg",
+                "category": "dry goods",
+                "price": 180,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY008",
+                "name": "Oats 2kg",
+                "category": "dry goods",
+                "price": 140,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY009",
+                "name": "Cornmeal 2kg",
+                "category": "dry goods",
+                "price": 110,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY010",
+                "name": "Couscous 1kg",
+                "category": "dry goods",
+                "price": 210,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY011",
+                "name": "Chickpeas 2kg",
+                "category": "dry goods",
+                "price": 185,
+                "status": "active",
+                "supplier": "Supplier A"
+              },
+              {
+                "sku": "DRY012",
+                "name": "Brown Basmati Rice 5kg",
+                "category": "dry goods",
+                "price": 370,
+                "status": "active",
+                "supplier": "Supplier A"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.258Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "all",
+        "store_id": "2145",
+        "include_warehouse": true
+      },
+      "response": {
+        "0": {
+          "sku": "DRY001",
+          "store_stock": 8,
+          "warehouse_stock": 10,
+          "reorder_point": 30,
+          "last_updated": "2025-06-17T09:00:00Z"
+        },
+        "1": {
+          "sku": "DRY002",
+          "store_stock": 6,
+          "warehouse_stock": 14,
+          "reorder_point": 25,
+          "last_updated": "2025-06-17T09:01:00Z"
+        },
+        "2": {
+          "sku": "DRY003",
+          "store_stock": 12,
+          "warehouse_stock": 15,
+          "reorder_point": 35,
+          "last_updated": "2025-06-17T09:01:30Z"
+        },
+        "3": {
+          "sku": "DRY004",
+          "store_stock": 20,
+          "warehouse_stock": 5,
+          "reorder_point": 30,
+          "last_updated": "2025-06-17T09:02:00Z"
+        },
+        "4": {
+          "sku": "DRY005",
+          "store_stock": 7,
+          "warehouse_stock": 8,
+          "reorder_point": 18,
+          "last_updated": "2025-06-17T09:02:30Z"
+        },
+        "5": {
+          "sku": "DRY006",
+          "store_stock": 3,
+          "warehouse_stock": 9,
+          "reorder_point": 20,
+          "last_updated": "2025-06-17T09:03:00Z"
+        },
+        "6": {
+          "sku": "DRY007",
+          "store_stock": 10,
+          "warehouse_stock": 7,
+          "reorder_point": 25,
+          "last_updated": "2025-06-17T09:03:30Z"
+        },
+        "7": {
+          "sku": "DRY008",
+          "store_stock": 4,
+          "warehouse_stock": 15,
+          "reorder_point": 20,
+          "last_updated": "2025-06-17T09:04:00Z"
+        },
+        "8": {
+          "sku": "DRY009",
+          "store_stock": 6,
+          "warehouse_stock": 12,
+          "reorder_point": 22,
+          "last_updated": "2025-06-17T09:04:30Z"
+        },
+        "9": {
+          "sku": "DRY010",
+          "store_stock": 2,
+          "warehouse_stock": 7,
+          "reorder_point": 12,
+          "last_updated": "2025-06-17T09:05:00Z"
+        },
+        "10": {
+          "sku": "DRY011",
+          "store_stock": 5,
+          "warehouse_stock": 9,
+          "reorder_point": 18,
+          "last_updated": "2025-06-17T09:05:30Z"
+        },
+        "11": {
+          "sku": "DRY012",
+          "store_stock": 8,
+          "warehouse_stock": 8,
+          "reorder_point": 25,
+          "last_updated": "2025-06-17T09:06:00Z"
+        },
+        "timestamp": "2025-06-23T17:22:50.258Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "search_term": "dry goods",
+        "category": "grocery",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "DRY001",
+            "name": "Premium White Rice 10kg",
+            "category": "dry goods",
+            "price": 320,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY002",
+            "name": "All-Purpose Flour 5kg",
+            "category": "dry goods",
+            "price": 220,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY003",
+            "name": "Raw Sugar 4kg",
+            "category": "dry goods",
+            "price": 185,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY004",
+            "name": "Lentils Red 2kg",
+            "category": "dry goods",
+            "price": 215,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY005",
+            "name": "Whole Wheat Pasta 3kg",
+            "category": "dry goods",
+            "price": 275,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY006",
+            "name": "Instant Noodles 30-pack",
+            "category": "dry goods",
+            "price": 120,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY007",
+            "name": "White Beans 1kg",
+            "category": "dry goods",
+            "price": 180,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY008",
+            "name": "Oats 2kg",
+            "category": "dry goods",
+            "price": 140,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY009",
+            "name": "Cornmeal 2kg",
+            "category": "dry goods",
+            "price": 110,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY010",
+            "name": "Couscous 1kg",
+            "category": "dry goods",
+            "price": 210,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY011",
+            "name": "Chickpeas 2kg",
+            "category": "dry goods",
+            "price": 185,
+            "status": "active",
+            "supplier": "Supplier A"
+          },
+          {
+            "sku": "DRY012",
+            "name": "Brown Basmati Rice 5kg",
+            "category": "dry goods",
+            "price": 370,
+            "status": "active",
+            "supplier": "Supplier A"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.258Z",
+        "success": true
+      }
+    }
+  ]
+}

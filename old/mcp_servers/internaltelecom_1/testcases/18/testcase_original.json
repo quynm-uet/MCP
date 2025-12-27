@@ -1,0 +1,63 @@
+{
+  "test_case_id": "TC-018",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "Audit admin access logs for customer data systems last 48 hours",
+  "expected_high_level_answer": "287 access events logged. 2 anomalies detected: after-hours access by USER-8834, failed auth attempts from IP 192.168.45.77",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse audit scope (\"admin access logs for customer data systems\") and timeframe (\"last 48 hours\") from user prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query=\"index=customer_data_systems sourcetype=admin_access (action=login OR action=access) earliest=-48h@h latest=now\", index=\"customer_data_systems\", timerange=\"last 48 hours\", limit=500)",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Analyze Splunk log query results to count access events and detect anomalies such as after-hours access and unusual failed authentication attempts",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Summarize total access events and any detected anomalies for telecom customer data systems in a concise report",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "index=customer_data_systems sourcetype=admin_access (action=login OR action=access) earliest=-48h@h latest=now",
+            "index": "customer_data_systems",
+            "timerange": "last 48 hours",
+            "limit": 500
+          },
+          "response": {}
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "index=customer_data_systems sourcetype=admin_access (action=login OR action=access) earliest=-48h@h latest=now",
+        "index": "customer_data_systems",
+        "timerange": "last 48 hours",
+        "limit": 500
+      },
+      "response": {}
+    }
+  ]
+}

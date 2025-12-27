@@ -1,0 +1,257 @@
+# **EXHAUSTIVE TEST CASE QUALITY CHECKLIST**
+# Updated based on experience fixing test cases
+
+## **🚨 CRITICAL LESSONS LEARNED**
+
+### **Tool Naming Issues**
+- [ ] **NO DOUBLE UNDERSCORES** in tool names (manage_sap__production → manage_sap_production)
+- [ ] **Consistent snake_case** for all tool names in test cases
+- [ ] **Check tool aliases** - ensure the tool name exists in the MCP implementation
+
+### **Parameter Extraction**
+- [ ] **Parameters must be extractable from user prompt** - if prompt says "Line 4", parameters should use "LINE-04" not "LINE-07"
+- [ ] **No magic knowledge** - agent cannot know order numbers, equipment IDs, or dates not mentioned in prompt
+- [ ] **Match prompt terminology** - if user says "Cell 3", use "CELL-03" not "LINE-03"
+
+### **Tool Selection Logic**
+- [ ] **Tools must match user intent** - production questions need production tools, not SharePoint searches
+- [ ] **Consider tool capabilities** - if analyzing trends, use analyze_* tools, not just get_* tools
+- [ ] **Multiple tools often needed** - complex requests usually require 2-3 tools in sequence
+
+### **Response Synthesis**
+- [ ] **Tool responses must contain data for expected answer** - if expected answer mentions 92.3%, tool must return that value
+- [ ] **Semantic consistency** - expected answer must match what tools actually return
+- [ ] **No hallucinated data** - if tools don't return specific numbers, expected answer shouldn't contain them
+
+## **📋 Test Case Structure & Metadata**
+
+### **Basic Information**
+- [ ] **Unique Test Case ID** (e.g., TC-001, TC-112)
+- [ ] **Clear category/domain** (e.g., "Incident Response", "Quality Control")
+- [ ] **Defined audience** (e.g., "Safety Officer", "Production Manager")
+- [ ] **Happy path vs. error scenario** clearly indicated
+- [ ] **SME (Subject Matter Expert)** assigned and validated
+- [ ] **Test case version/date** for tracking changes
+
+### **Intent & Scope**
+- [ ] **Single, clear intent** (avoid multi-purpose test cases)
+- [ ] **Realistic business scenario** (not contrived edge cases)
+- [ ] **Appropriate complexity level** for the target audience
+- [ ] **Clear success criteria** defined
+
+---
+
+## **🎯 User Prompt Quality**
+
+### **Realism & Authenticity**
+- [ ] **Language matches target user** (technical terms, industry jargon)
+- [ ] **Realistic urgency level** (emergency vs. routine request)
+- [ ] **Authentic business context** (real equipment names, procedures)
+- [ ] **Appropriate detail level** (not too vague, not overly specific)
+
+### **Information Completeness**
+- [ ] **All necessary entities mentioned** (equipment IDs, locations, people)
+- [ ] **Sufficient context for tool selection** 
+- [ ] **Clear action required** (report, analyze, investigate, etc.)
+- [ ] **Implicit requirements captured** (notifications, escalations)
+
+### **Prompt Structure**
+- [ ] **Natural language flow** (how users actually speak/type)
+- [ ] **No leading/biasing language** toward specific tools
+- [ ] **Reasonable length** (not too short to be meaningless, not too long to be confusing)
+
+---
+
+## **🔧 Tool Selection & Routing**
+
+### **Tool Appropriateness**
+- [ ] **Tools match the business process** (incident → EHS tools, not analytics)
+- [ ] **Logical sequence of operations** (search procedures → create incident → notify)
+- [ ] **No unnecessary tools** (avoid kitchen-sink approaches)
+- [ ] **Missing critical tools identified** (don't skip essential steps)
+- [ ] **Domain-specific tool selection** (maintenance requests use maintenance tools, not production)
+- [ ] **Equipment context alignment** (compressor maintenance uses compressor-specific tools)
+
+### **Parameter Validation**
+- [ ] **Required parameters provided** (no empty tool calls)
+- [ ] **Parameter values are realistic** (actual equipment names, valid dates)
+- [ ] **Parameter format consistency** (Tank-A2 not Tank A2 or tank_a2)
+- [ ] **Enum values match tool specifications** (exact spelling/casing)
+- [ ] **Equipment ID extraction accuracy** (GA22VSD-02 from prompt used in tool calls)
+- [ ] **Alert context preservation** (vibration 6.1mm/s maintained throughout workflow)
+- [ ] **Work order ID consistency** (WO-20823 used across all related tools)
+
+### **Routing Logic Testing**
+- [ ] **Parameters trigger correct routing paths** in tool implementation
+- [ ] **Edge cases handled** (what if location is null?)
+- [ ] **Default fallbacks work appropriately**
+- [ ] **Error conditions return meaningful responses**
+
+---
+
+## **📊 Tool Responses & Data**
+
+### **Response Realism**
+- [ ] **Data matches the business scenario** (oil spill data for oil spill incident)
+- [ ] **Appropriate level of detail** (not too sparse, not overwhelming)
+- [ ] **Realistic timestamps and IDs** (EHS-2025-049, not INCIDENT-001)
+- [ ] **Business-appropriate language** (formal for compliance, casual for team updates)
+- [ ] **Equipment-specific response data** (GA22VSD-02 compressor data, not generic equipment)
+- [ ] **Alert severity alignment** (6.1mm/s vibration triggers high priority response)
+- [ ] **Technical accuracy** (ISO 10816-3 Zone C thresholds, misalignment root cause)
+
+### **Data Consistency**
+- [ ] **Cross-tool data alignment** (same incident ID across all tools)
+- [ ] **Entity references are valid** (Tank-A2 exists in equipment database)
+- [ ] **Relational data integrity** (employee in HR system exists in safety training records)
+- [ ] **No orphaned references** (every mentioned document/procedure/person exists)
+
+### **Response Completeness**
+- [ ] **Sufficient data for next tool calls** (incident ID enables notifications)
+- [ ] **All expected data elements present** (severity, location, timestamps)
+- [ ] **Required escalation info included** (HR case numbers, manager notifications)
+
+---
+
+## **🎯 Expected Response Quality**
+
+### **Business Accuracy**
+- [ ] **Technically correct information** (proper procedure names, compliance standards)
+- [ ] **Appropriate escalation levels** (medium incident doesn't trigger CEO alerts)
+- [ ] **Realistic timelines and actions** (15-minute EHS notification, not 1-second)
+- [ ] **Industry-standard terminology** (SOP-192, not "Safety Rule 192")
+
+### **Response Structure**
+- [ ] **Clear executive summary** (incident created, severity assessed, actions taken)
+- [ ] **Logical information flow** (what happened → what was done → what's next)
+- [ ] **Appropriate level of detail** for the audience
+- [ ] **Actionable next steps** when relevant
+
+### **Completeness vs. Prompt**
+- [ ] **All user requirements addressed** (report AND escalate, not just one)
+- [ ] **Implicit needs fulfilled** (safety incident implies notification requirements)
+- [ ] **No critical gaps** (created incident but forgot to notify stakeholders)
+
+---
+
+## **🔗 End-to-End Workflow**
+
+### **Process Flow Logic**
+- [ ] **Realistic business process** (follows actual SOPs and procedures)
+- [ ] **Appropriate tool sequence** (investigate → document → escalate → notify)
+- [ ] **No circular dependencies** (Tool A needs data from Tool B which needs data from Tool A)
+- [ ] **Parallel operations identified** (notifications can happen concurrently)
+
+### **Integration Points**
+- [ ] **Tool outputs enable subsequent tools** (search provides context for incident creation)
+- [ ] **Data flows properly between tools** (incident details flow into notifications)
+- [ ] **No broken handoffs** (each tool provides what the next tool needs)
+
+---
+
+## **⚠️ Error Handling & Edge Cases**
+
+### **Missing Data Scenarios**
+- [ ] **Required parameters missing** (how does tool respond?)
+- [ ] **Invalid parameter values** (non-existent equipment IDs)
+- [ ] **Incomplete database records** (employee has no training records)
+
+### **Business Logic Errors**
+- [ ] **Conflicting data** (employee shows as both certified and non-certified)
+- [ ] **Timing issues** (trying to update a closed incident)
+- [ ] **Permission/authorization** (user can't access certain equipment data)
+
+### **System Integration Failures**
+- [ ] **External system unavailable** (SAP is down)
+- [ ] **Database connection issues**
+- [ ] **Authentication failures**
+
+---
+
+## **📚 Database & Backend Support**
+
+### **Data Existence**
+- [ ] **All referenced entities exist** in database files
+- [ ] **Data is sufficiently detailed** (not just placeholder records)
+- [ ] **Relationships are established** (Tank-A2 has operator assignments)
+
+### **Data Quality**
+- [ ] **Realistic data values** (actual dates, believable metrics)
+- [ ] **Proper data types** (numbers are numbers, dates are formatted correctly)
+- [ ] **No test/dummy data** in production-like test cases
+
+### **Database Coverage**
+- [ ] **Multiple scenarios supported** (not just one happy path)
+- [ ] **Edge cases have data** (expired certifications, maintenance overdue)
+- [ ] **Historical data available** (past incidents, training records)
+
+---
+
+## **📖 Documentation & Maintainability**
+
+### **Test Case Documentation**
+- [ ] **Clear purpose statement** (why this test case exists)
+- [ ] **Business context explained** (when this scenario would occur)
+- [ ] **Expected learning outcomes** (what should an agent learn from this?)
+
+### **Tool Documentation**
+- [ ] **Parameter specifications clear** (required vs. optional)
+- [ ] **Enum values documented** (all valid options listed)
+- [ ] **Usage examples provided** (show correct parameter combinations)
+- [ ] **Anti-patterns documented** (when NOT to use this tool)
+
+### **Traceability**
+- [ ] **Requirements mapped to test cases** 
+- [ ] **SME validation documented**
+- [ ] **Change history maintained**
+- [ ] **Test case relationships mapped** (prerequisite test cases)
+
+---
+
+## **🎭 Agent Behavior Validation**
+
+### **Tool Call Realism**
+- [ ] **Agent would realistically choose these tools** (no magical leaps)
+- [ ] **Parameter extraction is feasible** (agent can derive values from prompt)
+- [ ] **Tool sequence makes logical sense** (follows human reasoning)
+
+### **Response Generation**
+- [ ] **Agent can synthesize the final answer** from tool outputs
+- [ ] **Response matches expected tone/style** for the audience
+- [ ] **Agent handles missing/incomplete data gracefully**
+
+### **Learning Objectives**
+- [ ] **Test case teaches correct tool usage** patterns
+- [ ] **Demonstrates proper business process** execution
+- [ ] **Shows appropriate error handling** and escalation
+
+---
+
+## **🔄 Regression & Maintenance**
+
+### **Stability**
+- [ ] **Test case doesn't break with minor tool changes**
+- [ ] **Database updates don't invalidate test case**
+- [ ] **Tool parameter changes are reflected in test case**
+
+### **Evolution**
+- [ ] **Test case can be extended** for more complex scenarios
+- [ ] **Variations can be created** (different equipment, different severity)
+- [ ] **Test case family relationships** are clear
+
+---
+
+## **✅ Quality Scoring Framework**
+
+### **Scoring Criteria** (1-100 scale)
+- **User Prompt Realism**: 25 points
+- **Tool Selection & Implementation**: 25 points  
+- **Tool Parameters Completeness**: 25 points
+- **Expected Response Coherence**: 25 points
+
+### **Pass/Fail Thresholds**
+- **85+ points**: Excellent test case
+- **70-84 points**: Good test case (minor improvements needed)
+- **50-69 points**: Acceptable (significant improvements required)
+- **<50 points**: Failed test case (major rework needed)
+

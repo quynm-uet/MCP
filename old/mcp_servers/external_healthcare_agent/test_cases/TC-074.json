@@ -1,0 +1,173 @@
+{
+  "test_case_id": "TC-074",
+  "metadata": {
+    "audience": "Subscriber",
+    "category": "Member Services"
+  },
+  "user_prompt": "I want to replace my lost ID card and update my emergency contact",
+  "expected_high_level_answer": "ID card replacement #IDR-2025-00120 processed. Emergency contact updated. New card mailed, tracking #TRK-2025-00121.",
+  "intent": "Replace ID and update contact",
+  "execution_flow": {
+    "tools_sequence": [
+      "Manage_ID_Cards",
+      "Update_Member_Info",
+      "Send_Secure_Message",
+      "Generate_Documents"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse member ID (MEM-2025-00456), lost ID card replacement request, and emergency contact update details from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Manage_ID_Cards with parameters: member_id='MEM-2025-00456', card_type='primary_id', delivery_info={'recipient_name': 'Alex Martinez', 'address': {'line1': '1276 Willow Creek Rd', 'city': 'Riverview', 'state': 'CA', 'zip': '93221'}, 'delivery_method': 'mail', 'preferred_carrier': 'FedEx'} to initiate ID card replacement.",
+        "tool_call": {
+          "tool": "Manage_ID_Cards",
+          "parameters": {
+            "member_id": "MEM-2025-00456",
+            "card_type": "primary_id",
+            "delivery_info": {
+              "recipient_name": "Adam Smith",
+              "address": {
+                "line1": "1276 Willow Creek Rd",
+                "city": "Riverview",
+                "state": "CA",
+                "zip": "93221"
+              },
+              "delivery_method": "FedEx"
+            }
+          },
+          "response": {
+            "order_id": "IDR-2025-00120",
+            "digital_card_url": "https://memberportal.healthwise-med.org/cards/digital/IDR-2025-00120.pdf",
+            "physical_delivery_date": "2025-06-18",
+            "tracking_info": {
+              "carrier": "FedEx",
+              "tracking_number": "TRK-2025-00121",
+              "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=TRK-2025-00121"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Update_Member_Info with parameters: member_id='MEM-2025-00456', updates={'emergency_contact': {'name': 'Jordan Lee', 'relationship': 'Spouse', 'phone': '+1-415-555-4311', 'email': 'jordan.lee@healthwise-med.org'}}, effective_date='2025-06-11' to update the emergency contact.",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "MEM-2025-00456",
+            "updates": {
+              "emergency_contact": {
+                "name": "Jordan Lee",
+                "relationship": "Spouse",
+                "phone": "+1-415-555-4311",
+                "email": "jordan.lee@healthwise-med.org"
+              }
+            },
+            "effective_date": "2025-06-11"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              "emergency_contact"
+            ],
+            "confirmation_id": "EMC-2025-05518",
+            "next_steps": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Send_Secure_Message with parameters: member_id='MEM-2025-00456', provider_id='HWMED-PROV-08231', message={'subject': 'ID Card Replacement & Emergency Contact Update', 'body': 'Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed.', 'priority': 'normal'} to notify the provider about the changes.",
+        "tool_call": {
+          "tool": "Send_Secure_Message",
+          "parameters": {
+            "member_id": "MEM-2025-00456",
+            "provider_id": "HWMED-PROV-08231",
+            "message": {
+              "subject": "ID Card Replacement & Emergency Contact Update",
+              "body": "Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed."
+            }
+          },
+          "response": {
+            "message_id": "MSG-2025-08912",
+            "sent_timestamp": "2025-06-11T10:32:41Z",
+            "expected_response": "none",
+            "delivery_status": "delivered"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Manage_ID_Cards",
+      "parameters": {
+        "member_id": "MEM-2025-00456",
+        "card_type": "primary_id",
+        "delivery_info": {
+          "recipient_name": "Adam Smith",
+          "address": {
+            "line1": "1276 Willow Creek Rd",
+            "city": "Riverview",
+            "state": "CA",
+            "zip": "93221"
+          },
+          "delivery_method": "FedEx"
+        }
+      },
+      "response": {
+        "order_id": "IDR-2025-00120",
+        "digital_card_url": "https://memberportal.healthwise-med.org/cards/digital/IDR-2025-00120.pdf",
+        "physical_delivery_date": "2025-06-18",
+        "tracking_info": {
+          "carrier": "FedEx",
+          "tracking_number": "TRK-2025-00121",
+          "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=TRK-2025-00121"
+        }
+      }
+    },
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "MEM-2025-00456",
+        "updates": {
+          "emergency_contact": {
+            "name": "Jordan Lee",
+            "relationship": "Spouse",
+            "phone": "+1-415-555-4311",
+            "email": "jordan.lee@healthwise-med.org"
+          }
+        },
+        "effective_date": "2025-06-11"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          "emergency_contact"
+        ],
+        "confirmation_id": "EMC-2025-05518",
+        "next_steps": []
+      }
+    },
+    {
+      "tool": "Send_Secure_Message",
+      "parameters": {
+        "member_id": "MEM-2025-00456",
+        "provider_id": "HWMED-PROV-08231",
+        "message": {
+          "subject": "ID Card Replacement & Emergency Contact Update",
+          "body": "Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed."
+        }
+      },
+      "response": {
+        "message_id": "MSG-2025-08912",
+        "sent_timestamp": "2025-06-11T10:32:41Z",
+        "expected_response": "none",
+        "delivery_status": "delivered"
+      }
+    }
+  ]
+}

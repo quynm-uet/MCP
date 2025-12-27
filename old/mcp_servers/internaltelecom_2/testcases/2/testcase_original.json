@@ -1,0 +1,150 @@
+{
+  "test_case_id": "TC-002",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Fiber Optic Diagnostics"
+  },
+  "user_prompt": "Check fiber splice quality for trunk line FTH-2341-A to B segment",
+  "expected_high_level_answer": "OTDR test for trunk line FTH-2341-A\u2192B shows -0.3dB loss, which is within acceptable limits (<0.5dB). Last inspection was completed on 2024-11-15.",
+  "intent": "Fiber Optic Diagnostics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_FiberDiagnostics",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse fiber segment ID \"FTH-2341-A to B\" from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='FTH-2341-A to B', test_type=['OTDR']) to obtain current signal loss and splice quality data for the specified trunk line segment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='segment_id=\"FTH-2341-A to B\" AND event=\"inspection\"', index='fiber_ops_logs', timerange='last 90 days', limit=5) to retrieve recent inspection records for the same fiber segment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Summarize results with the most recent dB loss value, its compliance against threshold (<0.5dB), and the date of the last inspection.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_FiberDiagnostics",
+          "parameters": {
+            "segment_id": "FTH-2341-A to B",
+            "test_type": [
+              "OTDR"
+            ]
+          },
+          "response": {
+            "segment_id": "FTH-2341-A to B",
+            "loss_db": -0.3,
+            "reflections": [
+              {
+                "distance_m": 0,
+                "loss_db": 0
+              },
+              {
+                "distance_m": 1500,
+                "loss_db": -0.1
+              },
+              {
+                "distance_m": 3100,
+                "loss_db": -0.2
+              },
+              {
+                "distance_m": 4800,
+                "loss_db": -0.3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "segment_id=\"FTH-2341-A to B\" AND event=\"inspection\"",
+            "index": "fiber_ops_logs",
+            "timerange": "last 90 days",
+            "limit": 5
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-11-15T09:18:00Z",
+                "source": "OpsCenter-A1",
+                "event": "Fiber segment FTH-2341-A to B inspection completed. OTDR loss measured at -0.3 dB, splice quality OK.",
+                "severity": "info"
+              }
+            ],
+            "count": 1
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "FTH-2341-A to B",
+        "test_type": [
+          "OTDR"
+        ]
+      },
+      "response": {
+        "segment_id": "FTH-2341-A to B",
+        "loss_db": -0.3,
+        "reflections": [
+          {
+            "distance_m": 0,
+            "loss_db": 0
+          },
+          {
+            "distance_m": 1500,
+            "loss_db": -0.1
+          },
+          {
+            "distance_m": 3100,
+            "loss_db": -0.2
+          },
+          {
+            "distance_m": 4800,
+            "loss_db": -0.3
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "segment_id=\"FTH-2341-A to B\" AND event=\"inspection\"",
+        "index": "fiber_ops_logs",
+        "timerange": "last 90 days",
+        "limit": 5
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-11-15T09:18:00Z",
+            "source": "OpsCenter-A1",
+            "event": "Fiber segment FTH-2341-A to B inspection completed. OTDR loss measured at -0.3 dB, splice quality OK.",
+            "severity": "info"
+          }
+        ],
+        "count": 1
+      }
+    }
+  ]
+}

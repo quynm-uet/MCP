@@ -1,0 +1,229 @@
+{
+  "test_case_id": "TC-096",
+  "metadata": {
+    "audience": "Warehouse Supervisor",
+    "category": "Inventory & Logistics"
+  },
+  "user_prompt": "Where is part #A9925 located and how many pallets moved today? Generate report",
+  "expected_high_level_answer": "Location: Zone C - Rack 12B. 27 pallets moved (avg. cycle time: 3.4 mins). Power BI snapshot generated.",
+  "intent": "Inventory & Logistics",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "generate_powerbi_dashboard",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify part number and warehouse operation requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_wms_inventory to locate part A9925 and retrieve pallet movement data",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "item_type": "part_location",
+            "material_id": "A9925",
+            "include_movement_data": true,
+            "action": "get_stock_levels",
+            "sku": "SKU-001"
+          },
+          "response": {
+            "part_number": "A9925",
+            "description": "Precision Machined Component A9925",
+            "location": {
+              "zone": "Zone C",
+              "rack": "Rack 12B",
+              "bin": "C-12B-05",
+              "warehouse": "WH-001"
+            },
+            "inventory_details": {
+              "quantity_on_hand": 1250,
+              "unit": "EA",
+              "status": "Available"
+            },
+            "pallet_movement_summary": {
+              "date": "2025-01-15",
+              "total_pallets_moved": 27,
+              "average_cycle_time_minutes": 3.4,
+              "efficiency_rating": 94.2,
+              "peak_hour": "10:00-11:00"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call create_powerbi_dashboard to generate warehouse operations report",
+        "tool_call": {
+          "tool": "generate_powerbi_dashboard",
+          "parameters": {
+            "dashboard_type": "warehouse_operations",
+            "part_number": "A9925",
+            "include_movement_analytics": true
+          },
+          "response": {
+            "dashboard_id": "WH-OPS-001",
+            "title": "Warehouse Operations Dashboard",
+            "charts": [
+              {
+                "chart_type": "Inventory Location Map",
+                "title": "Part Location Tracking",
+                "data": {
+                  "part_A9925": {
+                    "location": "Zone C - Rack 12B",
+                    "bin": "C-12B-05",
+                    "quantity": 1250,
+                    "status": "Available"
+                  }
+                }
+              },
+              {
+                "chart_type": "Pallet Movement Analytics",
+                "title": "Daily Pallet Movement Summary",
+                "data": {
+                  "total_pallets_moved": 27,
+                  "average_cycle_time": "3.4 minutes",
+                  "efficiency_rating": "94.2%"
+                }
+              }
+            ],
+            "snapshot_generated": true,
+            "last_updated": "2025-01-15T10:30:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports to provide warehouse performance summary",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "warehouse_summary",
+            "part_number": "A9925",
+            "include_performance_metrics": true,
+            "period": "current_month"
+          },
+          "response": {
+            "analysis_complete": true,
+            "part_location": "Zone C - Rack 12B",
+            "movement_summary": {
+              "pallets_moved": 27,
+              "average_cycle_time": "3.4 minutes",
+              "efficiency_rating": "94.2%"
+            },
+            "performance_insights": [
+              "Cycle time 13.3% over target of 3.0 minutes",
+              "Peak activity during 10:00-11:00 hour",
+              "Opportunity to optimize Zone C routing"
+            ],
+            "dashboard_generated": true
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize warehouse data and provide location and movement summary",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "item_type": "part_location",
+        "material_id": "A9925",
+        "include_movement_data": true,
+        "action": "get_stock_levels",
+        "sku": "SKU-001"
+      },
+      "response": {
+        "part_number": "A9925",
+        "description": "Precision Machined Component A9925",
+        "location": {
+          "zone": "Zone C",
+          "rack": "Rack 12B",
+          "bin": "C-12B-05",
+          "warehouse": "WH-001"
+        },
+        "inventory_details": {
+          "quantity_on_hand": 1250,
+          "unit": "EA",
+          "status": "Available"
+        },
+        "pallet_movement_summary": {
+          "date": "2025-01-15",
+          "total_pallets_moved": 27,
+          "average_cycle_time_minutes": 3.4,
+          "efficiency_rating": 94.2,
+          "peak_hour": "10:00-11:00"
+        }
+      }
+    },
+    {
+      "tool": "generate_powerbi_dashboard",
+      "parameters": {
+        "dashboard_type": "warehouse_operations",
+        "part_number": "A9925",
+        "include_movement_analytics": true
+      },
+      "response": {
+        "dashboard_id": "WH-OPS-001",
+        "title": "Warehouse Operations Dashboard",
+        "charts": [
+          {
+            "chart_type": "Inventory Location Map",
+            "title": "Part Location Tracking",
+            "data": {
+              "part_A9925": {
+                "location": "Zone C - Rack 12B",
+                "bin": "C-12B-05",
+                "quantity": 1250,
+                "status": "Available"
+              }
+            }
+          },
+          {
+            "chart_type": "Pallet Movement Analytics",
+            "title": "Daily Pallet Movement Summary",
+            "data": {
+              "total_pallets_moved": 27,
+              "average_cycle_time": "3.4 minutes",
+              "efficiency_rating": "94.2%"
+            }
+          }
+        ],
+        "snapshot_generated": true,
+        "last_updated": "2025-01-15T10:30:00Z"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "warehouse_summary",
+        "part_number": "A9925",
+        "include_performance_metrics": true,
+        "period": "current_month"
+      },
+      "response": {
+        "analysis_complete": true,
+        "part_location": "Zone C - Rack 12B",
+        "movement_summary": {
+          "pallets_moved": 27,
+          "average_cycle_time": "3.4 minutes",
+          "efficiency_rating": "94.2%"
+        },
+        "performance_insights": [
+          "Cycle time 13.3% over target of 3.0 minutes",
+          "Peak activity during 10:00-11:00 hour",
+          "Opportunity to optimize Zone C routing"
+        ],
+        "dashboard_generated": true
+      }
+    }
+  ]
+}

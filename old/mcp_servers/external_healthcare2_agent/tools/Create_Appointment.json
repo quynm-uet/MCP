@@ -1,0 +1,1664 @@
+{
+  "tool_name": "Create_Appointment",
+  "tool_metadata": {
+    "purpose": "Schedule appointments with providers",
+    "connector_type": "Epic/Cerner FHIR",
+    "input_schema": {
+      "provider_id": "string",
+      "member_id": "string",
+      "appointment_details": "object"
+    },
+    "output_schema": {
+      "appointment_id": "string",
+      "confirmation_code": "string",
+      "location": "object",
+      "instructions": "string",
+      "reminder_scheduled": "boolean"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-066",
+      "input": {
+        "provider_id": "PRV-900142",
+        "member_id": "MEM-432881",
+        "appointment_details": {
+          "appointment_id": "APT-2025-73418",
+          "date_time": "2025-06-15T10:00:00",
+          "status": "scheduled",
+          "requested_action": "cancel"
+        }
+      },
+      "output": {
+        "appointment_id": "APT-2025-73418",
+        "confirmation_code": "CAN-2025-00102",
+        "location": {
+          "name": "Greenfield Family Health Clinic",
+          "address": {
+            "street": "210 Healthway Blvd",
+            "city": "Greenfield",
+            "state": "IL",
+            "zip": "62044"
+          },
+          "phone": "(217) 555-0198",
+          "suite": "Suite 210",
+          "department": "Primary Care"
+        },
+        "instructions": "Appointment was not cancelled with 24-hour notice. No further action is required.",
+        "reminder_scheduled": false
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-066",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "I need to cancel my appointment immediately, without prior notice.",
+        "expected_high_level_answer": "Cancellation request #CAN-2025-00102 was denied. A minimum 24-hour notice is required. A no-show fee of $50 has been applied in accordance with the policy",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Create_Appointment",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse the appointment ID (APT-2025-73418), provider ID (PRV-900142), and member ID (MEM-432881) from the user’s request to cancel the appointment immediately."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Appointment with provider_id='PRV-900142', member_id='MEM-432881', and appointment_details={'appointment_id': 'APT-2025-73418', 'date_time': '2025-06-15T10:00:00', 'status': 'scheduled', 'requested_action': 'cancel'} to attempt the cancellation."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Provider_Details with provider_id='PRV-900142' and include_quality_metrics=False to retrieve the provider’s cancellation policy and fee schedule."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Evaluate whether the cancellation meets the minimum 24-hour notice policy using the returned appointment date and provider policy."
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose a response indicating that cancellation request #CAN-2025-00102 was denied, a 24-hour notice is required, and a $50 no-show fee has been applied per the clinic’s policy."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PRV-900142",
+              "member_id": "MEM-432881",
+              "appointment_details": {
+                "appointment_id": "APT-2025-73418",
+                "date_time": "2025-06-15T10:00:00",
+                "status": "scheduled",
+                "requested_action": "cancel"
+              }
+            },
+            "response": {
+              "appointment_id": "APT-2025-73418",
+              "confirmation_code": "CAN-2025-00102",
+              "location": {
+                "name": "Greenfield Family Health Clinic",
+                "address": {
+                  "street": "210 Healthway Blvd",
+                  "city": "Greenfield",
+                  "state": "IL",
+                  "zip": "62044"
+                },
+                "phone": "(217) 555-0198",
+                "suite": "Suite 210",
+                "department": "Primary Care"
+              },
+              "instructions": "Appointment was not cancelled with 24-hour notice. No further action is required.",
+              "reminder_scheduled": false
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "PRV-900142",
+              "include_quality_metrics": false
+            },
+            "response": {
+              "provider_info": {
+                "provider_id": "PRV-900142",
+                "name": "Dr. Melissa Harper, MD",
+                "specialty": "Family Medicine",
+                "facility": "Greenfield Family Health Clinic",
+                "contact": {
+                  "email": "mharper@greenfield-clinic.com",
+                  "phone": "(217) 555-0198"
+                },
+                "cancellation_policy": {
+                  "min_notice_hours": 24,
+                  "no_show_fee": 50,
+                  "policy_details": "A minimum 24-hour notice is required for appointment cancellations. No-shows or late cancellations will incur a $50 fee."
+                }
+              },
+              "network_status": {
+                "in_network": true,
+                "plan_names": [
+                  "Healthy Life PPO",
+                  "Greenfield HMO"
+                ]
+              },
+              "quality_metrics": {
+                "patient_satisfaction": 4.7,
+                "timeliness": 4.8,
+                "compliance_score": 98
+              },
+              "languages": [
+                "English",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-098",
+      "input": {
+        "provider_id": "DR-LEE-001",
+        "member_id": "248720",
+        "appointment_details": {
+          "date": "2025-07-01",
+          "time": "09:00",
+          "facility": "City Medical Center Diabetes Clinic",
+          "reason": "Annual diabetes follow-up",
+          "notes": "Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.",
+          "location": {
+            "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+            "room": "Exam Room 7"
+          }
+        }
+      },
+      "output": {
+        "appointment_id": "APT-2025-00102",
+        "confirmation_code": "LEE-JULY-2025-01-14XG",
+        "location": {
+          "facility": "City Medical Center Diabetes Clinic",
+          "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+          "room": "Exam Room 7"
+        },
+        "instructions": "Arrive 15 minutes early; bring glucose log and updated medication list. Fasting is not required.",
+        "reminder_scheduled": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-098",
+        "metadata": {
+          "audience": "Subscriber",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "Show my 2024 diabetes care history and schedule a follow-up.",
+        "expected_high_level_answer": "2024 Summary: 4 diabetes care visits completed. Latest A1C reading: 6.8% (June 2024). Follow-up appointment scheduled with Dr. Lee on July 1, 2025. Appointment ID: #APT-2025-00102.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Health_Records",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract member ID (248720) and care condition (diabetes) from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Health_Records(member_id='248720', record_type='care_history', date_range={'from': '2024-01-01', 'to': '2024-12-31'}).",
+              "tool_call": {
+                "tool": "Get_Health_Records",
+                "parameters": {
+                  "member_id": "248720",
+                  "record_type": "care_history",
+                  "date_range": {
+                    "from": "2024-01-01",
+                    "to": "2024-12-31"
+                  }
+                },
+                "response": {
+                  "records": [
+                    {
+                      "visit_id": "VIS-2024-0001",
+                      "provider": {
+                        "name": "Dr. Janet Lee",
+                        "specialty": "Endocrinology",
+                        "facility": "City Medical Center Diabetes Clinic"
+                      },
+                      "visit_date": "2024-01-12",
+                      "visit_type": "Diabetes care follow-up",
+                      "notes": "Reviewed A1C (7.2%), updated insulin dosage, discussed diet management."
+                    },
+                    {
+                      "visit_id": "VIS-2024-0015",
+                      "provider": {
+                        "name": "Dr. Janet Lee",
+                        "specialty": "Endocrinology",
+                        "facility": "City Medical Center Diabetes Clinic"
+                      },
+                      "visit_date": "2024-03-20",
+                      "visit_type": "Routine diabetes review",
+                      "notes": "A1C trending lower at 7.0%. Blood pressure well controlled. No adverse events."
+                    },
+                    {
+                      "visit_id": "VIS-2024-0026",
+                      "provider": {
+                        "name": "Dr. Janet Lee",
+                        "specialty": "Endocrinology",
+                        "facility": "City Medical Center Diabetes Clinic"
+                      },
+                      "visit_date": "2024-04-29",
+                      "visit_type": "Diabetes annual comprehensive",
+                      "notes": "Foot exam performed. Labs ordered. Medication adherence confirmed."
+                    },
+                    {
+                      "visit_id": "VIS-2024-0042",
+                      "provider": {
+                        "name": "Dr. Janet Lee",
+                        "specialty": "Endocrinology",
+                        "facility": "City Medical Center Diabetes Clinic"
+                      },
+                      "visit_date": "2024-06-15",
+                      "visit_type": "Lab results review",
+                      "notes": "Latest A1C: 6.8%. Lipid panel normal. Scheduled follow-up in 12 months."
+                    }
+                  ],
+                  "immunizations": [],
+                  "medications": [
+                    {
+                      "name": "Metformin",
+                      "dosage": "1000mg",
+                      "route": "oral",
+                      "frequency": "twice daily",
+                      "start_date": "2022-11-10",
+                      "end_date": null
+                    },
+                    {
+                      "name": "Insulin glargine",
+                      "dosage": "15 units",
+                      "route": "subcutaneous injection",
+                      "frequency": "every night",
+                      "start_date": "2023-09-05",
+                      "end_date": null
+                    }
+                  ],
+                  "download_options": {
+                    "pdf": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.pdf",
+                    "csv": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.csv"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='DR-LEE-001', member_id='248720', appointment_details={'date': '2025-07-01', 'time': '09:00', 'facility': 'City Medical Center Diabetes Clinic', 'reason': 'Annual diabetes follow-up', 'notes': 'Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.', 'location': {'address': '200 Medical Plaza, Suite 300, Metropolis, NY 10110', 'room': 'Exam Room 7'}}).",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "DR-LEE-001",
+                  "member_id": "248720",
+                  "appointment_details": {
+                    "date": "2025-07-01",
+                    "time": "09:00",
+                    "facility": "City Medical Center Diabetes Clinic",
+                    "reason": "Annual diabetes follow-up",
+                    "notes": "Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.",
+                    "location": {
+                      "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+                      "room": "Exam Room 7"
+                    }
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-2025-00102",
+                  "confirmation_code": "LEE-JULY-2025-01-14XG",
+                  "location": {
+                    "facility": "City Medical Center Diabetes Clinic",
+                    "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+                    "room": "Exam Room 7"
+                  },
+                  "instructions": "Arrive 15 minutes early; bring glucose log and updated medication list. Fasting is not required.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response summarizing the 2024 diabetes care history and confirming the scheduled follow-up appointment, including appointment ID and relevant details."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Health_Records",
+            "parameters": {
+              "member_id": "248720",
+              "record_type": "care_history",
+              "date_range": {
+                "from": "2024-01-01",
+                "to": "2024-12-31"
+              }
+            },
+            "response": {
+              "records": [
+                {
+                  "visit_id": "VIS-2024-0001",
+                  "provider": {
+                    "name": "Dr. Janet Lee",
+                    "specialty": "Endocrinology",
+                    "facility": "City Medical Center Diabetes Clinic"
+                  },
+                  "visit_date": "2024-01-12",
+                  "visit_type": "Diabetes care follow-up",
+                  "notes": "Reviewed A1C (7.2%), updated insulin dosage, discussed diet management."
+                },
+                {
+                  "visit_id": "VIS-2024-0015",
+                  "provider": {
+                    "name": "Dr. Janet Lee",
+                    "specialty": "Endocrinology",
+                    "facility": "City Medical Center Diabetes Clinic"
+                  },
+                  "visit_date": "2024-03-20",
+                  "visit_type": "Routine diabetes review",
+                  "notes": "A1C trending lower at 7.0%. Blood pressure well controlled. No adverse events."
+                },
+                {
+                  "visit_id": "VIS-2024-0026",
+                  "provider": {
+                    "name": "Dr. Janet Lee",
+                    "specialty": "Endocrinology",
+                    "facility": "City Medical Center Diabetes Clinic"
+                  },
+                  "visit_date": "2024-04-29",
+                  "visit_type": "Diabetes annual comprehensive",
+                  "notes": "Foot exam performed. Labs ordered. Medication adherence confirmed."
+                },
+                {
+                  "visit_id": "VIS-2024-0042",
+                  "provider": {
+                    "name": "Dr. Janet Lee",
+                    "specialty": "Endocrinology",
+                    "facility": "City Medical Center Diabetes Clinic"
+                  },
+                  "visit_date": "2024-06-15",
+                  "visit_type": "Lab results review",
+                  "notes": "Latest A1C: 6.8%. Lipid panel normal. Scheduled follow-up in 12 months."
+                }
+              ],
+              "immunizations": [],
+              "medications": [
+                {
+                  "name": "Metformin",
+                  "dosage": "1000mg",
+                  "route": "oral",
+                  "frequency": "twice daily",
+                  "start_date": "2022-11-10",
+                  "end_date": null
+                },
+                {
+                  "name": "Insulin glargine",
+                  "dosage": "15 units",
+                  "route": "subcutaneous injection",
+                  "frequency": "every night",
+                  "start_date": "2023-09-05",
+                  "end_date": null
+                }
+              ],
+              "download_options": {
+                "pdf": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.pdf",
+                "csv": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.csv"
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "DR-LEE-001",
+              "member_id": "248720",
+              "appointment_details": {
+                "date": "2025-07-01",
+                "time": "09:00",
+                "facility": "City Medical Center Diabetes Clinic",
+                "reason": "Annual diabetes follow-up",
+                "notes": "Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.",
+                "location": {
+                  "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+                  "room": "Exam Room 7"
+                }
+              }
+            },
+            "response": {
+              "appointment_id": "APT-2025-00102",
+              "confirmation_code": "LEE-JULY-2025-01-14XG",
+              "location": {
+                "facility": "City Medical Center Diabetes Clinic",
+                "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+                "room": "Exam Room 7"
+              },
+              "instructions": "Arrive 15 minutes early; bring glucose log and updated medication list. Fasting is not required.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-056",
+      "input": {
+        "provider_id": "HCNET-WELL-001",
+        "member_id": "USER-1001456",
+        "appointment_details": {
+          "program_id": "VWL20250615",
+          "session_id": "VWL20250615-SESSION1",
+          "date": "2025-06-15T09:00:00Z",
+          "duration_minutes": 60,
+          "location": {
+            "type": "virtual",
+            "platform": "Healthcare Network Virtual Portal"
+          },
+          "session_type": "initial consultation"
+        }
+      },
+      "output": {
+        "appointment_id": "APT-88761234",
+        "confirmation_code": "CONF-VWL-61325",
+        "location": {
+          "type": "virtual",
+          "platform": "Healthcare Network Virtual Portal",
+          "access_link": "https://portal.healthcarenetwork.com/appointments/APT-88761234",
+          "meeting_id": "vwl-20250615-session1"
+        },
+        "instructions": "Your first Virtual Weight Loss session is scheduled for June 15, 2025 at 9:00 AM UTC. Please log in to the Healthcare Network Virtual Portal 10 minutes before your appointment using the access link above. Have your ID and recent health information ready. For questions, contact support@healthcarenetwork.com.",
+        "reminder_scheduled": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-056",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "I want to enroll in a virtual weight loss program",
+        "expected_high_level_answer": "Enrolled in Virtual Weight Loss. First session June 15, 2025. Details sent.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Wellness_Programs(member_id='USER-1001456', interests=['weight_loss'], location={'type': 'virtual'})",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "USER-1001456",
+                  "interests": [
+                    "weight_loss"
+                  ],
+                  "location": {
+                    "type": "virtual"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "VWL20250615",
+                      "name": "Virtual Weight Loss Program",
+                      "description": "A 12-week, evidence-based virtual weight loss program supervised by certified wellness coaches and nutritionists. Includes virtual group and individual sessions, digital resources, and progress tracking.",
+                      "delivery_mode": "virtual",
+                      "start_date": "2025-06-15",
+                      "duration_weeks": 12,
+                      "provider_id": "HCNET-WELL-001",
+                      "enrollment_status": "open",
+                      "sessions": [
+                        {
+                          "session_id": "VWL20250615-SESSION1",
+                          "date": "2025-06-15T09:00:00Z",
+                          "duration_minutes": 60,
+                          "session_type": "initial consultation"
+                        }
+                      ],
+                      "contact": {
+                        "email": "support@healthcarenetwork.com",
+                        "phone": "+1-800-555-1212"
+                      },
+                      "enrollment_link": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                    }
+                  ],
+                  "preventive_gaps": [],
+                  "recommendations": [
+                    "Enroll in the Virtual Weight Loss Program to start your journey. Maintain a daily food and activity log using the wellness portal.",
+                    "Schedule a follow-up appointment with your primary care provider after 4 weeks for progress review."
+                  ],
+                  "enrollment_options": {
+                    "virtual": {
+                      "program_id": "VWL20250615",
+                      "start_date": "2025-06-15",
+                      "registration_url": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Appointment(provider_id='HCNET-WELL-001', member_id='USER-1001456', appointment_details={'program_id': 'VWL20250615', 'session_id': 'VWL20250615-SESSION1', 'date': '2025-06-15T09:00:00Z', 'duration_minutes': 60, 'location': {'type': 'virtual', 'platform': 'Healthcare Network Virtual Portal'}, 'session_type': 'initial consultation'})",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "HCNET-WELL-001",
+                  "member_id": "USER-1001456",
+                  "appointment_details": {
+                    "program_id": "VWL20250615",
+                    "session_id": "VWL20250615-SESSION1",
+                    "date": "2025-06-15T09:00:00Z",
+                    "duration_minutes": 60,
+                    "location": {
+                      "type": "virtual",
+                      "platform": "Healthcare Network Virtual Portal"
+                    },
+                    "session_type": "initial consultation"
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-88761234",
+                  "confirmation_code": "CONF-VWL-61325",
+                  "location": {
+                    "type": "virtual",
+                    "platform": "Healthcare Network Virtual Portal",
+                    "access_link": "https://portal.healthcarenetwork.com/appointments/APT-88761234",
+                    "meeting_id": "vwl-20250615-session1"
+                  },
+                  "instructions": "Your first Virtual Weight Loss session is scheduled for June 15, 2025 at 9:00 AM UTC. Please log in to the Healthcare Network Virtual Portal 10 minutes before your appointment using the access link above. Have your ID and recent health information ready. For questions, contact support@healthcarenetwork.com.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose and send enrollment confirmation and virtual session details to the user, including access link and program resources."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "USER-1001456",
+              "interests": [
+                "weight_loss"
+              ],
+              "location": {
+                "type": "virtual"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "VWL20250615",
+                  "name": "Virtual Weight Loss Program",
+                  "description": "A 12-week, evidence-based virtual weight loss program supervised by certified wellness coaches and nutritionists. Includes virtual group and individual sessions, digital resources, and progress tracking.",
+                  "delivery_mode": "virtual",
+                  "start_date": "2025-06-15",
+                  "duration_weeks": 12,
+                  "provider_id": "HCNET-WELL-001",
+                  "enrollment_status": "open",
+                  "sessions": [
+                    {
+                      "session_id": "VWL20250615-SESSION1",
+                      "date": "2025-06-15T09:00:00Z",
+                      "duration_minutes": 60,
+                      "session_type": "initial consultation"
+                    }
+                  ],
+                  "contact": {
+                    "email": "support@healthcarenetwork.com",
+                    "phone": "+1-800-555-1212"
+                  },
+                  "enrollment_link": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [
+                "Enroll in the Virtual Weight Loss Program to start your journey. Maintain a daily food and activity log using the wellness portal.",
+                "Schedule a follow-up appointment with your primary care provider after 4 weeks for progress review."
+              ],
+              "enrollment_options": {
+                "virtual": {
+                  "program_id": "VWL20250615",
+                  "start_date": "2025-06-15",
+                  "registration_url": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                }
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "HCNET-WELL-001",
+              "member_id": "USER-1001456",
+              "appointment_details": {
+                "program_id": "VWL20250615",
+                "session_id": "VWL20250615-SESSION1",
+                "date": "2025-06-15T09:00:00Z",
+                "duration_minutes": 60,
+                "location": {
+                  "type": "virtual",
+                  "platform": "Healthcare Network Virtual Portal"
+                },
+                "session_type": "initial consultation"
+              }
+            },
+            "response": {
+              "appointment_id": "APT-88761234",
+              "confirmation_code": "CONF-VWL-61325",
+              "location": {
+                "type": "virtual",
+                "platform": "Healthcare Network Virtual Portal",
+                "access_link": "https://portal.healthcarenetwork.com/appointments/APT-88761234",
+                "meeting_id": "vwl-20250615-session1"
+              },
+              "instructions": "Your first Virtual Weight Loss session is scheduled for June 15, 2025 at 9:00 AM UTC. Please log in to the Healthcare Network Virtual Portal 10 minutes before your appointment using the access link above. Have your ID and recent health information ready. For questions, contact support@healthcarenetwork.com.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-021",
+      "input": {
+        "provider_id": "PROV-451002",
+        "member_id": "MEMBER-109822",
+        "appointment_details": {
+          "screenings": [
+            {
+              "type": "mammogram",
+              "location_id": "LOC12345",
+              "clinic_name": "Springfield Preventive Care Center",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "department": "Radiology Dept, Suite 110",
+              "preferred_date": "2024-06-10"
+            },
+            {
+              "type": "flu_vaccine",
+              "location_id": "LOC12345",
+              "clinic_name": "Springfield Preventive Care Center",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "department": "Immunization Suite, Room 204",
+              "preferred_date": "2024-06-12"
+            },
+            {
+              "type": "cholesterol_screening",
+              "location_id": "LOC12345",
+              "clinic_name": "Springfield Preventive Care Center",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "department": "Lab Services, Suite 101",
+              "preferred_date": "2024-06-15"
+            }
+          ]
+        }
+      },
+      "output": {
+        "appointment_id": "APT-993001",
+        "confirmation_code": "MAM-20240610-ABC123",
+        "location": {
+          "clinic_name": "Springfield Preventive Care Center",
+          "address": "205 Wellness Ave, Springfield, IL 62701",
+          "room": "Radiology Dept, Suite 110",
+          "contact": "217-555-0199"
+        },
+        "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+        "reminder_scheduled": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-021",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "What preventive care do I need this year?",
+        "expected_high_level_answer": "Due for: mammogram (overdue 3 months),  flu vaccine,  and cholesterol screening. I can schedule these appointments for you.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID ('MEMBER-109822'), interests (['preventive_care', 'mammogram', 'flu_vaccine', 'cholesterol_screening']), and location (city: 'Springfield', state: 'IL', address: '205 Wellness Ave, Springfield, IL 62701') from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='MEMBER-109822', interests=['preventive_care', 'mammogram', 'flu_vaccine', 'cholesterol_screening'], location={'city': 'Springfield', 'state': 'IL', 'address': '205 Wellness Ave, Springfield, IL 62701'}) to identify preventive care gaps and due screenings.",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "MEMBER-109822",
+                  "interests": [
+                    "preventive_care",
+                    "mammogram",
+                    "flu_vaccine",
+                    "cholesterol_screening"
+                  ],
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL",
+                    "address": "205 Wellness Ave, Springfield, IL 62701"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "wellness_mammogram",
+                      "name": "Breast Cancer Screening Program",
+                      "description": "Annual mammogram for women aged 40 and over.",
+                      "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+                      "status": "overdue"
+                    },
+                    {
+                      "program_id": "wellness_flu_vaccine",
+                      "name": "Seasonal Flu Vaccination Program",
+                      "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+                      "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+                      "status": "due"
+                    },
+                    {
+                      "program_id": "wellness_cholesterol_screening",
+                      "name": "Cholesterol Screening Program",
+                      "description": "Routine blood cholesterol screening for cardiovascular health.",
+                      "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+                      "status": "due"
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_type": "mammogram",
+                      "description": "Breast cancer screening overdue by 3 months.",
+                      "due_date": "2023-12-10",
+                      "last_completed": "2022-12-10",
+                      "status": "overdue"
+                    },
+                    {
+                      "gap_type": "flu_vaccine",
+                      "description": "Annual flu vaccine due for 2024 season.",
+                      "due_date": "2024-10-01",
+                      "last_completed": "2023-09-30",
+                      "status": "due"
+                    },
+                    {
+                      "gap_type": "cholesterol_screening",
+                      "description": "Cholesterol check due this year.",
+                      "due_date": "2024-06-01",
+                      "last_completed": "2023-05-29",
+                      "status": "due"
+                    }
+                  ],
+                  "recommendations": [
+                    {
+                      "type": "screening",
+                      "name": "Mammogram",
+                      "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+                    },
+                    {
+                      "type": "vaccine",
+                      "name": "Flu Vaccine",
+                      "recommended_action": "Schedule a flu vaccine for the 2024 season."
+                    },
+                    {
+                      "type": "screening",
+                      "name": "Cholesterol Screening",
+                      "recommended_action": "Schedule routine blood work to check cholesterol."
+                    }
+                  ],
+                  "enrollment_options": {
+                    "in_clinic": true,
+                    "virtual_consult": false,
+                    "at_home": false,
+                    "locations": [
+                      {
+                        "location_id": "LOC12345",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "contact": "217-555-0199",
+                        "hours": "Mon-Fri 7am-7pm"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='PROV-451002', member_id='MEMBER-109822', appointment_details={'screenings': [{'type': 'mammogram', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Radiology Dept, Suite 110', 'preferred_date': '2024-06-10'}, {'type': 'flu_vaccine', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Immunization Suite, Room 204', 'preferred_date': '2024-06-12'}, {'type': 'cholesterol_screening', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Lab Services, Suite 101', 'preferred_date': '2024-06-15'}]}) to schedule appointments for the overdue and due screenings.",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "PROV-451002",
+                  "member_id": "MEMBER-109822",
+                  "appointment_details": {
+                    "screenings": [
+                      {
+                        "type": "mammogram",
+                        "location_id": "LOC12345",
+                        "clinic_name": "Springfield Preventive Care Center",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "department": "Radiology Dept, Suite 110",
+                        "preferred_date": "2024-06-10"
+                      },
+                      {
+                        "type": "flu_vaccine",
+                        "location_id": "LOC12345",
+                        "clinic_name": "Springfield Preventive Care Center",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "department": "Immunization Suite, Room 204",
+                        "preferred_date": "2024-06-12"
+                      },
+                      {
+                        "type": "cholesterol_screening",
+                        "location_id": "LOC12345",
+                        "clinic_name": "Springfield Preventive Care Center",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "department": "Lab Services, Suite 101",
+                        "preferred_date": "2024-06-15"
+                      }
+                    ]
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-993001",
+                  "confirmation_code": "MAM-20240610-ABC123",
+                  "location": {
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "room": "Radiology Dept, Suite 110",
+                    "contact": "217-555-0199"
+                  },
+                  "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response to the user summarizing preventive care needs (mammogram, flu vaccine, cholesterol screening), their status (overdue/due), and provide appointment details including dates, times, and instructions."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "MEMBER-109822",
+              "interests": [
+                "preventive_care",
+                "mammogram",
+                "flu_vaccine",
+                "cholesterol_screening"
+              ],
+              "location": {
+                "city": "Springfield",
+                "state": "IL",
+                "address": "205 Wellness Ave, Springfield, IL 62701"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "wellness_mammogram",
+                  "name": "Breast Cancer Screening Program",
+                  "description": "Annual mammogram for women aged 40 and over.",
+                  "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+                  "status": "overdue"
+                },
+                {
+                  "program_id": "wellness_flu_vaccine",
+                  "name": "Seasonal Flu Vaccination Program",
+                  "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+                  "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+                  "status": "due"
+                },
+                {
+                  "program_id": "wellness_cholesterol_screening",
+                  "name": "Cholesterol Screening Program",
+                  "description": "Routine blood cholesterol screening for cardiovascular health.",
+                  "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+                  "status": "due"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_type": "mammogram",
+                  "description": "Breast cancer screening overdue by 3 months.",
+                  "due_date": "2023-12-10",
+                  "last_completed": "2022-12-10",
+                  "status": "overdue"
+                },
+                {
+                  "gap_type": "flu_vaccine",
+                  "description": "Annual flu vaccine due for 2024 season.",
+                  "due_date": "2024-10-01",
+                  "last_completed": "2023-09-30",
+                  "status": "due"
+                },
+                {
+                  "gap_type": "cholesterol_screening",
+                  "description": "Cholesterol check due this year.",
+                  "due_date": "2024-06-01",
+                  "last_completed": "2023-05-29",
+                  "status": "due"
+                }
+              ],
+              "recommendations": [
+                {
+                  "type": "screening",
+                  "name": "Mammogram",
+                  "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+                },
+                {
+                  "type": "vaccine",
+                  "name": "Flu Vaccine",
+                  "recommended_action": "Schedule a flu vaccine for the 2024 season."
+                },
+                {
+                  "type": "screening",
+                  "name": "Cholesterol Screening",
+                  "recommended_action": "Schedule routine blood work to check cholesterol."
+                }
+              ],
+              "enrollment_options": {
+                "in_clinic": true,
+                "virtual_consult": false,
+                "at_home": false,
+                "locations": [
+                  {
+                    "location_id": "LOC12345",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "contact": "217-555-0199",
+                    "hours": "Mon-Fri 7am-7pm"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PROV-451002",
+              "member_id": "MEMBER-109822",
+              "appointment_details": {
+                "screenings": [
+                  {
+                    "type": "mammogram",
+                    "location_id": "LOC12345",
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "department": "Radiology Dept, Suite 110",
+                    "preferred_date": "2024-06-10"
+                  },
+                  {
+                    "type": "flu_vaccine",
+                    "location_id": "LOC12345",
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "department": "Immunization Suite, Room 204",
+                    "preferred_date": "2024-06-12"
+                  },
+                  {
+                    "type": "cholesterol_screening",
+                    "location_id": "LOC12345",
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "department": "Lab Services, Suite 101",
+                    "preferred_date": "2024-06-15"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "appointment_id": "APT-993001",
+              "confirmation_code": "MAM-20240610-ABC123",
+              "location": {
+                "clinic_name": "Springfield Preventive Care Center",
+                "address": "205 Wellness Ave, Springfield, IL 62701",
+                "room": "Radiology Dept, Suite 110",
+                "contact": "217-555-0199"
+              },
+              "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-081",
+      "input": {
+        "provider_id": "PROV-CCH-001",
+        "member_id": "MEM-3201845",
+        "appointment_details": {
+          "program_id": "HF-MGMT-2024-001",
+          "appointment_type": "Program Enrollment Session",
+          "location": {
+            "facility_name": "CardioCare Health Heart Clinic",
+            "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+            "contact_number": "+1-217-555-0198"
+          },
+          "preferred_dates": [
+            "2024-06-12"
+          ],
+          "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session."
+        }
+      },
+      "output": {
+        "appointment_id": "APPT-HF-20240612-10982",
+        "confirmation_code": "CONF-HF-7128392",
+        "location": {
+          "facility_name": "CardioCare Health Heart Clinic",
+          "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+          "contact_number": "+1-217-555-0198"
+        },
+        "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.",
+        "reminder_scheduled": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-081",
+        "metadata": {
+          "audience": "Customer",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "I want to join heart failure management program",
+        "expected_high_level_answer": "Enrollment complete",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID 'MEM-3201845', interest 'Heart Failure Management Program', and location (city: 'Springfield', state: 'IL', zip: '62703') from user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='MEM-3201845', interests=['Heart Failure Management Program'], location={'city': 'Springfield', 'state': 'IL', 'zip': '62703'}).",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "MEM-3201845",
+                  "interests": [
+                    "Heart Failure Management Program"
+                  ],
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62703"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "HF-MGMT-2024-001",
+                      "name": "Heart Failure Management Program",
+                      "description": "A comprehensive program to support patients with heart failure, including personalized care planning, medication management, lifestyle coaching, and regular monitoring.",
+                      "eligibility": {
+                        "age_range": "18-85",
+                        "diagnosis_required": [
+                          "Heart Failure"
+                        ],
+                        "exclusions": [
+                          "Recent cardiac surgery (within 2 months)",
+                          "End-stage renal disease"
+                        ]
+                      },
+                      "duration_weeks": 12,
+                      "enrollment_status": "available",
+                      "enrollment_link": "https://patientportal.cardiocarehealth.com/programs/enroll/HF-MGMT-2024-001"
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_id": "VAC-FLU-2024",
+                      "description": "Annual influenza vaccination is due.",
+                      "recommendation": "Schedule flu vaccination at your earliest convenience."
+                    }
+                  ],
+                  "recommendations": [
+                    {
+                      "recommendation_id": "HF-DIET-001",
+                      "text": "Adopt a low-sodium diet as recommended for heart failure management."
+                    },
+                    {
+                      "recommendation_id": "HF-EXER-002",
+                      "text": "Engage in light, regular physical activity as tolerated."
+                    }
+                  ],
+                  "enrollment_options": {
+                    "online": true,
+                    "phone": true,
+                    "in_person": false,
+                    "contact_info": {
+                      "phone_number": "+1-800-555-1433",
+                      "online_portal": "https://patientportal.cardiocarehealth.com"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='PROV-CCH-001', member_id='MEM-3201845', appointment_details={'program_id': 'HF-MGMT-2024-001', 'appointment_type': 'Program Enrollment Session', 'location': {'facility_name': 'CardioCare Health Heart Clinic', 'address': '1200 Wellness Avenue, Suite 220, Springfield, IL 62703', 'contact_number': '+1-217-555-0198'}, 'preferred_dates': ['2024-06-12'], 'instructions': 'Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.'}).",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "PROV-CCH-001",
+                  "member_id": "MEM-3201845",
+                  "appointment_details": {
+                    "program_id": "HF-MGMT-2024-001",
+                    "appointment_type": "Program Enrollment Session",
+                    "location": {
+                      "facility_name": "CardioCare Health Heart Clinic",
+                      "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                      "contact_number": "+1-217-555-0198"
+                    },
+                    "preferred_dates": [
+                      "2024-06-12"
+                    ],
+                    "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session."
+                  }
+                },
+                "response": {
+                  "appointment_id": "APPT-HF-20240612-10982",
+                  "confirmation_code": "CONF-HF-7128392",
+                  "location": {
+                    "facility_name": "CardioCare Health Heart Clinic",
+                    "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                    "contact_number": "+1-217-555-0198"
+                  },
+                  "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response confirming enrollment completion and providing appointment details, including date, location, and instructions."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "MEM-3201845",
+              "interests": [
+                "Heart Failure Management Program"
+              ],
+              "location": {
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62703"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "HF-MGMT-2024-001",
+                  "name": "Heart Failure Management Program",
+                  "description": "A comprehensive program to support patients with heart failure, including personalized care planning, medication management, lifestyle coaching, and regular monitoring.",
+                  "eligibility": {
+                    "age_range": "18-85",
+                    "diagnosis_required": [
+                      "Heart Failure"
+                    ],
+                    "exclusions": [
+                      "Recent cardiac surgery (within 2 months)",
+                      "End-stage renal disease"
+                    ]
+                  },
+                  "duration_weeks": 12,
+                  "enrollment_status": "available",
+                  "enrollment_link": "https://patientportal.cardiocarehealth.com/programs/enroll/HF-MGMT-2024-001"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "VAC-FLU-2024",
+                  "description": "Annual influenza vaccination is due.",
+                  "recommendation": "Schedule flu vaccination at your earliest convenience."
+                }
+              ],
+              "recommendations": [
+                {
+                  "recommendation_id": "HF-DIET-001",
+                  "text": "Adopt a low-sodium diet as recommended for heart failure management."
+                },
+                {
+                  "recommendation_id": "HF-EXER-002",
+                  "text": "Engage in light, regular physical activity as tolerated."
+                }
+              ],
+              "enrollment_options": {
+                "online": true,
+                "phone": true,
+                "in_person": false,
+                "contact_info": {
+                  "phone_number": "+1-800-555-1433",
+                  "online_portal": "https://patientportal.cardiocarehealth.com"
+                }
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PROV-CCH-001",
+              "member_id": "MEM-3201845",
+              "appointment_details": {
+                "program_id": "HF-MGMT-2024-001",
+                "appointment_type": "Program Enrollment Session",
+                "location": {
+                  "facility_name": "CardioCare Health Heart Clinic",
+                  "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                  "contact_number": "+1-217-555-0198"
+                },
+                "preferred_dates": [
+                  "2024-06-12"
+                ],
+                "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session."
+              }
+            },
+            "response": {
+              "appointment_id": "APPT-HF-20240612-10982",
+              "confirmation_code": "CONF-HF-7128392",
+              "location": {
+                "facility_name": "CardioCare Health Heart Clinic",
+                "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                "contact_number": "+1-217-555-0198"
+              },
+              "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-064",
+      "input": {
+        "provider_id": "PROV-NUTR-00201",
+        "member_id": "MEM-2025-00750",
+        "appointment_details": {
+          "program_id": "CON-2025-00150",
+          "date": "2025-06-20",
+          "location": {
+            "name": "HealthFirst Wellness Clinic",
+            "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+            "contact": "212-555-1867",
+            "room": "Consult Room 12"
+          },
+          "mode": "in_person"
+        }
+      },
+      "output": {
+        "appointment_id": "APT-2025-00151",
+        "confirmation_code": "NF8Q3LW5",
+        "location": {
+          "name": "HealthFirst Wellness Clinic",
+          "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+          "contact": "212-555-1867",
+          "room": "Consult Room 12"
+        },
+        "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+        "reminder_scheduled": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-064",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "Can I schedule a consultation with a nutritionist?",
+        "expected_high_level_answer": "Nutrition consult #CON-2025-00150 scheduled for June 20, 2025. #APT-2025-00151.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Identify that the user wishes to schedule a nutrition consultation."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='MEM-2025-00750', interests=['nutrition'], location={'city': 'Metropolis', 'state': 'NY', 'address': '789 Central Ave, Metropolis, NY 10016'})",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "MEM-2025-00750",
+                  "interests": [
+                    "nutrition"
+                  ],
+                  "location": {
+                    "city": "Metropolis",
+                    "state": "NY",
+                    "address": "789 Central Ave, Metropolis, NY 10016"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "CON-2025-00150",
+                      "name": "Nutrition Consultation",
+                      "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+                      "provider_id": "PROV-NUTR-00201",
+                      "available_dates": [
+                        "2025-06-18",
+                        "2025-06-20",
+                        "2025-06-25"
+                      ],
+                      "location": {
+                        "name": "HealthFirst Wellness Clinic",
+                        "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                        "contact": "212-555-1867",
+                        "room": "Consult Room 12"
+                      }
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_id": "GAP-2025-0340",
+                      "description": "Annual nutritional assessment overdue",
+                      "recommendation": "Schedule a consultation with a licensed nutritionist."
+                    }
+                  ],
+                  "recommendations": [
+                    "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+                  ],
+                  "enrollment_options": {
+                    "in_person": true,
+                    "virtual": true,
+                    "languages_available": [
+                      "English",
+                      "Spanish"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='PROV-NUTR-00201', member_id='MEM-2025-00750', appointment_details={'program_id': 'CON-2025-00150', 'date': '2025-06-20', 'location': {'name': 'HealthFirst Wellness Clinic', 'address': '123 Wellness Blvd, Suite 400, Metropolis, NY 10017', 'contact': '212-555-1867', 'room': 'Consult Room 12'}, 'mode': 'in_person'})",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "PROV-NUTR-00201",
+                  "member_id": "MEM-2025-00750",
+                  "appointment_details": {
+                    "program_id": "CON-2025-00150",
+                    "date": "2025-06-20",
+                    "location": {
+                      "name": "HealthFirst Wellness Clinic",
+                      "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                      "contact": "212-555-1867",
+                      "room": "Consult Room 12"
+                    },
+                    "mode": "in_person"
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-2025-00151",
+                  "confirmation_code": "NF8Q3LW5",
+                  "location": {
+                    "name": "HealthFirst Wellness Clinic",
+                    "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                    "contact": "212-555-1867",
+                    "room": "Consult Room 12"
+                  },
+                  "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose and send response confirming nutrition consultation appointment details (program ID, date, appointment ID, location, instructions) to the user."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "MEM-2025-00750",
+              "interests": [
+                "nutrition"
+              ],
+              "location": {
+                "city": "Metropolis",
+                "state": "NY",
+                "address": "789 Central Ave, Metropolis, NY 10016"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "CON-2025-00150",
+                  "name": "Nutrition Consultation",
+                  "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+                  "provider_id": "PROV-NUTR-00201",
+                  "available_dates": [
+                    "2025-06-18",
+                    "2025-06-20",
+                    "2025-06-25"
+                  ],
+                  "location": {
+                    "name": "HealthFirst Wellness Clinic",
+                    "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                    "contact": "212-555-1867",
+                    "room": "Consult Room 12"
+                  }
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "GAP-2025-0340",
+                  "description": "Annual nutritional assessment overdue",
+                  "recommendation": "Schedule a consultation with a licensed nutritionist."
+                }
+              ],
+              "recommendations": [
+                "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+              ],
+              "enrollment_options": {
+                "in_person": true,
+                "virtual": true,
+                "languages_available": [
+                  "English",
+                  "Spanish"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PROV-NUTR-00201",
+              "member_id": "MEM-2025-00750",
+              "appointment_details": {
+                "program_id": "CON-2025-00150",
+                "date": "2025-06-20",
+                "location": {
+                  "name": "HealthFirst Wellness Clinic",
+                  "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                  "contact": "212-555-1867",
+                  "room": "Consult Room 12"
+                },
+                "mode": "in_person"
+              }
+            },
+            "response": {
+              "appointment_id": "APT-2025-00151",
+              "confirmation_code": "NF8Q3LW5",
+              "location": {
+                "name": "HealthFirst Wellness Clinic",
+                "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                "contact": "212-555-1867",
+                "room": "Consult Room 12"
+              },
+              "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-009",
+      "input": {
+        "provider_id": "dr_park_2457_willowbrook_seattle",
+        "member_id": "member_123456",
+        "appointment_details": {
+          "appointment_type": "Annual Physical",
+          "date": "2024-03-20",
+          "time": "10:30",
+          "location": {
+            "clinic_name": "Greenfield Family Health Center",
+            "address": "2457 Willowbrook Ave, Suite 210, Seattle, WA 98121",
+            "room": "Exam Room 3",
+            "contact_phone": "(206) 555-2311"
+          },
+          "provider": "Dr. Linda Park",
+          "reminder": true,
+          "instructions": "Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311."
+        }
+      },
+      "output": {
+        "appointment_id": "apt-8723947",
+        "confirmation_code": "APT-8834521",
+        "location": {
+          "clinic_name": "Greenfield Family Health Center",
+          "address": "2457 Willowbrook Ave, Suite 210, Seattle, WA 98121",
+          "provider": "Dr. Linda Park",
+          "room": "Exam Room 3",
+          "contact_phone": "(206) 555-2311"
+        },
+        "instructions": "Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311.",
+        "reminder_scheduled": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-009",
+        "metadata": {
+          "audience": "Member",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "Schedule my annual physical with Dr. Park",
+        "expected_high_level_answer": "I've scheduled your annual physical with Dr. Park for March 20th at 10:30 AM. Confirmation #APT-8834521 sent to your email.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse user request to schedule annual physical with Dr. Park."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Appointment(     provider_id='dr_park_2457_willowbrook_seattle',     member_id='member_123456',     appointment_details={         'appointment_type': 'Annual Physical',         'date': '2024-03-20',         'time': '10:30',         'location': {             'clinic_name': 'Greenfield Family Health Center',             'address': '2457 Willowbrook Ave, Suite 210, Seattle, WA 98121',             'room': 'Exam Room 3',             'contact_phone': '(206) 555-2311'         },         'provider': 'Dr. Linda Park',         'reminder': True,         'instructions': 'Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311.'     } )",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "dr_park_2457_willowbrook_seattle",
+                  "member_id": "member_123456",
+                  "appointment_details": {
+                    "appointment_type": "Annual Physical",
+                    "date": "2024-03-20",
+                    "time": "10:30",
+                    "location": {
+                      "clinic_name": "Greenfield Family Health Center",
+                      "address": "2457 Willowbrook Ave, Suite 210, Seattle, WA 98121",
+                      "room": "Exam Room 3",
+                      "contact_phone": "(206) 555-2311"
+                    },
+                    "provider": "Dr. Linda Park",
+                    "reminder": true,
+                    "instructions": "Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311."
+                  }
+                },
+                "response": {
+                  "appointment_id": "apt-8723947",
+                  "confirmation_code": "APT-8834521",
+                  "location": {
+                    "clinic_name": "Greenfield Family Health Center",
+                    "address": "2457 Willowbrook Ave, Suite 210, Seattle, WA 98121",
+                    "provider": "Dr. Linda Park",
+                    "room": "Exam Room 3",
+                    "contact_phone": "(206) 555-2311"
+                  },
+                  "instructions": "Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response with scheduled appointment details and confirmation number."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "dr_park_2457_willowbrook_seattle",
+              "member_id": "member_123456",
+              "appointment_details": {
+                "appointment_type": "Annual Physical",
+                "date": "2024-03-20",
+                "time": "10:30",
+                "location": {
+                  "clinic_name": "Greenfield Family Health Center",
+                  "address": "2457 Willowbrook Ave, Suite 210, Seattle, WA 98121",
+                  "room": "Exam Room 3",
+                  "contact_phone": "(206) 555-2311"
+                },
+                "provider": "Dr. Linda Park",
+                "reminder": true,
+                "instructions": "Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311."
+              }
+            },
+            "response": {
+              "appointment_id": "apt-8723947",
+              "confirmation_code": "APT-8834521",
+              "location": {
+                "clinic_name": "Greenfield Family Health Center",
+                "address": "2457 Willowbrook Ave, Suite 210, Seattle, WA 98121",
+                "provider": "Dr. Linda Park",
+                "room": "Exam Room 3",
+                "contact_phone": "(206) 555-2311"
+              },
+              "instructions": "Arrive 15 minutes before your appointment for check-in. Bring your insurance card and a list of current medications. Fasting is not required. If you need to reschedule, call (206) 555-2311.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

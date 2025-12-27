@@ -1,0 +1,187 @@
+{
+  "test_case_id": "TC-037",
+  "metadata": {
+    "audience": "Cost Accountant",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Run May variance analysis for production - need material labor and overhead breakdown for OpEx review",
+  "expected_high_level_answer": "May production variance: $127840U (1.7% of sales). Breakdown - Material: $67200U (steel price +5.2%) Labor: $41300U (overtime 127hrs) Overhead: $19340U (unplanned maintenance). Volume variance: $23100F. Corrective actions: Steel hedge executed Labor efficiency project #L-2025-03. PPV tracking daily",
+  "intent": "Production Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract time period (May) and analysis type (variance) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production(action='variance_analysis', period='2025-05')",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "variance_analysis",
+            "period": "2025-05",
+            "analysis_type": "production_variance",
+            "breakdown": [
+              "material",
+              "labor",
+              "overhead"
+            ],
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "period": "2025-05",
+            "total_variance_usd": 127840,
+            "variance_type": "unfavorable",
+            "variance_percentage": 1.7,
+            "sales_percentage": 1.7,
+            "breakdown": {
+              "material_variance": {
+                "amount_usd": 67200,
+                "type": "unfavorable",
+                "driver": "steel_price_increase",
+                "percentage_increase": 5.2
+              },
+              "labor_variance": {
+                "amount_usd": 41300,
+                "type": "unfavorable",
+                "driver": "overtime_hours",
+                "overtime_hours": 127
+              },
+              "overhead_variance": {
+                "amount_usd": 19340,
+                "type": "unfavorable",
+                "driver": "unplanned_maintenance"
+              }
+            },
+            "volume_variance": {
+              "amount_usd": 23100,
+              "type": "favorable"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports(report_type='variance_corrective_actions')",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "variance_corrective_actions",
+            "period": "2025-05",
+            "focus_areas": [
+              "material",
+              "labor",
+              "overhead"
+            ]
+          },
+          "response": {
+            "corrective_actions": [
+              {
+                "area": "material",
+                "action": "Steel hedge executed",
+                "status": "implemented",
+                "expected_impact": "price_stabilization"
+              },
+              {
+                "area": "labor",
+                "action": "Labor efficiency project #L-2025-03",
+                "status": "in_progress",
+                "expected_savings": "15_percent"
+              }
+            ],
+            "tracking": {
+              "ppv_tracking": "daily",
+              "dashboard_updated": true,
+              "alerts_configured": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "variance_analysis",
+        "period": "2025-05",
+        "analysis_type": "production_variance",
+        "breakdown": [
+          "material",
+          "labor",
+          "overhead"
+        ],
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "period": "2025-05",
+        "total_variance_usd": 127840,
+        "variance_type": "unfavorable",
+        "variance_percentage": 1.7,
+        "sales_percentage": 1.7,
+        "breakdown": {
+          "material_variance": {
+            "amount_usd": 67200,
+            "type": "unfavorable",
+            "driver": "steel_price_increase",
+            "percentage_increase": 5.2
+          },
+          "labor_variance": {
+            "amount_usd": 41300,
+            "type": "unfavorable",
+            "driver": "overtime_hours",
+            "overtime_hours": 127
+          },
+          "overhead_variance": {
+            "amount_usd": 19340,
+            "type": "unfavorable",
+            "driver": "unplanned_maintenance"
+          }
+        },
+        "volume_variance": {
+          "amount_usd": 23100,
+          "type": "favorable"
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "variance_corrective_actions",
+        "period": "2025-05",
+        "focus_areas": [
+          "material",
+          "labor",
+          "overhead"
+        ]
+      },
+      "response": {
+        "corrective_actions": [
+          {
+            "area": "material",
+            "action": "Steel hedge executed",
+            "status": "implemented",
+            "expected_impact": "price_stabilization"
+          },
+          {
+            "area": "labor",
+            "action": "Labor efficiency project #L-2025-03",
+            "status": "in_progress",
+            "expected_savings": "15_percent"
+          }
+        ],
+        "tracking": {
+          "ppv_tracking": "daily",
+          "dashboard_updated": true,
+          "alerts_configured": true
+        }
+      }
+    }
+  ]
+}

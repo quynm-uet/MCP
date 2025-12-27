@@ -1,0 +1,188 @@
+{
+  "test_case_id": "TC-087",
+  "metadata": {
+    "audience": "Materials Planner",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Get latest GRN for RM-SS316L from SAP and VMI details for Supplier ThyssenKrupp",
+  "expected_high_level_answer": "SAP: GRN-90231 for RM-SS316L posted today. Supplier: ThyssenKrupp, VMI range: 1200-2500kg. Weekly review recommended.",
+  "intent": "Supply Chain Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "query_scm_suppliers",
+      "manage_sap_production",
+      "query_wms_inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to update production schedule and manage orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_material_grn",
+            "material_id": "RM-SS316L"
+          },
+          "response": {
+            "material_id": "RM-SS316L",
+            "latest_grn": {
+              "grn_number": "GRN-90231",
+              "posting_date": "2025-06-06",
+              "quantity": 1800,
+              "unit": "kg",
+              "supplier": "ThyssenKrupp",
+              "status": "Posted"
+            },
+            "material_description": "Stainless Steel 316L Raw Material"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scm_suppliers to verify supplier information and delivery status",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "get_vmi_details",
+            "supplier_name": "ThyssenKrupp"
+          },
+          "response": {
+            "supplier_id": "SUP-TK-001",
+            "name": "ThyssenKrupp",
+            "vmi_details": {
+              "material": "RM-SS316L",
+              "min_stock": 1200,
+              "max_stock": 2500,
+              "unit": "kg",
+              "current_stock": 1650,
+              "last_replenishment": "2025-06-06",
+              "review_frequency": "weekly"
+            },
+            "performance_rating": 97.8,
+            "on_time_delivery": 99.1
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_sap_production to check material availability and specifications",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_status",
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "material_id": "MAT-12345",
+            "description": "High-grade polymer resin",
+            "stock_on_hand": 5000,
+            "reorder_point": 1000,
+            "lead_time_days": 14,
+            "unit_of_measure": "KG"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call query_wms_inventory for data processing",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "get_stock_levels",
+            "sku": "SKU-001"
+          },
+          "response": {
+            "location_id": "A-12-B-03",
+            "material": "MAT-12345",
+            "quantity": 500,
+            "lot_number": "LOT-2025-123",
+            "expiry_date": "2026-06-01"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_material_grn",
+        "material_id": "RM-SS316L"
+      },
+      "response": {
+        "material_id": "RM-SS316L",
+        "latest_grn": {
+          "grn_number": "GRN-90231",
+          "posting_date": "2025-06-06",
+          "quantity": 1800,
+          "unit": "kg",
+          "supplier": "ThyssenKrupp",
+          "status": "Posted"
+        },
+        "material_description": "Stainless Steel 316L Raw Material"
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "get_vmi_details",
+        "supplier_name": "ThyssenKrupp"
+      },
+      "response": {
+        "supplier_id": "SUP-TK-001",
+        "name": "ThyssenKrupp",
+        "vmi_details": {
+          "material": "RM-SS316L",
+          "min_stock": 1200,
+          "max_stock": 2500,
+          "unit": "kg",
+          "current_stock": 1650,
+          "last_replenishment": "2025-06-06",
+          "review_frequency": "weekly"
+        },
+        "performance_rating": 97.8,
+        "on_time_delivery": 99.1
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_status",
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "material_id": "MAT-12345",
+        "description": "High-grade polymer resin",
+        "stock_on_hand": 5000,
+        "reorder_point": 1000,
+        "lead_time_days": 14,
+        "unit_of_measure": "KG"
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "get_stock_levels",
+        "sku": "SKU-001"
+      },
+      "response": {
+        "location_id": "A-12-B-03",
+        "material": "MAT-12345",
+        "quantity": 500,
+        "lot_number": "LOT-2025-123",
+        "expiry_date": "2026-06-01"
+      }
+    }
+  ]
+}

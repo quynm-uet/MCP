@@ -1,0 +1,136 @@
+{
+  "test_case_id": "TC-104",
+  "metadata": {
+    "audience": "Assistant Manager",
+    "category": "Compliance & Safety"
+  },
+  "user_prompt": "This morning, an employee slipped on a wet floor in the deli department of the 1703 store. Could you please log this incident. Also, make sure to provide information about which employees were on duty that day.",
+  "expected_high_level_answer": "The slip incident in the deli area of store 1703 has been logged (Ticket ID: MT-1703-DEL-0892). A technician is scheduled to assess the area by 2:00 PM today. On duty during the morning shift were Carlos Santos and Linda Crow.",
+  "intent": "Report Safety Incidents",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Get_Workforce_Schedule"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse incident details from the user prompt: determine the event (employee slip on wet floor), location (deli department, store 1703), and date (morning of 2024-07-20).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket with values: equipment_id='ZONE-DELI', issue_description='Employee slip incident in deli \u2013 wet floor reported on morning of 2024-07-20', priority='high', location='Store 1703 \u2013 Deli Department'.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "ZONE-DELI",
+            "issue_description": "Employee slip incident in deli \u2013 wet floor reported on morning of 2024-07-20",
+            "priority": "high",
+            "location": "Store 1703 \u2013 Deli Department"
+          },
+          "response": {
+            "ticket_id": "MT-1703-DEL-0892",
+            "status": "open",
+            "technician_assigned": "facilities_team",
+            "eta": "2024-07-20T14:00:00",
+            "instructions": "Investigate floor safety, signage, and drain functionality",
+            "timestamp": "2025-06-23T17:22:50.261Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_Workforce_Schedule with values: date_range={'start': '2024-07-20', 'end': '2024-07-20'}, store_id='1703', department='deli', shift='morning'.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {
+            "date_range": {
+              "start": "2024-07-20",
+              "end": "2024-07-20"
+            },
+            "store_id": "1703",
+            "department": "deli",
+            "shift": "morning"
+          },
+          "response": {
+            "schedules": [
+              {
+                "employee_id": "E-2198",
+                "name": "Carlos Santos",
+                "shift": "morning",
+                "hours": 8,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E-2254",
+                "name": "Linda Crow",
+                "shift": "morning",
+                "hours": 6,
+                "confirmed": true
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with maintenance ticket information (ticket ID, ETA, technician assignment, instructions) and the list of employees on duty in the deli department during the morning shift.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "ZONE-DELI",
+        "issue_description": "Employee slip incident in deli \u2013 wet floor reported on morning of 2024-07-20",
+        "priority": "high",
+        "location": "Store 1703 \u2013 Deli Department"
+      },
+      "response": {
+        "ticket_id": "MT-1703-DEL-0892",
+        "status": "open",
+        "technician_assigned": "facilities_team",
+        "eta": "2024-07-20T14:00:00",
+        "instructions": "Investigate floor safety, signage, and drain functionality",
+        "timestamp": "2025-06-23T17:22:50.261Z"
+      }
+    },
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {
+        "date_range": {
+          "start": "2024-07-20",
+          "end": "2024-07-20"
+        },
+        "store_id": "1703",
+        "department": "deli",
+        "shift": "morning"
+      },
+      "response": {
+        "schedules": [
+          {
+            "employee_id": "E-2198",
+            "name": "Carlos Santos",
+            "shift": "morning",
+            "hours": 8,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E-2254",
+            "name": "Linda Crow",
+            "shift": "morning",
+            "hours": 6,
+            "confirmed": true
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

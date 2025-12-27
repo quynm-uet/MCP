@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-009",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "My area shows network outage - when will it be fixed?",
+  "expected_high_level_answer": "Thanks for reporting. Outage identified at cell site GT-BOS-451. Repairs underway. ETA: 6:30 PM today. We’ve enabled SMS updates for real-time progress.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Detect user location and network type from the reported address (ACME Manufacturing, 123 Industrial Way, Boston, MA; lat:"
+      },
+      {
+        "step_number": 2,
+        "description": "42.3866, lng: -71.0972; network_type: '4G')."
+      },
+      {
+        "step_number": 3,
+        "description": "2. Invoke Query_Network_Coverage(lat=42.3866, lng=-71.0972, network_type='4G', address='ACME Manufacturing, 123 Industrial Way, Boston, MA').",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 42.3866,
+            "lng": -71.0972,
+            "network_type": "4G",
+            "address": "ACME Manufacturing, 123 Industrial Way, Boston, MA"
+          },
+          "response": {
+            "coverage_available": false,
+            "signal_strength": "No Signal",
+            "network_types": [
+              "4G",
+              "5G"
+            ],
+            "tower_distance": 1.2
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='ACME-BOS-GW01', test_type='signal', location={'lat':"
+      },
+      {
+        "step_number": 5,
+        "description": "42.3866, 'lng': -71.0972, 'address': 'ACME Manufacturing Boston Plant', 'cell_tower': 'GT-BOS-451'})."
+      },
+      {
+        "step_number": 6,
+        "description": "4. Compose response for the user with outage identification, restoration ETA, and enable SMS notifications for repair updates, referencing the relevant ACME Manufacturing network status portal."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 42.3866,
+        "lng": -71.0972,
+        "network_type": "4G",
+        "address": "ACME Manufacturing, 123 Industrial Way, Boston, MA"
+      },
+      "response": {
+        "coverage_available": false,
+        "signal_strength": "No Signal",
+        "network_types": [
+          "4G",
+          "5G"
+        ],
+        "tower_distance": 1.2
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "ACME-BOS-GW01",
+        "test_type": "signal",
+        "location": {
+          "lat": 42.3866,
+          "lng": -71.0972,
+          "address": "ACME Manufacturing, 123 Industrial Way, Boston, MA",
+          "cell_tower": "GT-BOS-451"
+        }
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "Network Detection",
+            "status": "fail",
+            "value": null,
+            "timestamp": "2024-06-13T15:08:00Z",
+            "details": "No network detected at location"
+          }
+        ],
+        "issues_found": [
+          {
+            "issue_id": "GT-BOS-451-OUTAGE",
+            "description": "Major outage identified at cell site GT-BOS-451 (serving ACME Manufacturing, Boston plant).",
+            "impact": "All network services (voice/data) offline within affected sector."
+          }
+        ],
+        "recommendations": [
+          "Monitor repair status via internal portal: https://intranet.acme-mfg.com/network-status/GT-BOS-451",
+          "Enable SMS notifications for restoration updates."
+        ],
+        "test_id": "SIGNAL-ACME-BOS-77219"
+      }
+    }
+  ]
+}

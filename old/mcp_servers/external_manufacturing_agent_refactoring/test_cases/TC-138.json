@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-138",
+  "user_prompt": "Verify if Lot C345 is passing all quality checks and confirm its stock availability at Warehouse 12.",
+  "expected_high_level_answer": "Lot C345 meets QMS compliance standards; 3200 units available at Warehouse 12.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Production Quality & Inventory Compliance"
+  },
+  "intent": "Distributor Production Quality and Inventory Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_QMS_Compliance",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "Lot C345"
+          ],
+          "standard": [
+            "ISO 9001:2015",
+            "ACME Internal Lot Release"
+          ],
+          "scope": "Manufacture of electrical assemblies at Plant 3; Lot C345, PCB Assembly, Serial Batch 5122"
+        },
+        "response": {
+          "compliance_status": true,
+          "certificates": [
+            {
+              "standard": "ISO 9001:2015",
+              "certificate_number": "ACME-QMS-221091",
+              "valid_until": "2026-08-31",
+              "scope": "Manufacture of electrical assemblies at Plant 3"
+            },
+            {
+              "standard": "ACME Internal Lot Release",
+              "certificate_number": "C345-QLC-2024-05",
+              "valid_until": "2025-05-15",
+              "scope": "Lot C345, PCB Assembly, Serial Batch 5122"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "ACM-11220"
+          ],
+          "warehouse": "Warehouse 12",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "ACM-11220",
+              "gtin": "00123765432215",
+              "description": "ACME PCB Assembly, Rev 3.2, Lot C345",
+              "available_qty": 3200,
+              "reserved_qty": 180,
+              "quarantine_qty": 0,
+              "incoming": [],
+              "locations": [
+                {
+                  "warehouse": "Warehouse 12",
+                  "zone": "Bulk Storage",
+                  "bin": "B34-18",
+                  "qty": 3200,
+                  "lot_number": "C345"
+                }
+              ],
+              "reorder_point": 1500,
+              "safety_stock": 1000,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "Lot C345"
+        ],
+        "standard": [
+          "ISO 9001:2015",
+          "ACME Internal Lot Release"
+        ],
+        "scope": "Manufacture of electrical assemblies at Plant 3; Lot C345, PCB Assembly, Serial Batch 5122"
+      },
+      "response": {
+        "compliance_status": true,
+        "certificates": [
+          {
+            "standard": "ISO 9001:2015",
+            "certificate_number": "ACME-QMS-221091",
+            "valid_until": "2026-08-31",
+            "scope": "Manufacture of electrical assemblies at Plant 3"
+          },
+          {
+            "standard": "ACME Internal Lot Release",
+            "certificate_number": "C345-QLC-2024-05",
+            "valid_until": "2025-05-15",
+            "scope": "Lot C345, PCB Assembly, Serial Batch 5122"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "ACM-11220"
+        ],
+        "warehouse": "Warehouse 12",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "ACM-11220",
+            "gtin": "00123765432215",
+            "description": "ACME PCB Assembly, Rev 3.2, Lot C345",
+            "available_qty": 3200,
+            "reserved_qty": 180,
+            "quarantine_qty": 0,
+            "incoming": [],
+            "locations": [
+              {
+                "warehouse": "Warehouse 12",
+                "zone": "Bulk Storage",
+                "bin": "B34-18",
+                "qty": 3200,
+                "lot_number": "C345"
+              }
+            ],
+            "reorder_point": 1500,
+            "safety_stock": 1000,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

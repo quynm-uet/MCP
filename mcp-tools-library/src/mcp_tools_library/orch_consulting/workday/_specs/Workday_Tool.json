@@ -1,0 +1,852 @@
+{
+  "connector_name": "Workday",
+  "connector_description": "Workday HR system connector for Northbridge Insight Partners consulting operations. Supports employee data, PTO/leave management, training enrollments, performance reviews, time tracking, and dynamic project-based staffing.",
+  "data_models": [
+    {
+      "model_name": "Employee",
+      "description": "Employee record with core information.",
+      "fields": {
+        "employee_id": {
+          "type": "string",
+          "description": "Unique employee identifier",
+          "required": true
+        },
+        "email": {
+          "type": "string",
+          "description": "Employee email address",
+          "required": true
+        },
+        "first_name": {
+          "type": "string",
+          "description": "Employee first name",
+          "required": true
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Employee last name",
+          "required": true
+        },
+        "job_title": {
+          "type": "string",
+          "description": "Job title (Analyst, Consultant, Manager, Partner)",
+          "required": false
+        },
+        "department_id": {
+          "type": "string",
+          "description": "Department identifier",
+          "required": false
+        },
+        "employment_status": {
+          "type": "string",
+          "description": "Employment status (Active, Terminated, On Leave)",
+          "required": false
+        },
+        "office": {
+          "type": "string",
+          "description": "Office location",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "workday_employee_get",
+        "workday_employees_query"
+      ]
+    },
+    {
+      "model_name": "PTORequest",
+      "description": "PTO/Leave request record.",
+      "fields": {
+        "pto_request_id": {
+          "type": "string",
+          "description": "Unique PTO request identifier",
+          "required": true
+        },
+        "employee_id": {
+          "type": "string",
+          "description": "Employee ID",
+          "required": true
+        },
+        "leave_type": {
+          "type": "enum.LeaveType",
+          "description": "Type of leave (PTO, Sick, Parental, Medical, Sabbatical)",
+          "required": true
+        },
+        "pto_start_date": {
+          "type": "string",
+          "description": "Start date (ISO format)",
+          "required": true
+        },
+        "pto_end_date": {
+          "type": "string",
+          "description": "End date (ISO format)",
+          "required": true
+        },
+        "pto_status": {
+          "type": "string",
+          "description": "Request status (Pending, Approved, Rejected, Cancelled)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "workday_pto_request_create",
+        "workday_pto_requests_query"
+      ]
+    },
+    {
+      "model_name": "TimeEntry",
+      "description": "Time entry record for project billing.",
+      "fields": {
+        "entry_id": {
+          "type": "string",
+          "description": "Unique time entry identifier",
+          "required": true
+        },
+        "employee_id": {
+          "type": "string",
+          "description": "Employee ID",
+          "required": true
+        },
+        "date": {
+          "type": "string",
+          "description": "Entry date (ISO format)",
+          "required": true
+        },
+        "hours": {
+          "type": "number",
+          "description": "Hours worked",
+          "required": true
+        },
+        "project_code": {
+          "type": "string",
+          "description": "Project code for billing",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "workday_time_entry_create",
+        "workday_time_entries_query"
+      ]
+    },
+    {
+      "model_name": "PerformanceReview",
+      "description": "Performance review record.",
+      "fields": {
+        "review_id": {
+          "type": "string",
+          "description": "Unique review identifier",
+          "required": true
+        },
+        "employee_id": {
+          "type": "string",
+          "description": "Reviewee employee ID",
+          "required": true
+        },
+        "reviewer_id": {
+          "type": "string",
+          "description": "Reviewer employee ID",
+          "required": true
+        },
+        "review_status": {
+          "type": "string",
+          "description": "Status (Draft, Submitted, Complete)",
+          "required": false
+        },
+        "review_content": {
+          "type": "string",
+          "description": "Review text content",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "workday_performance_review_get",
+        "workday_performance_reviews_query"
+      ]
+    },
+    {
+      "model_name": "TrainingEnrollment",
+      "description": "Training course enrollment record.",
+      "fields": {
+        "enrollment_id": {
+          "type": "string",
+          "description": "Unique enrollment identifier",
+          "required": true
+        },
+        "employee_id": {
+          "type": "string",
+          "description": "Employee ID",
+          "required": true
+        },
+        "course_id": {
+          "type": "string",
+          "description": "Course identifier",
+          "required": true
+        },
+        "course_name": {
+          "type": "string",
+          "description": "Course name",
+          "required": false
+        },
+        "scheduled_date": {
+          "type": "string",
+          "description": "Scheduled course date (ISO format)",
+          "required": true
+        },
+        "enrollment_status": {
+          "type": "string",
+          "description": "Enrollment status (Enrolled, Completed, Cancelled)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "workday_training_enroll",
+        "workday_training_unenroll"
+      ]
+    },
+    {
+      "model_name": "StaffingAssignment",
+      "description": "Project staffing assignment for consulting model with dynamic approval routing. Includes Partner override authority for all project decisions.",
+      "fields": {
+        "staffing_id": {
+          "type": "string",
+          "description": "Unique staffing assignment identifier (auto-generated)",
+          "required": true
+        },
+        "employee_id": {
+          "type": "string",
+          "description": "Employee ID",
+          "required": true
+        },
+        "job_title": {
+          "type": "string",
+          "description": "Job title (Analyst, Consultant, Manager, Partner)",
+          "required": true
+        },
+        "project_code": {
+          "type": "string",
+          "description": "Project code (null if unstaffed)",
+          "required": false
+        },
+        "project_partner_id": {
+          "type": "string",
+          "description": "Project Partner ID from SAP - has ULTIMATE AUTHORITY to overwrite any decision made by project supervisor",
+          "required": false
+        },
+        "project_supervisor_employee_id": {
+          "type": "string",
+          "description": "Current project supervisor ID (Manager for Analysts/Consultants, Partner for Managers, null for Partners). NOTE: Project Partner can overwrite decisions made by this supervisor.",
+          "required": false
+        },
+        "hr_staffing_manager_employee_id": {
+          "type": "string",
+          "description": "HR Staffing Manager ID (used when between projects)",
+          "required": false
+        },
+        "staffing_status": {
+          "type": "string",
+          "description": "Staffing status (Active, Completed, Between Projects)",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "workday_staffing_get",
+        "workday_staffing_query"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "workday_employee_get",
+      "summary": "Retrieve employee information by employee ID.",
+      "description": "Returns employee record including basic info, title, department, employment status. Use to verify identity, get manager info, or check employment status.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID or email address"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "employee",
+          "type": "Employee",
+          "required": true,
+          "example": {
+            "employee_id": "EMP-00123",
+            "email": "jane.doe@northbridge.com",
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "job_title": "Senior Consultant",
+            "department_id": "DEPT-001",
+            "employment_status": "Active",
+            "office": "New York"
+          },
+          "explanation": "Employee record"
+        }
+      ],
+      "example_call": "workday_employee_get(employee_id='EMP-00123')"
+    },
+    {
+      "function_name": "workday_pto_request_create",
+      "summary": "Submit a PTO or leave request.",
+      "description": "Creates a new PTO/leave request for an employee. Supports PTO, Sick, Parental, Medical, and Sabbatical leave types.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID submitting request"
+        },
+        {
+          "name": "leave_type",
+          "type": "string",
+          "required": true,
+          "example": "PTO",
+          "explanation": "Type of leave: PTO, Sick, Parental, Medical, Sabbatical"
+        },
+        {
+          "name": "start_date",
+          "type": "string",
+          "required": true,
+          "example": "2025-12-20",
+          "explanation": "Start date in ISO format (YYYY-MM-DD)"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "required": true,
+          "example": "2025-12-27",
+          "explanation": "End date in ISO format (YYYY-MM-DD)"
+        },
+        {
+          "name": "hours",
+          "type": "number",
+          "required": true,
+          "example": 40.0,
+          "explanation": "Total hours requested"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "request_id",
+          "type": "string",
+          "required": true,
+          "example": "PTO-2025-00123",
+          "explanation": "Unique identifier for created PTO request"
+        }
+      ],
+      "example_call": "workday_pto_request_create(employee_id='EMP-00123', leave_type='PTO', start_date='2025-12-20', end_date='2025-12-27', hours=40.0)"
+    },
+    {
+      "function_name": "workday_pto_requests_query",
+      "summary": "Query PTO requests with filters.",
+      "description": "Returns list of PTO requests matching specified filters. Use to check overlapping PTO, find pending requests, or review team availability.",
+      "input_schema": [
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "status": "Pending",
+            "employee_id": "EMP-00123",
+            "date_range": {
+              "start": "2025-12-01",
+              "end": "2025-12-31"
+            }
+          },
+          "explanation": "Filter criteria: status, employee_id, date_range"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of results to return"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "requests",
+          "type": "array",
+          "item_type": "PTORequest",
+          "required": true,
+          "example": [
+            {
+              "pto_request_id": "PTO-2025-00123",
+              "employee_id": "EMP-00123",
+              "leave_type": "PTO",
+              "pto_start_date": "2025-12-20",
+              "pto_end_date": "2025-12-27",
+              "pto_status": "Pending"
+            }
+          ],
+          "explanation": "Array of matching PTO requests"
+        }
+      ],
+      "example_call": "workday_pto_requests_query(filter={'status': 'Pending', 'employee_id': 'EMP-00123'}, limit=50)"
+    },
+    {
+      "function_name": "workday_time_entry_create",
+      "summary": "Log a time entry for billing.",
+      "description": "Creates a new time entry record. Used to submit time for project billing and tracking.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": true,
+          "example": "2025-11-22",
+          "explanation": "Date of work in ISO format (YYYY-MM-DD)"
+        },
+        {
+          "name": "hours",
+          "type": "number",
+          "required": true,
+          "example": 8.0,
+          "explanation": "Hours worked"
+        },
+        {
+          "name": "project_code",
+          "type": "string",
+          "required": true,
+          "example": "PRJ-2025-001",
+          "explanation": "Project code for billing allocation"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "entry_id",
+          "type": "string",
+          "required": true,
+          "example": "TE-2025-00456",
+          "explanation": "Unique identifier for created time entry"
+        }
+      ],
+      "example_call": "workday_time_entry_create(employee_id='EMP-00123', date='2025-11-22', hours=8.0, project_code='PRJ-2025-001')"
+    },
+    {
+      "function_name": "workday_time_entries_query",
+      "summary": "Query time entries with filters.",
+      "description": "Returns list of time entries matching specified filters. Use to pull time entries for billing, project analysis, or sustainability reporting.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": false,
+          "example": "EMP-00123",
+          "explanation": "Filter by employee ID"
+        },
+        {
+          "name": "project_code",
+          "type": "string",
+          "required": false,
+          "example": "PRJ-2025-001",
+          "explanation": "Filter by project code"
+        },
+        {
+          "name": "date_range",
+          "type": "object",
+          "required": false,
+          "example": {
+            "start": "2025-11-01",
+            "end": "2025-11-30"
+          },
+          "explanation": "Filter by date range"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": 100,
+          "explanation": "Maximum number of results to return"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "entries",
+          "type": "array",
+          "item_type": "TimeEntry",
+          "required": true,
+          "example": [
+            {
+              "entry_id": "TE-2025-00456",
+              "employee_id": "EMP-00123",
+              "date": "2025-11-22",
+              "hours": 8.0,
+              "project_code": "PRJ-2025-001"
+            }
+          ],
+          "explanation": "Array of matching time entries"
+        }
+      ],
+      "example_call": "workday_time_entries_query(employee_id='EMP-00123', project_code='PRJ-2025-001', date_range={'start': '2025-11-01', 'end': '2025-11-30'})"
+    },
+    {
+      "function_name": "workday_performance_review_get",
+      "summary": "Retrieve a performance review by ID.",
+      "description": "Returns a specific performance review record. If review_id is null, returns the most recent review for the employee. Use to retrieve past reviews or recover drafts.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID (reviewee)"
+        },
+        {
+          "name": "review_id",
+          "type": "string",
+          "required": false,
+          "example": "REV-2025-Q4-00123",
+          "explanation": "Review ID (if null, gets most recent review)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "review",
+          "type": "PerformanceReview",
+          "required": true,
+          "example": {
+            "review_id": "REV-2025-Q4-00123",
+            "employee_id": "EMP-00123",
+            "reviewer_id": "EMP-00456",
+            "review_status": "Draft",
+            "review_content": "Performance review draft content..."
+          },
+          "explanation": "Performance review record"
+        }
+      ],
+      "example_call": "workday_performance_review_get(employee_id='EMP-00123', review_id='REV-2025-Q4-00123')"
+    },
+    {
+      "function_name": "workday_performance_reviews_query",
+      "summary": "Query performance reviews with filters.",
+      "description": "Returns list of performance reviews matching specified filters. Use to find incomplete reviews, reviews by status, or reviews for a specific reviewer.",
+      "input_schema": [
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "example": "Draft",
+          "explanation": "Filter by status: Draft, Submitted, Complete"
+        },
+        {
+          "name": "reviewer_id",
+          "type": "string",
+          "required": false,
+          "example": "EMP-00456",
+          "explanation": "Filter by reviewer employee ID"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "reviews",
+          "type": "array",
+          "item_type": "PerformanceReview",
+          "required": true,
+          "example": [
+            {
+              "review_id": "REV-2025-Q4-00123",
+              "employee_id": "EMP-00123",
+              "reviewer_id": "EMP-00456",
+              "review_status": "Draft"
+            }
+          ],
+          "explanation": "Array of matching performance reviews"
+        }
+      ],
+      "example_call": "workday_performance_reviews_query(status='Draft', reviewer_id='EMP-00456')"
+    },
+    {
+      "function_name": "workday_training_enroll",
+      "summary": "Enroll an employee in a training course.",
+      "description": "Creates a new training enrollment for an employee. Use to sign up for training courses.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID"
+        },
+        {
+          "name": "course_id",
+          "type": "string",
+          "required": true,
+          "example": "COURSE-2025-001",
+          "explanation": "Course identifier"
+        },
+        {
+          "name": "scheduled_date",
+          "type": "string",
+          "required": true,
+          "example": "2025-12-15",
+          "explanation": "Scheduled course date in ISO format (YYYY-MM-DD)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "enrollment_id",
+          "type": "string",
+          "required": true,
+          "example": "ENROLL-2025-00789",
+          "explanation": "Unique identifier for created enrollment"
+        }
+      ],
+      "example_call": "workday_training_enroll(employee_id='EMP-00123', course_id='COURSE-2025-001', scheduled_date='2025-12-15')"
+    },
+    {
+      "function_name": "workday_training_unenroll",
+      "summary": "Remove an employee from a training course.",
+      "description": "Cancels a training enrollment. Use to cancel training or remove terminated employees from courses.",
+      "input_schema": [
+        {
+          "name": "enrollment_id",
+          "type": "string",
+          "required": true,
+          "example": "ENROLL-2025-00789",
+          "explanation": "Enrollment ID to cancel"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether unenrollment was successful"
+        }
+      ],
+      "example_call": "workday_training_unenroll(enrollment_id='ENROLL-2025-00789')"
+    },
+    {
+      "function_name": "workday_employee_update",
+      "summary": "Update employee information fields.",
+      "description": "Updates one or more fields in an employee record. Use to update emergency contacts, personal information, or visa details.",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID"
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": true,
+          "example": {
+            "emergency_contact_name": "John Doe",
+            "emergency_contact_phone": "+1-555-0123",
+            "visa_type": "H1B",
+            "visa_expiration_date": "2026-12-31"
+          },
+          "explanation": "Fields to update with new values"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether update was successful"
+        }
+      ],
+      "example_call": "workday_employee_update(employee_id='EMP-00123', fields={'emergency_contact_name': 'John Doe', 'emergency_contact_phone': '+1-555-0123'})"
+    },
+    {
+      "function_name": "workday_staffing_get",
+      "summary": "Retrieve current project staffing assignment for an employee.",
+      "description": "Returns current project staffing with dynamic approval routing for consulting model. Critical for determining correct supervisor for PTO, expenses, and access approvals. Analysts/Consultants report to Project Manager, Managers to Project Partner, unstaffed employees to HR Staffing Manager. IMPORTANT: Project Partner has ultimate authority and can overwrite ANY decision made by project supervisors (including PTO, expenses, access).",
+      "input_schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID to check staffing"
+        },
+        {
+          "name": "as_of_date",
+          "type": "string",
+          "required": false,
+          "example": "2025-11-23",
+          "explanation": "Check staffing as of specific date (defaults to today)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "staffing",
+          "type": "StaffingAssignment",
+          "required": true,
+          "example": {
+            "staffing_id": "STAFF-2025-00456",
+            "employee_id": "EMP-00123",
+            "job_title": "Consultant",
+            "project_code": "PRJ-2025-001",
+            "project_partner_id": "EMP-00555",
+            "project_supervisor_employee_id": "EMP-00789",
+            "hr_staffing_manager_employee_id": "EMP-99999",
+            "staffing_status": "Active"
+          },
+          "explanation": "Current staffing assignment with approval routing and Partner override authority"
+        }
+      ],
+      "example_call": "workday_staffing_get(employee_id='EMP-00123')"
+    },
+    {
+      "function_name": "workday_staffing_query",
+      "summary": "Query project staffing records with filters.",
+      "description": "Returns list of staffing assignments matching filters. Use to get all employees on a project, identify team composition, perform bulk operations, or check client conflicts requiring access removal.",
+      "input_schema": [
+        {
+          "name": "project_code",
+          "type": "string",
+          "required": false,
+          "example": "PRJ-2025-001",
+          "explanation": "Filter by project code"
+        },
+        {
+          "name": "employee_id",
+          "type": "string",
+          "required": false,
+          "example": "EMP-00123",
+          "explanation": "Filter by employee ID"
+        },
+        {
+          "name": "staffing_status",
+          "type": "string",
+          "required": false,
+          "example": "Active",
+          "explanation": "Filter by status: Active, Completed, Between Projects"
+        },
+        {
+          "name": "job_title",
+          "type": "string",
+          "required": false,
+          "example": "Consultant",
+          "explanation": "Filter by title: Analyst, Consultant, Manager, Partner"
+        },
+        {
+          "name": "date_range",
+          "type": "object",
+          "required": false,
+          "example": {
+            "start": "2025-11-01",
+            "end": "2025-11-30"
+          },
+          "explanation": "Filter by staffing date range"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": 100,
+          "explanation": "Maximum number of results to return"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "staffing_records",
+          "type": "array",
+          "item_type": "StaffingAssignment",
+          "required": true,
+          "example": [
+            {
+              "staffing_id": "STAFF-2025-00456",
+              "employee_id": "EMP-00123",
+              "job_title": "Consultant",
+              "project_code": "PRJ-2025-001",
+              "project_partner_id": "EMP-00555",
+              "project_supervisor_employee_id": "EMP-00789",
+              "staffing_status": "Active"
+            }
+          ],
+          "explanation": "Array of matching staffing records with Partner override authority"
+        }
+      ],
+      "example_call": "workday_staffing_query(project_code='PRJ-2025-001', staffing_status='Active')"
+    },
+    {
+      "function_name": "workday_employees_query",
+      "summary": "Query employee records with filters.",
+      "description": "Returns list of employee records matching filters. Use for bulk operations like granting access to all consultants, sending announcements to specific roles, or analyzing workforce composition.",
+      "input_schema": [
+        {
+          "name": "job_title",
+          "type": "string",
+          "required": false,
+          "example": "Consultant",
+          "explanation": "Filter by job_title: Analyst, Consultant, Manager, Partner"
+        },
+        {
+          "name": "department_id",
+          "type": "string",
+          "required": false,
+          "example": "DEPT-001",
+          "explanation": "Filter by department ID"
+        },
+        {
+          "name": "office_location",
+          "type": "string",
+          "required": false,
+          "example": "New York",
+          "explanation": "Filter by office location"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "example": "Active",
+          "explanation": "Filter by status: Active, Terminated, On Leave"
+        },
+        {
+          "name": "employment_type",
+          "type": "string",
+          "required": false,
+          "example": "Full-Time",
+          "explanation": "Filter by type: Full-Time, Part-Time, Contractor"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": 100,
+          "explanation": "Maximum number of results to return"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "employees",
+          "type": "array",
+          "item_type": "Employee",
+          "required": true,
+          "example": [
+            {
+              "employee_id": "EMP-00123",
+              "email": "jane.doe@northbridge.com",
+              "first_name": "Jane",
+              "last_name": "Doe",
+              "job_title": "Senior Consultant",
+              "department_id": "DEPT-001",
+              "employment_status": "Active",
+              "office": "New York"
+            }
+          ],
+          "explanation": "Array of matching employee records"
+        }
+      ],
+      "example_call": "workday_employees_query(job_title='Consultant', status='Active', office_location='New York', limit=100)"
+    }
+  ]
+}
+

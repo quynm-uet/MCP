@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-057",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "I need a statement showing no active services on my account ACME-001.",
+  "expected_high_level_answer": "We've generated a statement confirming there are no active services on your account. It has been sent to your registered email.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_CurrentInvoice",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID 'ACME-001' from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME-001', billing_cycle='current') to verify current billing status and check for active service charges.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-001",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-20240610-0001",
+            "amount_due": 0.0,
+            "due_date": "2024-06-30",
+            "balance": 0.0,
+            "charges": []
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='ACME-001', change_type='terminate_all', effective_date='2024-06-10', services=[]) to confirm there are no active services scheduled or running as of June 10, 2024, and to trigger the generation and emailing of a formal no-active-services statement.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME-001",
+            "change_type": "terminate_all",
+            "effective_date": "2024-06-10",
+            "services": []
+          },
+          "response": {
+            "schedule_id": "SCH-987654",
+            "confirmation": "No active services scheduled or running for account ACME-001 as of 2024-06-10. A formal statement has been generated and emailed to john.smith@acme-mfg.com.",
+            "reminder_set": false,
+            "billing_preview": {}
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response confirming that a statement showing no active services on the ACME Manufacturing account has been generated and sent to john.smith@acme-mfg.com."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-001",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-20240610-0001",
+        "amount_due": 0.0,
+        "due_date": "2024-06-30",
+        "balance": 0.0,
+        "charges": []
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME-001",
+        "change_type": "terminate_all",
+        "effective_date": "2024-06-10",
+        "services": []
+      },
+      "response": {
+        "schedule_id": "SCH-987654",
+        "confirmation": "No active services scheduled or running for account ACME-001 as of 2024-06-10. A formal statement has been generated and emailed to john.smith@acme-mfg.com.",
+        "reminder_set": false,
+        "billing_preview": {}
+      }
+    }
+  ]
+}

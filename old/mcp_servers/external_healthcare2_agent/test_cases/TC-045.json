@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-045",
+  "metadata": {
+    "audience": "Member",
+    "category": "Member Services"
+  },
+  "user_prompt": "Verify my coverage for overseas travel. My member ID is M4381021.",
+  "expected_high_level_answer": "International coverage active in 190 countries. Emergency care covered at 80%. Keep receipts for reimbursement. Travel ID card generated.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Coverage_Details",
+      "Generate_Documents"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID M4381021 and travel coverage request from user prompt"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Coverage_Details(member_id='M4381021', service_type='international')",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "M4381021",
+            "service_type": "international",
+            "provider_id": null
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "geographic_scope": "International - 190 countries",
+              "services_covered": [
+                {
+                  "service": "Emergency medical care",
+                  "coverage_percent": 80,
+                  "reimbursement_basis": "Submitted receipts"
+                }
+              ],
+              "eligible_services": [
+                "Emergency hospitalization",
+                "Urgent care visits",
+                "Medically necessary ambulance transport",
+                "Emergency prescription medications"
+              ],
+              "documentation_required": [
+                "Original itemized receipts",
+                "Detailed medical reports (if hospitalized)",
+                "Proof of travel dates"
+              ]
+            },
+            "cost_estimate": {
+              "coinsurance": "20% (member responsibility)",
+              "deductible_applies": true,
+              "typical_emergency_visit": {
+                "covered_amount_usd": 800,
+                "member_pays_usd": 200
+              }
+            },
+            "limitations": [
+              "Pre-existing conditions not covered overseas",
+              "Non-emergency services are excluded",
+              "Coverage limited to 60 consecutive days per trip"
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Generate_Documents(member_id='M4381021', document_type='travel_id_card', parameters={'coverage_scope': 'international', 'valid_through': '2025-06-18'})",
+        "tool_call": {
+          "tool": "Generate_Documents",
+          "parameters": {
+            "member_id": "M4381021",
+            "document_type": "travel_id_card",
+            "parameters": {
+              "coverage_scope": "international",
+              "valid_through": "2025-06-18"
+            }
+          },
+          "response": {
+            "document_id": "TRAVEL-ID-956280",
+            "download_url": "https://portal.globalhealthcorp.com/documents/TRAVEL-ID-956280.pdf",
+            "expiration": "2025-06-18T23:59:59Z",
+            "format": "PDF"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response explaining international coverage, coverage percent, required documentation for reimbursement, and provide download link for the travel ID card"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "M4381021",
+        "service_type": "international",
+        "provider_id": null
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "geographic_scope": "International - 190 countries",
+          "services_covered": [
+            {
+              "service": "Emergency medical care",
+              "coverage_percent": 80,
+              "reimbursement_basis": "Submitted receipts"
+            }
+          ],
+          "eligible_services": [
+            "Emergency hospitalization",
+            "Urgent care visits",
+            "Medically necessary ambulance transport",
+            "Emergency prescription medications"
+          ],
+          "documentation_required": [
+            "Original itemized receipts",
+            "Detailed medical reports (if hospitalized)",
+            "Proof of travel dates"
+          ]
+        },
+        "cost_estimate": {
+          "coinsurance": "20% (member responsibility)",
+          "deductible_applies": true,
+          "typical_emergency_visit": {
+            "covered_amount_usd": 800,
+            "member_pays_usd": 200
+          }
+        },
+        "limitations": [
+          "Pre-existing conditions not covered overseas",
+          "Non-emergency services are excluded",
+          "Coverage limited to 60 consecutive days per trip"
+        ],
+        "prior_auth_required": false
+      }
+    },
+    {
+      "tool": "Generate_Documents",
+      "parameters": {
+        "member_id": "M4381021",
+        "document_type": "travel_id_card",
+        "parameters": {
+          "coverage_scope": "international",
+          "valid_through": "2025-06-18"
+        }
+      },
+      "response": {
+        "document_id": "TRAVEL-ID-956280",
+        "download_url": "https://portal.globalhealthcorp.com/documents/TRAVEL-ID-956280.pdf",
+        "expiration": "2025-06-18T23:59:59Z",
+        "format": "PDF"
+      }
+    }
+  ]
+}

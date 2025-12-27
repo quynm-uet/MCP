@@ -1,0 +1,1392 @@
+[
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-051",
+    "input": {
+      "mrn": "4589388",
+      "drug": "Insulin glargine",
+      "period": "2025-06-01/2025-06-15"
+    },
+    "output": {
+      "adherence_rate": 0.78,
+      "gaps": [
+        {
+          "date": "2025-06-12",
+          "days_missed": 5
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-051",
+      "metadata": {
+        "audience": "Emergency Physician",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "Patient unconscious in trauma bay, MRN 4589388. Patient is on Warfarin, Metoprolol, and Insulin glargine. Need immediate assessment: lab values from May 15 - June 15, 2025 for clinical status, medication adherence patterns for treatment safety from June 1-15, 2025, and drug interaction check before administering emergency medications",
+      "expected_high_level_answer": "EMERGENCY PATIENT PROFILE - MRN 4589388   MEDICATION ADHERENCE DATA: - Warfarin: 85% adherence  Gap: 2025-06-10 (3 days missed) - Metoprolol: 92% adherence  No recent gaps identified - Insulin glargine: 78% adherence   Gap: 2025-06-12 (5 days missed)   RECENT LAB VALUES: - INR: 2.8 (reference: 2.0-3.0) - Date: 2025-06-15 - Glucose: 180 (reference: 70-100 mg/dL) - Date: 2025-06-15   - Creatinine: 1.2 (reference: 0.7-1.3 mg/dL) - Date: 2025-06-15   DRUG INTERACTION ALERTS: - Severity: Moderate - Drugs: Warfarin, Metoprolol - Clinical Impact: Enhanced hypotensive effects possible - Monitoring: Regular blood pressure and INR checks  EMERGENCY IMPLICATIONS: - Patient likely anticoagulated - bleeding risk consideration - Diabetes management needed (elevated glucose) - Recent adherence gaps may affect therapeutic levels  DATA LIMITATIONS: - Allergy information not available - Medical conditions/problem list not accessible   - Emergency contacts not available - Complete current medication list not confirmed",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Surescripts_MedicationAdherence",
+          "Get_Epic_LabResults",
+          "Check_FirstDatabank_Interactions"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract MRN 4589388 from the emergency patient context."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Surescripts_MedicationAdherence(mrn='4589388', drug='Warfarin', period='2025-06-01/2025-06-15').",
+            "tool_call": {
+              "tool": "Get_Surescripts_MedicationAdherence",
+              "parameters": {
+                "mrn": "4589388",
+                "drug": "Warfarin",
+                "period": "2025-06-01/2025-06-15"
+              },
+              "response": {
+                "adherence_rate": 0.85,
+                "gaps": [
+                  {
+                    "date": "2025-06-10",
+                    "days_missed": 3
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Surescripts_MedicationAdherence(mrn='4589388', drug='Metoprolol', period='2025-06-01/2025-06-15').",
+            "tool_call": {
+              "tool": "Get_Surescripts_MedicationAdherence",
+              "parameters": {
+                "mrn": "4589388",
+                "drug": "Metoprolol",
+                "period": "2025-06-01/2025-06-15"
+              },
+              "response": {
+                "adherence_rate": 0.92,
+                "gaps": []
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_Surescripts_MedicationAdherence(mrn='4589388', drug='Insulin glargine', period='2025-06-01/2025-06-15').",
+            "tool_call": {
+              "tool": "Get_Surescripts_MedicationAdherence",
+              "parameters": {
+                "mrn": "4589388",
+                "drug": "Insulin glargine",
+                "period": "2025-06-01/2025-06-15"
+              },
+              "response": {
+                "adherence_rate": 0.78,
+                "gaps": [
+                  {
+                    "date": "2025-06-12",
+                    "days_missed": 5
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Invoke Get_Epic_LabResults(mrn='4589388', period='2025-05-15/2025-06-15').",
+            "tool_call": {
+              "tool": "Get_Epic_LabResults",
+              "parameters": {
+                "mrn": "4589388",
+                "test_type": null,
+                "period": "2025-05-15/2025-06-15"
+              },
+              "response": {
+                "results": [
+                  {
+                    "test": "INR",
+                    "value": "2.8",
+                    "date": "2025-06-15",
+                    "reference_range": "2.0-3.0"
+                  },
+                  {
+                    "test": "Glucose",
+                    "value": "180 mg/dL",
+                    "date": "2025-06-15",
+                    "reference_range": "70-100"
+                  },
+                  {
+                    "test": "Creatinine",
+                    "value": "1.2 mg/dL",
+                    "date": "2025-06-15",
+                    "reference_range": "0.7-1.3"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 6,
+            "description": "6. Invoke Check_FirstDatabank_Interactions(drugs=['Warfarin', 'Metoprolol'])."
+          },
+          {
+            "step_number": 7,
+            "description": "7. Synthesize and summarize the emergency profile, highlighting recent lab results, medication adherence, drug interaction alerts, and immediate clinical implications for MRN"
+          },
+          {
+            "step_number": 8,
+            "description": "4589388."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "4589388",
+            "drug": "Warfarin",
+            "period": "2025-06-01/2025-06-15"
+          },
+          "response": {
+            "adherence_rate": 0.85,
+            "gaps": [
+              {
+                "date": "2025-06-10",
+                "days_missed": 3
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "4589388",
+            "drug": "Metoprolol",
+            "period": "2025-06-01/2025-06-15"
+          },
+          "response": {
+            "adherence_rate": 0.92,
+            "gaps": []
+          }
+        },
+        {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "4589388",
+            "drug": "Insulin glargine",
+            "period": "2025-06-01/2025-06-15"
+          },
+          "response": {
+            "adherence_rate": 0.78,
+            "gaps": [
+              {
+                "date": "2025-06-12",
+                "days_missed": 5
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "4589388",
+            "test_type": null,
+            "period": "2025-05-15/2025-06-15"
+          },
+          "response": {
+            "results": [
+              {
+                "test": "INR",
+                "value": "2.8",
+                "date": "2025-06-15",
+                "reference_range": "2.0-3.0"
+              },
+              {
+                "test": "Glucose",
+                "value": "180 mg/dL",
+                "date": "2025-06-15",
+                "reference_range": "70-100"
+              },
+              {
+                "test": "Creatinine",
+                "value": "1.2 mg/dL",
+                "date": "2025-06-15",
+                "reference_range": "0.7-1.3"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "Warfarin",
+              "Metoprolol"
+            ]
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "Moderate",
+                "drugs": [
+                  "Warfarin",
+                  "Metoprolol"
+                ],
+                "clinical_impact": "Enhanced hypotensive effects possible",
+                "monitoring": "Regular blood pressure and INR checks"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-067",
+    "input": {
+      "drugs": [
+        "Eliquis",
+        "Aspirin"
+      ],
+      "patient_factors": null
+    },
+    "output": {
+      "interactions": [
+        {
+          "severity": "Moderate",
+          "drugs": [
+            "Eliquis",
+            "Aspirin"
+          ],
+          "clinical_impact": "Increased risk of bleeding",
+          "monitoring": "Monitor for signs of bleeding, adjust dosage if necessary."
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-067",
+      "metadata": {
+        "audience": "Pharmacist",
+        "category": "Medical Operation"
+      },
+      "user_prompt": "For patient MRN 1122334 on Commercial PPO plan, planning to start a new medication, Eliquis 5mg, check its formulary coverage and alert me to any potential drug interactions with their current medications (patient currently takes Aspirin).",
+      "expected_high_level_answer": "Medication Review - Eliquis 5mg for MRN 1122334 FORMULARY COVERAGE: - Drug: Eliquis 5mg - Plan: Commercial PPO - Formulary Tier: 2 - Copay: $35.00 - Prior Authorization: Not Required - Alternatives: Rivaroxaban (Xarelto) DRUG INTERACTION ALERT: - Severity: Moderate - Drugs: Eliquis, Aspirin - Clinical Impact: Increased risk of bleeding - Monitoring: Monitor for signs of bleeding, adjust dosage if necessary. PHARMACIST CONSIDERATIONS: - Eliquis is covered with a reasonable copay. - Important interaction with Aspirin noted: Advise patient on bleeding risks.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Formulary_Coverage",
+          "Check_FirstDatabank_Interactions"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient MRN (1122334), new medication (Eliquis 5mg), and insurance plan (Commercial PPO) from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Formulary_Coverage(drug='Eliquis', strength='5mg', plan='Commercial PPO').",
+            "tool_call": {
+              "tool": "Get_Formulary_Coverage",
+              "parameters": {
+                "drug": "Eliquis",
+                "strength": "5mg",
+                "plan": "Commercial PPO"
+              },
+              "response": {
+                "tier": 2,
+                "copay": 35.0,
+                "prior_auth_required": false,
+                "alternatives": [
+                  "Rivaroxaban (Xarelto)"
+                ],
+                "deductible_applies": true,
+                "plan": "Commercial PPO",
+                "drug": "Eliquis",
+                "strength": "5mg",
+                "formulary_status": "Preferred Brand",
+                "quantity_limit": "30-day supply",
+                "generic_available": false
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Identify current medications for MRN 1122334 (e.g., Aspirin)."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Check_FirstDatabank_Interactions(drugs=['Eliquis', 'Aspirin']).",
+            "tool_call": {
+              "tool": "Check_FirstDatabank_Interactions",
+              "parameters": {
+                "drugs": [
+                  "Eliquis",
+                  "Aspirin"
+                ],
+                "patient_factors": null
+              },
+              "response": {
+                "interactions": [
+                  {
+                    "severity": "Moderate",
+                    "drugs": [
+                      "Eliquis",
+                      "Aspirin"
+                    ],
+                    "clinical_impact": "Increased risk of bleeding",
+                    "monitoring": "Monitor for signs of bleeding, adjust dosage if necessary."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compile a comprehensive medication review summarizing formulary coverage details, drug interaction alerts, and pharmacist considerations."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "Eliquis",
+            "strength": "5mg",
+            "plan": "Commercial PPO"
+          },
+          "response": {
+            "tier": 2,
+            "copay": 35.0,
+            "prior_auth_required": false,
+            "alternatives": [
+              "Rivaroxaban (Xarelto)"
+            ],
+            "deductible_applies": true,
+            "plan": "Commercial PPO",
+            "drug": "Eliquis",
+            "strength": "5mg",
+            "formulary_status": "Preferred Brand",
+            "quantity_limit": "30-day supply",
+            "generic_available": false
+          }
+        },
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "Eliquis",
+              "Aspirin"
+            ],
+            "patient_factors": null
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "Moderate",
+                "drugs": [
+                  "Eliquis",
+                  "Aspirin"
+                ],
+                "clinical_impact": "Increased risk of bleeding",
+                "monitoring": "Monitor for signs of bleeding, adjust dosage if necessary."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-088",
+    "input": {
+      "drugs": [
+        "insulin",
+        "metformin"
+      ],
+      "patient_factors": {
+        "creatinine": 2.1,
+        "renal_function": "impaired"
+      }
+    },
+    "output": {
+      "interactions": [
+        {
+          "severity": "MODERATE",
+          "drugs": [
+            "insulin",
+            "metformin"
+          ],
+          "clinical_impact": "Metformin is contraindicated in patients with elevated creatinine due to increased risk of lactic acidosis. Initiating or continuing metformin in this patient may be unsafe.",
+          "monitoring": "Hold metformin therapy. Monitor renal function and blood glucose closely if insulin is administered. Consider alternative agents if glycemic control is needed and renal function remains impaired."
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-088",
+      "metadata": {
+        "audience": "Emergency Physician",
+        "category": "Emergency Medicine"
+      },
+      "user_prompt": "Get urgent lab results for patient MRN 9988776 and check for drug interactions with emergency medications I need to give (insulin and metformin for diabetic emergency)",
+      "expected_high_level_answer": "Emergency Drug Safety Protocol Critical Lab Results (MRN 9988776): • Glucose: 340 mg/dL (2025-01-30) - Reference: 70-100 • Creatinine: 2.1 mg/dL (2025-01-30) - Reference: 0.7-1.3 • Potassium: 5.8 mEq/L (2025-01-30) - Reference: 3.5-5.0 Drug Interaction Check - Emergency Medications: • Severity: MODERATE • Drugs: [\"insulin\", \"metformin\"] • Clinical Impact: Metformin contraindicated with elevated creatinine • Monitoring: Hold metformin, monitor kidney function closely Emergency Protocol: SAFE to administer insulin, HOLD metformin",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Epic_LabResults",
+          "Check_FirstDatabank_Interactions"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse MRN 9988776 and emergency medication names (\"insulin\", \"metformin\") from user request for diabetic emergency"
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Epic_LabResults(mrn='9988776', months=1)",
+            "tool_call": {
+              "tool": "Get_Epic_LabResults",
+              "parameters": {
+                "mrn": "9988776",
+                "test_type": null,
+                "months": 1
+              },
+              "response": {
+                "results": [
+                  {
+                    "test": "Glucose",
+                    "value": "340 mg/dL",
+                    "date": "2025-01-30",
+                    "reference_range": "70-100"
+                  },
+                  {
+                    "test": "Creatinine",
+                    "value": "2.1 mg/dL",
+                    "date": "2025-01-30",
+                    "reference_range": "0.7-1.3"
+                  },
+                  {
+                    "test": "Potassium",
+                    "value": "5.8 mEq/L",
+                    "date": "2025-01-30",
+                    "reference_range": "3.5-5.0"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Check_FirstDatabank_Interactions(drugs=['insulin', 'metformin'], patient_factors={'creatinine':"
+          },
+          {
+            "step_number": 4,
+            "description": "2.1, 'renal_function': 'impaired'})"
+          },
+          {
+            "step_number": 5,
+            "description": "4. Review lab result values for critical findings (glucose, creatinine, potassium)"
+          },
+          {
+            "step_number": 6,
+            "description": "5. Assess drug interaction output for contraindications and monitoring recommendations"
+          },
+          {
+            "step_number": 7,
+            "description": "6. Compose an emergency drug safety protocol summarizing urgent lab findings, drug interaction risks, and clear clinical recommendations for patient care"
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "9988776",
+            "test_type": null,
+            "months": 1
+          },
+          "response": {
+            "results": [
+              {
+                "test": "Glucose",
+                "value": "340 mg/dL",
+                "date": "2025-01-30",
+                "reference_range": "70-100"
+              },
+              {
+                "test": "Creatinine",
+                "value": "2.1 mg/dL",
+                "date": "2025-01-30",
+                "reference_range": "0.7-1.3"
+              },
+              {
+                "test": "Potassium",
+                "value": "5.8 mEq/L",
+                "date": "2025-01-30",
+                "reference_range": "3.5-5.0"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "insulin",
+              "metformin"
+            ],
+            "patient_factors": {
+              "creatinine": 2.1,
+              "renal_function": "impaired"
+            }
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "MODERATE",
+                "drugs": [
+                  "insulin",
+                  "metformin"
+                ],
+                "clinical_impact": "Metformin is contraindicated in patients with elevated creatinine due to increased risk of lactic acidosis. Initiating or continuing metformin in this patient may be unsafe.",
+                "monitoring": "Hold metformin therapy. Monitor renal function and blood glucose closely if insulin is administered. Consider alternative agents if glycemic control is needed and renal function remains impaired."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-096",
+    "input": {
+      "drugs": [
+        "metformin",
+        "lisinopril"
+      ],
+      "patient_factors": {
+        "renal_impairment": true,
+        "age": 68
+      }
+    },
+    "output": {
+      "interactions": [
+        {
+          "severity": "MODERATE",
+          "drugs": [
+            "metformin",
+            "lisinopril"
+          ],
+          "clinical_impact": "Monitor for potential reduction in renal function when combining metformin and ACE inhibitors such as lisinopril. There is an increased risk of lactic acidosis if renal function deteriorates.",
+          "monitoring": "Check creatinine and eGFR every 6 months or sooner if clinically indicated."
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-096",
+      "metadata": {
+        "audience": "Clinical Director",
+        "category": " Clinical Operations"
+      },
+      "user_prompt": "Analyze medication adherence for our diabetes population from April 1, 2024 to May 31, 2024, check for drug interactions in high-risk patients (specifically metformin and lisinopril combination in elderly patients with renal impairment), review lab trends from April 2024 to May 2024, and update care plans for poor control cases. Use population-level analysis for the entire diabetes cohort.",
+      "expected_high_level_answer": "Population Diabetes Management Population Medication Adherence: • Adherence Rate: 0.76 (76% average) • Gaps: High-risk patients with >5 missed days in last month Drug Interaction Analysis: • Severity: MODERATE • Drugs: [\"metformin\", \"lisinopril\"] • Clinical Impact: Monitor kidney function with combination • Monitoring: Check creatinine every 6 months Lab Trends Analysis: • Average HbA1c: 7.4% (population) • Poor control cases (>9%): 23 patients identified Care Plan Updates: • Care Plan ID: CP-2025-POP01 • Status: updated • Effective Date: 2025-02-01 • Service: Population diabetes management Systematic population health approach implemented for diabetes care",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Surescripts_MedicationAdherence",
+          "Check_FirstDatabank_Interactions",
+          "Get_Epic_LabResults",
+          "Update_Epic_CarePlan"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Invoke Get_Surescripts_MedicationAdherence(mrn='POPULATION', period='2024-04-01/2024-05-31') to assess medication adherence rates and identify high-risk patients within the diabetes population.",
+            "tool_call": {
+              "tool": "Get_Surescripts_MedicationAdherence",
+              "parameters": {
+                "mrn": "POPULATION",
+                "drug": null,
+                "period": "2024-04-01/2024-05-31"
+              },
+              "response": {
+                "adherence_rate": 0.76,
+                "gaps": [
+                  {
+                    "date": "2024-05-05",
+                    "days_missed": 6
+                  },
+                  {
+                    "date": "2024-05-09",
+                    "days_missed": 7
+                  },
+                  {
+                    "date": "2024-05-12",
+                    "days_missed": 8
+                  },
+                  {
+                    "date": "2024-05-15",
+                    "days_missed": 9
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Check_FirstDatabank_Interactions(drugs=['metformin', 'lisinopril'], patient_factors={'renal_impairment': True, 'age': 68}) to review potential drug interactions and their clinical impacts in high-risk elderly patients with renal impairment as specified in the user request.",
+            "tool_call": {
+              "tool": "Check_FirstDatabank_Interactions",
+              "parameters": {
+                "drugs": [
+                  "metformin",
+                  "lisinopril"
+                ],
+                "patient_factors": {
+                  "renal_impairment": true,
+                  "age": 68
+                }
+              },
+              "response": {
+                "interactions": [
+                  {
+                    "severity": "MODERATE",
+                    "drugs": [
+                      "metformin",
+                      "lisinopril"
+                    ],
+                    "clinical_impact": "Monitor for potential reduction in renal function when combining metformin and ACE inhibitors such as lisinopril. There is an increased risk of lactic acidosis if renal function deteriorates.",
+                    "monitoring": "Check creatinine and eGFR every 6 months or sooner if clinically indicated."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Epic_LabResults(mrn='POPULATION', test_type='HbA1c', months=1) to analyze recent HbA1c lab trends across the diabetes population and identify cases with poor glycemic control.",
+            "tool_call": {
+              "tool": "Get_Epic_LabResults",
+              "parameters": {
+                "mrn": "POPULATION",
+                "test_type": "HbA1c",
+                "months": 1
+              },
+              "response": {
+                "results": [
+                  {
+                    "test": "HbA1c",
+                    "value": "7.4%",
+                    "date": "2024-05-20",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "9.3%",
+                    "date": "2024-05-20",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "10.1%",
+                    "date": "2024-05-17",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "9.7%",
+                    "date": "2024-05-11",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "7.0%",
+                    "date": "2024-05-13",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "8.8%",
+                    "date": "2024-05-19",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "6.9%",
+                    "date": "2024-05-18",
+                    "reference_range": "4.0-6.0%"
+                  },
+                  {
+                    "test": "HbA1c",
+                    "value": "7.6%",
+                    "date": "2024-05-10",
+                    "reference_range": "4.0-6.0%"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Update_Epic_CarePlan(patient_id='POPULATION', service='Population diabetes management', frequency='every 6 months') to update and document care plans for those with poor diabetes control based on aggregated clinical findings.",
+            "tool_call": {
+              "tool": "Update_Epic_CarePlan",
+              "parameters": {
+                "patient_id": "POPULATION",
+                "service": "Population diabetes management",
+                "frequency": "every 6 months",
+                "provider": null
+              },
+              "response": {
+                "care_plan_id": "CP-2025-POP01",
+                "status": "updated",
+                "effective_date": "2025-02-01"
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose a comprehensive response summarizing medication adherence rates, drug interaction monitoring recommendations, recent HbA1c trends, and details of care plan updates for population-level diabetes management."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Surescripts_MedicationAdherence",
+          "parameters": {
+            "mrn": "POPULATION",
+            "drug": null,
+            "period": "2024-04-01/2024-05-31"
+          },
+          "response": {
+            "adherence_rate": 0.76,
+            "gaps": [
+              {
+                "date": "2024-05-05",
+                "days_missed": 6
+              },
+              {
+                "date": "2024-05-09",
+                "days_missed": 7
+              },
+              {
+                "date": "2024-05-12",
+                "days_missed": 8
+              },
+              {
+                "date": "2024-05-15",
+                "days_missed": 9
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "metformin",
+              "lisinopril"
+            ],
+            "patient_factors": {
+              "renal_impairment": true,
+              "age": 68
+            }
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "MODERATE",
+                "drugs": [
+                  "metformin",
+                  "lisinopril"
+                ],
+                "clinical_impact": "Monitor for potential reduction in renal function when combining metformin and ACE inhibitors such as lisinopril. There is an increased risk of lactic acidosis if renal function deteriorates.",
+                "monitoring": "Check creatinine and eGFR every 6 months or sooner if clinically indicated."
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Get_Epic_LabResults",
+          "parameters": {
+            "mrn": "POPULATION",
+            "test_type": "HbA1c",
+            "months": 1
+          },
+          "response": {
+            "results": [
+              {
+                "test": "HbA1c",
+                "value": "7.4%",
+                "date": "2024-05-20",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "9.3%",
+                "date": "2024-05-20",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "10.1%",
+                "date": "2024-05-17",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "9.7%",
+                "date": "2024-05-11",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "7.0%",
+                "date": "2024-05-13",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "8.8%",
+                "date": "2024-05-19",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "6.9%",
+                "date": "2024-05-18",
+                "reference_range": "4.0-6.0%"
+              },
+              {
+                "test": "HbA1c",
+                "value": "7.6%",
+                "date": "2024-05-10",
+                "reference_range": "4.0-6.0%"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "POPULATION",
+            "service": "Population diabetes management",
+            "frequency": "every 6 months",
+            "provider": null
+          },
+          "response": {
+            "care_plan_id": "CP-2025-POP01",
+            "status": "updated",
+            "effective_date": "2025-02-01"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-039",
+    "input": {
+      "drugs": [
+        "warfarin 5mg daily",
+        "amiodarone 200mg daily"
+      ],
+      "patient_factors": null
+    },
+    "output": {
+      "interactions": [
+        {
+          "severity": "MAJOR",
+          "drugs": [
+            "Warfarin",
+            "Amiodarone"
+          ],
+          "clinical_impact": "Significantly increased INR and bleeding risk",
+          "mechanism": "Amiodarone inhibits warfarin metabolism",
+          "recommendations": [
+            "Reduce warfarin dose by 30-50%",
+            "Check INR within 3-5 days",
+            "Monitor INR weekly x 4 weeks",
+            "Then monthly once stable",
+            "Watch for bleeding signs",
+            "Patient education provided"
+          ],
+          "monitoring": "INR_weekly"
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-039",
+      "metadata": {
+        "audience": "Clinical Pharmacist",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "Flag potential drug interactions for patient on warfarin 5mg daily starting amiodarone 200mg daily",
+      "expected_high_level_answer": "Drug Interaction Alert - CRITICAL Patient: Current Drug 1: Warfarin 5mg daily Drug 2: Amiodarone 200mg daily (NEW) Interaction severity: MAJOR Clinical impact: Significantly increased INR and bleeding risk Mechanism: Amiodarone inhibits warfarin metabolism  Recommendations: • Reduce warfarin dose by 30-50% • Check INR within 3-5 days • Monitor INR weekly x 4 weeks • Then monthly once stable • Watch for bleeding signs • Patient education provided  Alert settings updated: Critical monitoring enabled",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Check_FirstDatabank_Interactions",
+          "Update_Epic_CarePlan"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient medication details (warfarin 5mg daily, amiodarone 200mg daily) from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Check_FirstDatabank_Interactions(drugs=['warfarin 5mg daily', 'amiodarone 200mg daily']).",
+            "tool_call": {
+              "tool": "Check_FirstDatabank_Interactions",
+              "parameters": {
+                "drugs": [
+                  "warfarin 5mg daily",
+                  "amiodarone 200mg daily"
+                ],
+                "patient_factors": null
+              },
+              "response": {
+                "interactions": [
+                  {
+                    "severity": "MAJOR",
+                    "drugs": [
+                      "Warfarin",
+                      "Amiodarone"
+                    ],
+                    "clinical_impact": "Significantly increased INR and bleeding risk",
+                    "mechanism": "Amiodarone inhibits warfarin metabolism",
+                    "recommendations": [
+                      "Reduce warfarin dose by 30-50%",
+                      "Check INR within 3-5 days",
+                      "Monitor INR weekly x 4 weeks",
+                      "Then monthly once stable",
+                      "Watch for bleeding signs",
+                      "Patient education provided"
+                    ],
+                    "monitoring": "INR_weekly"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Update_Epic_CarePlan(patient_id='current', service='Drug interaction monitoring', frequency='weekly').",
+            "tool_call": {
+              "tool": "Update_Epic_CarePlan",
+              "parameters": {
+                "patient_id": "current",
+                "service": "Drug interaction monitoring",
+                "frequency": "weekly",
+                "provider": null
+              },
+              "response": {
+                "care_plan_id": "CP-2025-ALERT-039",
+                "status": "updated",
+                "effective_date": "2024-06-16"
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose a comprehensive response summarizing the major drug interaction, clinical impact, monitoring recommendations, and updated alert settings for the patient's care plan."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "warfarin 5mg daily",
+              "amiodarone 200mg daily"
+            ],
+            "patient_factors": null
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "MAJOR",
+                "drugs": [
+                  "Warfarin",
+                  "Amiodarone"
+                ],
+                "clinical_impact": "Significantly increased INR and bleeding risk",
+                "mechanism": "Amiodarone inhibits warfarin metabolism",
+                "recommendations": [
+                  "Reduce warfarin dose by 30-50%",
+                  "Check INR within 3-5 days",
+                  "Monitor INR weekly x 4 weeks",
+                  "Then monthly once stable",
+                  "Watch for bleeding signs",
+                  "Patient education provided"
+                ],
+                "monitoring": "INR_weekly"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "current",
+            "service": "Drug interaction monitoring",
+            "frequency": "weekly",
+            "provider": null
+          },
+          "response": {
+            "care_plan_id": "CP-2025-ALERT-039",
+            "status": "updated",
+            "effective_date": "2024-06-16"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-072",
+    "input": {
+      "drugs": [
+        "Amoxicillin"
+      ],
+      "patient_factors": {
+        "allergies": [
+          "Penicillin"
+        ],
+        "mrn": "2233445"
+      }
+    },
+    "output": {
+      "interactions": [
+        {
+          "severity": "Severe (Contraindicated)",
+          "drugs": [
+            "Penicillin (Allergy)",
+            "Amoxicillin (New Prescription)"
+          ],
+          "clinical_impact": "High risk of immediate hypersensitivity or anaphylactic reaction due to cross-reactivity between penicillin-class antibiotics. Administration is contraindicated in patients with penicillin allergy.",
+          "monitoring": "Immediate intervention required; do not administer Amoxicillin. Notify prescribing provider and pharmacy. Patient safety protocols must be followed to prevent exposure."
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-072",
+      "metadata": {
+        "audience": "Clinical Pharmacist",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "Patient MRN 2233445 has a known penicillin allergy. A new prescription for Amoxicillin was entered. Check for this allergy-drug interaction and log a potential adverse drug event in the system",
+      "expected_high_level_answer": "Allergy-Drug Interaction Alert & Adverse Event Log  PATIENT: MRN 2233445 DRUG 1: Penicillin (Allergy) DRUG 2: Amoxicillin (New Prescription)  INTERACTION DETAILS: - Severity: Severe (Contraindicated) - Clinical Impact: Risk of anaphylaxis - Monitoring/Action: Immediate intervention required.  ADVERSE DRUG EVENT LOGGED: - Incident ID: ADE-2025-001 - Type: Allergy_Drug_Interaction - Description: Amoxicillin prescribed to patient with known penicillin allergy. - Severity: High (Critical) - Reported Date: 2025-06-19 - Assigned To: Patient Safety Officer",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Check_FirstDatabank_Interactions",
+          "Create_GRC_Incident"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient MRN (2233445), known allergy (Penicillin), and new prescription (Amoxicillin) from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Check_FirstDatabank_Interactions(drugs=['Amoxicillin'], patient_factors={'allergies': ['Penicillin'], 'mrn': '2233445'}) to assess for allergy-drug interactions.",
+            "tool_call": {
+              "tool": "Check_FirstDatabank_Interactions",
+              "parameters": {
+                "drugs": [
+                  "Amoxicillin"
+                ],
+                "patient_factors": {
+                  "allergies": [
+                    "Penicillin"
+                  ],
+                  "mrn": "2233445"
+                }
+              },
+              "response": {
+                "interactions": [
+                  {
+                    "severity": "Severe (Contraindicated)",
+                    "drugs": [
+                      "Penicillin (Allergy)",
+                      "Amoxicillin (New Prescription)"
+                    ],
+                    "clinical_impact": "High risk of immediate hypersensitivity or anaphylactic reaction due to cross-reactivity between penicillin-class antibiotics. Administration is contraindicated in patients with penicillin allergy.",
+                    "monitoring": "Immediate intervention required; do not administer Amoxicillin. Notify prescribing provider and pharmacy. Patient safety protocols must be followed to prevent exposure."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. If a severe (contraindicated) interaction is identified, invoke Create_GRC_Incident(type='Allergy_Drug_Interaction', description='Amoxicillin prescribed to patient MRN 2233445 with known penicillin allergy. High risk of anaphylaxis due to cross-reactivity. Immediate intervention and provider notification required.', severity='Critical')."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile and return a comprehensive report summarizing the allergy-drug interaction alert and confirmation that an adverse drug event has been logged in the incident management system."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "Amoxicillin"
+            ],
+            "patient_factors": {
+              "allergies": [
+                "Penicillin"
+              ],
+              "mrn": "2233445"
+            }
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "severe",
+                "drugs": [
+                  "Penicillin (Allergy)",
+                  "Amoxicillin (New Prescription)"
+                ],
+                "clinical_impact": "High risk of immediate hypersensitivity or anaphylactic reaction due to cross-reactivity between penicillin-class antibiotics. Administration is contraindicated in patients with penicillin allergy.",
+                "monitoring": "Immediate intervention required; do not administer Amoxicillin. Notify prescribing provider and pharmacy. Patient safety protocols must be followed to prevent exposure."
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "Allergy_Drug_Interaction",
+            "description": "Amoxicillin prescribed to patient MRN 2233445 with known penicillin allergy. High risk of anaphylaxis due to cross-reactivity. Immediate intervention and provider notification required.",
+            "severity": "critical"
+          },
+          "response": {
+            "incident_id": "ADE-2025-001",
+            "created_date": "2025-06-19T10:45:00Z",
+            "assigned_to": "Jane Smith, Patient Safety Officer",
+            "type": "Allergy_Drug_Interaction",
+            "severity": "critical",
+            "description": "Amoxicillin prescribed to patient MRN 2233445 with known penicillin allergy. High risk of anaphylaxis due to cross-reactivity. Immediate intervention and provider notification required."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Check_FirstDatabank_Interactions",
+    "test_case_id": "TC-064",
+    "input": {
+      "drugs": [
+        "warfarin",
+        "amiodarone"
+      ],
+      "patient_factors": {
+        "patient_id": "11223"
+      }
+    },
+    "output": {
+      "interactions": [
+        {
+          "severity": "Major",
+          "drugs": [
+            "warfarin",
+            "amiodarone"
+          ],
+          "clinical_impact": "Amiodarone inhibits the metabolism of warfarin, leading to increased warfarin plasma concentrations and a significant risk of increased bleeding.",
+          "monitoring": "Frequent INR monitoring and warfarin dose adjustments are recommended during concomitant use."
+        }
+      ]
+    },
+    "full_test_case": {
+      "test_case_id": "TC-064",
+      "metadata": {
+        "audience": "Pharmacy Benefit Managers (PBMs)",
+        "category": "Drug Interaction & Formulary Coverage"
+      },
+      "user_prompt": "Check for interactions between warfarin and amiodarone for patient 11223, and confirm if both are covered under Silver plan",
+      "expected_high_level_answer": "Drug Interaction: • Severity: Major, Drugs: warfarin + amiodarone,  Clinical Impact: Increased bleeding risk,  Monitoring: Frequent INR checks Formulary Coverage:  • Warfarin: Tier 1,  Copay: 5,  Prior Auth: No  • Amiodarone: Tier 2,  Copay:20,  Prior Auth: Yes",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Check_FirstDatabank_Interactions",
+          "Get_Formulary_Coverage"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Invoke Check_FirstDatabank_Interactions(drugs=['warfarin', 'amiodarone'], patient_factors={'patient_id': '11223'})",
+            "tool_call": {
+              "tool": "Check_FirstDatabank_Interactions",
+              "parameters": {
+                "drugs": [
+                  "warfarin",
+                  "amiodarone"
+                ],
+                "patient_factors": {
+                  "patient_id": "11223"
+                }
+              },
+              "response": {
+                "interactions": [
+                  {
+                    "severity": "Major",
+                    "drugs": [
+                      "warfarin",
+                      "amiodarone"
+                    ],
+                    "clinical_impact": "Amiodarone inhibits the metabolism of warfarin, leading to increased warfarin plasma concentrations and a significant risk of increased bleeding.",
+                    "monitoring": "Frequent INR monitoring and warfarin dose adjustments are recommended during concomitant use."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Formulary_Coverage(drug='warfarin', plan='Silver')",
+            "tool_call": {
+              "tool": "Get_Formulary_Coverage",
+              "parameters": {
+                "drug": "warfarin",
+                "strength": null,
+                "plan": "Silver"
+              },
+              "response": {
+                "tier": 1,
+                "copay": 5,
+                "prior_auth_required": false,
+                "alternatives": [],
+                "deductible_applies": false,
+                "plan": "Silver",
+                "drug": "warfarin",
+                "strength": null,
+                "formulary_status": "Preferred Generic",
+                "quantity_limit": "30 tablets per month",
+                "generic_available": true
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Formulary_Coverage(drug='amiodarone', plan='Silver')",
+            "tool_call": {
+              "tool": "Get_Formulary_Coverage",
+              "parameters": {
+                "drug": "amiodarone",
+                "strength": null,
+                "plan": "Silver"
+              },
+              "response": {
+                "tier": 2,
+                "copay": 20.0,
+                "prior_auth_required": true,
+                "alternatives": [],
+                "deductible_applies": true,
+                "plan": "Silver",
+                "drug": "amiodarone",
+                "strength": null,
+                "formulary_status": "Non-Preferred Brand",
+                "pa_criteria": [
+                  "Documented cardiac arrhythmia",
+                  "Failed first-line antiarrhythmic therapy",
+                  "Cardiology consultation required"
+                ],
+                "quantity_limit": "60 tablets per month",
+                "generic_available": true
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose response summarizing drug interaction severity, clinical impact, monitoring recommendations, and formulary coverage details for both warfarin and amiodarone under the Silver plan."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "warfarin",
+              "amiodarone"
+            ],
+            "patient_factors": {
+              "patient_id": "11223"
+            }
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "Major",
+                "drugs": [
+                  "warfarin",
+                  "amiodarone"
+                ],
+                "clinical_impact": "Amiodarone inhibits the metabolism of warfarin, leading to increased warfarin plasma concentrations and a significant risk of increased bleeding.",
+                "monitoring": "Frequent INR monitoring and warfarin dose adjustments are recommended during concomitant use."
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "warfarin",
+            "strength": null,
+            "plan": "Silver"
+          },
+          "response": {
+            "tier": 1,
+            "copay": 5,
+            "prior_auth_required": false,
+            "alternatives": [],
+            "deductible_applies": false,
+            "plan": "Silver",
+            "drug": "warfarin",
+            "strength": null,
+            "formulary_status": "Preferred Generic",
+            "quantity_limit": "30 tablets per month",
+            "generic_available": true
+          }
+        },
+        {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "amiodarone",
+            "strength": null,
+            "plan": "Silver"
+          },
+          "response": {
+            "tier": 2,
+            "copay": 20.0,
+            "prior_auth_required": true,
+            "alternatives": [],
+            "deductible_applies": true,
+            "plan": "Silver",
+            "drug": "amiodarone",
+            "strength": null,
+            "formulary_status": "Non-Preferred Brand",
+            "pa_criteria": [
+              "Documented cardiac arrhythmia",
+              "Failed first-line antiarrhythmic therapy",
+              "Cardiology consultation required"
+            ],
+            "quantity_limit": "60 tablets per month",
+            "generic_available": true
+          }
+        }
+      ]
+    }
+  }
+]

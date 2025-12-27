@@ -1,0 +1,124 @@
+{
+  "test_case_id": "TC-083",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Product Info"
+  },
+  "user_prompt": "Compare product models A-100 and A-200 specifications and compliance",
+  "expected_high_level_answer": "Model A-200 has higher torque rating (+20%) but costs 12% more. Both meet RoHS standards. A-200 has longer service life (7 vs. 5 years).",
+  "intent": "Product Info",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find product specifications",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "A-100 A-200 product specifications comparison",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "Product Comparison Guide A-Series",
+                "relevance": 0.98,
+                "summary": "A-100: Torque 100Nm, Service life 5 years, RoHS compliant. A-200: Torque 120Nm (+20%), Service life 7 years, RoHS compliant, Cost +12%",
+                "url": "sharepoint/products/a-series-comparison.pdf"
+              },
+              {
+                "title": "Technical Specifications A-200",
+                "relevance": 0.92,
+                "summary": "Enhanced model with improved torque and durability",
+                "url": "sharepoint/products/a-200-specs.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to check compliance status",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "compliance",
+            "product_id": "A-200",
+            "standard": "RoHS"
+          },
+          "response": {
+            "product_id": "A-200",
+            "compliance_status": "Compliant",
+            "standards_met": [
+              "RoHS",
+              "REACH",
+              "CE"
+            ],
+            "certification_date": "2024-01-15",
+            "valid_until": "2027-01-15"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "A-100 A-200 product specifications comparison",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "Product Comparison Guide A-Series",
+            "relevance": 0.98,
+            "summary": "A-100: Torque 100Nm, Service life 5 years, RoHS compliant. A-200: Torque 120Nm (+20%), Service life 7 years, RoHS compliant, Cost +12%",
+            "url": "sharepoint/products/a-series-comparison.pdf"
+          },
+          {
+            "title": "Technical Specifications A-200",
+            "relevance": 0.92,
+            "summary": "Enhanced model with improved torque and durability",
+            "url": "sharepoint/products/a-200-specs.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "compliance",
+        "product_id": "A-200",
+        "standard": "RoHS"
+      },
+      "response": {
+        "product_id": "A-200",
+        "compliance_status": "Compliant",
+        "standards_met": [
+          "RoHS",
+          "REACH",
+          "CE"
+        ],
+        "certification_date": "2024-01-15",
+        "valid_until": "2027-01-15"
+      }
+    }
+  ]
+}

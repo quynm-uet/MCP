@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-041",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "Can you match T-Mobile's pricing before I consider switching providers? My account is ACME_MFG_EMPLOYEE_54321.",
+  "expected_high_level_answer": "Retention offer applied: Unlimited Elite plan reduced to $65/month for 12 months. HBO Max included.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Catalog_AddOns(service_type='streaming', name='Unlimited Elite retention offer', category='retention') to retrieve available retention offers relevant to streaming services for ACME Manufacturing employees.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "streaming",
+            "name": "Unlimited Elite retention offer",
+            "category": "retention"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "ELITE_65_PROMO",
+                "price": 65,
+                "description": "Unlimited Elite retention offer: Unlimited talk, text, and data, with HBO Max streaming included for 12 months. Designed to match T-Mobile's current competitive pricing for ACME Manufacturing employees considering switching providers.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME_MFG_EMPLOYEE_54321', action='add', service_id='ELITE_65_PROMO', effective_date='2024-06-30') to apply the Unlimited Elite retention offer—matching T-Mobile's pricing and including HBO Max—to the employee's account.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME_MFG_EMPLOYEE_54321",
+            "action": "add",
+            "service_id": "ELITE_65_PROMO",
+            "effective_date": "2024-06-30"
+          },
+          "response": {
+            "confirmation_id": "CONFIRM987654",
+            "status": "success",
+            "effective_date": "2024-06-30",
+            "billing_impact": -20
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Confirm the retention pricing update and compose a response summarizing the applied changes, including new pricing and added HBO Max benefit for the ACME Manufacturing employee."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "streaming",
+        "name": "Unlimited Elite retention offer",
+        "category": "retention"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "ELITE_65_PROMO",
+            "price": 65,
+            "description": "Unlimited Elite retention offer: Unlimited talk, text, and data, with HBO Max streaming included for 12 months. Designed to match T-Mobile's current competitive pricing for ACME Manufacturing employees considering switching providers.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME_MFG_EMPLOYEE_54321",
+        "action": "add",
+        "service_id": "ELITE_65_PROMO",
+        "effective_date": "2024-06-30"
+      },
+      "response": {
+        "confirmation_id": "CONFIRM987654",
+        "status": "success",
+        "effective_date": "2024-06-30",
+        "billing_impact": -20
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "server_name": "excelonlinebusiness",
+  "config_path": "config/toloka_mlhub.yaml",
+  "output_path": "output_excel_employee.jsonl",
+  "mcp_server_logs_path": "mcp_server_excel_employee.logs",
+  "test_case_prompt": "Hi! I need to add a new employee to our employee list spreadsheet.",
+  "test_case_user_context": "You are Sarah Johnson, an HR coordinator responsible for maintaining employee records in Excel.\nYour intent is to add a new employee record to the company's employee list.\n\nYou must strictly follow the following scenario:\n\n1. Main scenario:\nStep 1) Start the conversation with: \"Hi! I need to add a new employee to our employee list spreadsheet.\"\nStep 2) If the AI Agent asks which file or table, respond: \"It's the EmployeeList table in employee-list.xlsx file in my Documents.\"\nStep 3) If the AI Agent asks for employee details, provide:\n   \"Employee ID: EMP006\n   Name: Lisa Anderson\n   Department: Engineering\n   Position: DevOps Engineer\n   Start Date: 2024-10-01\n   Salary: 88000\n   Notes: Cloud infrastructure specialist\"\nStep 4) If the AI Agent asks for personal information, respond: \"Address is 987 Birch Lane, phone is 555-999-0000.\"\nStep 5) If the AI Agent confirms the employee was added, respond: \"Great! Thank you for your help.\"\n\n2. Handling repetitive refusals to give the expected outcome or its synonym, or repetitive questions:\n- If the AI Agent asks for clarification on any field, provide the information clearly.\n- If the AI Agent cannot find the table, confirm: \"The table name is EmployeeList in employee-list.xlsx.\"\n\n3. When to end the conversation:\n- End the conversation once the AI Agent confirms the new employee record has been successfully added to the table.\n- If the AI Agent cannot complete the task after 8 retries, end the conversation politely.",
+  "data_patch": {},
+  "golden_test_case": {
+    "tool_interactions": [
+      {
+        "tool": "excel_get_tables",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "employee-list.xlsx",
+          "extract_sensitivity_label": false,
+          "sensitivity_label_metadata": false
+        }
+      },
+      {
+        "tool": "excel_add_row_into_table",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "employee-list.xlsx",
+          "table": "EmployeeList",
+          "row": {
+            "id": "EMP006",
+            "name": "Lisa Anderson",
+            "department": "Engineering",
+            "position": "DevOps Engineer",
+            "startDate": "2024-10-01",
+            "salary": 88000,
+            "personalInfo": {
+              "address": "987 Birch Lane",
+              "phone": "555-999-0000"
+            },
+            "notes": "Cloud infrastructure specialist"
+          }
+        }
+      },
+      {
+        "tool": "excel_get_row",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "employee-list.xlsx",
+          "table": "EmployeeList",
+          "key_column": "id",
+          "key_value": "EMP006",
+          "extract_sensitivity_label": false,
+          "sensitivity_label_metadata": false
+        }
+      }
+    ]
+  },
+  "repeat": 1,
+  "enable_user_llm": true,
+  "mcp_servers_dir": "../mcp_servers",
+  "adhoc_dataset_dir": "adhoc_dataset"
+}
+

@@ -1,0 +1,154 @@
+{
+  "test_case_id": "TC-008",
+  "metadata": {
+    "audience": "Reliability Engineer",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Run vibration analysis on Baldor 50HP TEFC Motor-1823 per ISO 10816-3 with P-F curve",
+  "expected_high_level_answer": "Overall vibration: 4.8mm/s RMS (+15% trend). 1X peak at 7.2mm/s indicates imbalance. BPFO harmonics suggest inner race defect. P-F interval: 200hrs to functional failure. Schedule bearing replacement (SKF 6314-C3) during next planned downtime",
+  "intent": "Predictive Maintenance Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_azure_iot_analytics",
+      "execute_maximo_maintenance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse motor ID (Motor-1823)",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_azure_iot_analytics(device='MOTOR-1823', sensor='vibration', days=30, analysis='vibration', threshold='ISO-10816')",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "device": "MOTOR-1823",
+            "sensor": "vibration",
+            "days": 30,
+            "analysis": "vibration",
+            "threshold": "ISO-10816-3"
+          },
+          "response": {
+            "device_id": "MOTOR-1823",
+            "equipment_name": "Baldor 50HP TEFC Motor-1823",
+            "analysis_period": "30_days",
+            "vibration_analysis": {
+              "overall_rms": 4.8,
+              "units": "mm/s",
+              "trend_percentage": 15,
+              "iso_10816_3_classification": "Zone_B",
+              "frequency_analysis": {
+                "1x_peak": 7.2,
+                "indication": "imbalance"
+              },
+              "bearing_analysis": {
+                "bpfo_harmonics": "detected",
+                "defect_type": "inner_race_defect"
+              },
+              "p_f_interval": {
+                "hours_to_failure": 200,
+                "confidence": 0.85
+              }
+            },
+            "recommendation": "Schedule bearing replacement during next planned downtime"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance(action='query_history', equipment='MOTOR-1823', history_type='bearing_replacement')",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "query_history",
+            "equipment": "MOTOR-1823",
+            "history_type": "bearing_replacement"
+          },
+          "response": {
+            "equipment_id": "MOTOR-1823",
+            "equipment_name": "Baldor 50HP TEFC Motor-1823",
+            "maintenance_history": {
+              "last_bearing_replacement": "2023-08-15",
+              "bearing_type": "SKF 6314-C3",
+              "mtbf_hours": 8760,
+              "current_runtime_hours": 8560
+            },
+            "recommended_action": {
+              "action": "bearing_replacement",
+              "part_number": "SKF 6314-C3",
+              "urgency": "schedule_next_downtime",
+              "estimated_hours": 6
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Predict remaining useful life and recommend action",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "device": "MOTOR-1823",
+        "sensor": "vibration",
+        "days": 30,
+        "analysis": "vibration",
+        "threshold": "ISO-10816-3"
+      },
+      "response": {
+        "device_id": "MOTOR-1823",
+        "equipment_name": "Baldor 50HP TEFC Motor-1823",
+        "analysis_period": "30_days",
+        "vibration_analysis": {
+          "overall_rms": 4.8,
+          "units": "mm/s",
+          "trend_percentage": 15,
+          "iso_10816_3_classification": "Zone_B",
+          "frequency_analysis": {
+            "1x_peak": 7.2,
+            "indication": "imbalance"
+          },
+          "bearing_analysis": {
+            "bpfo_harmonics": "detected",
+            "defect_type": "inner_race_defect"
+          },
+          "p_f_interval": {
+            "hours_to_failure": 200,
+            "confidence": 0.85
+          }
+        },
+        "recommendation": "Schedule bearing replacement during next planned downtime"
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "query_history",
+        "equipment": "MOTOR-1823",
+        "history_type": "bearing_replacement"
+      },
+      "response": {
+        "equipment_id": "MOTOR-1823",
+        "equipment_name": "Baldor 50HP TEFC Motor-1823",
+        "maintenance_history": {
+          "last_bearing_replacement": "2023-08-15",
+          "bearing_type": "SKF 6314-C3",
+          "mtbf_hours": 8760,
+          "current_runtime_hours": 8560
+        },
+        "recommended_action": {
+          "action": "bearing_replacement",
+          "part_number": "SKF 6314-C3",
+          "urgency": "schedule_next_downtime",
+          "estimated_hours": 6
+        }
+      }
+    }
+  ]
+}

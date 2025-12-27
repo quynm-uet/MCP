@@ -1,0 +1,88 @@
+{
+  "test_case_id": "TC-032",
+  "metadata": {
+    "audience": "Pharmacy Tech",
+    "category": "Compliance & Safety"
+  },
+  "user_prompt": "Patient asking about prescription interactions - medication list attached",
+  "expected_high_level_answer": "Drug interaction check complete for 5 medications. 1 major interaction flagged: Warfarin + Aspirin (bleeding risk). Pharmacist consultation required. Alert sent to RPh Johnson.",
+  "intent": "Drug Interaction Check",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Compliance_Regulations",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse medication list from patient inquiry, confirming inclusion of Warfarin and Aspirin among 5 medications.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='pharmacy', category='drug_interactions', effective_date='2024-11-30') to verify compliance with Retail Pharmacy Medication Interaction Standards and screen for significant drug interactions.",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "pharmacy",
+            "category": "drug_interactions",
+            "effective_date": "2024-11-30"
+          },
+          "response": {
+            "timestamp": "2025-06-23T17:22:50.253Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='PHARMACY-ALERT', issue_description='Major drug interaction: Warfarin + Aspirin - consultation needed', priority='urgent', location='pharmacy') to alert designated pharmacist (RPh Johnson) regarding the major interaction and trigger the required immediate consultation.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "PHARMACY-ALERT",
+            "issue_description": "Major drug interaction: Warfarin + Aspirin - consultation needed",
+            "priority": "urgent",
+            "location": "pharmacy"
+          },
+          "response": {
+            "timestamp": "2025-06-23T17:22:50.253Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing interaction screening results, major risk (Warfarin + Aspirin - bleeding risk), pharmacist alert status, and consultation requirement per compliance standards, including documentation and audit requirements.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "pharmacy",
+        "category": "drug_interactions",
+        "effective_date": "2024-11-30"
+      },
+      "response": {
+        "timestamp": "2025-06-23T17:22:50.253Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "PHARMACY-ALERT",
+        "issue_description": "Major drug interaction: Warfarin + Aspirin - consultation needed",
+        "priority": "urgent",
+        "location": "pharmacy"
+      },
+      "response": {
+        "timestamp": "2025-06-23T17:22:50.253Z",
+        "success": true
+      }
+    }
+  ]
+}

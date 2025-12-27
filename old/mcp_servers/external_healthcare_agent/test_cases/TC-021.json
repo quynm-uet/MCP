@@ -1,0 +1,273 @@
+{
+  "test_case_id": "TC-021",
+  "metadata": {
+    "audience": "Member",
+    "category": "Health & Wellness"
+  },
+  "user_prompt": "What preventive care do I need this year?",
+  "expected_high_level_answer": "Due for: mammogram (overdue 3 months),  flu vaccine,  and cholesterol screening. I can schedule these appointments for you.",
+  "intent": "Review preventive care gaps",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Wellness_Programs",
+      "Create_Appointment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse member ID ('MEMBER-109822'), interests (['preventive_care', 'mammogram', 'flu_vaccine', 'cholesterol_screening']), and location (city: 'Springfield', state: 'IL', address: '205 Wellness Ave, Springfield, IL 62701') from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Wellness_Programs(member_id='MEMBER-109822', interests=['preventive_care', 'mammogram', 'flu_vaccine', 'cholesterol_screening'], location={'city': 'Springfield', 'state': 'IL', 'address': '205 Wellness Ave, Springfield, IL 62701'}) to identify preventive care gaps and due screenings.",
+        "tool_call": {
+          "tool": "Get_Wellness_Programs",
+          "parameters": {
+            "member_id": "MEMBER-109822",
+            "interests": [
+              "preventive_care",
+              "mammogram",
+              "flu_vaccine",
+              "cholesterol_screening"
+            ],
+            "location": {
+              "type": "in-person",
+              "city": "Springfield",
+              "state": "IL",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "zip": "62701"
+            }
+          },
+          "response": {
+            "programs": [
+              {
+                "program_id": "wellness_mammogram",
+                "name": "Breast Cancer Screening Program",
+                "description": "Annual mammogram for women aged 40 and over.",
+                "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+                "status": "overdue"
+              },
+              {
+                "program_id": "wellness_flu_vaccine",
+                "name": "Seasonal Flu Vaccination Program",
+                "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+                "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+                "status": "due"
+              },
+              {
+                "program_id": "wellness_cholesterol_screening",
+                "name": "Cholesterol Screening Program",
+                "description": "Routine blood cholesterol screening for cardiovascular health.",
+                "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+                "status": "due"
+              }
+            ],
+            "preventive_gaps": [
+              {
+                "gap_type": "mammogram",
+                "description": "Breast cancer screening overdue by 3 months.",
+                "due_date": "2023-12-10",
+                "last_completed": "2022-12-10",
+                "status": "overdue"
+              },
+              {
+                "gap_type": "flu_vaccine",
+                "description": "Annual flu vaccine due for 2024 season.",
+                "due_date": "2024-10-01",
+                "last_completed": "2023-09-30",
+                "status": "due"
+              },
+              {
+                "gap_type": "cholesterol_screening",
+                "description": "Cholesterol check due this year.",
+                "due_date": "2024-06-01",
+                "last_completed": "2023-05-29",
+                "status": "due"
+              }
+            ],
+            "recommendations": [
+              {
+                "type": "screening",
+                "name": "Mammogram",
+                "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+              },
+              {
+                "type": "vaccine",
+                "name": "Flu Vaccine",
+                "recommended_action": "Schedule a flu vaccine for the 2024 season."
+              },
+              {
+                "type": "screening",
+                "name": "Cholesterol Screening",
+                "recommended_action": "Schedule routine blood work to check cholesterol."
+              }
+            ],
+            "enrollment_options": {
+              "in_clinic": true,
+              "virtual_consult": false,
+              "at_home": false,
+              "locations": [
+                {
+                  "location_id": "LOC12345",
+                  "address": "205 Wellness Ave, Springfield, IL 62701",
+                  "contact": "217-555-0199",
+                  "hours": "Mon-Fri 7am-7pm"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Appointment(provider_id='PROV-451002', member_id='MEMBER-109822', appointment_details={'screenings': [{'type': 'mammogram', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Radiology Dept, Suite 110', 'preferred_date': '2024-06-10'}, {'type': 'flu_vaccine', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Immunization Suite, Room 204', 'preferred_date': '2024-06-12'}, {'type': 'cholesterol_screening', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Lab Services, Suite 101', 'preferred_date': '2024-06-15'}]}) to schedule appointments for the overdue and due screenings.",
+        "tool_call": {
+          "tool": "Create_Appointment",
+          "parameters": {
+            "provider_id": "PROV-451002",
+            "member_id": "MEMBER-109822",
+            "reminder": true,
+            "appointment_type": "General Consultation",
+            "reason": "Routine check-up",
+            "reminder_scheduled": true
+          },
+          "response": {
+            "appointment_id": "APT-993001",
+            "confirmation_code": "MAM-20240610-ABC123",
+            "location": {
+              "clinic_name": "Springfield Preventive Care Center",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "room": "Radiology Dept, Suite 110",
+              "contact": "217-555-0199"
+            },
+            "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+            "reminder_scheduled": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Wellness_Programs",
+      "parameters": {
+        "member_id": "MEMBER-109822",
+        "interests": [
+          "preventive_care",
+          "mammogram",
+          "flu_vaccine",
+          "cholesterol_screening"
+        ],
+        "location": {
+          "type": "in-person",
+          "city": "Springfield",
+          "state": "IL",
+          "address": "205 Wellness Ave, Springfield, IL 62701",
+          "zip": "62701"
+        }
+      },
+      "response": {
+        "programs": [
+          {
+            "program_id": "wellness_mammogram",
+            "name": "Breast Cancer Screening Program",
+            "description": "Annual mammogram for women aged 40 and over.",
+            "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+            "status": "overdue"
+          },
+          {
+            "program_id": "wellness_flu_vaccine",
+            "name": "Seasonal Flu Vaccination Program",
+            "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+            "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+            "status": "due"
+          },
+          {
+            "program_id": "wellness_cholesterol_screening",
+            "name": "Cholesterol Screening Program",
+            "description": "Routine blood cholesterol screening for cardiovascular health.",
+            "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+            "status": "due"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_type": "mammogram",
+            "description": "Breast cancer screening overdue by 3 months.",
+            "due_date": "2023-12-10",
+            "last_completed": "2022-12-10",
+            "status": "overdue"
+          },
+          {
+            "gap_type": "flu_vaccine",
+            "description": "Annual flu vaccine due for 2024 season.",
+            "due_date": "2024-10-01",
+            "last_completed": "2023-09-30",
+            "status": "due"
+          },
+          {
+            "gap_type": "cholesterol_screening",
+            "description": "Cholesterol check due this year.",
+            "due_date": "2024-06-01",
+            "last_completed": "2023-05-29",
+            "status": "due"
+          }
+        ],
+        "recommendations": [
+          {
+            "type": "screening",
+            "name": "Mammogram",
+            "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+          },
+          {
+            "type": "vaccine",
+            "name": "Flu Vaccine",
+            "recommended_action": "Schedule a flu vaccine for the 2024 season."
+          },
+          {
+            "type": "screening",
+            "name": "Cholesterol Screening",
+            "recommended_action": "Schedule routine blood work to check cholesterol."
+          }
+        ],
+        "enrollment_options": {
+          "in_clinic": true,
+          "virtual_consult": false,
+          "at_home": false,
+          "locations": [
+            {
+              "location_id": "LOC12345",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "contact": "217-555-0199",
+              "hours": "Mon-Fri 7am-7pm"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Create_Appointment",
+      "parameters": {
+        "provider_id": "PROV-451002",
+        "member_id": "MEMBER-109822",
+        "reminder": true,
+        "appointment_type": "General Consultation",
+        "reason": "Routine check-up",
+        "reminder_scheduled": true
+      },
+      "response": {
+        "appointment_id": "APT-993001",
+        "confirmation_code": "MAM-20240610-ABC123",
+        "location": {
+          "clinic_name": "Springfield Preventive Care Center",
+          "address": "205 Wellness Ave, Springfield, IL 62701",
+          "room": "Radiology Dept, Suite 110",
+          "contact": "217-555-0199"
+        },
+        "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+        "reminder_scheduled": true
+      }
+    }
+  ]
+}

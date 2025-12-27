@@ -1,0 +1,117 @@
+{
+  "test_case_id": "TC-091",
+  "metadata": {
+    "audience": "Member",
+    "category": "Member Services"
+  },
+  "user_prompt": "I want to have a revised tax form for 2024",
+  "expected_high_level_answer": "Revised form #TAX-2024-1000B-500 issued, available in portal",
+  "intent": "Correct tax form",
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_Documents",
+      "Update_Member_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse member ID UH123456 and request for a revised 2024 tax form from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Generate_Documents(member_id='UH123456', document_type='tax_form_revised', parameters={'tax_year': 2024, 'form_version': '1000B-500', 'reason': 'Member requested correction to 2024 tax form', 'issue_date': '2024-06-11'})",
+        "tool_call": {
+          "tool": "Generate_Documents",
+          "parameters": {
+            "member_id": "UH123456",
+            "document_type": "tax_form_revised",
+            "parameters": {
+              "tax_year": 2024,
+              "form_version": "1000B-500",
+              "reason": "Member requested correction to 2024 tax form",
+              "issue_date": "2024-06-11"
+            }
+          },
+          "response": {
+            "document_id": "TAX-2024-1000B-500",
+            "download_url": "https://portal.unityhealthcare.org/taxforms/2024/revised/TAX-2024-1000B-500.pdf",
+            "expiration": "2024-12-31T23:59:59Z",
+            "format": "PDF"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Update_Member_Info(member_id='UH123456', updates={'tax_form_status': 'revised_issued', 'revision_issue_date': '2024-06-11'}, effective_date='2024-06-11')",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "UH123456",
+            "updates": {
+              "tax_form_status": "revised_issued",
+              "revision_issue_date": "2024-06-11"
+            },
+            "effective_date": "2024-06-11"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              "tax_form_status",
+              "revision_issue_date"
+            ],
+            "confirmation_id": "UH-TAX-REV-20240611-8723",
+            "next_steps": [
+              "Member notified via portal messaging",
+              "Document available for download until 2024-12-31"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_Documents",
+      "parameters": {
+        "member_id": "UH123456",
+        "document_type": "tax_form_revised",
+        "parameters": {
+          "tax_year": 2024,
+          "form_version": "1000B-500",
+          "reason": "Member requested correction to 2024 tax form",
+          "issue_date": "2024-06-11"
+        }
+      },
+      "response": {
+        "document_id": "TAX-2024-1000B-500",
+        "download_url": "https://portal.unityhealthcare.org/taxforms/2024/revised/TAX-2024-1000B-500.pdf",
+        "expiration": "2024-12-31T23:59:59Z",
+        "format": "PDF"
+      }
+    },
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "UH123456",
+        "updates": {
+          "tax_form_status": "revised_issued",
+          "revision_issue_date": "2024-06-11"
+        },
+        "effective_date": "2024-06-11"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          "tax_form_status",
+          "revision_issue_date"
+        ],
+        "confirmation_id": "UH-TAX-REV-20240611-8723",
+        "next_steps": [
+          "Member notified via portal messaging",
+          "Document available for download until 2024-12-31"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "test_case_id": "TC-002",
+  "metadata": {
+    "audience": "Production Supervisor",
+    "category": "Production Planning"
+  },
+  "user_prompt": "What's the production status and current production rate for Line A? Check if we're on schedule.",
+  "expected_high_level_answer": "Line A is currently producing at 120 units/hour (96% of target rate). Production is on track with 78% completion and 95.5% schedule adherence. Minor adjustment may be needed to reach the target rate of 125 units/hour.",
+  "intent": "Production Status Check",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse line identifier (Line A) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data(line_id='LINE-A', timeframe='current_shift', metrics=['production_rate','schedule_adherence'])",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-A",
+            "timeframe": "current_shift",
+            "metrics": [
+              "production_rate",
+              "schedule_adherence",
+              "completion_percentage"
+            ]
+          },
+          "response": {
+            "line_id": "LINE-A",
+            "production_rate": 120,
+            "target_rate": 125,
+            "schedule_adherence": 95.5,
+            "completion_percentage": 78,
+            "status": "Running",
+            "current_product": "SKU-78901",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Synthesize production status and schedule information",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-A",
+        "timeframe": "current_shift",
+        "metrics": [
+          "production_rate",
+          "schedule_adherence",
+          "completion_percentage"
+        ]
+      },
+      "response": {
+        "line_id": "LINE-A",
+        "production_rate": 120,
+        "target_rate": 125,
+        "schedule_adherence": 95.5,
+        "completion_percentage": 78,
+        "status": "Running",
+        "current_product": "SKU-78901",
+        "shift": "Day Shift"
+      }
+    }
+  ]
+}

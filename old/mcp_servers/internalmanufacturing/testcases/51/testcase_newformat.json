@@ -1,0 +1,196 @@
+{
+  "test_case_id": "TC-051",
+  "metadata": {
+    "audience": "Plant Manager",
+    "category": "Production Planning"
+  },
+  "user_prompt": "What's the current Schedule adherence for Cell 3 and show me two main reasons in case of non-compliance?",
+  "expected_high_level_answer": "Current Schedule Adherence for Cell 3: 86.4%\nTop 2 Reasons for Non-Compliance:\n1. Unplanned Downtime at Station A – 3 hours lost due to sensor fault (5.6% schedule impact).\n2. Delay in Raw Material Supply – Shift 2 experienced late coil delivery, impacting 2 batches.",
+  "intent": "Schedule Adherence",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify Cell 3 schedule adherence and non-compliance reasons request",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve schedule adherence metrics for Cell 3",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "CELL-03",
+            "timeframe": "current_shift",
+            "metrics": [
+              "schedule_adherence",
+              "planned_vs_actual",
+              "downtime_events"
+            ]
+          },
+          "response": {
+            "cell_id": "CELL-03",
+            "schedule_adherence": {
+              "current": 86.4,
+              "target": 95.0,
+              "unit": "percent"
+            },
+            "planned_vs_actual": {
+              "planned_units": 450,
+              "actual_units": 389,
+              "variance": -61,
+              "variance_percent": -13.6
+            },
+            "downtime_events": [
+              {
+                "event_id": "DT-2025-0651",
+                "station": "Station A",
+                "duration_hours": 3.0,
+                "reason": "Sensor fault - proximity sensor failure",
+                "impact_units": 25,
+                "schedule_impact_percent": 5.6
+              },
+              {
+                "event_id": "DT-2025-0652",
+                "station": "Material Input",
+                "duration_hours": 1.5,
+                "reason": "Raw material delay - late coil delivery",
+                "impact_units": 12,
+                "schedule_impact_percent": 2.7,
+                "affected_batches": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to get detailed root cause analysis",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "root_cause",
+            "data_source": "downtime_events",
+            "cell_id": "CELL-03",
+            "timeframe": "current_shift"
+          },
+          "response": {
+            "analysis_type": "root_cause",
+            "cell_id": "CELL-03",
+            "top_causes": [
+              {
+                "rank": 1,
+                "category": "Equipment Failure",
+                "specific_issue": "Unplanned Downtime at Station A",
+                "details": "Proximity sensor failure requiring 3 hours for replacement and calibration",
+                "schedule_impact": "5.6%",
+                "corrective_action": "Implement predictive maintenance for critical sensors"
+              },
+              {
+                "rank": 2,
+                "category": "Supply Chain",
+                "specific_issue": "Delay in Raw Material Supply",
+                "details": "Shift 2 experienced late coil delivery affecting 2 production batches",
+                "schedule_impact": "2.7%",
+                "corrective_action": "Review supplier delivery schedule and buffer stock levels"
+              }
+            ],
+            "total_non_compliance": 13.6,
+            "recoverable_percent": 8.3
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize schedule adherence data and format top 2 non-compliance reasons",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "CELL-03",
+        "timeframe": "current_shift",
+        "metrics": [
+          "schedule_adherence",
+          "planned_vs_actual",
+          "downtime_events"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "cell_id": "CELL-03",
+        "schedule_adherence": {
+          "current": 86.4,
+          "target": 95.0,
+          "unit": "percent"
+        },
+        "planned_vs_actual": {
+          "planned_units": 450,
+          "actual_units": 389,
+          "variance": -61,
+          "variance_percent": -13.6
+        },
+        "downtime_events": [
+          {
+            "event_id": "DT-2025-0651",
+            "station": "Station A",
+            "duration_hours": 3.0,
+            "reason": "Sensor fault - proximity sensor failure",
+            "impact_units": 25,
+            "schedule_impact_percent": 5.6
+          },
+          {
+            "event_id": "DT-2025-0652",
+            "station": "Material Input",
+            "duration_hours": 1.5,
+            "reason": "Raw material delay - late coil delivery",
+            "impact_units": 12,
+            "schedule_impact_percent": 2.7,
+            "affected_batches": 2
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "root_cause",
+        "data_source": "downtime_events",
+        "cell_id": "CELL-03",
+        "timeframe": "current_shift"
+      },
+      "response": {
+        "status": "success",
+        "analysis_type": "root_cause",
+        "cell_id": "CELL-03",
+        "top_causes": [
+          {
+            "rank": 1,
+            "category": "Equipment Failure",
+            "specific_issue": "Unplanned Downtime at Station A",
+            "details": "Proximity sensor failure requiring 3 hours for replacement and calibration",
+            "schedule_impact": "5.6%",
+            "corrective_action": "Implement predictive maintenance for critical sensors"
+          },
+          {
+            "rank": 2,
+            "category": "Supply Chain",
+            "specific_issue": "Delay in Raw Material Supply",
+            "details": "Shift 2 experienced late coil delivery affecting 2 production batches",
+            "schedule_impact": "2.7%",
+            "corrective_action": "Review supplier delivery schedule and buffer stock levels"
+          }
+        ],
+        "total_non_compliance": 13.6,
+        "recoverable_percent": 8.3
+      }
+    }
+  ]
+}

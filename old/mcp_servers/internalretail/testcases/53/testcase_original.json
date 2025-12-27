@@ -1,0 +1,224 @@
+{
+  "test_case_id": "TC-053",
+  "metadata": {
+    "audience": "Inventory Planner",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Check if any SKUs in beverages are below reorder threshold for Store #2145",
+  "expected_high_level_answer": "4 beverage SKUs below reorder point. Suggested reorder quantity calculated. PO draft ready for approval.",
+  "intent": "Manage Reorder Points",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse category \"beverages\" and store ID \"2145\" from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='beverages', store_id='2145', include_warehouse=False) to fetch store-level stock, warehouse stock, and reorder thresholds for all beverage SKUs at Store #2145.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "beverages",
+            "store_id": "2145",
+            "include_warehouse": false
+          },
+          "response": {
+            "items": [
+              {
+                "sku": "BEV-0021",
+                "store_stock": 8,
+                "warehouse_stock": 120,
+                "reorder_point": 10,
+                "last_updated": "2024-06-19T09:18:00Z"
+              },
+              {
+                "sku": "BEV-0043",
+                "store_stock": 5,
+                "warehouse_stock": 60,
+                "reorder_point": 12,
+                "last_updated": "2024-06-19T09:18:00Z"
+              },
+              {
+                "sku": "BEV-0067",
+                "store_stock": 2,
+                "warehouse_stock": 44,
+                "reorder_point": 8,
+                "last_updated": "2024-06-19T09:18:00Z"
+              },
+              {
+                "sku": "BEV-0138",
+                "store_stock": 3,
+                "warehouse_stock": 30,
+                "reorder_point": 5,
+                "last_updated": "2024-06-19T09:18:00Z"
+              },
+              {
+                "sku": "BEV-0291",
+                "store_stock": 15,
+                "warehouse_stock": 90,
+                "reorder_point": 10,
+                "last_updated": "2024-06-19T09:18:00Z"
+              },
+              {
+                "sku": "BEV-0411",
+                "store_stock": 27,
+                "warehouse_stock": 75,
+                "reorder_point": 20,
+                "last_updated": "2024-06-19T09:18:00Z"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.258Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Identify which beverage SKUs are below their respective reorder points based on the inventory response.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2145"
+            ],
+            "date_range": {
+              "last_7_days": true
+            },
+            "metrics": [
+              "avg_daily_sales"
+            ],
+            "group_by": "sku"
+          },
+          "response": {
+            "results": [
+              {
+                "sku": "BEV-0021",
+                "avg_daily_sales": 3.1
+              },
+              {
+                "sku": "BEV-0043",
+                "avg_daily_sales": 2.5
+              },
+              {
+                "sku": "BEV-0067",
+                "avg_daily_sales": 2.2
+              },
+              {
+                "sku": "BEV-0138",
+                "avg_daily_sales": 1.4
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.258Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing which beverage SKUs are below reorder point, suggested reorder quantities, and PO draft status.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "beverages",
+        "store_id": "2145",
+        "include_warehouse": false
+      },
+      "response": {
+        "items": [
+          {
+            "sku": "BEV-0021",
+            "store_stock": 8,
+            "warehouse_stock": 120,
+            "reorder_point": 10,
+            "last_updated": "2024-06-19T09:18:00Z"
+          },
+          {
+            "sku": "BEV-0043",
+            "store_stock": 5,
+            "warehouse_stock": 60,
+            "reorder_point": 12,
+            "last_updated": "2024-06-19T09:18:00Z"
+          },
+          {
+            "sku": "BEV-0067",
+            "store_stock": 2,
+            "warehouse_stock": 44,
+            "reorder_point": 8,
+            "last_updated": "2024-06-19T09:18:00Z"
+          },
+          {
+            "sku": "BEV-0138",
+            "store_stock": 3,
+            "warehouse_stock": 30,
+            "reorder_point": 5,
+            "last_updated": "2024-06-19T09:18:00Z"
+          },
+          {
+            "sku": "BEV-0291",
+            "store_stock": 15,
+            "warehouse_stock": 90,
+            "reorder_point": 10,
+            "last_updated": "2024-06-19T09:18:00Z"
+          },
+          {
+            "sku": "BEV-0411",
+            "store_stock": 27,
+            "warehouse_stock": 75,
+            "reorder_point": 20,
+            "last_updated": "2024-06-19T09:18:00Z"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.258Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2145"
+        ],
+        "date_range": {
+          "last_7_days": true
+        },
+        "metrics": [
+          "avg_daily_sales"
+        ],
+        "group_by": "sku"
+      },
+      "response": {
+        "results": [
+          {
+            "sku": "BEV-0021",
+            "avg_daily_sales": 3.1
+          },
+          {
+            "sku": "BEV-0043",
+            "avg_daily_sales": 2.5
+          },
+          {
+            "sku": "BEV-0067",
+            "avg_daily_sales": 2.2
+          },
+          {
+            "sku": "BEV-0138",
+            "avg_daily_sales": 1.4
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.258Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "test_case_id": "TC-025",
+  "metadata": {
+    "audience": "Maintenance Tech",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Can we defer PM on Minster 300T Press-07? Running hot job",
+  "expected_high_level_answer": "RCM analysis classifies Press-07 as Critical A equipment. Deferral requires: RAM study impact (MTBF degradation 8%/month) Management of Change (MOC) approval per PSM Insurance notification (FM Global). Maximum deferral: 7 days with daily PdM monitoring. Submit MOC-2025-89",
+  "intent": "Equipment Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scada_system_data",
+      "execute_maximo_maintenance",
+      "generate_analytics_reports",
+      "analyze_mttr_mtbf"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scada_system_data to get real-time equipment status and sensor readings",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment": "PRESS-07",
+            "equipment_type": "Minster_300T",
+            "check_criticality": true,
+            "equipment_id": "PRESS-07",
+            "metrics": [
+              "temperature",
+              "pressure"
+            ]
+          },
+          "response": {
+            "equipment_class": "Critical A",
+            "rcm_classification": "Critical",
+            "current_status": "Running hot job",
+            "pm_due": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to create or update maintenance work orders",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "equipment": "PRESS-07",
+            "action": "evaluate_pm_deferral",
+            "maintenance_type": "preventive",
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "deferral_analysis": "Requires approval",
+            "ram_study_required": true,
+            "mtbf_degradation": "8% per month",
+            "max_deferral_days": 7,
+            "moc_required": "MOC-2025-89"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports for data processing",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "summary",
+            "parameters": {},
+            "period": "current_month"
+          },
+          "response": {
+            "analysis_complete": true,
+            "trends_identified": 3,
+            "forecast_accuracy": 94.5,
+            "recommendations": [
+              "Increase capacity for SKU-123",
+              "Schedule maintenance for Line 3"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call analyze_mttr_mtbf for data processing",
+        "tool_call": {
+          "tool": "analyze_mttr_mtbf",
+          "parameters": {
+            "equipment": "PRESS-07",
+            "analysis_type": "deferral_impact",
+            "equipment_id": "PRESS-07",
+            "period": "last_30_days"
+          },
+          "response": {
+            "impact_assessment": "High risk",
+            "required_approvals": [
+              "Management of Change",
+              "Insurance notification (FM Global)",
+              "Daily PdM monitoring"
+            ],
+            "psm_compliance": "Required"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment": "PRESS-07",
+        "equipment_type": "Minster_300T",
+        "check_criticality": true,
+        "equipment_id": "EQ-001",
+        "metrics": [
+          "temperature",
+          "pressure"
+        ]
+      },
+      "response": {
+        "equipment_class": "Critical A",
+        "rcm_classification": "Critical",
+        "current_status": "Running hot job",
+        "pm_due": true
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "equipment": "PRESS-07",
+        "action": "evaluate_pm_deferral",
+        "maintenance_type": "preventive",
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "deferral_analysis": "Requires approval",
+        "ram_study_required": true,
+        "mtbf_degradation": "8% per month",
+        "max_deferral_days": 7,
+        "moc_required": "MOC-2025-89"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "summary",
+        "parameters": {},
+        "period": "current_month"
+      },
+      "response": {
+        "analysis_complete": true,
+        "trends_identified": 3,
+        "forecast_accuracy": 94.5,
+        "recommendations": [
+          "Increase capacity for SKU-123",
+          "Schedule maintenance for Line 3"
+        ]
+      }
+    },
+    {
+      "tool": "analyze_mttr_mtbf",
+      "parameters": {
+        "equipment": "PRESS-07",
+        "analysis_type": "deferral_impact",
+        "equipment_id": "PRESS-07",
+        "period": "last_30_days"
+      },
+      "response": {
+        "impact_assessment": "High risk",
+        "required_approvals": [
+          "Management of Change",
+          "Insurance notification (FM Global)",
+          "Daily PdM monitoring"
+        ],
+        "psm_compliance": "Required"
+      }
+    }
+  ]
+}

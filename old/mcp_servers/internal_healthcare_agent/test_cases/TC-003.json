@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-003",
+  "metadata": {
+    "audience": "Care Manager",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Update care plan for patient Jones (PAT-8923) to include weekly PT sessions for hip replacement recovery by provider in 10 miles radius from zip code 55401",
+  "expected_high_level_answer": "Care Plan Update Successful Patient: Jones Service: Physical Therapy Frequency: Weekly sessions Duration: 12 sessions approved Authorization: PA-2024-8934 Valid through: April 30, 2025 Provider: Summit Physical Therapy",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProviderDirectory_Providers",
+      "Update_Epic_CarePlan"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient and care plan update details from user request: Patient Jones requires weekly physical therapy sessions for hip replacement recovery."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Search_ProviderDirectory_Providers(specialty='physical therapy', zip='55401', radius=10) to find available physical therapy providers in the area.",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "physical therapy",
+            "zip": "55401",
+            "radius": 10,
+            "accepting": null,
+            "language": null
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "PT-001",
+                "name": "Summit Physical Therapy",
+                "distance": 2.1,
+                "quality_score": 4.8
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Epic_CarePlan(patient_id='PAT-8923', service='Physical therapy', frequency='weekly', provider='Summit Physical Therapy')",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "PAT-8923",
+            "service": "Physical therapy",
+            "frequency": "weekly",
+            "provider": "Summit Physical Therapy"
+          },
+          "response": {
+            "care_plan_id": "CP-2025-4521",
+            "status": "updated",
+            "effective_date": "2025-01-30"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile and return a comprehensive response with care plan update status, provider, authorization details, number of sessions, and next appointment information."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "physical therapy",
+        "zip": "55401",
+        "radius": 10,
+        "accepting": null,
+        "language": null
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "PT-001",
+            "name": "Summit Physical Therapy",
+            "distance": 2.1,
+            "quality_score": 4.8
+          },
+          {
+            "provider_id": "PT-002",
+            "name": "Metro Rehabilitation Center",
+            "distance": 4.5,
+            "quality_score": 4.6
+          },
+          {
+            "provider_id": "PT-003",
+            "name": "Northside Physical Therapy",
+            "distance": 6.2,
+            "quality_score": 4.7
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "PAT-8923",
+        "service": "Physical therapy",
+        "frequency": "weekly",
+        "provider": "Summit Physical Therapy"
+      },
+      "response": {
+        "care_plan_id": "CP-2025-4521",
+        "status": "updated",
+        "effective_date": "2025-01-30"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "test_case_id": "TC-108",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "A suspicious config push was detected on RTR-DEN-CORE-01 last night. Pull access logs from the netops index around midnight and check the certs of anyone who touched it.",
+  "expected_high_level_answer": "Found an access event at 12:03 AM by employee E7890, who holds a valid CCNP certification. An unauthenticated access attempt was also logged at 12:15 AM. A full report has been generated here report_url.xyz.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Query_HR_Records",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse device name \"RTR-DEN-CORE-01\", log index \"netops\", and timeframe \"2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z\" from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='(source=\"RTR-DEN-CORE-01\" AND (event=\"config_push\" OR event=\"user_login\" OR event=\"access_*\"))', index='netops', timerange='2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z', limit=100) to retrieve access and configuration events on RTR-DEN-CORE-01 around midnight.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=['E7890'], include_certs=True) to verify certifications for the employee who accessed the device.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Generate_Analytics_Report(report_type='access_audit', data={'device': 'RTR-DEN-CORE-01', 'log_timeframe': '2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z', 'events': [{'timestamp': '2024-06-20T00:03:17Z', 'event': 'config_push', 'user': 'E7890'}, {'timestamp': '2024-06-20T00:03:18Z', 'event': 'user_login', 'user': 'E7890'}, {'timestamp': '2024-06-20T00:15:43Z', 'event': 'access_attempt_unauthenticated'}], 'employee_certs': [{'id': 'E7890', 'name': 'Sonia Aguilar', 'certifications': [{'name': 'CCNP Routing & Switching', 'expiry': '2025-05-30'}, {'name': 'CompTIA Security+', 'expiry': '2026-01-15'}]}]}, format=['pdf']) to generate a comprehensive audit report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing the findings and providing a link to the generated access audit report at https://reports.telmexnetworks.com/audit/den-core-01/incident-20240620-00A3.pdf.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": []
+}

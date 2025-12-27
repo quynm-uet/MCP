@@ -1,0 +1,1197 @@
+[
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-070",
+    "input": {
+      "service": "Pediatric Cardiology Follow-up Visit",
+      "cpt": null,
+      "sessions": 1,
+      "diagnosis": "Congenital heart disease follow-up",
+      "member_id": "4455667"
+    },
+    "output": {
+      "auth_number": "FC-20240701-112233",
+      "approved_units": 1,
+      "expiration": "2025-07-31"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-070",
+      "metadata": {
+        "audience": "Patient Scheduler",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "For patient Mr. David Lee (MRN 4455667), I need to create a prior authorization for a pediatric cardiology follow-up visit for his congenital heart disease, then find the earliest available 45-minute appointment with Dr. Anya Sharma on Tuesday July 8, 2025 or Thursday July 10, 2025 after 1:00 PM at the downtown clinic.",
+      "expected_high_level_answer": "Authorization & Appointment Coordination - Mr. David Lee (MRN 4455667) AUTHORIZATION CREATED: - Auth Number: FC-20240701-112233 - Service: Pediatric Cardiology Follow-up Visit - Approved Units: 1 - Valid Through: July 31, 2025 APPOINTMENT SEARCH RESULTS: Available slots matching your criteria (Tuesday July 8 or Thursday July 10, 2025 after 1:00 PM): - Tuesday, July 8, 2025: 01:45 PM - 02:30 PM (Downtown Clinic, Exam Room 3) - Thursday, July 10, 2025: 02:15 PM - 03:00 PM (Downtown Clinic, Exam Room 5) Both slots are 45 minutes and meet your scheduling preferences. Please confirm which appointment to book.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization",
+          "Search_Epic_AppointmentSlots"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient details (Mr. David Lee, MRN 4455667), required authorization (pediatric cardiology follow-up for congenital heart disease), and appointment preferences (Dr. Anya Sharma, 45 minutes, specific dates and times) from user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Pediatric Cardiology Follow-up Visit', sessions=1, diagnosis='Congenital heart disease follow-up', member_id='4455667') to create required prior authorization.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Pediatric Cardiology Follow-up Visit",
+                "cpt": null,
+                "sessions": 1,
+                "diagnosis": "Congenital heart disease follow-up",
+                "member_id": "4455667"
+              },
+              "response": {
+                "auth_number": "FC-20240701-112233",
+                "approved_units": 1,
+                "expiration": "2025-07-31"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='FC-20240701-112233', include_clinical=True) to verify authorization details.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "FC-20240701-112233",
+                "include_clinical": true
+              },
+              "response": {
+                "authorization": {
+                  "status": "Approved",
+                  "service": "Pediatric Cardiology Follow-up Visit",
+                  "valid_through": "2025-07-31",
+                  "units_approved": 1,
+                  "member": "Mr. David Lee",
+                  "member_id": "4455667",
+                  "provider": "Dr. Anya Sharma",
+                  "facility": "Downtown Clinic",
+                  "diagnosis": "Congenital heart disease follow-up"
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Search for available 45-minute appointment slots with Dr. Anya Sharma on the specified dates and times at downtown clinic.",
+            "tool_call": {
+              "tool": "Search_Epic_AppointmentSlots",
+              "parameters": {
+                "provider": "Dr. Anya Sharma",
+                "slot_type": "outpatient",
+                "date": "2025-07-08",
+                "duration": 45
+              },
+              "response": {
+                "slots": [
+                  {
+                    "start_time": "2025-07-08T13:45:00",
+                    "end_time": "2025-07-08T14:30:00",
+                    "location": "Downtown Clinic, Exam Room 3"
+                  },
+                  {
+                    "start_time": "2025-07-10T14:15:00",
+                    "end_time": "2025-07-10T15:00:00",
+                    "location": "Downtown Clinic, Exam Room 5"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Present authorization confirmation and available appointment options that match all specified criteria."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Pediatric Cardiology Follow-up Visit",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": "Congenital heart disease follow-up",
+            "member_id": "4455667"
+          },
+          "response": {
+            "auth_number": "FC-20240701-112233",
+            "approved_units": 1,
+            "expiration": "2025-07-31"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "FC-20240701-112233",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Pediatric Cardiology Follow-up Visit",
+              "valid_through": "2025-07-31",
+              "units_approved": 1,
+              "member": "Mr. David Lee",
+              "member_id": "4455667",
+              "provider": "Dr. Anya Sharma",
+              "facility": "Downtown Clinic",
+              "diagnosis": "Congenital heart disease follow-up"
+            }
+          }
+        },
+        {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "Dr. Anya Sharma",
+            "slot_type": "outpatient",
+            "date": "2025-07-08",
+            "duration": 45
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-07-08T13:45:00",
+                "end_time": "2025-07-08T14:30:00",
+                "location": "Downtown Clinic, Exam Room 3"
+              },
+              {
+                "start_time": "2025-07-10T14:15:00",
+                "end_time": "2025-07-10T15:00:00",
+                "location": "Downtown Clinic, Exam Room 5"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-082",
+    "input": {
+      "service": "MRI lumbar spine",
+      "cpt": null,
+      "sessions": 1,
+      "diagnosis": "",
+      "member_id": "M445566"
+    },
+    "output": {
+      "auth_number": "PA-2025-4455",
+      "approved_units": 1,
+      "expiration": "2025-04-15"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-082",
+      "metadata": {
+        "audience": "Prior Auth Coordinator",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Submit prior authorization for MRI lumbar spine for member M445566 and check existing authorization PA-2024-9912 status",
+      "expected_high_level_answer": "MRI Authorization Processing NEW MRI Authorization: • Auth Number: PA-2025-4455 • Approved Units: 1 • Expiration: 2025-04-15 • Service: MRI lumbar spine EXISTING Authorization PA-2024-9912: • Status: approved • Service: Physical therapy • Valid Through: 2025-04-15 • Units Approved: 12 Both authorizations approved and ready for service scheduling",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse member ID \"M445566\", requested service \"MRI lumbar spine\", and existing authorization ID \"PA-2024-9912\" from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service=\"MRI lumbar spine\", sessions=1, member_id=\"M445566\") to submit a new prior authorization for the MRI lumbar spine.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "MRI lumbar spine",
+                "cpt": null,
+                "sessions": 1,
+                "diagnosis": "",
+                "member_id": "M445566"
+              },
+              "response": {
+                "auth_number": "PA-2025-4455",
+                "approved_units": 1,
+                "expiration": "2025-04-15"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Extract the new authorization number, approved units, and expiration date from the Create_Facets_Authorization response."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_AuthHub_Authorization(auth_id=\"PA-2024-9912\", include_clinical=False) to check the status of the existing authorization.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-9912",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "approved",
+                  "service": "Physical therapy",
+                  "valid_through": "2025-04-15",
+                  "units_approved": 12
+                }
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Extract the status, service, valid through date, and units approved from the Get_AuthHub_Authorization response."
+          },
+          {
+            "step_number": 6,
+            "description": "6. Compose a summary response with both authorization details (MRI and Physical therapy) and confirm readiness for service scheduling."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "MRI lumbar spine",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": "",
+            "member_id": "M445566"
+          },
+          "response": {
+            "auth_number": "PA-2025-4455",
+            "approved_units": 1,
+            "expiration": "2025-04-15"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-9912",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Physical therapy",
+              "valid_through": "2025-04-15",
+              "units_approved": 12
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-057",
+    "input": {
+      "service": "MRI Brain without Contrast",
+      "cpt": "70551",
+      "sessions": 1,
+      "diagnosis": "Epilepsy, unspecified, not intractable, without status epilepticus",
+      "member_id": "M18762435"
+    },
+    "output": {
+      "auth_number": "PA02456831",
+      "approved_units": 1,
+      "expiration": "2024-07-02"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-057",
+      "metadata": {
+        "audience": "Compliance Officer",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "I need to investigate concerning patterns in our prior authorization approvals and denials for MRI brain imaging from May 1-June 15, 2024. Create a test authorization for member M18762435 with MRI Brain without Contrast (CPT 70551) for epilepsy diagnosis, then document this as a compliance incident for elevated denial rates with 'insufficient clinical documentation' reason across commercial payers.",
+      "expected_high_level_answer": "Prior Authorization Compliance Investigation TEST AUTHORIZATION CREATED: - Patient: Member M18762435 - Service: MRI Brain without Contrast (CPT 70551) - Diagnosis: Epilepsy, unspecified, not intractable, without status epilepticus - Auth Number: PA02456831 - Status: APPROVED - Approved Units: 1 - Expiration: July 2, 2024 COMPLIANCE INCIDENT DOCUMENTED: - Incident ID: GRC-2024-1612 - Type: Regulatory Compliance - Issue: Elevated prior authorization denial rates for high-cost imaging services - Period: May 1 - June 15, 2024 - Pattern: Inconsistent approval criteria, frequent 'insufficient clinical documentation' denials - Scope: Multiple commercial payers, neurology outpatients - Assigned: Compliance team for formal investigation NEXT STEPS: 1. Formal compliance investigation initiated 2. Continue monitoring authorization patterns 3. Review denial reasons and clinical documentation requirements 4. Assess provider training needs 5. Develop corrective action plan if violations confirmed",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Create_GRC_Incident"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse the user's request for testing authorization patterns for MRI brain imaging, including specific member (M18762435), service (MRI Brain without Contrast, CPT 70551), diagnosis (epilepsy), and investigation period (May 1-June 15, 2024)."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='MRI Brain without Contrast', cpt='70551', sessions=1, diagnosis='Epilepsy, unspecified, not intractable, without status epilepticus', member_id='M18762435') to create a test authorization for compliance validation.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "MRI Brain without Contrast",
+                "cpt": "70551",
+                "sessions": 1,
+                "diagnosis": "Epilepsy, unspecified, not intractable, without status epilepticus",
+                "member_id": "M18762435"
+              },
+              "response": {
+                "auth_number": "PA02456831",
+                "approved_units": 1,
+                "expiration": "2024-07-02"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Create_GRC_Incident(type='regulatory_compliance', description='Detected elevated prior authorization denial rates for high-cost imaging services (MRI) for neurology outpatients between May 1-June 15, 2024. Patterns include inconsistent approval criteria and frequent denial reason: insufficient clinical documentation across multiple commercial payers. Requires formal compliance investigation.', severity='medium', datetime='2024-06-21T10:15:42') to document the compliance concern.",
+            "tool_call": {
+              "tool": "Create_GRC_Incident",
+              "parameters": {
+                "type": "regulatory_compliance",
+                "description": "Detected elevated prior authorization denial rates for high-cost imaging services (MRI) for neurology outpatients between May 1-June 15, 2024. Patterns include inconsistent approval criteria and frequent denial reason: insufficient clinical documentation across multiple commercial payers. Requires formal compliance investigation.",
+                "severity": "medium",
+                "datetime": "2024-06-21T10:15:42"
+              },
+              "response": {
+                "incident_id": "GRC-2024-1612",
+                "created_date": "2024-06-21T10:15:42",
+                "assigned_to": "compliance_team@healthplus.org"
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile comprehensive response with test authorization results, compliance incident documentation, and recommended next steps for investigation and corrective action."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "MRI Brain without Contrast",
+            "cpt": "70551",
+            "sessions": 1,
+            "diagnosis": "Epilepsy, unspecified, not intractable, without status epilepticus",
+            "member_id": "M18762435"
+          },
+          "response": {
+            "auth_number": "PA02456831",
+            "approved_units": 1,
+            "expiration": "2024-07-02"
+          }
+        },
+        {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "regulatory_compliance",
+            "description": "Detected elevated prior authorization denial rates for high-cost imaging services (MRI) for neurology outpatients between May 1-June 15, 2024. Patterns include inconsistent approval criteria and frequent denial reason: insufficient clinical documentation across multiple commercial payers. Requires formal compliance investigation.",
+            "severity": "medium",
+            "datetime": "2024-06-21T10:15:42"
+          },
+          "response": {
+            "incident_id": "GRC-2024-1612",
+            "created_date": "2024-06-21T10:15:42",
+            "assigned_to": "compliance_team@healthplus.org"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-040",
+    "input": {
+      "service": "Durable Medical Equipment - Wheelchair and Walker",
+      "cpt": "E1399,E0143",
+      "sessions": 2,
+      "diagnosis": "Post-surgical mobility impairment",
+      "member_id": "MEM-GAR-2025"
+    },
+    "output": {
+      "auth_number": "PA-2025-DME-001",
+      "approved_units": 2,
+      "expiration": "2025-03-05"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-040",
+      "metadata": {
+        "audience": "Discharge Planner",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "Arrange DME authorization for patient Garcia (Member ID: MEM-GAR-2025) needing standard wheelchair (E1399) and front-wheeled walker (E0143) post-discharge due to post-surgical mobility impairment",
+      "expected_high_level_answer": "DME Authorization Confirmed Patient: Garcia (Member ID: MEM-GAR-2025) DME Authorization: PA-2025-DME-001 Items approved: 1. Standard wheelchair (E1399) 2. Front-wheeled walker (E0143) - Approved Units: 2 items - Expiration: March 5, 2025 - Diagnosis: Post-surgical mobility impairment Next Steps: Contact DME vendor to arrange delivery and coordinate with patient for delivery scheduling.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract key information from user request: patient Garcia (Member ID: MEM-GAR-2025) requires DME authorization for standard wheelchair (E1399) and front-wheeled walker (E0143) due to post-surgical mobility impairment."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Durable Medical Equipment - Wheelchair and Walker', cpt='E1399,E0143', sessions=2, diagnosis='Post-surgical mobility impairment', member_id='MEM-GAR-2025')",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Durable Medical Equipment - Wheelchair and Walker",
+                "cpt": "E1399,E0143",
+                "sessions": 2,
+                "diagnosis": "Post-surgical mobility impairment",
+                "member_id": "MEM-GAR-2025"
+              },
+              "response": {
+                "auth_number": "PA-2025-DME-001",
+                "approved_units": 2,
+                "expiration": "2025-03-05"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Process response from Create_Facets_Authorization: obtain authorization number, approved units, and expiration date."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile and return a comprehensive response confirming DME authorization details, approved equipment, and next steps for delivery coordination."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Durable Medical Equipment - Wheelchair and Walker",
+            "cpt": "E1399,E0143",
+            "sessions": 2,
+            "diagnosis": "Post-surgical mobility impairment",
+            "member_id": "MEM-GAR-2025"
+          },
+          "response": {
+            "auth_number": "PA-2025-DME-001",
+            "approved_units": 2,
+            "expiration": "2025-03-05"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-055",
+    "input": {
+      "service": "CAR-T Cell Therapy",
+      "cpt": "Q2041",
+      "sessions": 1,
+      "diagnosis": "Refractory B-cell lymphoma",
+      "member_id": "MEM-789012"
+    },
+    "output": {
+      "auth_number": "AUTH-CART-2025-7890",
+      "approved_units": 1,
+      "expiration": "2025-12-31"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-055",
+      "metadata": {
+        "audience": "Medical Director",
+        "category": "Compliance & Quality"
+      },
+      "user_prompt": "Create prior authorization for patient Wilson (Member ID: MEM-789012) CAR-T cell therapy (CPT Q2041) for refractory B-cell lymphoma and verify the related claim CLM-CART-450K-2025 for $450,000 was processed correctly",
+      "expected_high_level_answer": "CAR-T Therapy Authorization & Claim Verification   PRIOR AUTHORIZATION CREATED: - Patient: Wilson (Member ID: MEM-789012) - Service: CAR-T Cell Therapy - CPT Code: Q2041 (Axicabtagene ciloleucel) - Diagnosis: Refractory B-cell lymphoma - Authorization Number: AUTH-CART-2025-7890 - Approved Units: 1 treatment cycle - Valid Through: December 31, 2025 - Authorization Status:  APPROVED   CLAIM STATUS VERIFICATION: - Claim ID: CLM-CART-450K-2025 - Claim Amount: $450,000.00 - Submitted Date: January 15, 2025 - Adjudication Date: January 20, 2025 - Processing Status:  PAID - Payment Amount: $450,000.00 (100% covered) - Processing Time: 5 business days  FINANCIAL OVERSIGHT SUMMARY: **Authorization Metrics:** - High-cost threshold: >$100K  Met - Clinical criteria: Refractory lymphoma  Met - Prior therapies documented:  Complete - Medical necessity:  Established  **Claim Processing Review:** - Authorization alignment:  Claim matches auth - Coding accuracy:  Correct CPT Q2041 - Amount validation: Within approved limits - Processing efficiency: 5-day turnaround   Medical Director Oversight: - Treatment appropriateness: Clinically indicated - Cost-effectiveness: Standard of care for condition - Financial impact: Within budget projections - Quality assurance: Proper authorization workflow - Recommendation: Continue current CAR-T protocols",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient and treatment details from user request: patient Wilson (Member ID: MEM-789012), service CAR-T Cell Therapy, CPT code Q2041, diagnosis refractory B-cell lymphoma, and claim ID CLM-CART-450K-2025 for $450,000."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='CAR-T Cell Therapy', cpt='Q2041', sessions=1, diagnosis='Refractory B-cell lymphoma', member_id='MEM-789012') to create a prior authorization for the requested therapy.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "CAR-T Cell Therapy",
+                "cpt": "Q2041",
+                "sessions": 1,
+                "diagnosis": "Refractory B-cell lymphoma",
+                "member_id": "MEM-789012"
+              },
+              "response": {
+                "auth_number": "AUTH-CART-2025-7890",
+                "approved_units": 1,
+                "expiration": "2025-12-31"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Facets_ClaimStatus(claim_id='CLM-CART-450K-2025', include_history=False) to verify processing and payment status of the $450,000 CAR-T therapy claim.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-CART-450K-2025",
+                "include_history": false
+              },
+              "response": {
+                "status": "PAID",
+                "submitted_date": "2025-01-15",
+                "adjudication_date": "2025-01-20",
+                "amount": 450000.0
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile a comprehensive report including prior authorization confirmation and claim verification details for care management and financial oversight."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "CAR-T Cell Therapy",
+            "cpt": "Q2041",
+            "sessions": 1,
+            "diagnosis": "Refractory B-cell lymphoma",
+            "member_id": "MEM-789012"
+          },
+          "response": {
+            "auth_number": "AUTH-CART-2025-7890",
+            "approved_units": 1,
+            "expiration": "2025-12-31"
+          }
+        },
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-CART-450K-2025",
+            "include_history": false
+          },
+          "response": {
+            "status": "PAID",
+            "submitted_date": "2025-01-15",
+            "adjudication_date": "2025-01-20",
+            "amount": 450000.0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-081",
+    "input": {
+      "service": "Cardiac catheterization",
+      "cpt": null,
+      "sessions": 1,
+      "diagnosis": null,
+      "member_id": "M789456"
+    },
+    "output": {
+      "auth_number": "PA-2025-3344",
+      "approved_units": 1,
+      "expiration": "2025-05-01"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-081",
+      "metadata": {
+        "audience": "Authorization Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Create a prior authorization for cardiac catheterization for member ID M789456 and check the status of their existing auth PA-2024-8877",
+      "expected_high_level_answer": "Authorization Management NEW Authorization Created: • Auth Number: PA-2025-3344 • Approved Units: 1 • Expiration: 2025-05-01 • Service: Cardiac catheterization EXISTING Authorization Status: • Status: approved • Service: Stress test • Valid Through: 2025-03-30 • Units Approved: 1 Both authorizations active and valid for scheduling",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse member ID \"M789456\" and requested service \"cardiac catheterization\" from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Cardiac catheterization', sessions=1, member_id='M789456').",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Cardiac catheterization",
+                "cpt": null,
+                "sessions": 1,
+                "diagnosis": null,
+                "member_id": "M789456"
+              },
+              "response": {
+                "auth_number": "PA-2025-3344",
+                "approved_units": 1,
+                "expiration": "2025-05-01"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Parse existing authorization ID \"PA-2024-8877\" from the user prompt."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-8877', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-8877",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "approved",
+                  "service": "Stress test",
+                  "valid_through": "2025-03-30",
+                  "units_approved": 1
+                }
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose response summarizing the new authorization details for cardiac catheterization and the status of the existing stress test authorization, confirming both are active and valid for scheduling."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Cardiac catheterization",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": null,
+            "member_id": "M789456"
+          },
+          "response": {
+            "auth_number": "PA-2025-3344",
+            "approved_units": 1,
+            "expiration": "2025-05-01"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-8877",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Stress test",
+              "valid_through": "2025-03-30",
+              "units_approved": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-003",
+    "input": {
+      "service": "PT",
+      "sessions": 12,
+      "diagnosis": "Z96.642",
+      "member_id": "MEM-8923"
+    },
+    "output": {
+      "auth_number": "PA-2024-8934",
+      "approved_units": 12,
+      "expiration": "2025-04-30",
+      "status": "approved",
+      "frequency": "Weekly sessions"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-003",
+      "metadata": {
+        "audience": "Care Manager",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "Update care plan for patient Jones (PAT-8923) to include weekly PT sessions for hip replacement recovery",
+      "expected_high_level_answer": "Care Plan Update Successful Patient: Jones Service: Physical Therapy Frequency: Weekly sessions Duration: 12 sessions approved Authorization: PA-2024-8934 Valid through: April 30, 2025 Provider: Summit Physical Therapy",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Search_ProviderDirectory_Providers",
+          "Update_Epic_CarePlan",
+          "Create_Facets_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient and care plan update details from user request: Patient Jones requires weekly physical therapy sessions for hip replacement recovery."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Search_ProviderDirectory_Providers(specialty='physical therapy', zip='55401', radius=10) to find available physical therapy providers in the area.",
+            "tool_call": {
+              "tool": "Search_ProviderDirectory_Providers",
+              "parameters": {
+                "specialty": "physical therapy",
+                "zip": "55401",
+                "radius": 10,
+                "accepting": null,
+                "language": null
+              },
+              "response": {
+                "providers": [
+                  {
+                    "provider_id": "PT-001",
+                    "name": "Summit Physical Therapy",
+                    "distance": 2.1,
+                    "quality_score": 4.8
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Update_Epic_CarePlan(patient_id='PAT-8923', service='Physical therapy', frequency='weekly', provider='Summit Physical Therapy')",
+            "tool_call": {
+              "tool": "Update_Epic_CarePlan",
+              "parameters": {
+                "patient_id": "PAT-8923",
+                "service": "Physical therapy",
+                "frequency": "weekly",
+                "provider": "Summit Physical Therapy"
+              },
+              "response": {
+                "care_plan_id": "CP-2025-4521",
+                "status": "updated",
+                "effective_date": "2025-01-30"
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Create_Facets_Authorization(service='PT', sessions=12, diagnosis='Z96.642', member_id='MEM-8923')",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "PT",
+                "sessions": 12,
+                "diagnosis": "Z96.642",
+                "member_id": "MEM-8923"
+              },
+              "response": {
+                "auth_number": "PA-2024-8934",
+                "approved_units": 12,
+                "expiration": "2025-04-30",
+                "status": "approved",
+                "frequency": "Weekly sessions"
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compile and return a comprehensive response with care plan update status, provider, authorization details, number of sessions, and next appointment information."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "physical therapy",
+            "zip": "55401",
+            "radius": 10,
+            "accepting": null,
+            "language": null
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "PT-001",
+                "name": "Summit Physical Therapy",
+                "distance": 2.1,
+                "quality_score": 4.8
+              },
+              {
+                "provider_id": "PT-002",
+                "name": "Metro Rehabilitation Center",
+                "distance": 4.5,
+                "quality_score": 4.6
+              },
+              {
+                "provider_id": "PT-003",
+                "name": "Northside Physical Therapy",
+                "distance": 6.2,
+                "quality_score": 4.7
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "PAT-8923",
+            "service": "Physical therapy",
+            "frequency": "weekly",
+            "provider": "Summit Physical Therapy"
+          },
+          "response": {
+            "care_plan_id": "CP-2025-4521",
+            "status": "updated",
+            "effective_date": "2025-01-30"
+          }
+        },
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "PT",
+            "sessions": 12,
+            "diagnosis": "Z96.642",
+            "member_id": "MEM-8923"
+          },
+          "response": {
+            "auth_number": "PA-2024-8934",
+            "approved_units": 12,
+            "expiration": "2025-04-30",
+            "status": "approved",
+            "frequency": "Weekly sessions"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-008",
+    "input": {
+      "service": "Lumbar Spine Surgery",
+      "cpt": "63047",
+      "sessions": 1,
+      "diagnosis": "Lumbar stenosis with neurogenic claudication",
+      "member_id": "MEM-Davis"
+    },
+    "output": {
+      "auth_number": "PA-2025-1234",
+      "approved_units": 1,
+      "expiration": "2025-05-02"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-008",
+      "metadata": {
+        "audience": "Auth Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Submit prior auth for lumbar spine surgery CPT 63047 for member Davis (Member ID: MEM-Davis) with lumbar stenosis with neurogenic claudication",
+      "expected_high_level_answer": "Prior Authorization Submitted Authorization #: PA-2025-1234 Member: Davis Procedure: Lumbar Spine Surgery (CPT 63047) Diagnosis: Lumbar stenosis with neurogenic claudication Status: Submitted to BCBS Expected Turnaround: 72 hours (by Feb 2, 2025 5:00 PM) Clinical criteria met: Yes Expedited review: No",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract key details from the user prompt, including member (Davis, Member ID: MEM-Davis), requested service (lumbar spine surgery), CPT code (63047), and diagnosis (lumbar stenosis with neurogenic claudication)."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Lumbar Spine Surgery', cpt='63047', sessions=1, diagnosis='Lumbar stenosis with neurogenic claudication', member_id='MEM-Davis').",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Lumbar Spine Surgery",
+                "cpt": "63047",
+                "sessions": 1,
+                "diagnosis": "Lumbar stenosis with neurogenic claudication",
+                "member_id": "MEM-Davis"
+              },
+              "response": {
+                "auth_number": "PA-2025-1234",
+                "approved_units": 1,
+                "expiration": "2025-05-02"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2025-1234', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2025-1234",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "pending",
+                  "service": "Lumbar Spine Surgery (CPT 63047)",
+                  "valid_through": "2025-05-02",
+                  "units_approved": 1
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Format and present a comprehensive response to the user summarizing the prior authorization status, authorization number, member details, procedure, diagnosis, submission status, payer (BCBS), turnaround time, clinical criteria, and review urgency."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Lumbar Spine Surgery",
+            "cpt": "63047",
+            "sessions": 1,
+            "diagnosis": "Lumbar stenosis with neurogenic claudication",
+            "member_id": "MEM-Davis"
+          },
+          "response": {
+            "auth_number": "PA-2025-1234",
+            "approved_units": 1,
+            "expiration": "2025-05-02"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2025-1234",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "pending",
+              "service": "Lumbar Spine Surgery (CPT 63047)",
+              "valid_through": "2025-05-02",
+              "units_approved": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-073",
+    "input": {
+      "service": "Complex Joint Injection",
+      "cpt": "20610",
+      "sessions": 1,
+      "diagnosis": "",
+      "member_id": "8899000"
+    },
+    "output": {
+      "auth_number": "PA-2025-0077",
+      "approved_units": 1,
+      "expiration": "2025-12-31"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-073",
+      "metadata": {
+        "audience": "Billing & Authorization Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Create a prior authorization request for complex joint injection (CPT 20610) for patient MRN 8899000, and then check the status of their existing authorization PA-2024-JOINT to see if they have other approved procedures",
+      "expected_high_level_answer": "Prior Authorization Management - CPT 20610 NEW Authorization Created: • Authorization ID: PA-2025-0077 • Service: Complex Joint Injection (CPT 20610) • Patient: MRN 8899000 • Approved Units: 1 • Expiration Date: 2025-12-31 • Status: approved EXISTING Authorization Status: • Auth ID: PA-2024-JOINT • Status: approved • Service: Physical therapy • Valid Through: 2025-06-30 • Units Approved: 12 • Units Used: 3 Both authorizations active - patient has coordinated care approvals",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Invoke Create_Facets_Authorization(service='Complex Joint Injection', cpt='20610', sessions=1, member_id='8899000').",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Complex Joint Injection",
+                "cpt": "20610",
+                "sessions": 1,
+                "diagnosis": "",
+                "member_id": "8899000"
+              },
+              "response": {
+                "auth_number": "PA-2025-0077",
+                "approved_units": 1,
+                "expiration": "2025-12-31"
+              }
+            }
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-JOINT', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-JOINT",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "approved",
+                  "service": "Physical therapy",
+                  "valid_through": "2025-06-30",
+                  "units_approved": 12,
+                  "units_used": 3
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Compose a response summarizing both the new prior authorization for complex joint injection and the status/details of the patient's existing authorization, highlighting coordinated care approvals."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Complex Joint Injection",
+            "cpt": "20610",
+            "sessions": 1,
+            "diagnosis": "",
+            "member_id": "8899000"
+          },
+          "response": {
+            "auth_number": "PA-2025-0077",
+            "approved_units": 1,
+            "expiration": "2025-12-31"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-JOINT",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Physical therapy",
+              "valid_through": "2025-06-30",
+              "units_approved": 12,
+              "units_used": 3
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Create_Facets_Authorization",
+    "test_case_id": "TC-052",
+    "input": {
+      "service": "home_health_care",
+      "cpt": null,
+      "sessions": 12,
+      "diagnosis": "I50.9",
+      "member_id": "8765432"
+    },
+    "output": {
+      "auth_number": "PA-2025-3456",
+      "approved_units": 12,
+      "expiration": "2025-03-15"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-052",
+      "metadata": {
+        "audience": "Care Manager",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "Schedule 30-minute follow-up cardiology appointment at HEART-CLINIC-001 starting February 9, 2025 and authorize home health services for patient MRN 8765432 (Member ID: 8765432) being discharged after heart failure admission (diagnosis I50.9) - need 12 home health sessions",
+      "expected_high_level_answer": "Post-Discharge Care Coordination Results Patient: MRN 8765432 - Maria Santos Discharge Date: February 2, 2025 Diagnosis: Acute heart failure exacerbation   Available Cardiology Appointment Slots Found: - Slot 1: February 9, 2025 2:00 PM - 2:30 PM (Heart Center - Room 240) - Slot 2: February 10, 2025 10:00 AM - 10:30 AM (Heart Center - Room 240) - Slot 3: February 11, 2025 3:00 PM - 3:30 PM (Heart Center - Room 240)   Home Health Services Authorization Created: - Authorization Number: PA-2025-3456 - Approved Units: 12 - Expiration Date: March 15, 2025  Next Steps Required: - Select and book preferred appointment slot - Contact home health agency with authorization details - Coordinate care transition with patient",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Search_Epic_AppointmentSlots",
+          "Create_Facets_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient information (MRN 8765432, Member ID: 8765432), discharge details (after heart failure admission), diagnosis (I50.9), and requested actions (schedule cardiology follow-up, authorize 12 home health sessions) from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Search_Epic_AppointmentSlots with provider_id='HEART-CLINIC-001', slot_type='follow_up_cardiology', date='2025-02-09', duration=30 to find available cardiology appointment slots."
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Create_Facets_Authorization with service='home_health_care', sessions=12, diagnosis='I50.9', member_id='8765432' to authorize home health services for the patient."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Review tool outputs and compose a care coordination response summarizing available cardiology appointment options, home health services authorization details, and outlining next steps for post-discharge care."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "HEART-CLINIC-001",
+            "slot_type": "follow_up_cardiology",
+            "date": "2025-02-09",
+            "duration": 30
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-02-09T14:00:00",
+                "end_time": "2025-02-09T14:30:00",
+                "location": "Heart Center - Room 240"
+              },
+              {
+                "start_time": "2025-02-10T10:00:00",
+                "end_time": "2025-02-10T10:30:00",
+                "location": "Heart Center - Room 240"
+              },
+              {
+                "start_time": "2025-02-11T15:00:00",
+                "end_time": "2025-02-11T15:30:00",
+                "location": "Heart Center - Room 240"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "home_health_care",
+            "cpt": null,
+            "sessions": 12,
+            "diagnosis": "I50.9",
+            "member_id": "8765432"
+          },
+          "response": {
+            "auth_number": "PA-2025-3456",
+            "approved_units": 12,
+            "expiration": "2025-03-15"
+          }
+        }
+      ]
+    }
+  }
+]

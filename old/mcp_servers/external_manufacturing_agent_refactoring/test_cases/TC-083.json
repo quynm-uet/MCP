@@ -1,0 +1,330 @@
+{
+  "test_case_id": "TC-083",
+  "user_prompt": "Batch LT-2024-0523 has a 30% defect rate on arrival! This is critical.",
+  "expected_high_level_answer": "That's terrible, my apologies! A critical quality alert (QA-CRIT-2024-089) is out. Production on that batch is stopped. Please quarantine those parts. We're express shipping replacements today and starting a full investigation. Our QA Director will call you within 2 hours.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Critical quality defect reported",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Query_MES_ProductionProgress",
+      "Process_ServiceNow_RMA",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "critical",
+          "source": "incoming",
+          "reference": {
+            "type": "batch",
+            "id": "LT-2024-0523"
+          },
+          "defect_qty": 72,
+          "sample_size": 240,
+          "defect_description": "30% defect rate detected during receiving inspection. Multiple units exhibit failed solder joints and incomplete assembly.",
+          "spec_requirement": "Defect rate < 1% per ACME Quality Standard QP-12.3",
+          "actual_result": "72 defects found in sample of 240 parts (30%)",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-04831",
+          "created_date": "2024-06-12T14:32:00Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Lisa Chen",
+            "department": "Quality Assurance",
+            "email": "lisa.chen@acme-mfg.com"
+          },
+          "response_due": "2024-06-13T12:00:00Z",
+          "containment_actions": [
+            {
+              "action": "Quarantine batch LT-2024-0423 at Receiving Dock B",
+              "completed": false,
+              "date": null
+            },
+            {
+              "action": "Notify QA Director and Production Supervisor",
+              "completed": true,
+              "date": "2024-06-12T14:33:00Z"
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 18500.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "LT-2024-0523",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "LT-2024-0523",
+          "routing_step": "Receiving Inspection",
+          "operation": "incoming QA check",
+          "progress_percentage": 100,
+          "cycle_time_actual": 45,
+          "cycle_time_standard": 30,
+          "estimated_completion": "2024-06-12T13:55:00Z",
+          "oee_metrics": {
+            "availability": 0.99,
+            "performance": 0.87,
+            "quality": 0.7
+          },
+          "bottlenecks": [
+            {
+              "work_center": "Receiving QA Cell 2",
+              "wait_time": 2
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "RMA-20240611-0397",
+          "reason": "Return of part related to case RMA-20240611-0397; requires RMA processing for defective or incorrect item."
+        },
+        "response": {
+          "case_id": "RMA-20240611-0397",
+          "rma_id": "RMA-20240611-0397",
+          "status": "Created",
+          "requested_by": "partner_portal",
+          "approval_status": "Approved",
+          "creation_timestamp": "2024-06-13T09:22:13Z"
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "LT-2024-0423"
+          },
+          "carrier_code": "UPSN",
+          "include_pod": true,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1ZXACME234567890",
+          "carrier": {
+            "name": "UPS",
+            "scac": "UPSN",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "UPS Air Hub - Chicago",
+            "city": "Chicago",
+            "country": "USA",
+            "coordinates": {
+              "lat": 41.9786,
+              "lng": -87.9048
+            }
+          },
+          "eta": "2024-06-13T15:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Next Day",
+          "dimensions": {
+            "weight": 96.5,
+            "pieces": 240,
+            "pallets": 1
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-12T14:40:00Z",
+              "location": "ACME Main Warehouse",
+              "status": "picked_up",
+              "details": "Replacement batch shipped"
+            },
+            {
+              "timestamp": "2024-06-12T17:15:00Z",
+              "location": "UPS Air Hub - Chicago",
+              "status": "in_transit",
+              "details": "Arrived at hub"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "critical",
+        "source": "incoming",
+        "reference": {
+          "type": "batch",
+          "id": "LT-2024-0523"
+        },
+        "defect_qty": 72,
+        "sample_size": 240,
+        "defect_description": "30% defect rate detected during receiving inspection. Multiple units exhibit failed solder joints and incomplete assembly.",
+        "spec_requirement": "Defect rate < 1% per ACME Quality Standard QP-12.3",
+        "actual_result": "72 defects found in sample of 240 parts (30%)",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-04831",
+        "created_date": "2024-06-12T14:32:00Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Lisa Chen",
+          "department": "Quality Assurance",
+          "email": "lisa.chen@acme-mfg.com"
+        },
+        "response_due": "2024-06-13T12:00:00Z",
+        "containment_actions": [
+          {
+            "action": "Quarantine batch LT-2024-0423 at Receiving Dock B",
+            "completed": false,
+            "date": null
+          },
+          {
+            "action": "Notify QA Director and Production Supervisor",
+            "completed": true,
+            "date": "2024-06-12T14:33:00Z"
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 18500.0
+      }
+    },
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "LT-2024-0523",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "LT-2024-0523",
+        "routing_step": "Receiving Inspection",
+        "operation": "incoming QA check",
+        "progress_percentage": 100,
+        "cycle_time_actual": 45,
+        "cycle_time_standard": 30,
+        "estimated_completion": "2024-06-12T13:55:00Z",
+        "oee_metrics": {
+          "availability": 0.99,
+          "performance": 0.87,
+          "quality": 0.7
+        },
+        "bottlenecks": [
+          {
+            "work_center": "Receiving QA Cell 2",
+            "wait_time": 2
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "RMA-20240611-0397",
+        "reason": "Return of part related to case RMA-20240611-0397; requires RMA processing for defective or incorrect item."
+      },
+      "response": {
+        "case_id": "RMA-20240611-0397",
+        "rma_id": "RMA-20240611-0397",
+        "status": "Created",
+        "requested_by": "partner_portal",
+        "approval_status": "Approved",
+        "creation_timestamp": "2024-06-13T09:22:13Z"
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "LT-2024-0423"
+        },
+        "carrier_code": "UPSN",
+        "include_pod": true,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1ZXACME234567890",
+        "carrier": {
+          "name": "UPS",
+          "scac": "UPSN",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "UPS Air Hub - Chicago",
+          "city": "Chicago",
+          "country": "USA",
+          "coordinates": {
+            "lat": 41.9786,
+            "lng": -87.9048
+          }
+        },
+        "eta": "2024-06-13T15:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Next Day",
+        "dimensions": {
+          "weight": 96.5,
+          "pieces": 240,
+          "pallets": 1
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-12T14:40:00Z",
+            "location": "ACME Main Warehouse",
+            "status": "picked_up",
+            "details": "Replacement batch shipped"
+          },
+          {
+            "timestamp": "2024-06-12T17:15:00Z",
+            "location": "UPS Air Hub - Chicago",
+            "status": "in_transit",
+            "details": "Arrived at hub"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

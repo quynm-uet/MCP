@@ -1,0 +1,261 @@
+{
+  "test_case_id": "TC-089",
+  "metadata": {
+    "audience": "Production Supervisor",
+    "category": "Shop Floor"
+  },
+  "user_prompt": "Fetch production status and customer order status for Batch 87421",
+  "expected_high_level_answer": "MES: 92% complete (Batch 87421). SAP Order #843322: In delivery. Final QA pending. Action: expedite QA for on-time delivery.",
+  "intent": "Shop Floor",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "manage_sap_production",
+      "update_mes_operations",
+      "query_scm_suppliers",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve current production metrics and OEE data",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-03",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance"
+            ],
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "batch_number": "87421",
+            "batch_completion": 92,
+            "batch_status": "In production",
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to update production schedule and manage orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_production_order",
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "orders_affected": 2,
+            "rescheduled_orders": [
+              "PO-4487",
+              "PO-4489"
+            ],
+            "new_schedule": {
+              "start": "2025-06-10T10:00",
+              "end": "2025-06-11T18:00"
+            },
+            "capacity_available": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call update_mes_operations for Update schedules priorities and production progress",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "line_id": "LINE-01",
+            "action": "update_schedule"
+          },
+          "response": {
+            "operation_updated": true,
+            "line_id": "LINE-03",
+            "new_sequence": [
+              "OP-10",
+              "OP-20",
+              "OP-30"
+            ],
+            "estimated_completion": "2025-06-06T18:00:00"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call query_scm_suppliers to verify supplier information and delivery status",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "get_supplier_performance",
+            "supplier_id": "SUP-001"
+          },
+          "response": {
+            "supplier_id": "SUP-789",
+            "name": "Advanced Materials Corp",
+            "performance_rating": 96.5,
+            "on_time_delivery": 98.2,
+            "open_pos": 3,
+            "next_delivery": "2025-06-08"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Call manage_sap_production to check customer order status",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_order_status",
+            "order": "843322"
+          },
+          "response": {
+            "order_number": "843322",
+            "status": "In delivery",
+            "batch_number": "87421",
+            "completion_percentage": 92,
+            "qa_status": "Final QA pending",
+            "estimated_delivery": "2025-06-07",
+            "customer": "ABC Manufacturing"
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-03",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance"
+        ],
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "oee": 82.3,
+        "availability": 89.1,
+        "performance": 94.2,
+        "quality": 97.8,
+        "production_count": 1542,
+        "batch_number": "87421",
+        "batch_completion": 92,
+        "batch_status": "In production",
+        "downtime_events": [
+          {
+            "reason": "Setup/Adjustment",
+            "duration_min": 12,
+            "frequency": 3
+          },
+          {
+            "reason": "Minor Stops",
+            "duration_min": 8,
+            "frequency": 7
+          }
+        ],
+        "current_product": "SKU-12345",
+        "shift": "Day Shift"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_production_order",
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "orders_affected": 2,
+        "rescheduled_orders": [
+          "PO-4487",
+          "PO-4489"
+        ],
+        "new_schedule": {
+          "start": "2025-06-10T10:00",
+          "end": "2025-06-11T18:00"
+        },
+        "capacity_available": true
+      }
+    },
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "line_id": "LINE-01",
+        "action": "update_schedule"
+      },
+      "response": {
+        "operation_updated": true,
+        "line_id": "LINE-03",
+        "new_sequence": [
+          "OP-10",
+          "OP-20",
+          "OP-30"
+        ],
+        "estimated_completion": "2025-06-06T18:00:00"
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "get_supplier_performance",
+        "supplier_id": "SUP-001"
+      },
+      "response": {
+        "supplier_id": "SUP-789",
+        "name": "Advanced Materials Corp",
+        "performance_rating": 96.5,
+        "on_time_delivery": 98.2,
+        "open_pos": 3,
+        "next_delivery": "2025-06-08"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_order_status",
+        "order": "843322"
+      },
+      "response": {
+        "order_number": "843322",
+        "status": "In delivery",
+        "batch_number": "87421",
+        "completion_percentage": 92,
+        "qa_status": "Final QA pending",
+        "estimated_delivery": "2025-06-07",
+        "customer": "ABC Manufacturing"
+      }
+    }
+  ]
+}

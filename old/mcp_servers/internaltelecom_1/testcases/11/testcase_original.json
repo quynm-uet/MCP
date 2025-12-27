@@ -1,0 +1,290 @@
+{
+  "test_case_id": "TC-011",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Technician Dispatch"
+  },
+  "user_prompt": "Find nearest available tech for emergency repair at 1450 Oak Street, tower GT-4D-209",
+  "expected_high_level_answer": "Tech ID-4421 (Jake Morrison) available, 12min away. Skills: tower climbing, microwave certified",
+  "intent": "Technician Dispatch",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_WorkForce_Availability",
+      "Query_HR_Records"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse address \"1450 Oak Street, tower GT-4D-209\" and determine required skills: tower climbing, microwave systems, and emergency repair.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 37.789051, 'lon': -122.264598}, skills_required=['tower climbing', 'microwave systems', 'emergency repair'], timeframe='immediate')",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=['4421', '3702', '5263'], include_skills=True, include_certs=True)",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize technician availability, proximity, and skills/certifications to identify and recommend the nearest qualified technician for emergency dispatch.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 37.789051,
+              "lon": -122.264598
+            },
+            "skills_required": [
+              "tower climbing",
+              "microwave systems",
+              "emergency repair"
+            ],
+            "timeframe": "immediate"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "4421",
+                "name": "Jake Morrison",
+                "distance_km": 9.6,
+                "skills": [
+                  "tower climbing",
+                  "microwave systems",
+                  "emergency repair"
+                ],
+                "available": true
+              },
+              {
+                "id": "3702",
+                "name": "Amrita Singh",
+                "distance_km": 15.2,
+                "skills": [
+                  "tower climbing",
+                  "optical fiber repair"
+                ],
+                "available": false
+              },
+              {
+                "id": "5263",
+                "name": "Miguel Alvarez",
+                "distance_km": 22.7,
+                "skills": [
+                  "microwave systems",
+                  "antenna alignment"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "4421",
+              "3702",
+              "5263"
+            ],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "4421",
+                "name": "Jake Morrison",
+                "skills": [
+                  "tower climbing",
+                  "microwave systems",
+                  "emergency repair"
+                ],
+                "certifications": [
+                  {
+                    "name": "Tower Climbing Certification",
+                    "expiry": "2026-08-15"
+                  },
+                  {
+                    "name": "Microwave Transmission Certified",
+                    "expiry": "2025-11-30"
+                  },
+                  {
+                    "name": "First Aid & Rescue",
+                    "expiry": "2025-04-12"
+                  }
+                ]
+              },
+              {
+                "id": "3702",
+                "name": "Amrita Singh",
+                "skills": [
+                  "tower climbing",
+                  "optical fiber repair"
+                ],
+                "certifications": [
+                  {
+                    "name": "Tower Climbing Certification",
+                    "expiry": "2027-01-08"
+                  },
+                  {
+                    "name": "Fiber Optic Systems Specialist",
+                    "expiry": "2026-09-21"
+                  }
+                ]
+              },
+              {
+                "id": "5263",
+                "name": "Miguel Alvarez",
+                "skills": [
+                  "microwave systems",
+                  "antenna alignment"
+                ],
+                "certifications": [
+                  {
+                    "name": "Microwave Transmission Certified",
+                    "expiry": "2025-11-30"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 37.789051,
+          "lon": -122.264598
+        },
+        "skills_required": [
+          "tower climbing",
+          "microwave systems",
+          "emergency repair"
+        ],
+        "timeframe": "immediate"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "4421",
+            "name": "Jake Morrison",
+            "distance_km": 9.6,
+            "skills": [
+              "tower climbing",
+              "microwave systems",
+              "emergency repair"
+            ],
+            "available": true
+          },
+          {
+            "id": "3702",
+            "name": "Amrita Singh",
+            "distance_km": 15.2,
+            "skills": [
+              "tower climbing",
+              "optical fiber repair"
+            ],
+            "available": false
+          },
+          {
+            "id": "5263",
+            "name": "Miguel Alvarez",
+            "distance_km": 22.7,
+            "skills": [
+              "microwave systems",
+              "antenna alignment"
+            ],
+            "available": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "4421",
+          "3702",
+          "5263"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "4421",
+            "name": "Jake Morrison",
+            "skills": [
+              "tower climbing",
+              "microwave systems",
+              "emergency repair"
+            ],
+            "certifications": [
+              {
+                "name": "Tower Climbing Certification",
+                "expiry": "2026-08-15"
+              },
+              {
+                "name": "Microwave Transmission Certified",
+                "expiry": "2025-11-30"
+              },
+              {
+                "name": "First Aid & Rescue",
+                "expiry": "2025-04-12"
+              }
+            ]
+          },
+          {
+            "id": "3702",
+            "name": "Amrita Singh",
+            "skills": [
+              "tower climbing",
+              "optical fiber repair"
+            ],
+            "certifications": [
+              {
+                "name": "Tower Climbing Certification",
+                "expiry": "2027-01-08"
+              },
+              {
+                "name": "Fiber Optic Systems Specialist",
+                "expiry": "2026-09-21"
+              }
+            ]
+          },
+          {
+            "id": "5263",
+            "name": "Miguel Alvarez",
+            "skills": [
+              "microwave systems",
+              "antenna alignment"
+            ],
+            "certifications": [
+              {
+                "name": "Microwave Transmission Certified",
+                "expiry": "2025-11-30"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

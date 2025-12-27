@@ -1,0 +1,64 @@
+{
+  "test_case_id": "TC-060",
+  "user_prompt": "My partner portal login is locked out. Help!",
+  "expected_high_level_answer": "Oh no! Sorry about that. I've unlocked your partner portal account and sent a password reset link to purchasing@distributor.com . Please use the new password once you reset it, and let us know if you need further assistance.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Account Management"
+  },
+  "intent": "Account access issue (negative path)",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "customer_id": "purchasing@distributor.com"
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "account_status",
+            "login_attempts"
+          ],
+          "message": "Partner portal account for purchasing@distributor.com has been unlocked and login attempts reset.",
+          "timestamp": "2024-06-21T10:18:47Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "customer_id": "purchasing@distributor.com"
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "account_status",
+          "login_attempts"
+        ],
+        "message": "Partner portal account for purchasing@distributor.com has been unlocked and login attempts reset.",
+        "timestamp": "2024-06-21T10:18:47Z"
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

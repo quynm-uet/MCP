@@ -1,0 +1,230 @@
+{
+  "test_case_id": "TC-071",
+  "metadata": {
+    "audience": "VP Operations",
+    "category": "Order Management"
+  },
+  "user_prompt": "For the top 5 customers by revenue, what is our average order cycle time and how does it compare to the 48-hour SLA for premium clients?",
+  "expected_high_level_answer": "Automotive Corp & Tech Industries: 42 hours, Global Manufacturing: 53 hours, Precision Parts Ltd: 46 hours, Industrial Solutions: 67 hours. Cycle time breaches for Global Manufacturing (5 hours over) and Industrial Solutions (19 hours over) due to backlog on final QA. Expedite through dedicated QA lane recommended.",
+  "intent": "Status Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "generate_analytics_reports",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call generate_analytics_reports to get top 5 customers by revenue with cycle time data",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "customer_analytics",
+            "metrics": [
+              "revenue",
+              "order_volume",
+              "order_cycle_time"
+            ],
+            "period": "current_quarter",
+            "top_n": 5
+          },
+          "response": {
+            "report_type": "customer_analytics",
+            "top_customers": [
+              {
+                "rank": 1,
+                "customer": "Automotive Corp",
+                "revenue": 4700000.0,
+                "percentage": 28.5,
+                "avg_order_cycle_time_hours": 42
+              },
+              {
+                "rank": 2,
+                "customer": "Tech Industries",
+                "revenue": 3200000.0,
+                "percentage": 19.4,
+                "avg_order_cycle_time_hours": 42
+              },
+              {
+                "rank": 3,
+                "customer": "Global Manufacturing",
+                "revenue": 2800000.0,
+                "percentage": 17.0,
+                "avg_order_cycle_time_hours": 53
+              },
+              {
+                "rank": 4,
+                "customer": "Precision Parts Ltd",
+                "revenue": 2100000.0,
+                "percentage": 12.7,
+                "avg_order_cycle_time_hours": 46
+              },
+              {
+                "rank": 5,
+                "customer": "Industrial Solutions",
+                "revenue": 1900000.0,
+                "percentage": 11.5,
+                "avg_order_cycle_time_hours": 67
+              }
+            ],
+            "total_revenue": 16500000.0,
+            "period": "Q2 2025",
+            "growth_rate": 8.3,
+            "sla_threshold_hours": 48,
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get detailed order cycle analysis for SLA compliance and bottleneck identification",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_order_status",
+            "customer_filter": "top_5_revenue",
+            "include_cycle_time": true,
+            "period": "current_quarter"
+          },
+          "response": {
+            "order_cycle_analysis": {
+              "sla_compliance": {
+                "compliant_customers": [
+                  "Automotive Corp",
+                  "Tech Industries",
+                  "Precision Parts Ltd"
+                ],
+                "non_compliant_customers": [
+                  {
+                    "customer": "Global Manufacturing",
+                    "avg_cycle_time": 53,
+                    "breach_hours": 5
+                  },
+                  {
+                    "customer": "Industrial Solutions",
+                    "avg_cycle_time": 67,
+                    "breach_hours": 19
+                  }
+                ]
+              },
+              "bottleneck_analysis": {
+                "primary_delay": "Final QA inspection",
+                "avg_delay_hours": 8.5,
+                "affected_orders_percentage": 35
+              },
+              "recommendations": [
+                "Implement dedicated QA lane for premium customers",
+                "Add second shift QA resources",
+                "Expedite process for orders approaching SLA limit"
+              ]
+            },
+            "status": "success"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "customer_analytics",
+        "metrics": [
+          "revenue",
+          "order_volume",
+          "order_cycle_time"
+        ],
+        "period": "current_quarter",
+        "top_n": 5
+      },
+      "response": {
+        "report_type": "customer_analytics",
+        "top_customers": [
+          {
+            "rank": 1,
+            "customer": "Automotive Corp",
+            "revenue": 4700000.0,
+            "percentage": 28.5,
+            "avg_order_cycle_time_hours": 42
+          },
+          {
+            "rank": 2,
+            "customer": "Tech Industries",
+            "revenue": 3200000.0,
+            "percentage": 19.4,
+            "avg_order_cycle_time_hours": 42
+          },
+          {
+            "rank": 3,
+            "customer": "Global Manufacturing",
+            "revenue": 2800000.0,
+            "percentage": 17.0,
+            "avg_order_cycle_time_hours": 53
+          },
+          {
+            "rank": 4,
+            "customer": "Precision Parts Ltd",
+            "revenue": 2100000.0,
+            "percentage": 12.7,
+            "avg_order_cycle_time_hours": 46
+          },
+          {
+            "rank": 5,
+            "customer": "Industrial Solutions",
+            "revenue": 1900000.0,
+            "percentage": 11.5,
+            "avg_order_cycle_time_hours": 67
+          }
+        ],
+        "total_revenue": 16500000.0,
+        "period": "Q2 2025",
+        "growth_rate": 8.3,
+        "sla_threshold_hours": 48,
+        "status": "success"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_order_status",
+        "customer_filter": "top_5_revenue",
+        "include_cycle_time": true,
+        "period": "current_quarter"
+      },
+      "response": {
+        "order_cycle_analysis": {
+          "sla_compliance": {
+            "compliant_customers": [
+              "Automotive Corp",
+              "Tech Industries",
+              "Precision Parts Ltd"
+            ],
+            "non_compliant_customers": [
+              {
+                "customer": "Global Manufacturing",
+                "avg_cycle_time": 53,
+                "breach_hours": 5
+              },
+              {
+                "customer": "Industrial Solutions",
+                "avg_cycle_time": 67,
+                "breach_hours": 19
+              }
+            ]
+          },
+          "bottleneck_analysis": {
+            "primary_delay": "Final QA inspection",
+            "avg_delay_hours": 8.5,
+            "affected_orders_percentage": 35
+          },
+          "recommendations": [
+            "Implement dedicated QA lane for premium customers",
+            "Add second shift QA resources",
+            "Expedite process for orders approaching SLA limit"
+          ]
+        },
+        "status": "success"
+      }
+    }
+  ]
+}

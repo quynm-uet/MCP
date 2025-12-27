@@ -1,0 +1,289 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Salesforce connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Accounts, ClientContacts, Employees, ClientMeetings, ActionItems, Prospects).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "Salesforce_get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from a Salesforce table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "Salesforce_get_item",
+        "Salesforce_get_items",
+        "Salesforce_create_item",
+        "Salesforce_update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "Salesforce_get_tables",
+      "summary": "List all logical tables available in this Salesforce connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., Accounts, ClientContacts, Employees, ClientMeetings, ActionItems, Prospects). Use this to discover available data containers.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["Accounts", "ClientContacts", "Employees", "ClientMeetings", "ActionItems", "Prospects"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "Salesforce_get_tables()"
+    },
+    {
+      "function_name": "Salesforce_get_item",
+      "summary": "Retrieve a single item from a table by unique identifier or filter.",
+      "description": "Reads one record from a specified table by its unique id or by a simple filter. Optionally limit returned columns using 'select'. Use this when you expect exactly one result (e.g., lookup by primary key or unique filter).",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Accounts",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "ACC-00123",
+          "explanation": "Unique identifier of the record (primary key)"
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["account_id", "legal_name", "primary_rm_employee_id", "director_employee_id", "kyc_status"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "account_id": "ACC-00123",
+            "legal_name": "TechCorp",
+            "primary_rm_employee_id": "EMP-001",
+            "director_employee_id": "EMP-DIR-001",
+            "kyc_status": "Approved"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "Salesforce_get_item(table='Accounts', filter={\"legal_name\": \"TechCorp\"}, select=[\"account_id\", \"legal_name\", \"primary_rm_employee_id\", \"director_employee_id\"])"
+    },
+    {
+      "function_name": "Salesforce_get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering, optional projection via 'select', ordering, and pagination. Use this when you expect multiple results or need to query based on complex criteria.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ClientMeetings",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "owner_employee_id": "EMP-001",
+            "meeting_date": ">= 2025-01-01",
+            "meeting_type": ["Relationship Review", "Credit Discussion"]
+          },
+          "explanation": "Filter object; supports equality, comparison operators (>=, <=, <, >, !=), and list operators for fields like status or meeting_type."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["meeting_id", "subject", "meeting_date", "account_id", "meeting_type", "summary_notes"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "$top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "$orderby",
+          "type": "string",
+          "required": false,
+          "example": "meeting_date desc",
+          "explanation": "Ordering expression (field name and 'asc' or 'desc')."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "meeting_id": "MTG-001",
+              "subject": "Q4 Credit Review",
+              "meeting_date": "2025-01-15",
+              "account_id": "ACC-00123",
+              "meeting_type": "Credit Discussion"
+            },
+            {
+              "meeting_id": "MTG-002",
+              "subject": "Annual Relationship Review",
+              "meeting_date": "2025-01-20",
+              "account_id": "ACC-00124",
+              "meeting_type": "Relationship Review"
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "Salesforce_get_items(table='Accounts', filter={\"director_employee_id\": \"EMP-DIR-001\"}, select=[\"account_id\", \"legal_name\", \"primary_rm_employee_id\"])"
+    },
+    {
+      "function_name": "Salesforce_create_item",
+      "summary": "Create one or more new records in a specified table.",
+      "description": "Inserts new item(s) into the target table using the provided field values. Use 'fields' for a single record or 'items' array for batch creation. Returns the created item's identifier(s). Use for creating new accounts, contacts, meetings, action items, or prospects.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ActionItems",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": false,
+          "example": {
+            "account_id": "ACC-00123",
+            "description": "Quarterly Check-In - Q1 2025",
+            "assigned_to_employee_id": "EMP-001",
+            "due_date": "2025-03-31",
+            "status": "Open",
+            "created_by_employee_id": "EMP-002",
+            "created_at": "2025-12-07T10:30:00Z",
+            "reminder_enabled": true,
+            "reminder_days_before": 14,
+            "reminder_time": "09:00"
+          },
+          "explanation": "Field values for a single new record. Use either 'fields' (single) or 'items' (batch), not both."
+        },
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "object",
+          "required": false,
+          "example": [
+            { "account_id": "ACC-00123", "description": "Quarterly Check-In - Q1 2025", "assigned_to_employee_id": "EMP-001", "due_date": "2025-03-31", "status": "Open", "created_by_employee_id": "EMP-002", "reminder_enabled": true, "reminder_days_before": 14 },
+            { "account_id": "ACC-00123", "description": "Quarterly Check-In - Q2 2025", "assigned_to_employee_id": "EMP-001", "due_date": "2025-06-30", "status": "Open", "created_by_employee_id": "EMP-002", "reminder_enabled": true, "reminder_days_before": 14 },
+            { "account_id": "ACC-00123", "description": "Quarterly Check-In - Q3 2025", "assigned_to_employee_id": "EMP-001", "due_date": "2025-09-30", "status": "Open", "created_by_employee_id": "EMP-002", "reminder_enabled": true, "reminder_days_before": 14 },
+            { "account_id": "ACC-00123", "description": "Quarterly Check-In - Q4 2025", "assigned_to_employee_id": "EMP-001", "due_date": "2025-12-31", "status": "Open", "created_by_employee_id": "EMP-002", "reminder_enabled": true, "reminder_days_before": 14 }
+          ],
+          "explanation": "Array of field objects for batch creation. Use either 'fields' (single) or 'items' (batch), not both."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "AI-10001",
+          "explanation": "Identifier of the created item (when using 'fields' for single creation)."
+        },
+        {
+          "name": "ids",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["AI-10001", "AI-10002", "AI-10003", "AI-10004"],
+          "explanation": "Array of identifiers for created items (when using 'items' for batch creation)."
+        }
+      ],
+      "example_call": "Salesforce_create_item(table='Prospects', fields={\"legal_name\": \"GPTCorp\", \"prospective_revenue_MUSD\": \"500\", \"stage\": \"Early Conversation\", \"primary_rm_employee_id\": \"EMP-RM-001\", \"director_employee_id\": \"EMP-DIR-001\", \"created_by_employee_id\": \"EMP-DIR-001\", \"created_at\": \"2025-12-07T10:30:00Z\"})"
+    },
+    {
+      "function_name": "Salesforce_update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'id' (primary key) or 'filter'. Provide only the fields to update in 'fields' object - unspecified fields remain unchanged.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Prospects",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "PROS-00123",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "legal_name": "GPTCorp",
+            "primary_rm_employee_id": "EMP-001"
+          },
+          "explanation": "Filter identifying the record to update (alternative to 'id')."
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": true,
+          "example": {
+            "stage": "Discovery",
+            "products_in_scope": ["International Payments", "FX"],
+            "notes": "2025-12-07: Good call with client. Products discussed: International Payments, FX.",
+            "updated_at": "2025-12-07T10:30:00Z"
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful."
+        }
+      ],
+      "example_call": "Salesforce_update_item(table='ClientContacts', id='CC-12345', fields={\"is_active\": false, \"status\": \"Terminated\", \"termination_date\": \"2025-12-07\", \"termination_reason\": \"Employment terminated - per CEO notification\", \"updated_at\": \"2025-12-07T10:30:00Z\"})"
+    }
+  ]
+}

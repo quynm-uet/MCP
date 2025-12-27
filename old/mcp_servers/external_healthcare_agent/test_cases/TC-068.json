@@ -1,0 +1,380 @@
+{
+  "test_case_id": "TC-068",
+  "metadata": {
+    "audience": "Subscriber",
+    "category": "Provider Search"
+  },
+  "user_prompt": "Can you help me find a specialist for chronic pain management?",
+  "expected_high_level_answer": "3 specialists found. Dr. Nguyen available June 12, 2025, 2 PM. #SRCH-2025-00108.",
+  "intent": "Find specialist",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_Provider_Directory",
+      "Get_Provider_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract specialty (\"Pain Management\") and location (\"Springfield, IL\") from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_Provider_Directory(specialty='Pain Management', location={'city': 'Springfield', 'state': 'IL'}, filters={'accepting_new': True}).",
+        "tool_call": {
+          "tool": "Search_Provider_Directory",
+          "parameters": {
+            "specialty": "Pain Management",
+            "location": {
+              "address": {
+                "line1": null,
+                "city": "Springfield",
+                "state": "IL",
+                "zip": null
+              }
+            }
+          },
+          "response": {
+            "providers": [
+              {
+                "npi": "1629391024",
+                "name": "Dr. Linh Nguyen, MD",
+                "specialties": [
+                  "Pain Management",
+                  "Anesthesiology"
+                ],
+                "location": {
+                  "address1": "457 Wellness Ave, Suite 300",
+                  "city": "Springfield",
+                  "state": "IL",
+                  "zip": "62701",
+                  "lat": 39.798,
+                  "lon": -89.654
+                },
+                "availability": {
+                  "next_available": "2025-06-12T14:00:00-05:00",
+                  "slots": [
+                    {
+                      "date": "2025-06-12",
+                      "time": "14:00",
+                      "duration_mins": 30
+                    },
+                    {
+                      "date": "2025-06-13",
+                      "time": "09:30",
+                      "duration_mins": 30
+                    }
+                  ]
+                },
+                "ratings": {
+                  "average": 4.8,
+                  "count": 93
+                }
+              },
+              {
+                "npi": "1568743902",
+                "name": "Dr. Amanda Singh, DO",
+                "specialties": [
+                  "Pain Management",
+                  "Physical Medicine & Rehabilitation"
+                ],
+                "location": {
+                  "address1": "1001 Capital Pkwy, Floor 2",
+                  "city": "Springfield",
+                  "state": "IL",
+                  "zip": "62702",
+                  "lat": 39.816,
+                  "lon": -89.633
+                },
+                "availability": {
+                  "next_available": "2025-06-18T10:30:00-05:00",
+                  "slots": [
+                    {
+                      "date": "2025-06-18",
+                      "time": "10:30",
+                      "duration_mins": 30
+                    },
+                    {
+                      "date": "2025-06-20",
+                      "time": "15:00",
+                      "duration_mins": 30
+                    }
+                  ]
+                },
+                "ratings": {
+                  "average": 4.5,
+                  "count": 48
+                }
+              },
+              {
+                "npi": "1306972847",
+                "name": "Dr. Noah Rodriguez, MD",
+                "specialties": [
+                  "Pain Management"
+                ],
+                "location": {
+                  "address1": "75 Riverbend Plaza",
+                  "city": "Springfield",
+                  "state": "IL",
+                  "zip": "62703",
+                  "lat": 39.771,
+                  "lon": -89.637
+                },
+                "availability": {
+                  "next_available": "2025-06-22T13:00:00-05:00",
+                  "slots": [
+                    {
+                      "date": "2025-06-22",
+                      "time": "13:00",
+                      "duration_mins": 30
+                    },
+                    {
+                      "date": "2025-06-23",
+                      "time": "11:00",
+                      "duration_mins": 30
+                    }
+                  ]
+                },
+                "ratings": {
+                  "average": 4.6,
+                  "count": 55
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_Provider_Details(provider_id='1629391024', include_quality_metrics=True).",
+        "tool_call": {
+          "tool": "Get_Provider_Details",
+          "parameters": {
+            "provider_id": "1629391024",
+            "include_quality_metrics": true
+          },
+          "response": {
+            "provider_info": {
+              "npi": "1629391024",
+              "name": "Dr. Linh Nguyen, MD",
+              "credentials": [
+                "MD"
+              ],
+              "specialties": [
+                "Pain Management",
+                "Anesthesiology"
+              ],
+              "location": {
+                "address1": "457 Wellness Ave, Suite 300",
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62701"
+              },
+              "phone": "(217) 555-0143",
+              "email": "lnguyen@springfieldpain.com",
+              "organization": "Springfield Pain Institute"
+            },
+            "network_status": {
+              "in_network": true,
+              "insurance_accepted": [
+                "Blue Cross Blue Shield",
+                "Medicare",
+                "Aetna",
+                "Cigna"
+              ]
+            },
+            "quality_metrics": {
+              "board_certified": true,
+              "years_experience": 13,
+              "patient_satisfaction": 4.8,
+              "peer_reviewed": true
+            },
+            "languages": [
+              "English",
+              "Vietnamese"
+            ],
+            "accepting_new": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response listing three specialists found, highlighting Dr. Nguyen's next available appointment on June 12, 2025, at 2 PM, and include the reference number #SRCH-2025-00108.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_Provider_Directory",
+      "parameters": {
+        "specialty": "Pain Management",
+        "location": {
+          "address": {
+            "line1": null,
+            "city": "Springfield",
+            "state": "IL",
+            "zip": null
+          }
+        }
+      },
+      "response": {
+        "providers": [
+          {
+            "npi": "1629391024",
+            "name": "Dr. Linh Nguyen, MD",
+            "specialties": [
+              "Pain Management",
+              "Anesthesiology"
+            ],
+            "location": {
+              "address1": "457 Wellness Ave, Suite 300",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62701",
+              "lat": 39.798,
+              "lon": -89.654
+            },
+            "availability": {
+              "next_available": "2025-06-12T14:00:00-05:00",
+              "slots": [
+                {
+                  "date": "2025-06-12",
+                  "time": "14:00",
+                  "duration_mins": 30
+                },
+                {
+                  "date": "2025-06-13",
+                  "time": "09:30",
+                  "duration_mins": 30
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.8,
+              "count": 93
+            }
+          },
+          {
+            "npi": "1568743902",
+            "name": "Dr. Amanda Singh, DO",
+            "specialties": [
+              "Pain Management",
+              "Physical Medicine & Rehabilitation"
+            ],
+            "location": {
+              "address1": "1001 Capital Pkwy, Floor 2",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62702",
+              "lat": 39.816,
+              "lon": -89.633
+            },
+            "availability": {
+              "next_available": "2025-06-18T10:30:00-05:00",
+              "slots": [
+                {
+                  "date": "2025-06-18",
+                  "time": "10:30",
+                  "duration_mins": 30
+                },
+                {
+                  "date": "2025-06-20",
+                  "time": "15:00",
+                  "duration_mins": 30
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.5,
+              "count": 48
+            }
+          },
+          {
+            "npi": "1306972847",
+            "name": "Dr. Noah Rodriguez, MD",
+            "specialties": [
+              "Pain Management"
+            ],
+            "location": {
+              "address1": "75 Riverbend Plaza",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62703",
+              "lat": 39.771,
+              "lon": -89.637
+            },
+            "availability": {
+              "next_available": "2025-06-22T13:00:00-05:00",
+              "slots": [
+                {
+                  "date": "2025-06-22",
+                  "time": "13:00",
+                  "duration_mins": 30
+                },
+                {
+                  "date": "2025-06-23",
+                  "time": "11:00",
+                  "duration_mins": 30
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.6,
+              "count": 55
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "1629391024",
+        "include_quality_metrics": true
+      },
+      "response": {
+        "provider_info": {
+          "npi": "1629391024",
+          "name": "Dr. Linh Nguyen, MD",
+          "credentials": [
+            "MD"
+          ],
+          "specialties": [
+            "Pain Management",
+            "Anesthesiology"
+          ],
+          "location": {
+            "address1": "457 Wellness Ave, Suite 300",
+            "city": "Springfield",
+            "state": "IL",
+            "zip": "62701"
+          },
+          "phone": "(217) 555-0143",
+          "email": "lnguyen@springfieldpain.com",
+          "organization": "Springfield Pain Institute"
+        },
+        "network_status": {
+          "in_network": true,
+          "insurance_accepted": [
+            "Blue Cross Blue Shield",
+            "Medicare",
+            "Aetna",
+            "Cigna"
+          ]
+        },
+        "quality_metrics": {
+          "board_certified": true,
+          "years_experience": 13,
+          "patient_satisfaction": 4.8,
+          "peer_reviewed": true
+        },
+        "languages": [
+          "English",
+          "Vietnamese"
+        ],
+        "accepting_new": true
+      }
+    }
+  ]
+}

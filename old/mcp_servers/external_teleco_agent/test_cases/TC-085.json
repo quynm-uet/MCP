@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-085",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "I lost my phone. Can you issue a new eSIM? My account is acme-usr-44928, device EID is 89049032000987981234567012345670, and I'm on the acme-5g-mfg-standard plan.",
+  "expected_high_level_answer": "New eSIM generated and QR code sent to your registered email. Activate from Settings > Mobile > Add eSIM.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_eSIM_Profile",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID acme-usr-44928, device EID 89049032000987981234567012345670, and plan ID acme-5g-mfg-standard from user's request about lost phone and need for new eSIM."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Generate_eSIM_Profile(account_id='acme-usr-44928', device_eid='89049032000987981234567012345670', plan_id='acme-5g-mfg-standard')",
+        "tool_call": {
+          "tool": "Generate_eSIM_Profile",
+          "parameters": {
+            "account_id": "acme-usr-44928",
+            "device_eid": "89049032000987981234567012345670",
+            "plan_id": "acme-5g-mfg-standard"
+          },
+          "response": {
+            "activation_code": "ACME-ESIM-67439-20240617-JFHD",
+            "qr_code_url": "https://portal.acme-mfg.com/esim/activate/qr/2f8db4397f93e857",
+            "profile_id": "acme-esim-profile-150432",
+            "expiry": "2024-07-17T23:59:59Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='acme-usr-44928', action='add', service_id='esim-profile-acme-esim-profile-150432', effective_date='2024-06-17')",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "acme-usr-44928",
+            "action": "add",
+            "service_id": "esim-profile-acme-esim-profile-150432",
+            "effective_date": "2024-06-17"
+          },
+          "response": {
+            "confirmation_id": "acme-svc-update-991382",
+            "status": "success",
+            "effective_date": "2024-06-17",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response: Send the new eSIM QR code (https://portal.acme-mfg.com/esim/activate/qr/2f8db4397f93e857) to the registered email. Guide user to activate the eSIM in Settings > Mobile > Add eSIM."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_eSIM_Profile",
+      "parameters": {
+        "account_id": "acme-usr-44928",
+        "device_eid": "89049032000987981234567012345670",
+        "plan_id": "acme-5g-mfg-standard"
+      },
+      "response": {
+        "activation_code": "ACME-ESIM-67439-20240617-JFHD",
+        "qr_code_url": "https://portal.acme-mfg.com/esim/activate/qr/2f8db4397f93e857",
+        "profile_id": "acme-esim-profile-150432",
+        "expiry": "2024-07-17T23:59:59Z"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "acme-usr-44928",
+        "action": "add",
+        "service_id": "esim-profile-acme-esim-profile-150432",
+        "effective_date": "2024-06-17"
+      },
+      "response": {
+        "confirmation_id": "acme-svc-update-991382",
+        "status": "success",
+        "effective_date": "2024-06-17",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

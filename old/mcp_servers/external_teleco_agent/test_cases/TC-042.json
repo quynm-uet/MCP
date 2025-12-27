@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-042",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "Why am I not getting verification codes from my bank? My device ID is ACME-PHONE-00238 and my account ID is ACME-MFG-USER-2875.",
+  "expected_high_level_answer": "Your account had a filter blocking short code SMS. We've now whitelisted Chase, Wells Fargo, and Bank of America. A test verification code was just sent—please check your messages.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Execute_Network_Diagnostics",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify that the user is not receiving bank verification codes due to potential SMS delivery issues."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Execute_Network_Diagnostics(device_id='ACME-PHONE-00238', test_type='apn_settings') to check for SMS filtering and network status on the ACME Manufacturing user device.",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "ACME-PHONE-00238",
+            "test_type": "apn_settings"
+          },
+          "response": {
+            "test_results": [
+              {
+                "test_name": "APN SMS Short Code Filter",
+                "status": "fail",
+                "details": "SMS from short codes (including financial institutions) was being blocked due to active account-level filter."
+              },
+              {
+                "test_name": "Network Signal",
+                "status": "pass",
+                "details": "No issues with device connectivity."
+              }
+            ],
+            "issues_found": [
+              {
+                "issue_type": "sms_filtering",
+                "description": "Account-level SMS filter blocking short code messages.",
+                "severity": "medium"
+              }
+            ],
+            "recommendations": [
+              {
+                "action": "Whitelist SMS short codes for major banks used by ACME Manufacturing staff, including Chase, Wells Fargo, and Bank of America."
+              },
+              {
+                "action": "Test receipt of bank verification codes after filter adjustment."
+              }
+            ],
+            "test_id": "NDX-45612"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-MFG-USER-2875', action='modify', service_id='SMS_FILTERING', effective_date='2024-06-13') to update the account-level filter and whitelist SMS short codes for major banks used by ACME Manufacturing staff (Chase, Wells Fargo, Bank of America).",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-MFG-USER-2875",
+            "action": "modify",
+            "service_id": "SMS_FILTERING",
+            "effective_date": "2024-06-13"
+          },
+          "response": {
+            "confirmation_id": "ACME-SVC-982431",
+            "status": "success",
+            "effective_date": "2024-06-13",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response to the user confirming that the SMS short code block has been removed and that a test verification code from the specified banks has been sent. Instruct the user to check their device for incoming messages."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "ACME-PHONE-00238",
+        "test_type": "apn_settings"
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "APN SMS Short Code Filter",
+            "status": "fail",
+            "details": "SMS from short codes (including financial institutions) was being blocked due to active account-level filter."
+          },
+          {
+            "test_name": "Network Signal",
+            "status": "pass",
+            "details": "No issues with device connectivity."
+          }
+        ],
+        "issues_found": [
+          {
+            "issue_type": "sms_filtering",
+            "description": "Account-level SMS filter blocking short code messages.",
+            "severity": "medium"
+          }
+        ],
+        "recommendations": [
+          {
+            "action": "Whitelist SMS short codes for major banks used by ACME Manufacturing staff, including Chase, Wells Fargo, and Bank of America."
+          },
+          {
+            "action": "Test receipt of bank verification codes after filter adjustment."
+          }
+        ],
+        "test_id": "NDX-45612"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-MFG-USER-2875",
+        "action": "modify",
+        "service_id": "SMS_FILTERING",
+        "effective_date": "2024-06-13"
+      },
+      "response": {
+        "confirmation_id": "ACME-SVC-982431",
+        "status": "success",
+        "effective_date": "2024-06-13",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

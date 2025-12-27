@@ -1,0 +1,90 @@
+{
+  "test_case_id": "TC-061",
+  "user_prompt": "I ordered PO-2024-99001 last night but messed up the quantity for SKU-78234. Can I change 50 to 30?",
+  "expected_high_level_answer": "Let's see... PO-2024-99001 isn't in production yet, so yes, I can change SKU-78234 to 30 units. Your new total is $X.XX. I've emailed you the updated confirmation.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Modify order quantity",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-99001",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2024-99001",
+          "status": "confirmed",
+          "creation_date": "2024-06-11T22:35:00Z",
+          "items": [
+            {
+              "sku": "SKU-78234",
+              "quantity": 50,
+              "unit_price": 13.25,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-40981",
+              "quantity": 10,
+              "unit_price": 5.9,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-99001",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2024-99001",
+        "status": "confirmed",
+        "creation_date": "2024-06-11T22:35:00Z",
+        "items": [
+          {
+            "sku": "SKU-78234",
+            "quantity": 50,
+            "unit_price": 13.25,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-40981",
+            "quantity": 10,
+            "unit_price": 5.9,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

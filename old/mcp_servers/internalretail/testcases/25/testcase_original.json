@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-025",
+  "metadata": {
+    "audience": "Store Associate",
+    "category": "Employee Support"
+  },
+  "user_prompt": "My login isn't working for the scheduling system",
+  "expected_high_level_answer": "Account locked after 3 failed attempts. Password reset link sent to john.doe@sahara.com. If email not received in 10 min, contact IT: x4357.",
+  "intent": "Account Access Issue",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_LMS_Completion",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse username (john.doe) and affected system (scheduling) from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_LMS_Completion(employee_ids=['john.doe'], training_type='system_access', date_range={'recent': True}) to verify system access and account status.",
+        "tool_call": {
+          "tool": "Query_LMS_Completion",
+          "parameters": {
+            "employee_ids": [
+              "john.doe"
+            ],
+            "training_type": "system_access",
+            "date_range": {
+              "recent": true
+            },
+            "certification": ""
+          },
+          "response": {
+            "completion_data": [
+              {
+                "employee_id": "john.doe",
+                "completed": true,
+                "score": 92.5,
+                "expiry_date": "2025-06-12"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.252Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='IT-ACCOUNT', issue_description='Account locked after failed login attempts to the scheduling system. Password reset required for john.doe@sahara.com.', priority='normal', location='IT Helpdesk') to initiate a password reset and notify IT.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "IT-ACCOUNT",
+            "issue_description": "Account locked after failed login attempts to the scheduling system. Password reset required for john.doe@sahara.com.",
+            "priority": "normal",
+            "location": "IT Helpdesk"
+          },
+          "response": {
+            "ticket_id": "IT-8947",
+            "status": "reset_sent",
+            "technician_assigned": "Alicia Nguyen",
+            "eta": "2024-06-13T14:40:00Z",
+            "instructions": "A password reset link was sent to john.doe@sahara.com. If you do not receive the email in 10 minutes, contact IT at x4357 for further assistance.",
+            "timestamp": "2025-06-23T17:22:50.252Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response indicating a password reset link was sent to john.doe@sahara.com, and advise the user to contact IT at x4357 if the reset email is not received within 10 minutes.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_LMS_Completion",
+      "parameters": {
+        "employee_ids": [
+          "john.doe"
+        ],
+        "training_type": "system_access",
+        "date_range": {
+          "recent": true
+        },
+        "certification": ""
+      },
+      "response": {
+        "completion_data": [
+          {
+            "employee_id": "john.doe",
+            "completed": true,
+            "score": 92.5,
+            "expiry_date": "2025-06-12"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.252Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "IT-ACCOUNT",
+        "issue_description": "Account locked after failed login attempts to the scheduling system. Password reset required for john.doe@sahara.com.",
+        "priority": "normal",
+        "location": "IT Helpdesk"
+      },
+      "response": {
+        "ticket_id": "IT-8947",
+        "status": "reset_sent",
+        "technician_assigned": "Alicia Nguyen",
+        "eta": "2024-06-13T14:40:00Z",
+        "instructions": "A password reset link was sent to john.doe@sahara.com. If you do not receive the email in 10 minutes, contact IT at x4357 for further assistance.",
+        "timestamp": "2025-06-23T17:22:50.252Z"
+      }
+    }
+  ]
+}

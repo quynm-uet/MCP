@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-111",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "The bakery oven is overheating again in 2145 store. Can you report this and check how much sales have fallen due to this breakdown from 2024-06-15 to 2024-07-15?",
+  "expected_high_level_answer": "I've reported the bakery oven breakdown. Ticket MT-2024-0192 is open and a technician is scheduled for July 22 at 2 PM. Sales dropped by 18.3% during the week of the incident and remained 15-16% lower in the following week, indicating a clear impact from the breakdown.",
+  "intent": "Report Equipment Issues",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract equipment ID (OVEN-BAKERY-2145), issue description (\"Bakery oven overheating again. Recurring breakdown impacting baked goods production.\"), priority (\"high\"), and location (\"bakery\") from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='OVEN-BAKERY-2145', issue_description='Bakery oven overheating again. Recurring breakdown impacting baked goods production.', priority='high', location='bakery') to report the oven breakdown.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "OVEN-BAKERY-2145",
+            "issue_description": "Bakery oven overheating again. Recurring breakdown impacting baked goods production.",
+            "priority": "high",
+            "location": "bakery"
+          },
+          "response": {
+            "ticket_id": "MT-2024-0192",
+            "status": "open",
+            "technician_assigned": "HVAC_Tech",
+            "eta": "2024-07-22T14:00:00Z",
+            "instructions": "Technician dispatched; do not use oven until inspection",
+            "timestamp": "2025-06-23T17:22:50.261Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2145'], date_range={'start': '2024-06-15', 'end': '2024-07-15'}, metrics=['revenue', 'transactions'], group_by='week') to analyze the impact of the breakdown on bakery sales.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2145"
+            ],
+            "date_range": {
+              "start": "2024-06-15",
+              "end": "2024-07-15"
+            },
+            "metrics": [
+              "revenue",
+              "transactions"
+            ],
+            "group_by": "week"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "2145",
+                "period": "2024-W24",
+                "revenue": 11000,
+                "transactions": 950,
+                "yoy_change": -2.1
+              },
+              {
+                "store_id": "2145",
+                "period": "2024-W25",
+                "revenue": 8800,
+                "transactions": 700,
+                "yoy_change": -18.3
+              },
+              {
+                "store_id": "2145",
+                "period": "2024-W26",
+                "revenue": 9100,
+                "transactions": 730,
+                "yoy_change": -15.6
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response including the maintenance ticket status and scheduled technician visit, as well as the summary of sales drop correlated with the oven issue.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "OVEN-BAKERY-2145",
+        "issue_description": "Bakery oven overheating again. Recurring breakdown impacting baked goods production.",
+        "priority": "high",
+        "location": "bakery"
+      },
+      "response": {
+        "ticket_id": "MT-2024-0192",
+        "status": "open",
+        "technician_assigned": "HVAC_Tech",
+        "eta": "2024-07-22T14:00:00Z",
+        "instructions": "Technician dispatched; do not use oven until inspection",
+        "timestamp": "2025-06-23T17:22:50.261Z"
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2145"
+        ],
+        "date_range": {
+          "start": "2024-06-15",
+          "end": "2024-07-15"
+        },
+        "metrics": [
+          "revenue",
+          "transactions"
+        ],
+        "group_by": "week"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "2145",
+            "period": "2024-W24",
+            "revenue": 11000,
+            "transactions": 950,
+            "yoy_change": -2.1
+          },
+          {
+            "store_id": "2145",
+            "period": "2024-W25",
+            "revenue": 8800,
+            "transactions": 700,
+            "yoy_change": -18.3
+          },
+          {
+            "store_id": "2145",
+            "period": "2024-W26",
+            "revenue": 9100,
+            "transactions": 730,
+            "yoy_change": -15.6
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

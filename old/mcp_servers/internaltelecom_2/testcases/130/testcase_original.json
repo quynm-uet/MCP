@@ -1,0 +1,45 @@
+{
+  "test_case_id": "TC-130",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "We had a risky login from E-9876 last night. See what they did and if it's normal for their team.",
+  "expected_high_level_answer": "User E-9876 accessed the customer billing system at 3 AM. This is anomalous. Ticket INC0123489 created for security review.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_HR_Records",
+      "Query_Splunk_Logs",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user ID (E-9876) and identify the relevant timeframe (last night, specifically 2024-06-10).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_HR_Records(employee_ids=['E-9876'], include_skills=True, include_certs=True) to retrieve employee role, skills, and certifications.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='user=E-9876 AND source=customer-billing-portal.telco-internal.net AND timestamp>=2024-06-10T00:00:00Z AND timestamp<=2024-06-10T23:59:59Z', index='security-events-prod', timerange='Last 24 hours', limit=50) to review the user's activity logs in the customer billing system.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description=\"Anomalous after-hours access detected: User E-9876 (Alexandra Gomez) logged into customer billing system (customer-billing-portal.telco-internal.net) from a remote/unusual IP (203.0.113.72) at 03:04 AM and performed a bulk data export ('Outstanding Balance by Account' report, 48MB). Activity is outside typical hours and profile for this user/team. Recommend immediate security review.\", assignment_group='security.operations@telco-corp.com', affected_ci=['customer-billing-portal.telco-internal.net']) to initiate an immediate security review.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Summarize and report findings, including the anomalous login, actions performed, and ticket number (INC0123489) created for security review.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": []
+}

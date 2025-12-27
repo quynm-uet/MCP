@@ -1,0 +1,260 @@
+{
+  "test_case_id": "TC-049",
+  "metadata": {
+    "audience": "Member",
+    "category": "Provider Search"
+  },
+  "user_prompt": "Emergency - need hospital with trauma center",
+  "expected_high_level_answer": "Nearest Level 1 Trauma: Regional Medical Center (2.3 miles). Calling 911 recommended. ER wait time currently 15 minutes.",
+  "intent": "Find trauma center",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Emergency_Care",
+      "Get_Facility_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user location and identify emergency type as trauma emergency from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Emergency_Care(location={'address': 'Current Location', 'city': 'Metro City', 'state': 'State', 'zip': '12345'}, care_type='trauma', urgency='emergency') to find the nearest trauma center.",
+        "tool_call": {
+          "tool": "Get_Emergency_Care",
+          "parameters": {
+            "location": {
+              "address": "Current Location",
+              "city": "Metro City",
+              "state": "State",
+              "zip": "12345"
+            },
+            "care_type": "trauma",
+            "urgency": "emergency"
+          },
+          "response": {
+            "facilities": [
+              {
+                "facility_id": "RMC123",
+                "facility_name": "Regional Medical Center",
+                "address": "1500 Regional Dr, Metro City, State 12345",
+                "trauma_level": "Level 1",
+                "distance_miles": 2.3,
+                "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+                "phone": "(555) 123-4567",
+                "available_services": [
+                  "Trauma Care",
+                  "Emergency Room",
+                  "Surgery",
+                  "Critical Care"
+                ]
+              }
+            ],
+            "coverage_info": {
+              "insurance_accepted": [
+                "Aetna",
+                "Blue Cross Blue Shield",
+                "Cigna",
+                "Medicare",
+                "Medicaid"
+              ],
+              "service_area_zip_codes": [
+                "12345",
+                "12346",
+                "12347"
+              ]
+            },
+            "estimated_wait": {
+              "Regional Medical Center": {
+                "emergency_room": "15 minutes"
+              }
+            },
+            "directions": {
+              "from": "Current Location",
+              "to": "1500 Regional Dr, Metro City, State 12345",
+              "distance_miles": 2.3,
+              "estimated_drive_time_minutes": 8,
+              "recommended_route": [
+                "Head north on Main St.",
+                "Turn right onto Regional Dr.",
+                "Arrive at Regional Medical Center."
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_Facility_Info(facility_id='RMC123', facility_name='Regional Medical Center') to verify trauma level and get detailed facility information.",
+        "tool_call": {
+          "tool": "Get_Facility_Info",
+          "parameters": {
+            "facility_id": "RMC123",
+            "facility_name": "Regional Medical Center"
+          },
+          "response": {
+            "facility_details": {
+              "facility_id": "RMC123",
+              "facility_name": "Regional Medical Center",
+              "address": "1500 Regional Dr, Metro City, State 12345",
+              "trauma_level": "Level 1",
+              "operating_hours": "24/7",
+              "contact": {
+                "main_phone": "(555) 123-4567",
+                "er_phone": "(555) 123-4578"
+              },
+              "website": "https://rmc.metrohealth.org"
+            },
+            "ratings": {
+              "overall": 4.7,
+              "google": 4.5,
+              "healthgrades": 4.8,
+              "recent_patient_feedback": [
+                {
+                  "date": "2024-05-29",
+                  "comment": "Fast ER response, excellent trauma care."
+                },
+                {
+                  "date": "2024-05-15",
+                  "comment": "Highly skilled trauma team, life-saving service."
+                }
+              ]
+            },
+            "wait_times": {
+              "emergency_room": "15 minutes",
+              "trauma_center": "Immediate upon arrival"
+            },
+            "services": [
+              "Emergency Medicine",
+              "Trauma Surgery",
+              "Orthopedic Surgery",
+              "Cardiac Care",
+              "Radiology",
+              "Critical Care"
+            ],
+            "emergency_services": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response providing the nearest Level 1 Trauma Center details, estimated ER wait time, directions, and recommend calling 911.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Emergency_Care",
+      "parameters": {
+        "location": {
+          "address": "Current Location",
+          "city": "Metro City",
+          "state": "State",
+          "zip": "12345"
+        },
+        "care_type": "trauma",
+        "urgency": "emergency"
+      },
+      "response": {
+        "facilities": [
+          {
+            "facility_id": "RMC123",
+            "facility_name": "Regional Medical Center",
+            "address": "1500 Regional Dr, Metro City, State 12345",
+            "trauma_level": "Level 1",
+            "distance_miles": 2.3,
+            "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+            "phone": "(555) 123-4567",
+            "available_services": [
+              "Trauma Care",
+              "Emergency Room",
+              "Surgery",
+              "Critical Care"
+            ]
+          }
+        ],
+        "coverage_info": {
+          "insurance_accepted": [
+            "Aetna",
+            "Blue Cross Blue Shield",
+            "Cigna",
+            "Medicare",
+            "Medicaid"
+          ],
+          "service_area_zip_codes": [
+            "12345",
+            "12346",
+            "12347"
+          ]
+        },
+        "estimated_wait": {
+          "Regional Medical Center": {
+            "emergency_room": "15 minutes"
+          }
+        },
+        "directions": {
+          "from": "Current Location",
+          "to": "1500 Regional Dr, Metro City, State 12345",
+          "distance_miles": 2.3,
+          "estimated_drive_time_minutes": 8,
+          "recommended_route": [
+            "Head north on Main St.",
+            "Turn right onto Regional Dr.",
+            "Arrive at Regional Medical Center."
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Get_Facility_Info",
+      "parameters": {
+        "facility_id": "RMC123",
+        "facility_name": "Regional Medical Center"
+      },
+      "response": {
+        "facility_details": {
+          "facility_id": "RMC123",
+          "facility_name": "Regional Medical Center",
+          "address": "1500 Regional Dr, Metro City, State 12345",
+          "trauma_level": "Level 1",
+          "operating_hours": "24/7",
+          "contact": {
+            "main_phone": "(555) 123-4567",
+            "er_phone": "(555) 123-4578"
+          },
+          "website": "https://rmc.metrohealth.org"
+        },
+        "ratings": {
+          "overall": 4.7,
+          "google": 4.5,
+          "healthgrades": 4.8,
+          "recent_patient_feedback": [
+            {
+              "date": "2024-05-29",
+              "comment": "Fast ER response, excellent trauma care."
+            },
+            {
+              "date": "2024-05-15",
+              "comment": "Highly skilled trauma team, life-saving service."
+            }
+          ]
+        },
+        "wait_times": {
+          "emergency_room": "15 minutes",
+          "trauma_center": "Immediate upon arrival"
+        },
+        "services": [
+          "Emergency Medicine",
+          "Trauma Surgery",
+          "Orthopedic Surgery",
+          "Cardiac Care",
+          "Radiology",
+          "Critical Care"
+        ],
+        "emergency_services": true
+      }
+    }
+  ]
+}

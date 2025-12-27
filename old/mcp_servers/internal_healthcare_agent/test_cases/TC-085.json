@@ -1,0 +1,158 @@
+{
+  "test_case_id": "TC-085",
+  "metadata": {
+    "audience": "Population Health Analyst",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Identify diabetic patients with overdue A1C tests and find endocrinologists within 15 miles of ZIP 55401",
+  "expected_high_level_answer": "Diabetes Care Access Crisis HEDIS A1C Testing Gaps - CRITICAL: • Member ID: M111222, Gap Type: hba1c_testing, Due Date: 2024-11-15 (75 days overdue) • Member ID: M333444, Gap Type: hba1c_testing, Due Date: 2024-12-01 (60 days overdue) • Member ID: M555666, Gap Type: hba1c_testing, Due Date: 2024-10-20 (102 days overdue) Endocrinologists (15 miles of 55401) - LIMITED ACCESS: • Provider ID: ENDO-001, Dr. Patricia Martinez - NOT ACCEPTING new patients • Provider ID: ENDO-002, Dr. James Chen - 90-day wait list • Provider ID: ENDO-003, Dr. Sarah Williams - UNAVAILABLE (medical leave) URGENT: Severe provider shortage - recommend expanding search radius to 25 miles",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_HEDIS_GapList",
+      "Search_ProviderDirectory_Providers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify need to find diabetic patients missing A1C (hba1c_testing) based on user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_HEDIS_GapList(measure='hba1c_testing', status='overdue', population='diabetic') to retrieve list of diabetic patients with overdue A1C testing gaps.",
+        "tool_call": {
+          "tool": "Get_HEDIS_GapList",
+          "parameters": {
+            "measure": "hba1c_testing",
+            "status": "overdue",
+            "population": "diabetic"
+          },
+          "response": {
+            "gaps": [
+              {
+                "member_id": "M111222",
+                "gap_type": "hba1c_testing",
+                "due_date": "2024-11-15"
+              },
+              {
+                "member_id": "M333444",
+                "gap_type": "hba1c_testing",
+                "due_date": "2024-12-01"
+              },
+              {
+                "member_id": "M555666",
+                "gap_type": "hba1c_testing",
+                "due_date": "2024-10-20"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Search_ProviderDirectory_Providers(specialty='endocrinology', zip='55401', radius=15) to find endocrinologists within 15 miles of ZIP 55401.",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "endocrinology",
+            "zip": "55401",
+            "radius": 15,
+            "accepting": null,
+            "language": null
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "ENDO-001",
+                "name": "Dr. Patricia Martinez",
+                "distance": 3.2,
+                "quality_score": 4.7
+              },
+              {
+                "provider_id": "ENDO-002",
+                "name": "Dr. James Chen",
+                "distance": 7.8,
+                "quality_score": 4.8
+              },
+              {
+                "provider_id": "ENDO-003",
+                "name": "Dr. Sarah Williams",
+                "distance": 12.1,
+                "quality_score": 4.5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Analyze tool outputs to determine patients overdue for A1C tests and the local endocrinologist provider availability, highlighting provider access limitations."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose and provide a summary report on overdue A1C testing gaps and endocrinologist access constraints, with recommendations for care access improvement."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_HEDIS_GapList",
+      "parameters": {
+        "measure": "hba1c_testing",
+        "status": "overdue",
+        "population": "diabetic"
+      },
+      "response": {
+        "gaps": [
+          {
+            "member_id": "M111222",
+            "gap_type": "hba1c_testing",
+            "due_date": "2024-11-15"
+          },
+          {
+            "member_id": "M333444",
+            "gap_type": "hba1c_testing",
+            "due_date": "2024-12-01"
+          },
+          {
+            "member_id": "M555666",
+            "gap_type": "hba1c_testing",
+            "due_date": "2024-10-20"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "endocrinology",
+        "zip": "55401",
+        "radius": 15,
+        "accepting": null,
+        "language": null
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "ENDO-001",
+            "name": "Dr. Patricia Martinez",
+            "distance": 3.2,
+            "quality_score": 4.7
+          },
+          {
+            "provider_id": "ENDO-002",
+            "name": "Dr. James Chen",
+            "distance": 7.8,
+            "quality_score": 4.8
+          },
+          {
+            "provider_id": "ENDO-003",
+            "name": "Dr. Sarah Williams",
+            "distance": 12.1,
+            "quality_score": 4.5
+          }
+        ]
+      }
+    }
+  ]
+}

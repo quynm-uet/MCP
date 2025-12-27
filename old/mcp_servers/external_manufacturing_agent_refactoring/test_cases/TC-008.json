@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-008",
+  "user_prompt": "What's my current credit limit and outstanding balance?",
+  "expected_high_level_answer": "Account #ACT-78234: Credit limit $250,000. Current balance: $87,432. Available credit: $162,568. Next payment due 04/15 for $23,450. Payment history: Excellent (A+ rating)",
+  "meta": {
+    "audience": "Customer",
+    "category": "Account Management"
+  },
+  "intent": "View Account Information",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Get_SAP_OrderStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "customer_id": "ACT-78234",
+          "apply_credit_limit": true,
+          "credit_limit": 250000
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "pricing_tier_adjusted_due_to_outstanding_balance"
+          ],
+          "message": "Account ACT-78234 pricing tier and credit standing reviewed; outstanding balance and payment history evaluated. No changes needed—payment history remains excellent (A+ rating).",
+          "timestamp": "2024-03-20T09:15:00Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-55210-2024",
+          "include_history": false,
+          "include_holds": false
+        },
+        "response": {
+          "order_id": "PO-55210-2024",
+          "status": "confirmed",
+          "creation_date": "2024-01-03T08:12:00Z",
+          "items": [],
+          "holds": [],
+          "account_number": "ACT-78234",
+          "credit_limit": 250000,
+          "balance": 87432,
+          "available_credit": 162568,
+          "payment_due": {
+            "amount": 23450,
+            "due_date": "2024-04-15"
+          },
+          "payment_history_rating": "A+"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "customer_id": "ACT-78234",
+        "apply_credit_limit": true,
+        "credit_limit": 250000
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "pricing_tier_adjusted_due_to_outstanding_balance"
+        ],
+        "message": "Account ACT-78234 pricing tier and credit standing reviewed; outstanding balance and payment history evaluated. No changes needed—payment history remains excellent (A+ rating).",
+        "timestamp": "2024-03-20T09:15:00Z"
+      }
+    },
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-55210-2024",
+        "include_history": false,
+        "include_holds": false
+      },
+      "response": {
+        "order_id": "PO-55210-2024",
+        "status": "confirmed",
+        "creation_date": "2024-01-03T08:12:00Z",
+        "items": [],
+        "holds": [],
+        "account_number": "ACT-78234",
+        "credit_limit": 250000,
+        "balance": 87432,
+        "available_credit": 162568,
+        "payment_due": {
+          "amount": 23450,
+          "due_date": "2024-04-15"
+        },
+        "payment_history_rating": "A+"
+      }
+    }
+  ]
+}

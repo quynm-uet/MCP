@@ -1,0 +1,173 @@
+---
+description: How delivery_v2 works and how to use it
+---
+
+## What `delivery_v2` is
+
+`delivery_v2` is a small **uv + Typer** CLI project that syncs a toolset directory from this repository into a Toloka-style target folder (`ms_toloka_servers/toolslib/...`), then optionally runs housekeeping steps:
+
+- rewrites Python imports inside the copied toolset (so it runs in the Toloka server context)
+- runs `pre-commit run --all-files` in a target repo (with retries for auto-fixes)
+- provides a destructive `clean` command to reset a target git working tree
+
+Project location: `scripts/delivery_v2/`
+
+## Layout
+
+- `scripts/delivery_v2/src/cli.py`: Typer CLI entrypoint (`delivery-v2`)
+- `scripts/delivery_v2/src/config.py`: YAML config loading + validation
+- `scripts/delivery_v2/src/sync.py`: “replace destination folder with source folder” copy logic
+- `scripts/delivery_v2/src/strip_imports.py`: pre-pre-commit rewrite step applied to copied `*.py`
+- `scripts/delivery_v2/src/precommit.py`: find target repo root + run pre-commit (with retries)
+- `scripts/delivery_v2/src/git_clean.py`: run `git restore/clean` sequence in a target repo
+- `scripts/delivery_v2/delivery_v2_servers.yaml`: default config used by the CLI
+
+## Config (`delivery_v2_servers.yaml`)
+
+Default config path (relative to repo root):
+
+- `scripts/delivery_v2/delivery_v2_servers.yaml`
+
+Schema:
+
+```yaml
+target_repo_root: temporary_files/AI.ThinkingBox.Data.Toloka  # optional, relative to repo root
+
+servers:
+  - name: internal_retail
+    source: mcp-tools-library/src/mcp_tools_library/internal_retail
+    destination: temporary_files/AI.ThinkingBox.Data.Toloka/servers/ms_toloka_servers/ms_toloka_servers/toolslib/internal_retail
+    target_repo_root: some/override/repo/root  # optional, per-server override (relative to repo root)
+```
+
+Notes:
+
+- `source` and `destination` are treated as **paths relative to the repo root**.
+- `target_repo_root` is also treated as **relative to the repo root** (so you do not hardcode `/Users/...`).
+- You can still override config path via `--config`.
+
+## Commands
+
+### `list`
+
+Lists server names from config:
+
+```bash
+cd scripts/delivery_v2
+uv run delivery-v2 list
+```
+
+### `sync`
+
+Copies each configured server folder from `source` to `destination` by **replacing** destination:
+
+- If destination exists: it is deleted
+- Then the source directory is copied into place
+
+Then (unless `--dry-run`), it applies a rewrite step to Python files under destination, and then (unless `--no-pre-commit`) runs pre-commit in the target repo.
+
+```bash
+cd scripts/delivery_v2
+uv run delivery-v2 sync
+```
+
+Useful options:
+
+- `--dry-run`: no filesystem changes, no pre-commit
+- `--server internal_retail`: run only one server from the config
+- `--no-pre-commit`: skip pre-commit entirely
+- `--pre-commit-max-runs 2`: run pre-commit multiple times (default is 2)
+- `--target-repo-root <path>`: override where pre-commit runs
+- `--no-strip-mcp-core-imports`: disables the whole rewrite/injection step before pre-commit
+
+### `clean` (destructive)
+
+Runs this sequence in each target repo root:
+
+- `git restore --staged .`
+- `git restore .`
+- `git clean -fd`
+
+```bash
+cd scripts/delivery_v2
+uv run delivery-v2 clean
+```
+
+Option:
+
+- `--target-repo-root <path>`: override which repo is cleaned
+
+## How target repo root is chosen (for `pre-commit` and `clean`)
+
+Resolution order:
+
+1. CLI flag `--target-repo-root` (highest priority)
+2. Top-level `target_repo_root` from YAML config
+3. Per-server `target_repo_root` from YAML config
+4. Auto-detection by walking up from `destination` (looks for `.git/`, then `.pre-commit-config.yaml`, then `pyproject.toml`)
+
+Important:
+
+- `pre-commit` and `git clean/restore` **require a real git repo**. If your destination lives under `temporary_files/...` it may not contain `.git/` (it’s just a copy). In that case, you must set `target_repo_root` in the config (or pass the CLI flag) pointing to the **real** `ms_toloka_servers` checkout you want to operate on.
+
+## The rewrite step (before pre-commit)
+
+Applied to `destination/**/*.py` after copying (unless disabled via `--no-strip-mcp-core-imports`).
+
+### 1) Remove imports from `mcp_core`
+
+Removes any import line starting with:
+
+- `from mcp_core ...`
+- `from mcp_core.<submodule> ...`
+
+### 2) Rewrite imports from `mcp_tools_library`
+
+Rewrites:
+
+- `from mcp_tools_library...`
+
+to:
+
+- `from ms_toloka_servers.toolslib...`
+
+### 3) Inject Toloka runtime imports into tool modules
+
+For Python files under a `tools/` directory that reference `Tool` or `InMemoryDatabase`, it injects these imports near the top (after shebang/encoding/docstring/`__future__` imports), if not already present:
+
+- `from ms_toloka_servers.utils.sandbox_tools_system import InMemoryDatabase, Tool, get_schema_without_refs, get_typesense`
+- `from ms_toloka_servers.utils.typesense_helpers import TypesenseIndex`
+
+## Pre-commit behavior
+
+`pre-commit run --all-files` commonly returns exit code **1** on the first run if hooks auto-fix files.
+
+`delivery_v2` treats exit codes as:
+
+- `0`: success
+- `1`: retryable (until `--pre-commit-max-runs` is exhausted)
+- `2+`: non-retryable error
+
+## Typical workflows
+
+### Sync toolslib and run pre-commit (default)
+
+```bash
+cd scripts/delivery_v2
+uv run delivery-v2 sync
+```
+
+### Sync only internal_retail without pre-commit
+
+```bash
+cd scripts/delivery_v2
+uv run delivery-v2 sync --server internal_retail --no-pre-commit
+```
+
+### Clean the target repo (destructive)
+
+```bash
+cd scripts/delivery_v2
+uv run delivery-v2 clean
+```
+

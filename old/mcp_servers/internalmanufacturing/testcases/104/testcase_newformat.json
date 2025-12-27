@@ -1,0 +1,260 @@
+{
+  "test_case_id": "TC-104",
+  "metadata": {
+    "audience": "Industrial Engineer",
+    "category": "Cost Reduction"
+  },
+  "user_prompt": "Calculate operations cost for Assembly Bay A and run analytics to isolate energy drivers",
+  "expected_high_level_answer": "Cost: ₹1.95M. 32% attributed to overtime, 21% to energy (mainly compressor load from Line A2). Recommended schedule shift and motor tuning.",
+  "intent": "Cost Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "calculate_operations_cost",
+      "get_azure_iot_analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call calculate_operations_cost to analyze Assembly Bay A cost breakdown",
+        "tool_call": {
+          "tool": "calculate_operations_cost",
+          "parameters": {
+            "line_id": "Assembly_Bay_A",
+            "time_period": "current_month",
+            "include_breakdown": true,
+            "analyze_drivers": true,
+            "cost_elements": [
+              "labor",
+              "materials",
+              "overhead"
+            ]
+          },
+          "response": {
+            "line_id": "Assembly_Bay_A",
+            "total_cost": 1950000,
+            "currency": "INR",
+            "time_period": "current_month",
+            "cost_breakdown": {
+              "labor_regular": {
+                "amount": 624000,
+                "percentage": 32.0
+              },
+              "labor_overtime": {
+                "amount": 624000,
+                "percentage": 32.0,
+                "status": "primary_cost_driver"
+              },
+              "energy": {
+                "amount": 409500,
+                "percentage": 21.0
+              },
+              "materials": {
+                "amount": 195000,
+                "percentage": 10.0
+              },
+              "maintenance": {
+                "amount": 97500,
+                "percentage": 5.0
+              }
+            },
+            "cost_drivers": [
+              {
+                "category": "overtime",
+                "percentage": 32,
+                "impact": "high",
+                "description": "Overtime premium costs - primary driver"
+              },
+              {
+                "category": "energy",
+                "percentage": 21,
+                "impact": "medium",
+                "description": "Energy consumption costs"
+              }
+            ],
+            "efficiency_opportunities": [
+              "Schedule shift optimization to reduce overtime",
+              "Motor tuning and compressed air optimization"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call get_azure_iot_analytics to analyze energy drivers in Assembly Bay A",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "energy",
+            "device": "Assembly_Bay_A",
+            "sensor": "energy",
+            "include_sensors": true,
+            "timeframe": "current_month",
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "device": "Assembly_Bay_A",
+            "analysis_type": "energy",
+            "total_energy_cost": 409500,
+            "energy_breakdown": {
+              "compressor_load": {
+                "amount": 286650,
+                "percentage": 70.0,
+                "source": "Line A2 compressed air demand",
+                "status": "primary_energy_driver"
+              },
+              "hvac": {
+                "amount": 81900,
+                "percentage": 20.0
+              },
+              "lighting_misc": {
+                "amount": 40950,
+                "percentage": 10.0
+              }
+            },
+            "line_a2_analysis": {
+              "compressor_demand": "133 kW average",
+              "efficiency_rating": "poor",
+              "leakage_rate": "12%",
+              "load_factor": "87% capacity"
+            },
+            "optimization_recommendations": [
+              {
+                "action": "Motor tuning and VFD installation",
+                "potential_savings": 42998,
+                "implementation": "15% efficiency improvement"
+              },
+              {
+                "action": "Compressed air leak detection program",
+                "potential_savings": 22931,
+                "implementation": "8% consumption reduction"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize operations cost and energy analytics into comprehensive cost reduction analysis",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "calculate_operations_cost",
+      "parameters": {
+        "line_id": "Assembly_Bay_A",
+        "time_period": "current_month",
+        "include_breakdown": true,
+        "analyze_drivers": true,
+        "cost_elements": [
+          "labor",
+          "materials",
+          "overhead"
+        ]
+      },
+      "response": {
+        "line_id": "Assembly_Bay_A",
+        "total_cost": 1950000,
+        "currency": "INR",
+        "time_period": "current_month",
+        "cost_breakdown": {
+          "labor_regular": {
+            "amount": 624000,
+            "percentage": 32.0
+          },
+          "labor_overtime": {
+            "amount": 624000,
+            "percentage": 32.0,
+            "status": "primary_cost_driver"
+          },
+          "energy": {
+            "amount": 409500,
+            "percentage": 21.0
+          },
+          "materials": {
+            "amount": 195000,
+            "percentage": 10.0
+          },
+          "maintenance": {
+            "amount": 97500,
+            "percentage": 5.0
+          }
+        },
+        "cost_drivers": [
+          {
+            "category": "overtime",
+            "percentage": 32,
+            "impact": "high",
+            "description": "Overtime premium costs - primary driver"
+          },
+          {
+            "category": "energy",
+            "percentage": 21,
+            "impact": "medium",
+            "description": "Energy consumption costs"
+          }
+        ],
+        "efficiency_opportunities": [
+          "Schedule shift optimization to reduce overtime",
+          "Motor tuning and compressed air optimization"
+        ]
+      }
+    },
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "energy",
+        "device": "Assembly_Bay_A",
+        "sensor": "energy",
+        "include_sensors": true,
+        "timeframe": "current_month",
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "device": "Assembly_Bay_A",
+        "analysis_type": "energy",
+        "total_energy_cost": 409500,
+        "energy_breakdown": {
+          "compressor_load": {
+            "amount": 286650,
+            "percentage": 70.0,
+            "source": "Line A2 compressed air demand",
+            "status": "primary_energy_driver"
+          },
+          "hvac": {
+            "amount": 81900,
+            "percentage": 20.0
+          },
+          "lighting_misc": {
+            "amount": 40950,
+            "percentage": 10.0
+          }
+        },
+        "line_a2_analysis": {
+          "compressor_demand": "133 kW average",
+          "efficiency_rating": "poor",
+          "leakage_rate": "12%",
+          "load_factor": "87% capacity"
+        },
+        "optimization_recommendations": [
+          {
+            "action": "Motor tuning and VFD installation",
+            "potential_savings": 42998,
+            "implementation": "15% efficiency improvement"
+          },
+          {
+            "action": "Compressed air leak detection program",
+            "potential_savings": 22931,
+            "implementation": "8% consumption reduction"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "test_case_id": "TC-055",
+  "metadata": {
+    "audience": "Medical Director",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Create prior authorization for patient Wilson (Member ID: MEM-789012) CAR-T cell therapy (CPT Q2041) for refractory B-cell lymphoma and verify the related claim CLM-CART-450K-2025 for $450,000 was processed correctly",
+  "expected_high_level_answer": "CAR-T Therapy Authorization & Claim Verification   PRIOR AUTHORIZATION CREATED: - Patient: Wilson (Member ID: MEM-789012) - Service: CAR-T Cell Therapy - CPT Code: Q2041 (Axicabtagene ciloleucel) - Diagnosis: Refractory B-cell lymphoma - Authorization Number: AUTH-CART-2025-7890 - Approved Units: 1 treatment cycle - Valid Through: December 31, 2025 - Authorization Status:  APPROVED   CLAIM STATUS VERIFICATION: - Claim ID: CLM-CART-450K-2025 - Claim Amount: $450,000.00 - Submitted Date: January 15, 2025 - Adjudication Date: January 20, 2025 - Processing Status:  PAID - Payment Amount: $450,000.00 (100% covered) - Processing Time: 5 business days  FINANCIAL OVERSIGHT SUMMARY: **Authorization Metrics:** - High-cost threshold: >$100K  Met - Clinical criteria: Refractory lymphoma  Met - Prior therapies documented:  Complete - Medical necessity:  Established  **Claim Processing Review:** - Authorization alignment:  Claim matches auth - Coding accuracy:  Correct CPT Q2041 - Amount validation: Within approved limits - Processing efficiency: 5-day turnaround   Medical Director Oversight: - Treatment appropriateness: Clinically indicated - Cost-effectiveness: Standard of care for condition - Financial impact: Within budget projections - Quality assurance: Proper authorization workflow - Recommendation: Continue current CAR-T protocols",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Get_Facets_ClaimStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient and treatment details from user request: patient Wilson (Member ID: MEM-789012), service CAR-T Cell Therapy, CPT code Q2041, diagnosis refractory B-cell lymphoma, and claim ID CLM-CART-450K-2025 for $450,000."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Facets_Authorization(service='CAR-T Cell Therapy', cpt='Q2041', sessions=1, diagnosis='Refractory B-cell lymphoma', member_id='MEM-789012') to create a prior authorization for the requested therapy.",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "CAR-T Cell Therapy",
+            "cpt": "Q2041",
+            "sessions": 1,
+            "diagnosis": "Refractory B-cell lymphoma",
+            "member_id": "MEM-789012"
+          },
+          "response": {
+            "auth_number": "AUTH-CART-2025-7890",
+            "approved_units": 1,
+            "expiration": "2025-12-31"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Facets_ClaimStatus(claim_id='CLM-CART-450K-2025', include_history=False) to verify processing and payment status of the $450,000 CAR-T therapy claim.",
+        "tool_call": {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-CART-450K-2025",
+            "include_history": false
+          },
+          "response": {
+            "status": "PAID",
+            "submitted_date": "2025-01-15",
+            "adjudication_date": "2025-01-20",
+            "amount": 450000.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile a comprehensive report including prior authorization confirmation and claim verification details for care management and financial oversight."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "CAR-T Cell Therapy",
+        "cpt": "Q2041",
+        "sessions": 1,
+        "diagnosis": "Refractory B-cell lymphoma",
+        "member_id": "MEM-789012"
+      },
+      "response": {
+        "auth_number": "AUTH-CART-2025-7890",
+        "approved_units": 1,
+        "expiration": "2025-12-31"
+      }
+    },
+    {
+      "tool": "Get_Facets_ClaimStatus",
+      "parameters": {
+        "claim_id": "CLM-CART-450K-2025",
+        "include_history": false
+      },
+      "response": {
+        "status": "PAID",
+        "submitted_date": "2025-01-15",
+        "adjudication_date": "2025-01-20",
+        "amount": 450000.0
+      }
+    }
+  ]
+}

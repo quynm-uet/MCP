@@ -1,0 +1,368 @@
+{
+  "test_case_id": "TC-049",
+  "metadata": {
+    "audience": "Automation Engineer",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Show Fanuc robot cell utilization with cycle time analysis and path optimization opportunities",
+  "expected_high_level_answer": "Fleet utilization: 87.3% (6 robots). M-20iA/35M Cell 14: 72% (12.3min changeovers vs 3min target). Path optimization: 8% cycle reduction possible via ROBOGUIDE simulation. Singularity at P147 causing 0.7s delay per cycle. MTBF: 3,847hrs",
+  "intent": "Production Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "query_scada_system_data",
+      "analyze_mttr_mtbf",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify Fanuc robot analysis requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve robot cell utilization and cycle times",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "equipment_id": "FANUC-ROBOTS",
+            "analysis_type": "utilization",
+            "metrics": [
+              "cycle_time",
+              "changeover_time",
+              "utilization"
+            ],
+            "timeframe": "current"
+          },
+          "response": {
+            "fleet_overview": {
+              "total_robots": 6,
+              "overall_utilization": 87.3,
+              "robot_types": [
+                "M-20iA/35M",
+                "M-710iC/50",
+                "LR Mate 200iD"
+              ]
+            },
+            "cell_details": {
+              "cell_14": {
+                "robot_model": "M-20iA/35M",
+                "utilization": 72,
+                "changeover_time": {
+                  "actual": 12.3,
+                  "target": 3.0,
+                  "unit": "minutes"
+                },
+                "cycle_time": {
+                  "current": 45.2,
+                  "theoretical": 41.6,
+                  "unit": "seconds"
+                }
+              }
+            },
+            "performance_gaps": [
+              {
+                "issue": "Extended changeovers",
+                "impact": "15% utilization loss",
+                "root_cause": "Manual tool changes"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scada_system_data to get detailed robot motion data for path analysis",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment_id": "FANUC-M20iA-CELL14",
+            "include_sensors": true,
+            "data_type": "motion_profile",
+            "include_path_data": true
+          },
+          "response": {
+            "robot_id": "FANUC-M20iA-CELL14",
+            "motion_analysis": {
+              "path_efficiency": 92,
+              "optimization_potential": 8,
+              "critical_points": [
+                {
+                  "point": "P147",
+                  "issue": "Singularity approach",
+                  "delay": 0.7,
+                  "frequency": "every cycle"
+                }
+              ],
+              "roboguide_simulation": {
+                "status": "completed",
+                "recommended_path": "available",
+                "expected_improvement": "8% cycle reduction"
+              }
+            },
+            "joint_utilization": {
+              "J1": 85,
+              "J2": 78,
+              "J3": 92,
+              "J4": 65,
+              "J5": 71,
+              "J6": 88
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_mttr_mtbf to get reliability metrics for robot fleet",
+        "tool_call": {
+          "tool": "analyze_mttr_mtbf",
+          "parameters": {
+            "equipment_id": "FANUC-FLEET",
+            "period": "last_12_months"
+          },
+          "response": {
+            "fleet_reliability": {
+              "average_mtbf": 3847,
+              "average_mttr": 2.1,
+              "availability": 99.95
+            },
+            "by_robot_type": {
+              "M-20iA/35M": {
+                "mtbf": 3847,
+                "mttr": 2.1,
+                "common_failures": [
+                  "gripper wear",
+                  "cable fatigue"
+                ]
+              },
+              "M-710iC/50": {
+                "mtbf": 4215,
+                "mttr": 2.8,
+                "common_failures": [
+                  "reducer wear"
+                ]
+              }
+            },
+            "predictive_insights": {
+              "next_maintenance": "Cell 14 - 320 hours",
+              "wear_trend": "normal"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call generate_analytics_reports to create comprehensive robot optimization report",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "robot_optimization",
+            "equipment_type": "fanuc_robots",
+            "include_recommendations": true,
+            "focus_areas": [
+              "utilization",
+              "cycle_time",
+              "path_optimization"
+            ]
+          },
+          "response": {
+            "report_generated": true,
+            "report_id": "ROB-OPT-2025-049",
+            "key_findings": {
+              "utilization_summary": "87.3% fleet average, Cell 14 at 72%",
+              "optimization_opportunities": [
+                {
+                  "opportunity": "Path optimization",
+                  "potential": "8% cycle reduction",
+                  "method": "ROBOGUIDE simulation implemented"
+                },
+                {
+                  "opportunity": "Changeover reduction",
+                  "potential": "9.3 min savings",
+                  "method": "Automatic tool changer"
+                }
+              ],
+              "roi_estimate": {
+                "annual_savings": "$127,000",
+                "payback_period": "8 months"
+              }
+            },
+            "recommendations": [
+              "Implement optimized path for Cell 14",
+              "Install automatic tool changer",
+              "Schedule singularity avoidance training"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize robot utilization data and format comprehensive response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "equipment_id": "FANUC-ROBOTS",
+        "analysis_type": "utilization",
+        "metrics": [
+          "cycle_time",
+          "changeover_time",
+          "utilization"
+        ],
+        "timeframe": "current"
+      },
+      "response": {
+        "fleet_overview": {
+          "total_robots": 6,
+          "overall_utilization": 87.3,
+          "robot_types": [
+            "M-20iA/35M",
+            "M-710iC/50",
+            "LR Mate 200iD"
+          ]
+        },
+        "cell_details": {
+          "cell_14": {
+            "robot_model": "M-20iA/35M",
+            "utilization": 72,
+            "changeover_time": {
+              "actual": 12.3,
+              "target": 3.0,
+              "unit": "minutes"
+            },
+            "cycle_time": {
+              "current": 45.2,
+              "theoretical": 41.6,
+              "unit": "seconds"
+            }
+          }
+        },
+        "performance_gaps": [
+          {
+            "issue": "Extended changeovers",
+            "impact": "15% utilization loss",
+            "root_cause": "Manual tool changes"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "FANUC-M20iA-CELL14",
+        "include_sensors": true,
+        "data_type": "motion_profile",
+        "include_path_data": true
+      },
+      "response": {
+        "robot_id": "FANUC-M20iA-CELL14",
+        "motion_analysis": {
+          "path_efficiency": 92,
+          "optimization_potential": 8,
+          "critical_points": [
+            {
+              "point": "P147",
+              "issue": "Singularity approach",
+              "delay": 0.7,
+              "frequency": "every cycle"
+            }
+          ],
+          "roboguide_simulation": {
+            "status": "completed",
+            "recommended_path": "available",
+            "expected_improvement": "8% cycle reduction"
+          }
+        },
+        "joint_utilization": {
+          "J1": 85,
+          "J2": 78,
+          "J3": 92,
+          "J4": 65,
+          "J5": 71,
+          "J6": 88
+        }
+      }
+    },
+    {
+      "tool": "analyze_mttr_mtbf",
+      "parameters": {
+        "equipment_id": "FANUC-FLEET",
+        "period": "last_12_months"
+      },
+      "response": {
+        "fleet_reliability": {
+          "average_mtbf": 3847,
+          "average_mttr": 2.1,
+          "availability": 99.95
+        },
+        "by_robot_type": {
+          "M-20iA/35M": {
+            "mtbf": 3847,
+            "mttr": 2.1,
+            "common_failures": [
+              "gripper wear",
+              "cable fatigue"
+            ]
+          },
+          "M-710iC/50": {
+            "mtbf": 4215,
+            "mttr": 2.8,
+            "common_failures": [
+              "reducer wear"
+            ]
+          }
+        },
+        "predictive_insights": {
+          "next_maintenance": "Cell 14 - 320 hours",
+          "wear_trend": "normal"
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "robot_optimization",
+        "equipment_type": "fanuc_robots",
+        "include_recommendations": true,
+        "focus_areas": [
+          "utilization",
+          "cycle_time",
+          "path_optimization"
+        ]
+      },
+      "response": {
+        "report_generated": true,
+        "report_id": "ROB-OPT-2025-049",
+        "key_findings": {
+          "utilization_summary": "87.3% fleet average, Cell 14 at 72%",
+          "optimization_opportunities": [
+            {
+              "opportunity": "Path optimization",
+              "potential": "8% cycle reduction",
+              "method": "ROBOGUIDE simulation implemented"
+            },
+            {
+              "opportunity": "Changeover reduction",
+              "potential": "9.3 min savings",
+              "method": "Automatic tool changer"
+            }
+          ],
+          "roi_estimate": {
+            "annual_savings": "$127,000",
+            "payback_period": "8 months"
+          }
+        },
+        "recommendations": [
+          "Implement optimized path for Cell 14",
+          "Install automatic tool changer",
+          "Schedule singularity avoidance training"
+        ]
+      }
+    }
+  ]
+}

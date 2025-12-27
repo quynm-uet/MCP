@@ -1,0 +1,81 @@
+{
+  "test_case_id": "TC-091",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "customer says their package (ORD-998347) shows as delivered, but it was marked delivered to zone B-3, not their home, Can we confirm what hppend?",
+  "expected_high_level_answer": "The package with order ID ORD-998347 was delivered to the in-store pickup zone B-3 as requested. No issues were flagged by the delivery sysstem",
+  "intent": "Track Order Status",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract order ID ORD-998347 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'trans_id': 'ORD-998347'}, include_voids=False).",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "trans_id": "ORD-998347"
+            },
+            "date_range": null,
+            "store_id": null,
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "ORD-998347",
+                "amount": 149.99,
+                "payment_type": "credit_card",
+                "timestamp": "2024-06-11T10:46:08Z",
+                "flags": []
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose a response to the user confirming the package with order ID ORD-998347 was delivered to in-store pickup zone B-3, as indicated in the system.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "trans_id": "ORD-998347"
+        },
+        "date_range": null,
+        "store_id": null,
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "ORD-998347",
+            "amount": 149.99,
+            "payment_type": "credit_card",
+            "timestamp": "2024-06-11T10:46:08Z",
+            "flags": []
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-054",
+  "metadata": {
+    "audience": "Store Associate\t",
+    "category": "Order Processing"
+  },
+  "user_prompt": "A customer is asking when their order #ORD-992384 will be delivered",
+  "expected_high_level_answer": "Order #ORD-992384 is scheduled for delivery on June 20th, 2025 via Standard Shipping. ETA between 2\u20134 PM local.",
+  "intent": "Track Order Status",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions",
+      "Query_WMS_StockLocation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract order ID ORD-992384 from the customer query.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions with filters={'order_id': 'ORD-992384'}, store_id='2145', include_voids=False to retrieve transaction and shipping status.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "order_id": "ORD-992384"
+            },
+            "date_range": null,
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN-78329412",
+                "amount": 249.99,
+                "payment_type": "Credit Card",
+                "timestamp": "2025-06-15T09:24:00",
+                "flags": [
+                  "order",
+                  "shipped",
+                  "standard_shipping",
+                  "warehouse_WH-23",
+                  "customer_ORD-992384"
+                ]
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_WMS_StockLocation with sku='ORD-992384', department='logistics', location_type='shipment' to obtain current shipment status and delivery ETA.",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "sku": "ORD-992384",
+            "department": "logistics",
+            "location_type": "shipment"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "Dispatch",
+                "bin": "B3",
+                "quantity": 1,
+                "status": "In Transit",
+                "eta": "CURRENT_TIMESTAMP_PLUS_2_DAYS"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response for the customer with the confirmed delivery date and time window based on the order and logistics information.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "order_id": "ORD-992384"
+        },
+        "date_range": null,
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN-78329412",
+            "amount": 249.99,
+            "payment_type": "Credit Card",
+            "timestamp": "2025-06-15T09:24:00",
+            "flags": [
+              "order",
+              "shipped",
+              "standard_shipping",
+              "warehouse_WH-23",
+              "customer_ORD-992384"
+            ]
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "sku": "ORD-992384",
+        "department": "logistics",
+        "location_type": "shipment"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "Dispatch",
+            "bin": "B3",
+            "quantity": 1,
+            "status": "In Transit",
+            "eta": "CURRENT_TIMESTAMP_PLUS_2_DAYS"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

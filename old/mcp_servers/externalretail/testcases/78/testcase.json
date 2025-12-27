@@ -1,0 +1,97 @@
+{
+  "test_case_id": "TC-078",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Account Management"
+  },
+  "user_prompt": "I haven't used my account in over a year can I reset the password for user123@oldmail.com?",
+  "expected_high_level_answer": "I've attempted to send a password reset to user123@oldmail.com. However, this account appears to be inactive due to extended non-use. You may need to contact customer support to reactivate your account.",
+  "intent": "Reset Password",
+  "execution_flow": {
+    "tools_sequence": [
+      "Reset_Customer_Password",
+      "Send_Email_Confirmation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract email",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Check account status",
+        "tool_call": {
+          "tool": "Reset_Customer_Password",
+          "parameters": {
+            "email": "user123@oldmail.com",
+            "send_email": true,
+            "temporary_password": true
+          },
+          "response": {
+            "success": false,
+            "timestamp": "2025-06-19T18:00:15.680Z",
+            "temp_password": "Templvjat9dl!"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "If deactivated, advise support",
+        "tool_call": {
+          "tool": "Send_Email_Confirmation",
+          "parameters": {
+            "to": "user123@oldmail.com",
+            "subject": "Account Deactivation Notification",
+            "template": "account_deactivated",
+            "data": {
+              "customer_name": "user123",
+              "help_link": "https://support.retailco.com/account-recovery",
+              "support_email": "support@retailco.com"
+            }
+          },
+          "response": {
+            "sent": false,
+            "message_id": "msg-240604-retail-deactivated-def456",
+            "timestamp": "2025-06-19T18:00:15.680Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Reset_Customer_Password",
+      "parameters": {
+        "email": "user123@oldmail.com",
+        "send_email": true,
+        "temporary_password": true
+      },
+      "response": {
+        "success": false,
+        "timestamp": "2025-06-19T18:00:15.680Z",
+        "temp_password": "Templvjat9dl!"
+      }
+    },
+    {
+      "tool": "Send_Email_Confirmation",
+      "parameters": {
+        "to": "user123@oldmail.com",
+        "subject": "Account Deactivation Notification",
+        "template": "account_deactivated",
+        "data": {
+          "customer_name": "user123",
+          "help_link": "https://support.retailco.com/account-recovery",
+          "support_email": "support@retailco.com"
+        }
+      },
+      "response": {
+        "sent": false,
+        "message_id": "msg-240604-retail-deactivated-def456",
+        "timestamp": "2025-06-19T18:00:15.680Z",
+        "success": true
+      }
+    }
+  ]
+}

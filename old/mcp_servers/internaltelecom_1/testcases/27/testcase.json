@@ -1,0 +1,224 @@
+{
+  "test_case_id": "TC-027",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "5G Rollout Tracking"
+  },
+  "user_prompt": "Status update on 5G rollout phase 3 for suburban markets",
+  "expected_high_level_answer": "Phase 3: 78% complete. 156 of 200 sites live. Behind schedule: 2 weeks (permit delays). Budget: 91% consumed",
+  "intent": "5G Rollout Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Identify that the user request is for a status update on the 5G rollout phase 3 in suburban markets.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source IN (\"5GDeploymentSystem\", \"DeploymentBudgetTracker\", \"ProjectScheduler\") AND phase = \"3\" AND region = \"suburban\"', index='telecom_ops_logs', timerange='last 2 weeks', limit=100) to retrieve relevant deployment, budget, and scheduling events for suburban phase 3.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Generate_Analytics_Report(report_type='5g_suburban_phase3_status', data={'phase': 3, 'region': 'suburban', 'total_sites_target': 200, 'sites_live': 156, 'sites_pending': 44, 'percent_complete': 78, 'schedule_status': 'Delayed', 'delay_duration_weeks': 2, 'delay_reason': 'Permit processing delays', 'budget_allocated_usd': 25000000, 'budget_spent_usd': 22750000, 'budget_percent_consumed': 91, 'last_site_activated': {'site_id': 156, 'name': 'ArlingtonMeadows', 'activation_date': '2024-06-14'}, 'last_permit_delay': {'site_id': 157, 'name': 'HoffmanGardens', 'reported_date': '2024-06-14'}}, format=['pdf']) to generate a detailed status report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response summarizing the phase 3 completion percentage, sites live, schedule delay and reason, budget consumed, and provide the report download link (e.g., https://intranet.eagletelecom.com/reports/5g_suburban_phase3_status_20240614.pdf).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source IN (\"5GDeploymentSystem\", \"DeploymentBudgetTracker\", \"ProjectScheduler\") AND phase = \"3\" AND region = \"suburban\"",
+            "index": "telecom_ops_logs",
+            "timerange": "last 2 weeks",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-13T09:20:14Z",
+                "source": "5GDeploymentSystem",
+                "event": "Site 155 activated: Suburban/ElginSouth",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-14T14:01:35Z",
+                "source": "5GDeploymentSystem",
+                "event": "Site 156 activated: Suburban/ArlingtonMeadows",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-14T15:55:17Z",
+                "source": "5GDeploymentSystem",
+                "event": "Permit delay: Site 157 (Suburban/HoffmanGardens)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-13T11:35:03Z",
+                "source": "DeploymentBudgetTracker",
+                "event": "Phase 3 spend reached $22.75M (91% of $25M allocated)",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-12T16:20:27Z",
+                "source": "5GDeploymentSystem",
+                "event": "Phase 3 status: 156 sites live, 44 pending (target: 200)",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-14T10:03:09Z",
+                "source": "ProjectScheduler",
+                "event": "Phase 3 timeline overrun: 2 weeks (permit processing delays)",
+                "severity": "warning"
+              }
+            ],
+            "count": 6
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "5g_suburban_phase3_status",
+            "data": {
+              "phase": 3,
+              "region": "suburban",
+              "total_sites_target": 200,
+              "sites_live": 156,
+              "sites_pending": 44,
+              "percent_complete": 78,
+              "schedule_status": "Delayed",
+              "delay_duration_weeks": 2,
+              "delay_reason": "Permit processing delays",
+              "budget_allocated_usd": 25000000,
+              "budget_spent_usd": 22750000,
+              "budget_percent_consumed": 91,
+              "last_site_activated": {
+                "site_id": 156,
+                "name": "ArlingtonMeadows",
+                "activation_date": "2024-06-14"
+              },
+              "last_permit_delay": {
+                "site_id": 157,
+                "name": "HoffmanGardens",
+                "reported_date": "2024-06-14"
+              }
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://intranet.eagletelecom.com/reports/5g_suburban_phase3_status_20240614.pdf",
+            "generated_at": "2024-06-14T16:25:00Z",
+            "expires_at": "2024-07-14T16:25:00Z"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source IN (\"5GDeploymentSystem\", \"DeploymentBudgetTracker\", \"ProjectScheduler\") AND phase = \"3\" AND region = \"suburban\"",
+        "index": "telecom_ops_logs",
+        "timerange": "last 2 weeks",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-13T09:20:14Z",
+            "source": "5GDeploymentSystem",
+            "event": "Site 155 activated: Suburban/ElginSouth",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-14T14:01:35Z",
+            "source": "5GDeploymentSystem",
+            "event": "Site 156 activated: Suburban/ArlingtonMeadows",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-14T15:55:17Z",
+            "source": "5GDeploymentSystem",
+            "event": "Permit delay: Site 157 (Suburban/HoffmanGardens)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-13T11:35:03Z",
+            "source": "DeploymentBudgetTracker",
+            "event": "Phase 3 spend reached $22.75M (91% of $25M allocated)",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-12T16:20:27Z",
+            "source": "5GDeploymentSystem",
+            "event": "Phase 3 status: 156 sites live, 44 pending (target: 200)",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-14T10:03:09Z",
+            "source": "ProjectScheduler",
+            "event": "Phase 3 timeline overrun: 2 weeks (permit processing delays)",
+            "severity": "warning"
+          }
+        ],
+        "count": 6
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "5g_suburban_phase3_status",
+        "data": {
+          "phase": 3,
+          "region": "suburban",
+          "total_sites_target": 200,
+          "sites_live": 156,
+          "sites_pending": 44,
+          "percent_complete": 78,
+          "schedule_status": "Delayed",
+          "delay_duration_weeks": 2,
+          "delay_reason": "Permit processing delays",
+          "budget_allocated_usd": 25000000,
+          "budget_spent_usd": 22750000,
+          "budget_percent_consumed": 91,
+          "last_site_activated": {
+            "site_id": 156,
+            "name": "ArlingtonMeadows",
+            "activation_date": "2024-06-14"
+          },
+          "last_permit_delay": {
+            "site_id": 157,
+            "name": "HoffmanGardens",
+            "reported_date": "2024-06-14"
+          }
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://intranet.eagletelecom.com/reports/5g_suburban_phase3_status_20240614.pdf",
+        "generated_at": "2024-06-14T16:25:00Z",
+        "expires_at": "2024-07-14T16:25:00Z"
+      }
+    }
+  ]
+}

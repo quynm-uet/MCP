@@ -1,0 +1,192 @@
+{
+  "test_case_id": "TC-080",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Provide safety data sheet for chemical XN-9832",
+  "expected_high_level_answer": "Safety Data Sheet for XN-9832 Industrial Degreasing Solvent: Flammable Liquid Category 2, Flash point 23°C. Required PPE: Chemical resistant gloves, safety goggles, vapor respirator. Max exposure 50 ppm TWA. Emergency contact: CHEMTREC 1-800-424-9300. Full SDS available at sharepoint/ehs/sds/XN-9832-SDS-v3.pdf",
+  "intent": "Safety Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify chemical SDS request for XN-9832",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find SDS documentation",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "safety data sheet SDS chemical XN-9832",
+            "doc_type": "safety",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "Safety Data Sheet - XN-9832 Industrial Solvent",
+                "relevance": 0.99,
+                "url": "sharepoint/ehs/sds/XN-9832-SDS-v3.pdf",
+                "summary": "Complete 16-section SDS for XN-9832 including handling, storage, and emergency procedures"
+              },
+              {
+                "title": "Chemical Handling Procedure - Solvents",
+                "relevance": 0.85,
+                "url": "sharepoint/ehs/procedures/solvent-handling.pdf",
+                "summary": "General procedures for handling industrial solvents including XN-9832"
+              },
+              {
+                "title": "Emergency Response Guide - Chemical Spills",
+                "relevance": 0.78,
+                "url": "sharepoint/ehs/emergency/chemical-spill-response.pdf",
+                "summary": "Emergency procedures for chemical spills including XN-9832"
+              }
+            ],
+            "key_info_extracted": {
+              "chemical_name": "XN-9832 Industrial Degreasing Solvent",
+              "hazard_class": "Flammable Liquid Category 2",
+              "flash_point": "23°C",
+              "ppe_required": [
+                "Chemical resistant gloves",
+                "Safety goggles",
+                "Vapor respirator"
+              ],
+              "storage": "Cool, dry, well-ventilated area away from ignition sources"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance to get detailed chemical safety information",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "get_chemical_info",
+            "chemical_id": "XN-9832",
+            "include_sds": true,
+            "include_handling": true
+          },
+          "response": {
+            "chemical_id": "XN-9832",
+            "sds_info": {
+              "version": "3.0",
+              "last_updated": "2024-11-15",
+              "emergency_contact": "CHEMTREC 1-800-424-9300",
+              "un_number": "UN1993",
+              "signal_word": "DANGER"
+            },
+            "handling_requirements": {
+              "ventilation": "Local exhaust required",
+              "max_exposure": "50 ppm TWA",
+              "incompatible_materials": [
+                "Strong oxidizers",
+                "Acids",
+                "Alkalis"
+              ],
+              "spill_procedure": "Absorb with inert material, collect in approved containers"
+            },
+            "first_aid": {
+              "inhalation": "Move to fresh air, seek medical attention if symptoms persist",
+              "skin_contact": "Wash with soap and water for 15 minutes",
+              "eye_contact": "Flush with water for 15 minutes, seek medical attention"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize SDS information from both sources",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "safety data sheet SDS chemical XN-9832",
+        "doc_type": "safety",
+        "limit": 5
+      },
+      "response": {
+        "status": "success",
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "Safety Data Sheet - XN-9832 Industrial Solvent",
+            "relevance": 0.99,
+            "url": "sharepoint/ehs/sds/XN-9832-SDS-v3.pdf",
+            "summary": "Complete 16-section SDS for XN-9832 including handling, storage, and emergency procedures"
+          },
+          {
+            "title": "Chemical Handling Procedure - Solvents",
+            "relevance": 0.85,
+            "url": "sharepoint/ehs/procedures/solvent-handling.pdf",
+            "summary": "General procedures for handling industrial solvents including XN-9832"
+          },
+          {
+            "title": "Emergency Response Guide - Chemical Spills",
+            "relevance": 0.78,
+            "url": "sharepoint/ehs/emergency/chemical-spill-response.pdf",
+            "summary": "Emergency procedures for chemical spills including XN-9832"
+          }
+        ],
+        "key_info_extracted": {
+          "chemical_name": "XN-9832 Industrial Degreasing Solvent",
+          "hazard_class": "Flammable Liquid Category 2",
+          "flash_point": "23°C",
+          "ppe_required": [
+            "Chemical resistant gloves",
+            "Safety goggles",
+            "Vapor respirator"
+          ],
+          "storage": "Cool, dry, well-ventilated area away from ignition sources"
+        }
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "get_chemical_info",
+        "chemical_id": "XN-9832",
+        "include_sds": true,
+        "include_handling": true
+      },
+      "response": {
+        "status": "success",
+        "chemical_id": "XN-9832",
+        "sds_info": {
+          "version": "3.0",
+          "last_updated": "2024-11-15",
+          "emergency_contact": "CHEMTREC 1-800-424-9300",
+          "un_number": "UN1993",
+          "signal_word": "DANGER"
+        },
+        "handling_requirements": {
+          "ventilation": "Local exhaust required",
+          "max_exposure": "50 ppm TWA",
+          "incompatible_materials": [
+            "Strong oxidizers",
+            "Acids",
+            "Alkalis"
+          ],
+          "spill_procedure": "Absorb with inert material, collect in approved containers"
+        },
+        "first_aid": {
+          "inhalation": "Move to fresh air, seek medical attention if symptoms persist",
+          "skin_contact": "Wash with soap and water for 15 minutes",
+          "eye_contact": "Flush with water for 15 minutes, seek medical attention"
+        }
+      }
+    }
+  ]
+}

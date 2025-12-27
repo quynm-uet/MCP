@@ -1,0 +1,128 @@
+{
+  "test_case_id": "TC-082",
+  "metadata": {
+    "audience": "Distributor",
+    "category": "Supply Chain"
+  },
+  "user_prompt": "Can we get SKU-88934 shipped today? Alternate parts if needed",
+  "expected_high_level_answer": "SKU-88934 is out-of-stock. Alternatives: SS-4598B and SS-4598C — both available. Lead time: 2 weeks. Would you like to proceed with one of these alternatives?",
+  "intent": "Supply Chain",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "query_scm_suppliers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to check material availability and specifications",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_inventory",
+            "material_id": "SKU-88934"
+          },
+          "response": {
+            "material_id": "SKU-88934",
+            "description": "Industrial grade component",
+            "stock_on_hand": 0,
+            "reorder_point": 100,
+            "lead_time_days": 14,
+            "unit_of_measure": "EA",
+            "alternatives": [
+              {
+                "material_id": "SS-4598B",
+                "description": "Alternative component B",
+                "stock_on_hand": 250,
+                "compatibility": "100%"
+              },
+              {
+                "material_id": "SS-4598C",
+                "description": "Alternative component C",
+                "stock_on_hand": 180,
+                "compatibility": "100%"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scm_suppliers to check lead times for alternative parts",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "check_lead_times",
+            "material_id": "SS-4598B"
+          },
+          "response": {
+            "material_id": "SS-4598B",
+            "supplier_id": "SUP-789",
+            "name": "Advanced Materials Corp",
+            "lead_time_days": 14,
+            "can_expedite": true,
+            "expedite_lead_time_days": 7,
+            "on_time_delivery": 98.2
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_inventory",
+        "material_id": "SKU-88934"
+      },
+      "response": {
+        "material_id": "SKU-88934",
+        "description": "Industrial grade component",
+        "stock_on_hand": 0,
+        "reorder_point": 100,
+        "lead_time_days": 14,
+        "unit_of_measure": "EA",
+        "alternatives": [
+          {
+            "material_id": "SS-4598B",
+            "description": "Alternative component B",
+            "stock_on_hand": 250,
+            "compatibility": "100%"
+          },
+          {
+            "material_id": "SS-4598C",
+            "description": "Alternative component C",
+            "stock_on_hand": 180,
+            "compatibility": "100%"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "check_lead_times",
+        "material_id": "SS-4598B"
+      },
+      "response": {
+        "material_id": "SS-4598B",
+        "supplier_id": "SUP-789",
+        "name": "Advanced Materials Corp",
+        "lead_time_days": 14,
+        "can_expedite": true,
+        "expedite_lead_time_days": 7,
+        "on_time_delivery": 98.2
+      }
+    }
+  ]
+}

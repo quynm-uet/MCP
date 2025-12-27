@@ -1,0 +1,346 @@
+{
+  "test_case_id": "TC-045",
+  "user_prompt": "Quarterly business review presentation needed",
+  "expected_high_level_answer": "QBR deck prepared: Q1 performance: $2.3M revenue (+15% YoY), 97.2% OTIF, 3 new SKUs launched. Market analysis, competition benchmark included. 25 slides. Scheduled: March 20, 2 PM EST. WebEx link sent.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Account Management"
+  },
+  "intent": "Prepare QBR Presentation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Generate_PowerBI_Report",
+      "Search_SharePoint_ProductCatalog",
+      "Schedule_Teams_Meeting"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "Q1-2024-ACME-45623",
+          "include_history": true,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "Q1-2024-ACME-45623",
+          "status": "delivered",
+          "creation_date": "2024-01-03T08:12:00Z",
+          "items": [
+            {
+              "sku": "SKU-14593",
+              "quantity": 1200,
+              "unit_price": 19.35,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-16702",
+              "quantity": 950,
+              "unit_price": 25.8,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-17220",
+              "quantity": 1800,
+              "unit_price": 14.65,
+              "uom": "EA"
+            }
+          ],
+          "holds": [],
+          "performance_summary": {
+            "revenue_YoY_growth": 15,
+            "OTIF": 97.2,
+            "new_sku_launch_count": 3
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Generate and export business intelligence reports",
+        "tool_call": {
+          "tool": "Generate_PowerBI_Report"
+        },
+        "parameters": {
+          "report_type": "QBR_deck_data_summary",
+          "period": "Q1-2024",
+          "metrics": [
+            "revenue_YoY_growth",
+            "OTIF",
+            "new_sku_launch_count"
+          ],
+          "format": "pdf",
+          "data": {
+            "order_id": "Q1-2024-ACME-45623"
+          }
+        },
+        "response": {
+          "report_id": "QBR2024Q1-ACME-0025",
+          "url": "https://reports.acme-mfg.com/QBR/2024/Q1/ACME_QBR_Q1_2024_summary.pdf",
+          "file_size": "7.2MB",
+          "expiration": "2024-07-01T23:59:59Z",
+          "insights": {
+            "total_revenue": "$2,300,000",
+            "YoY_revenue_growth": "15%",
+            "OTIF_performance": "97.2%",
+            "new_SKUs_launched": 3,
+            "highlights": [
+              "Strong revenue driven by increased market demand.",
+              "Three new SKUs successfully launched and shipped on schedule.",
+              "Continuous OTIF improvement supported by manufacturing process enhancements."
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Search product catalog for specifications and alternatives",
+        "tool_call": {
+          "tool": "Search_SharePoint_ProductCatalog"
+        },
+        "parameters": {
+          "query": "market analysis and competitor benchmark Q1 2024 valves"
+        },
+        "response": {
+          "results": [
+            {
+              "product_id": "SKU-19230",
+              "product_name": "ACME UltraSeal Valve",
+              "model": "USV-2401",
+              "type": "Valve",
+              "material": "Stainless Steel",
+              "base_part": "Valve-200",
+              "specifications": {
+                "weight": "1.8kg",
+                "dimensions": "150x90x60mm",
+                "color": "Silver",
+                "power_rating": "",
+                "other_specs": {
+                  "pressure _rating": "200 PSI"
+                }
+              },
+              "alternatives": [
+                {
+                  "product_id": "SKU-16485",
+                  "product_name": "ACME EcoSeal Valve",
+                  "model": "ESV-2021",
+                  "type": "Valve",
+                  "material": "Brass",
+                  "base_part": "Valve-200"
+                }
+              ],
+              "availability_status": "In Stock",
+              "last_updated": "2024-03-08T12:34:56Z",
+              "catalog_url": "https://sharepoint.acme-mfg.com/product_catalog/valves/USV-2401"
+            }
+          ],
+          "total_results": 1,
+          "query_info": {
+            "query": "market analysis and competitor benchmark Q1 2024 valves",
+            "model": "",
+            "type": "",
+            "material": "",
+            "base_part": ""
+          },
+          "market_analysis_slides": [
+            "https://sharepoint.acme-mfg.com/QBR/2024/Q1/market_overview.pdf",
+            "https://sharepoint.acme-mfg.com/QBR/2024/Q1/competitor_benchmark.pdf",
+            "https://sharepoint.acme-mfg.com/QBR/2024/Q1/segment_growth.pdf",
+            "https://sharepoint.acme-mfg.com/QBR/2024/Q1/customer_trends.pdf",
+            "https://sharepoint.acme-mfg.com/QBR/2024/Q1/pricing_analysis.pdf"
+          ]
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "To schedule a Microsoft Teams meeting by specifying the meeting details such as attendees, subject, start and end time, and location.",
+        "tool_call": {
+          "tool": "Schedule_Teams_Meeting"
+        },
+        "parameters": {
+          "organizer": "j.miller@acme-mfg.com",
+          "participants": [
+            "p.mitchell@premierdist.com",
+            "a.klein@premierdist.com",
+            "t.bryant@acme-mfg.com"
+          ],
+          "start_time": "2024-03-20T14:00:00-05:00",
+          "end_time": "2024-03-20T15:00:00-05:00",
+          "subject": "Q1 Business Review - Premier Distribution",
+          "body": "Please join for the Q1 Business Review. Presentation deck: https://reports.acme-mfg.com/QBR/2024/Q1/ACME_QBR_Q1_2024_summary.pdf",
+          "location": "Teams Online",
+          "is_online_meeting": true
+        },
+        "response": {
+          "meeting_id": "teams-qbr-0320-1420",
+          "join_url": "https://teams.acme-mfg.com/meet/Q1-Business-Review-Distributor-2024-03-20",
+          "conference_id": "581984",
+          "organizer": "j.miller@acme-mfg.com",
+          "start_time": "2024-03-20T14:00:00-05:00",
+          "end_time": "2024-03-20T15:00:00-05:00",
+          "subject": "Q1 Business Review - Premier Distribution",
+          "status": "scheduled"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "Q1-2024-ACME-45623",
+        "include_history": true,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "Q1-2024-ACME-45623",
+        "status": "delivered",
+        "creation_date": "2024-01-03T08:12:00Z",
+        "items": [
+          {
+            "sku": "SKU-14593",
+            "quantity": 1200,
+            "unit_price": 19.35,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-16702",
+            "quantity": 950,
+            "unit_price": 25.8,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-17220",
+            "quantity": 1800,
+            "unit_price": 14.65,
+            "uom": "EA"
+          }
+        ],
+        "holds": [],
+        "performance_summary": {
+          "revenue_YoY_growth": 15,
+          "OTIF": 97.2,
+          "new_sku_launch_count": 3
+        }
+      }
+    },
+    {
+      "tool": "Generate_PowerBI_Report",
+      "parameters": {
+        "report_type": "QBR_deck_data_summary",
+        "period": "Q1-2024",
+        "metrics": [
+          "revenue_YoY_growth",
+          "OTIF",
+          "new_sku_launch_count"
+        ],
+        "format": "pdf",
+        "data": {
+          "order_id": "Q1-2024-ACME-45623"
+        }
+      },
+      "response": {
+        "report_id": "QBR2024Q1-ACME-0025",
+        "url": "https://reports.acme-mfg.com/QBR/2024/Q1/ACME_QBR_Q1_2024_summary.pdf",
+        "file_size": "7.2MB",
+        "expiration": "2024-07-01T23:59:59Z",
+        "insights": {
+          "total_revenue": "$2,300,000",
+          "YoY_revenue_growth": "15%",
+          "OTIF_performance": "97.2%",
+          "new_SKUs_launched": 3,
+          "highlights": [
+            "Strong revenue driven by increased market demand.",
+            "Three new SKUs successfully launched and shipped on schedule.",
+            "Continuous OTIF improvement supported by manufacturing process enhancements."
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Search_SharePoint_ProductCatalog",
+      "parameters": {
+        "query": "market analysis and competitor benchmark Q1 2024 valves"
+      },
+      "response": {
+        "results": [
+          {
+            "product_id": "SKU-19230",
+            "product_name": "ACME UltraSeal Valve",
+            "model": "USV-2401",
+            "type": "Valve",
+            "material": "Stainless Steel",
+            "base_part": "Valve-200",
+            "specifications": {
+              "weight": "1.8kg",
+              "dimensions": "150x90x60mm",
+              "color": "Silver",
+              "power_rating": "",
+              "other_specs": {
+                "pressure _rating": "200 PSI"
+              }
+            },
+            "alternatives": [
+              {
+                "product_id": "SKU-16485",
+                "product_name": "ACME EcoSeal Valve",
+                "model": "ESV-2021",
+                "type": "Valve",
+                "material": "Brass",
+                "base_part": "Valve-200"
+              }
+            ],
+            "availability_status": "In Stock",
+            "last_updated": "2024-03-08T12:34:56Z",
+            "catalog_url": "https://sharepoint.acme-mfg.com/product_catalog/valves/USV-2401"
+          }
+        ],
+        "total_results": 1,
+        "query_info": {
+          "query": "market analysis and competitor benchmark Q1 2024 valves",
+          "model": "",
+          "type": "",
+          "material": "",
+          "base_part": ""
+        },
+        "market_analysis_slides": [
+          "https://sharepoint.acme-mfg.com/QBR/2024/Q1/market_overview.pdf",
+          "https://sharepoint.acme-mfg.com/QBR/2024/Q1/competitor_benchmark.pdf",
+          "https://sharepoint.acme-mfg.com/QBR/2024/Q1/segment_growth.pdf",
+          "https://sharepoint.acme-mfg.com/QBR/2024/Q1/customer_trends.pdf",
+          "https://sharepoint.acme-mfg.com/QBR/2024/Q1/pricing_analysis.pdf"
+        ]
+      }
+    },
+    {
+      "tool": "Schedule_Teams_Meeting",
+      "parameters": {
+        "organizer": "j.miller@acme-mfg.com",
+        "participants": [
+          "p.mitchell@premierdist.com",
+          "a.klein@premierdist.com",
+          "t.bryant@acme-mfg.com"
+        ],
+        "start_time": "2024-03-20T14:00:00-05:00",
+        "end_time": "2024-03-20T15:00:00-05:00",
+        "subject": "Q1 Business Review - Premier Distribution",
+        "body": "Please join for the Q1 Business Review. Presentation deck: https://reports.acme-mfg.com/QBR/2024/Q1/ACME_QBR_Q1_2024_summary.pdf",
+        "location": "Teams Online",
+        "is_online_meeting": true
+      },
+      "response": {
+        "meeting_id": "teams-qbr-0320-1420",
+        "join_url": "https://teams.acme-mfg.com/meet/Q1-Business-Review-Distributor-2024-03-20",
+        "conference_id": "581984",
+        "organizer": "j.miller@acme-mfg.com",
+        "start_time": "2024-03-20T14:00:00-05:00",
+        "end_time": "2024-03-20T15:00:00-05:00",
+        "subject": "Q1 Business Review - Premier Distribution",
+        "status": "scheduled"
+      }
+    }
+  ]
+}

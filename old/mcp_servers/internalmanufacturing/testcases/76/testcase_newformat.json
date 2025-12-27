@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-076",
+  "metadata": {
+    "audience": "Production Supervisor",
+    "category": "Production Planning"
+  },
+  "user_prompt": "What's the hourly OEE trend for CNC Cell 5? Also, give real-time equipment signals.",
+  "expected_high_level_answer": "CNC Cell 5 OEE: Currently 82.3%, with minor stops detected (7 occurrences, 8 min total). Equipment running normally - temperature 72.5°C, pressure 145.2 psi, vibration 0.05 mm/s. Warning: Sensor drift detected.",
+  "intent": "OEE Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "query_scada_system_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve current production metrics and OEE data",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "CNC-CELL-05",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "quality"
+            ]
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scada_system_data to get real-time equipment status and sensor readings",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment_id": "CNC-CELL-05",
+            "include_sensors": true,
+            "metrics": [
+              "temperature",
+              "pressure"
+            ]
+          },
+          "response": {
+            "equipment_status": "Running",
+            "sensor_readings": {
+              "temperature": 72.5,
+              "pressure": 145.2,
+              "vibration": 0.05,
+              "speed": 1200
+            },
+            "active_alarms": 1,
+            "alarm_details": [
+              {
+                "type": "Warning",
+                "description": "Sensor drift detected",
+                "timestamp": "2025-06-06T10:30:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "CNC-CELL-05",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "quality"
+        ]
+      },
+      "response": {
+        "oee": 82.3,
+        "availability": 89.1,
+        "performance": 94.2,
+        "quality": 97.8,
+        "production_count": 1542,
+        "downtime_events": [
+          {
+            "reason": "Setup/Adjustment",
+            "duration_min": 12,
+            "frequency": 3
+          },
+          {
+            "reason": "Minor Stops",
+            "duration_min": 8,
+            "frequency": 7
+          }
+        ],
+        "current_product": "SKU-12345",
+        "shift": "Day Shift"
+      }
+    },
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "CNC-CELL-05",
+        "include_sensors": true,
+        "metrics": [
+          "temperature",
+          "pressure"
+        ]
+      },
+      "response": {
+        "equipment_status": "Running",
+        "sensor_readings": {
+          "temperature": 72.5,
+          "pressure": 145.2,
+          "vibration": 0.05,
+          "speed": 1200
+        },
+        "active_alarms": 1,
+        "alarm_details": [
+          {
+            "type": "Warning",
+            "description": "Sensor drift detected",
+            "timestamp": "2025-06-06T10:30:00"
+          }
+        ]
+      }
+    }
+  ]
+}

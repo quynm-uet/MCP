@@ -1,0 +1,107 @@
+{
+  "test_case_id": "TC-059",
+  "metadata": {
+    "audience": "Pharmacy Technician",
+    "category": "Medication Coverage & Compliance"
+  },
+  "user_prompt": "Is Lantus 100U/ml covered under the GoldPlus plan, and if it requires prior authorization, report a compliance incident for missing prior auth on a recent prescription?",
+  "expected_high_level_answer": "Medication Coverage & Compliance Check Date/Time: June 18, 2025 Coverage Details for Lantus 100U/ml (GoldPlus plan):  • Formulary Tier: 2  • Copay: $25.00 • Prior Authorization Required: Yes  • Alternatives: Basaglar, Toujeo Compliance Incident Reported:  • Incident ID: INC2002  • Created: 2025-06-18 11:00 UTC  • Assigned to: ComplianceTeam2  Action: Please ensure prior authorization is obtained for future prescriptions of Lantus 100U/ml under the GoldPlus plan.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Formulary_Coverage",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse the medication name (Lantus 100U/ml) and insurance plan (GoldPlus) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Formulary_Coverage(drug='Lantus', strength='100U/ml', plan='GoldPlus') to obtain coverage details, including formulary tier, copay, prior authorization requirements, and alternatives.",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "Lantus",
+            "strength": "100U/ml",
+            "plan": "GoldPlus"
+          },
+          "response": {
+            "tier": 2,
+            "copay": 25.0,
+            "prior_auth_required": true,
+            "alternatives": [
+              "Basaglar",
+              "Toujeo"
+            ],
+            "deductible_applies": true,
+            "plan": "GoldPlus",
+            "drug": "Lantus",
+            "strength": "100U/ml",
+            "formulary_status": "Preferred Brand",
+            "pa_criteria": [
+              "Documented Type 1 or Type 2 diabetes",
+              "Clinical justification for long-acting insulin",
+              "Tried lower-tier alternatives OR contraindication"
+            ],
+            "quantity_limit": "5 vials per month",
+            "generic_available": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Since prior authorization is required, invoke Create_GRC_Incident(type='Compliance', description='Prior authorization was not obtained for a recent prescription of Lantus 100U/ml under the GoldPlus plan, which requires prior authorization as per formulary.', severity='Medium') to report a compliance incident."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a summary response that includes both the formulary coverage details and the compliance incident report for the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "Lantus",
+        "strength": "100U/ml",
+        "plan": "GoldPlus"
+      },
+      "response": {
+        "tier": 2,
+        "copay": 25.0,
+        "prior_auth_required": true,
+        "alternatives": [
+          "Basaglar",
+          "Toujeo"
+        ],
+        "deductible_applies": true,
+        "plan": "GoldPlus",
+        "drug": "Lantus",
+        "strength": "100U/ml",
+        "formulary_status": "Preferred Brand",
+        "pa_criteria": [
+          "Documented Type 1 or Type 2 diabetes",
+          "Clinical justification for long-acting insulin",
+          "Tried lower-tier alternatives OR contraindication"
+        ],
+        "quantity_limit": "5 vials per month",
+        "generic_available": true
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Compliance",
+        "description": "Prior authorization was not obtained for a recent prescription of Lantus 100U/ml under the GoldPlus plan, which requires prior authorization as per formulary.",
+        "severity": "Medium"
+      },
+      "response": {
+        "incident_id": "INC2002",
+        "created_date": "2025-06-18T11:00:00Z",
+        "assigned_to": "ComplianceTeam2"
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "test_case_id": "TC-060",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Product Discovery"
+  },
+  "user_prompt": "I'm shopping at your downtown store. Find me noise-cancelling headphones under $150 with good reviews",
+  "expected_high_level_answer": "Based on your preferences, here are top-rated headphones under $150: SoundWave Pro ($129), QuietBeat X ($99)",
+  "intent": "Get Product Recommendations",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Product_Recommendations",
+      "Search_Inventory_Products"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract product type and price cap from user prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Call Get_Product_Recommendations with price_to=150 and category context",
+        "tool_call": {
+          "tool": "Get_Product_Recommendations",
+          "parameters": {
+            "price_from": 0,
+            "price_to": 150,
+            "embedding": [],
+            "limit": 5,
+            "recommendation_type": "similar_items"
+          },
+          "response": {
+            "skus": [
+              "SW-PRO-BLK-129",
+              "QBX-NC-99"
+            ],
+            "timestamp": "2025-06-19T18:00:15.679Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Filter results further using Search_Inventory_Products for available models with positive metadata",
+        "tool_call": {
+          "tool": "Search_Inventory_Products",
+          "parameters": {
+            "product_name": "noise-cancelling headphones",
+            "sku": null,
+            "location": null,
+            "color": null,
+            "size": null,
+            "limit": 10,
+            "offset": 0,
+            "store_id": "STORE-DTN-001"
+          },
+          "response": {
+            "inventory": [
+              {
+                "product_name": "SoundWave Pro Noise-Cancelling Headphones",
+                "sku": "SW-PRO-BLK-129",
+                "location": "Warehouse A - Brooklyn",
+                "quantity": 48,
+                "price": 129
+              },
+              {
+                "product_name": "QuietBeat X Noise-Cancelling Headphones",
+                "sku": "QBX-NC-99",
+                "location": "Warehouse B - Chicago",
+                "quantity": 77,
+                "price": 99
+              }
+            ],
+            "timestamp": "2025-06-19T18:00:15.679Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Product_Recommendations",
+      "parameters": {
+        "price_from": 0,
+        "price_to": 150,
+        "embedding": [],
+        "limit": 5,
+        "recommendation_type": "similar_items"
+      },
+      "response": {
+        "skus": [
+          "SW-PRO-BLK-129",
+          "QBX-NC-99"
+        ],
+        "timestamp": "2025-06-19T18:00:15.679Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_Inventory_Products",
+      "parameters": {
+        "product_name": "SoundWave Pro Noise-Cancelling Headphones",
+        "sku": "SW-PRO-BLK-129",
+        "location": null,
+        "color": null,
+        "size": null,
+        "limit": 10,
+        "offset": 0,
+        "store_id": "STORE-DTN-001"
+      },
+      "response": {
+        "inventory": [
+          {
+            "product_name": "noise-cancelling headphones",
+            "sku": null,
+            "location": "Warehouse A - Brooklyn",
+            "quantity": 48,
+            "price": 129
+          },
+          {
+            "product_name": "QuietBeat X Noise-Cancelling Headphones",
+            "sku": "QBX-NC-99",
+            "location": "Warehouse B - Chicago",
+            "quantity": 77,
+            "price": 99
+          }
+        ],
+        "timestamp": "2025-06-19T18:00:15.679Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "test_case_id": "TC-063",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "I need a copy of my payment receipts for the last 3 months for my account ACME1234.",
+  "expected_high_level_answer": "Receipts for December through February have been sent to your registered email. You can also download them from the app.",
+  "intent": "request_billing_receipts",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_CurrentInvoice",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID 'ACME1234' from user request for payment receipts for the last 3 months."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME1234', billing_cycle='current') to retrieve the most recent invoice details.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME1234",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-20240229-ACME1234",
+            "amount_due": 5470.25,
+            "due_date": "2024-03-15",
+            "balance": 0.0,
+            "charges": [
+              {
+                "description": "Production Materials - Sheet Metal",
+                "amount": 3200.0,
+                "date": "2024-02-10"
+              },
+              {
+                "description": "Custom Fabrication - Line 2",
+                "amount": 2270.25,
+                "date": "2024-02-18"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='ACME1234', change_type='email_billing_documents', effective_date='2024-02-29', services=[{'month': '2023-12', 'download_link': 'https://billing.acme-mfg.com/receipts/DEC2023/INV-20231231-ACME1234.pdf'}, {'month': '2024-01', 'download_link': 'https://billing.acme-mfg.com/receipts/JAN2024/INV-20240131-ACME1234.pdf'}, {'month': '2024-02', 'download_link': 'https://billing.acme-mfg.com/receipts/FEB2024/INV-20240229-ACME1234.pdf'}]) to schedule the email delivery of December, January, and February receipts to john.smith@acme-mfg.com.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME1234",
+            "change_type": "email_billing_documents",
+            "effective_date": "2024-02-29",
+            "services": [
+              {
+                "month": "2023-12",
+                "download_link": "https://billing.acme-mfg.com/receipts/DEC2023/INV-20231231-ACME1234.pdf"
+              },
+              {
+                "month": "2024-01",
+                "download_link": "https://billing.acme-mfg.com/receipts/JAN2024/INV-20240131-ACME1234.pdf"
+              },
+              {
+                "month": "2024-02",
+                "download_link": "https://billing.acme-mfg.com/receipts/FEB2024/INV-20240229-ACME1234.pdf"
+              }
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH-20240229-789",
+            "confirmation": "Receipts for December, January, and February will be sent to john.smith@acme-mfg.com",
+            "reminder_set": false,
+            "billing_preview": {
+              "documents": [
+                {
+                  "month": "2023-12",
+                  "download_link": "https://billing.acme-mfg.com/receipts/DEC2023/INV-20231231-ACME1234.pdf"
+                },
+                {
+                  "month": "2024-01",
+                  "download_link": "https://billing.acme-mfg.com/receipts/JAN2024/INV-20240131-ACME1234.pdf"
+                },
+                {
+                  "month": "2024-02",
+                  "download_link": "https://billing.acme-mfg.com/receipts/FEB2024/INV-20240229-ACME1234.pdf"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and send a response confirming that receipts for December through February have been sent to the registered email and are available for download via the ACME Manufacturing billing portal."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME1234",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-20240229-ACME1234",
+        "amount_due": 5470.25,
+        "due_date": "2024-03-15",
+        "balance": 0.0,
+        "charges": [
+          {
+            "description": "Production Materials - Sheet Metal",
+            "amount": 3200.0,
+            "date": "2024-02-10"
+          },
+          {
+            "description": "Custom Fabrication - Line 2",
+            "amount": 2270.25,
+            "date": "2024-02-18"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME1234",
+        "change_type": "email_billing_documents",
+        "effective_date": "2024-02-29",
+        "services": [
+          {
+            "month": "2023-12",
+            "download_link": "https://billing.acme-mfg.com/receipts/DEC2023/INV-20231231-ACME1234.pdf"
+          },
+          {
+            "month": "2024-01",
+            "download_link": "https://billing.acme-mfg.com/receipts/JAN2024/INV-20240131-ACME1234.pdf"
+          },
+          {
+            "month": "2024-02",
+            "download_link": "https://billing.acme-mfg.com/receipts/FEB2024/INV-20240229-ACME1234.pdf"
+          }
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH-20240229-789",
+        "confirmation": "Receipts for December, January, and February will be sent to john.smith@acme-mfg.com",
+        "reminder_set": false,
+        "billing_preview": {
+          "documents": [
+            {
+              "month": "2023-12",
+              "download_link": "https://billing.acme-mfg.com/receipts/DEC2023/INV-20231231-ACME1234.pdf"
+            },
+            {
+              "month": "2024-01",
+              "download_link": "https://billing.acme-mfg.com/receipts/JAN2024/INV-20240131-ACME1234.pdf"
+            },
+            {
+              "month": "2024-02",
+              "download_link": "https://billing.acme-mfg.com/receipts/FEB2024/INV-20240229-ACME1234.pdf"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

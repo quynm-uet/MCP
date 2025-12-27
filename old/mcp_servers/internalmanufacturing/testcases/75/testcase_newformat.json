@@ -1,0 +1,183 @@
+{
+  "test_case_id": "TC-075",
+  "metadata": {
+    "audience": "Warehouse Supervisor",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Check current inventory levels and quality hold status for SKU-8821 at Zone-C3. Include any pallet movements over past week.",
+  "expected_high_level_answer": "SKU-8821 currently has 342 units in Zone-C3 (289 available, 53 reserved), no units on quality hold. Inventory below reorder point (500 units). Critical shortage projected for 2025-06-04T02:00:00Z with 266 units gap. Recent pallet movements tracked in WMS system.",
+  "intent": "Stock Level Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "get_mes_production_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call query_wms_inventory (sku='SKU-8821', location='Zone-C3')",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "get_stock_levels",
+            "sku": "SKU-8821"
+          },
+          "response": {
+            "status": "success",
+            "data": "Mock response for Query_WMS_Inventory"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data (sku='SKU-8821', metrics='quality_metrics', timeframe='last 1 week')",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-03",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance"
+            ],
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Report current inventory, quality hold status, and pallet movements for SKU-8821 at Zone-C3",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "get_stock_levels",
+        "sku": "SKU-8821",
+        "location": "Zone-C3",
+        "include_reserved": true,
+        "include_movements": true,
+        "movement_period": "last_7_days"
+      },
+      "response": {
+        "sku": "SKU-8821",
+        "location_inventory": {
+          "Zone-C3": {
+            "physical_count": 342,
+            "available": 289,
+            "reserved": 53,
+            "quality_hold": 0,
+            "pallets": [
+              {
+                "pallet_id": "PLT-8871",
+                "quantity": 120,
+                "status": "available"
+              },
+              {
+                "pallet_id": "PLT-8872",
+                "quantity": 169,
+                "status": "available"
+              },
+              {
+                "pallet_id": "PLT-8873",
+                "quantity": 53,
+                "status": "reserved"
+              }
+            ]
+          },
+          "total_warehouse": {
+            "physical_count": 1247,
+            "available": 894,
+            "reserved": 353
+          }
+        },
+        "pallet_movements": [
+          {
+            "pallet_id": "PLT-8873",
+            "movement_date": "2025-05-30T14:23:00Z",
+            "from_location": "Zone-C1",
+            "to_location": "Zone-C3",
+            "quantity": 53,
+            "reason": "Stock consolidation"
+          },
+          {
+            "pallet_id": "PLT-8869",
+            "movement_date": "2025-05-28T09:15:00Z",
+            "from_location": "Zone-C3",
+            "to_location": "Production",
+            "quantity": 185,
+            "reason": "Production consumption"
+          }
+        ],
+        "reorder_point": 500,
+        "safety_stock": 300,
+        "last_counted": "2025-06-02T08:00:00Z",
+        "status": "below_reorder_point",
+        "urgency": "high"
+      }
+    },
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "product_id": "SKU-8821",
+        "timeframe": "next_24_hours",
+        "metrics": [
+          "scheduled_consumption",
+          "production_plan"
+        ],
+        "line_id": "LINE-01",
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "product_id": "SKU-8821",
+        "consumption_forecast": {
+          "next_8_hours": 185,
+          "next_16_hours": 370,
+          "next_24_hours": 555
+        },
+        "production_orders": [
+          {
+            "order_id": "PO-45789",
+            "quantity_required": 200,
+            "start_time": "2025-06-03T18:00:00Z"
+          },
+          {
+            "order_id": "PO-45812",
+            "quantity_required": 355,
+            "start_time": "2025-06-04T06:00:00Z"
+          }
+        ],
+        "projected_shortage": {
+          "time": "2025-06-04T02:00:00Z",
+          "quantity": 266
+        },
+        "status": "critical"
+      }
+    }
+  ]
+}

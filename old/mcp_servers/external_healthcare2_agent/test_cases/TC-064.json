@@ -1,0 +1,202 @@
+{
+  "test_case_id": "TC-064",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Health & Wellness"
+  },
+  "user_prompt": "Can I schedule a consultation with a nutritionist?",
+  "expected_high_level_answer": "Nutrition consult #CON-2025-00150 scheduled for June 20, 2025. #APT-2025-00151.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Wellness_Programs",
+      "Create_Appointment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify that the user wishes to schedule a nutrition consultation."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Wellness_Programs(member_id='MEM-2025-00750', interests=['nutrition'], location={'city': 'Metropolis', 'state': 'NY', 'address': '789 Central Ave, Metropolis, NY 10016'})",
+        "tool_call": {
+          "tool": "Get_Wellness_Programs",
+          "parameters": {
+            "member_id": "MEM-2025-00750",
+            "interests": [
+              "nutrition"
+            ],
+            "location": {
+              "city": "Metropolis",
+              "state": "NY",
+              "address": "789 Central Ave, Metropolis, NY 10016"
+            }
+          },
+          "response": {
+            "programs": [
+              {
+                "program_id": "CON-2025-00150",
+                "name": "Nutrition Consultation",
+                "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+                "provider_id": "PROV-NUTR-00201",
+                "available_dates": [
+                  "2025-06-18",
+                  "2025-06-20",
+                  "2025-06-25"
+                ],
+                "location": {
+                  "name": "HealthFirst Wellness Clinic",
+                  "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                  "contact": "212-555-1867",
+                  "room": "Consult Room 12"
+                }
+              }
+            ],
+            "preventive_gaps": [
+              {
+                "gap_id": "GAP-2025-0340",
+                "description": "Annual nutritional assessment overdue",
+                "recommendation": "Schedule a consultation with a licensed nutritionist."
+              }
+            ],
+            "recommendations": [
+              "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+            ],
+            "enrollment_options": {
+              "in_person": true,
+              "virtual": true,
+              "languages_available": [
+                "English",
+                "Spanish"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Appointment(provider_id='PROV-NUTR-00201', member_id='MEM-2025-00750', appointment_details={'program_id': 'CON-2025-00150', 'date': '2025-06-20', 'location': {'name': 'HealthFirst Wellness Clinic', 'address': '123 Wellness Blvd, Suite 400, Metropolis, NY 10017', 'contact': '212-555-1867', 'room': 'Consult Room 12'}, 'mode': 'in_person'})",
+        "tool_call": {
+          "tool": "Create_Appointment",
+          "parameters": {
+            "provider_id": "PROV-NUTR-00201",
+            "member_id": "MEM-2025-00750",
+            "appointment_details": {
+              "program_id": "CON-2025-00150",
+              "date": "2025-06-20",
+              "location": {
+                "name": "HealthFirst Wellness Clinic",
+                "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                "contact": "212-555-1867",
+                "room": "Consult Room 12"
+              },
+              "mode": "in_person"
+            }
+          },
+          "response": {
+            "appointment_id": "APT-2025-00151",
+            "confirmation_code": "NF8Q3LW5",
+            "location": {
+              "name": "HealthFirst Wellness Clinic",
+              "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+              "contact": "212-555-1867",
+              "room": "Consult Room 12"
+            },
+            "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+            "reminder_scheduled": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and send response confirming nutrition consultation appointment details (program ID, date, appointment ID, location, instructions) to the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Wellness_Programs",
+      "parameters": {
+        "member_id": "MEM-2025-00750",
+        "interests": [
+          "nutrition"
+        ],
+        "location": {
+          "city": "Metropolis",
+          "state": "NY",
+          "address": "789 Central Ave, Metropolis, NY 10016"
+        }
+      },
+      "response": {
+        "programs": [
+          {
+            "program_id": "CON-2025-00150",
+            "name": "Nutrition Consultation",
+            "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+            "provider_id": "PROV-NUTR-00201",
+            "available_dates": [
+              "2025-06-18",
+              "2025-06-20",
+              "2025-06-25"
+            ],
+            "location": {
+              "name": "HealthFirst Wellness Clinic",
+              "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+              "contact": "212-555-1867",
+              "room": "Consult Room 12"
+            }
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_id": "GAP-2025-0340",
+            "description": "Annual nutritional assessment overdue",
+            "recommendation": "Schedule a consultation with a licensed nutritionist."
+          }
+        ],
+        "recommendations": [
+          "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+        ],
+        "enrollment_options": {
+          "in_person": true,
+          "virtual": true,
+          "languages_available": [
+            "English",
+            "Spanish"
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Create_Appointment",
+      "parameters": {
+        "provider_id": "PROV-NUTR-00201",
+        "member_id": "MEM-2025-00750",
+        "appointment_details": {
+          "program_id": "CON-2025-00150",
+          "date": "2025-06-20",
+          "location": {
+            "name": "HealthFirst Wellness Clinic",
+            "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+            "contact": "212-555-1867",
+            "room": "Consult Room 12"
+          },
+          "mode": "in_person"
+        }
+      },
+      "response": {
+        "appointment_id": "APT-2025-00151",
+        "confirmation_code": "NF8Q3LW5",
+        "location": {
+          "name": "HealthFirst Wellness Clinic",
+          "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+          "contact": "212-555-1867",
+          "room": "Consult Room 12"
+        },
+        "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+        "reminder_scheduled": true
+      }
+    }
+  ]
+}

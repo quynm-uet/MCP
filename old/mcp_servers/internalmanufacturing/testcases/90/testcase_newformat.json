@@ -1,0 +1,291 @@
+{
+  "test_case_id": "TC-090",
+  "metadata": {
+    "audience": "Warehouse Lead",
+    "category": "Warehouse Ops"
+  },
+  "user_prompt": "Where is FG-9823 stored and show dashboard of real-time pallet movement",
+  "expected_high_level_answer": "WMS: FG-9823 in Rack-B4-Zone2. Power BI Dashboard shows 8 pallet movements/hr average. RFID tracking active.",
+  "intent": "Warehouse Ops",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "get_azure_iot_analytics",
+      "generate_powerbi_dashboard"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify FG-9823 location request and dashboard requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Query WMS inventory for FG-9823 location and RFID status",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "item_type": "finished_goods",
+            "material_id": "FG-9823",
+            "action": "get_stock_levels",
+            "sku": "SKU-001"
+          },
+          "response": {
+            "product_id": "FG-9823",
+            "location": {
+              "warehouse": "Main Warehouse",
+              "zone": "Zone2",
+              "rack": "Rack-B4",
+              "full_location": "Rack-B4-Zone2",
+              "aisle": "B",
+              "bay": "4",
+              "level": "2"
+            },
+            "inventory_details": {
+              "quantity_on_hand": 156,
+              "units": "each",
+              "lot_number": "FG-LOT-2025-0623",
+              "quality_status": "approved"
+            },
+            "rfid_tracking": {
+              "status": "active",
+              "tag_id": "RFID-FG-9823-001",
+              "last_read": "2025-06-06T14:45:00Z",
+              "signal_strength": "strong",
+              "battery_level": "85%"
+            },
+            "pallet_information": {
+              "pallet_id": "PLT-FG-9823-B4",
+              "weight_lbs": 2340
+            },
+            "status": "Located successfully"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Get real-time pallet movement analytics from IoT sensors",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "pallet_tracking",
+            "sensor": "pallet_movement",
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "analysis_type": "pallet_movement",
+            "real_time_tracking": {
+              "current_hour_movements": 8,
+              "hourly_average": 8,
+              "daily_total": 127,
+              "peak_hour": "10:00-11:00",
+              "active_forklifts": 4,
+              "movement_efficiency": "94.2%"
+            },
+            "recent_movements": [
+              {
+                "timestamp": "2025-06-06T14:45:00Z",
+                "pallet_id": "PLT-FG-9823-B4",
+                "from_location": "Rack-B4-Zone2",
+                "to_location": "Staging-Area-A",
+                "operator": "WH-OP-007"
+              }
+            ],
+            "movement_summary": {
+              "movements_last_hour": 8,
+              "average_movement_time": "3.4 minutes",
+              "efficiency_target": "95%",
+              "current_efficiency": "94.2%"
+            },
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Create Power BI dashboard for warehouse operations with pallet movement visualization",
+        "tool_call": {
+          "tool": "generate_powerbi_dashboard",
+          "parameters": {
+            "name": "warehouse_operations",
+            "data_sources": [
+              "warehouse_location_data",
+              "pallet_movement_analytics"
+            ],
+            "visuals": [
+              "inventory_location_map",
+              "pallet_movement_analytics",
+              "rfid_tracking_status"
+            ]
+          },
+          "response": {
+            "dashboard_url": "https://powerbi.internal/dashboard/warehouse-operations",
+            "dashboard_id": "WH-OPS-001",
+            "report_generated": true,
+            "last_refresh": "2025-06-06T14:45:00Z",
+            "embedded_view": true,
+            "charts": [
+              {
+                "chart_type": "Inventory Location Map",
+                "data": {
+                  "FG-9823": {
+                    "location": "Rack-B4-Zone2",
+                    "rfid_status": "Active"
+                  }
+                }
+              },
+              {
+                "chart_type": "Real-time Pallet Movement Analytics",
+                "data": {
+                  "movements_per_hour": "8 movements/hr",
+                  "hourly_average": 8,
+                  "efficiency_rating": "94.2%"
+                }
+              },
+              {
+                "chart_type": "RFID Tracking Status",
+                "data": {
+                  "FG-9823": {
+                    "status": "Active",
+                    "signal_strength": "Strong"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize location data and dashboard information for warehouse lead",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "item_type": "finished_goods",
+        "material_id": "FG-9823",
+        "action": "get_stock_levels",
+        "sku": "SKU-001"
+      },
+      "response": {
+        "product_id": "FG-9823",
+        "location": {
+          "warehouse": "Main Warehouse",
+          "zone": "Zone2",
+          "rack": "Rack-B4",
+          "full_location": "Rack-B4-Zone2",
+          "aisle": "B",
+          "bay": "4",
+          "level": "2"
+        },
+        "inventory_details": {
+          "quantity_on_hand": 156,
+          "units": "each",
+          "lot_number": "FG-LOT-2025-0623",
+          "quality_status": "approved"
+        },
+        "rfid_tracking": {
+          "status": "active",
+          "tag_id": "RFID-FG-9823-001",
+          "last_read": "2025-06-06T14:45:00Z",
+          "signal_strength": "strong",
+          "battery_level": "85%"
+        },
+        "pallet_information": {
+          "pallet_id": "PLT-FG-9823-B4",
+          "weight_lbs": 2340
+        },
+        "status": "Located successfully"
+      }
+    },
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "pallet_tracking",
+        "sensor": "pallet_movement",
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "analysis_type": "pallet_movement",
+        "real_time_tracking": {
+          "current_hour_movements": 8,
+          "hourly_average": 8,
+          "daily_total": 127,
+          "peak_hour": "10:00-11:00",
+          "active_forklifts": 4,
+          "movement_efficiency": "94.2%"
+        },
+        "recent_movements": [
+          {
+            "timestamp": "2025-06-06T14:45:00Z",
+            "pallet_id": "PLT-FG-9823-B4",
+            "from_location": "Rack-B4-Zone2",
+            "to_location": "Staging-Area-A",
+            "operator": "WH-OP-007"
+          }
+        ],
+        "movement_summary": {
+          "movements_last_hour": 8,
+          "average_movement_time": "3.4 minutes",
+          "efficiency_target": "95%",
+          "current_efficiency": "94.2%"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "generate_powerbi_dashboard",
+      "parameters": {
+        "name": "warehouse_operations",
+        "data_sources": [
+          "warehouse_location_data",
+          "pallet_movement_analytics"
+        ],
+        "visuals": [
+          "inventory_location_map",
+          "pallet_movement_analytics",
+          "rfid_tracking_status"
+        ]
+      },
+      "response": {
+        "dashboard_url": "https://powerbi.internal/dashboard/warehouse-operations",
+        "dashboard_id": "WH-OPS-001",
+        "report_generated": true,
+        "last_refresh": "2025-06-06T14:45:00Z",
+        "embedded_view": true,
+        "charts": [
+          {
+            "chart_type": "Inventory Location Map",
+            "data": {
+              "FG-9823": {
+                "location": "Rack-B4-Zone2",
+                "rfid_status": "Active"
+              }
+            }
+          },
+          {
+            "chart_type": "Real-time Pallet Movement Analytics",
+            "data": {
+              "movements_per_hour": "8 movements/hr",
+              "hourly_average": 8,
+              "efficiency_rating": "94.2%"
+            }
+          },
+          {
+            "chart_type": "RFID Tracking Status",
+            "data": {
+              "FG-9823": {
+                "status": "Active",
+                "signal_strength": "Strong"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

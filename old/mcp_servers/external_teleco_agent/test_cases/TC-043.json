@@ -1,0 +1,128 @@
+{
+  "test_case_id": "TC-043",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Can you merge my three accounts into one family plan? My primary account is ACME003.",
+  "expected_high_level_answer": "Your three accounts have been merged into a single family plan. You'll now save $45/month, all existing numbers are retained, and the plan includes a shared 100GB data pool.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_CurrentInvoice",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify the three ACME Manufacturing accounts to be merged (Account #3245: Main Facility, Account #3246: QA Dept, Account #3247: R&D)."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME003', billing_cycle='current') to retrieve the most recent billing information for the main account.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME003",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-20240601-ACME003",
+            "amount_due": 120.0,
+            "due_date": "2024-06-15",
+            "balance": 0.0,
+            "charges": [
+              {
+                "description": "Account #3245 monthly plan - ACME Manufacturing Main Facility",
+                "amount": 55.0
+              },
+              {
+                "description": "Account #3246 monthly plan - ACME Manufacturing QA Dept",
+                "amount": 55.0
+              },
+              {
+                "description": "Account #3247 monthly plan - ACME Manufacturing R&D",
+                "amount": 55.0
+              },
+              {
+                "description": "Bundle Discount",
+                "amount": -45.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME003', action='add', service_id='FAMILY_MERGE', effective_date='2024-06-01') to merge all accounts into a single family plan.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME003",
+            "action": "add",
+            "service_id": "FAMILY_MERGE",
+            "effective_date": "2024-06-01"
+          },
+          "response": {
+            "confirmation_id": "CONF-20240601-MERGE",
+            "status": "success",
+            "effective_date": "2024-06-01",
+            "billing_impact": -45.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response to confirm account merge, provide new billing impact (savings of $45/month), confirm all existing numbers are retained, and outline the new plan benefits (shared 100GB data pool) for ACME Manufacturing."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME003",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-20240601-ACME003",
+        "amount_due": 120.0,
+        "due_date": "2024-06-15",
+        "balance": 0.0,
+        "charges": [
+          {
+            "description": "Account #3245 monthly plan - ACME Manufacturing Main Facility",
+            "amount": 55.0
+          },
+          {
+            "description": "Account #3246 monthly plan - ACME Manufacturing QA Dept",
+            "amount": 55.0
+          },
+          {
+            "description": "Account #3247 monthly plan - ACME Manufacturing R&D",
+            "amount": 55.0
+          },
+          {
+            "description": "Bundle Discount",
+            "amount": -45.0
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME003",
+        "action": "add",
+        "service_id": "FAMILY_MERGE",
+        "effective_date": "2024-06-01"
+      },
+      "response": {
+        "confirmation_id": "CONF-20240601-MERGE",
+        "status": "success",
+        "effective_date": "2024-06-01",
+        "billing_impact": -45.0
+      }
+    }
+  ]
+}

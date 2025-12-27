@@ -1,0 +1,228 @@
+{
+  "test_case_id": "TC-097",
+  "metadata": {
+    "audience": "HR Manager",
+    "category": "Safety & HR"
+  },
+  "user_prompt": "Give last 3 HR safety incident logs and escalate if same employee is involved in more than one",
+  "expected_high_level_answer": "3 incidents found: INC-1912, INC-1930, INC-1962. Employee #E4827 involved in 2. Notification sent to EHS and HRBP.",
+  "intent": "Safety Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "send_teams_notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify HR safety incident log requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance to retrieve last 3 HR safety incident logs",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "get_status",
+            "incident_type": "hr_safety_logs",
+            "limit": 3,
+            "area": "production_floor"
+          },
+          "response": {
+            "last_3_incidents": [
+              {
+                "incident_id": "INC-1962",
+                "employee_involved": "E4827",
+                "employee_name": "Martinez, Carlos",
+                "incident_type": "safety",
+                "location": "Production Floor B",
+                "severity": "medium",
+                "violation_type": "LOTO non-compliance",
+                "status": "closed"
+              },
+              {
+                "incident_id": "INC-1930",
+                "employee_involved": "E4851",
+                "employee_name": "Johnson, Sarah",
+                "incident_type": "safety",
+                "location": "Warehouse Section A",
+                "severity": "low",
+                "injury_type": "Slip and fall",
+                "status": "closed"
+              },
+              {
+                "incident_id": "INC-1912",
+                "employee_involved": "E4827",
+                "employee_name": "Martinez, Carlos",
+                "incident_type": "safety",
+                "location": "Machine Shop",
+                "severity": "medium",
+                "violation_type": "PPE non-compliance",
+                "status": "closed"
+              }
+            ],
+            "employee_analysis": {
+              "repeat_offenders": [
+                {
+                  "employee_id": "E4827",
+                  "employee_name": "Martinez, Carlos",
+                  "incident_count": 2,
+                  "incidents": [
+                    "INC-1912",
+                    "INC-1962"
+                  ],
+                  "escalation_required": true,
+                  "escalation_reason": "Multiple safety violations within 30 days"
+                }
+              ],
+              "escalation_triggered": true
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call send_teams_notification to escalate Employee E4827 to EHS and HRBP",
+        "tool_call": {
+          "tool": "send_teams_notification",
+          "parameters": {
+            "message_type": "hr_safety_escalation",
+            "employee_id": "E4827",
+            "incident_count": 2,
+            "incidents": [
+              "INC-1912",
+              "INC-1962"
+            ],
+            "escalation_reason": "Multiple safety violations",
+            "channel": "production_alerts",
+            "message": "Alert notification"
+          },
+          "response": {
+            "notification_id": "MSG-2025-0445",
+            "status": "sent",
+            "recipients": [
+              "ehs-manager@company.com",
+              "hrbp@company.com",
+              "supervisor-015@company.com"
+            ],
+            "delivered": 3,
+            "escalation_details": {
+              "employee_id": "E4827",
+              "employee_name": "Martinez, Carlos",
+              "incident_count": 2,
+              "violation_pattern": "Safety procedure non-compliance",
+              "recommended_actions": [
+                "Formal disciplinary review",
+                "Comprehensive safety retraining",
+                "Performance improvement plan"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize incident data and escalation results",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "get_status",
+        "incident_type": "hr_safety_logs",
+        "limit": 3,
+        "area": "production_floor"
+      },
+      "response": {
+        "last_3_incidents": [
+          {
+            "incident_id": "INC-1962",
+            "employee_involved": "E4827",
+            "employee_name": "Martinez, Carlos",
+            "incident_type": "safety",
+            "location": "Production Floor B",
+            "severity": "medium",
+            "violation_type": "LOTO non-compliance",
+            "status": "closed"
+          },
+          {
+            "incident_id": "INC-1930",
+            "employee_involved": "E4851",
+            "employee_name": "Johnson, Sarah",
+            "incident_type": "safety",
+            "location": "Warehouse Section A",
+            "severity": "low",
+            "injury_type": "Slip and fall",
+            "status": "closed"
+          },
+          {
+            "incident_id": "INC-1912",
+            "employee_involved": "E4827",
+            "employee_name": "Martinez, Carlos",
+            "incident_type": "safety",
+            "location": "Machine Shop",
+            "severity": "medium",
+            "violation_type": "PPE non-compliance",
+            "status": "closed"
+          }
+        ],
+        "employee_analysis": {
+          "repeat_offenders": [
+            {
+              "employee_id": "E4827",
+              "employee_name": "Martinez, Carlos",
+              "incident_count": 2,
+              "incidents": [
+                "INC-1912",
+                "INC-1962"
+              ],
+              "escalation_required": true,
+              "escalation_reason": "Multiple safety violations within 30 days"
+            }
+          ],
+          "escalation_triggered": true
+        }
+      }
+    },
+    {
+      "tool": "send_teams_notification",
+      "parameters": {
+        "message_type": "hr_safety_escalation",
+        "employee_id": "E4827",
+        "incident_count": 2,
+        "incidents": [
+          "INC-1912",
+          "INC-1962"
+        ],
+        "escalation_reason": "Multiple safety violations",
+        "channel": "production_alerts",
+        "message": "Alert notification"
+      },
+      "response": {
+        "notification_id": "MSG-2025-0445",
+        "status": "sent",
+        "recipients": [
+          "ehs-manager@company.com",
+          "hrbp@company.com",
+          "supervisor-015@company.com"
+        ],
+        "delivered": 3,
+        "escalation_details": {
+          "employee_id": "E4827",
+          "employee_name": "Martinez, Carlos",
+          "incident_count": 2,
+          "violation_pattern": "Safety procedure non-compliance",
+          "recommended_actions": [
+            "Formal disciplinary review",
+            "Comprehensive safety retraining",
+            "Performance improvement plan"
+          ]
+        }
+      }
+    }
+  ]
+}

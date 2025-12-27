@@ -1,0 +1,87 @@
+{
+  "test_case_id": "TC-089",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "user_prompt": "I'd like to change the shipping address for order SAH-2024-89999 to 987 Maple Lane",
+  "expected_high_level_answer": "Sorry, your order SAH-2024-89999 has already shipped and the address cannot be modified. Please contact the carrier for further assistance.",
+  "intent": "Modify Shipping Address",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Update_SAP_ShippingAddress"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract order ID and new address",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Check order status",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus",
+          "parameters": {
+            "order_id": "SAH-2024-89999"
+          },
+          "response": {
+            "success": false,
+            "error": "Cannot update shipping address - order has already been shipped",
+            "order_id": "SAH-2024-89999",
+            "current_status": "Shipped",
+            "timestamp": "2025-06-19T18:00:15.681Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Detect shipment already processed",
+        "tool_call": {
+          "tool": "Update_SAP_ShippingAddress",
+          "parameters": {
+            "order_id": "SAH-2024-89999",
+            "shipment_address": "987 Maple Lane"
+          },
+          "response": {
+            "success": false,
+            "error": "Cannot update shipping address - order has already been shipped",
+            "order_id": "SAH-2024-89999",
+            "current_status": "Shipped",
+            "timestamp": "2025-06-19T18:00:15.681Z"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "SAH-2024-89999"
+      },
+      "response": {
+        "success": false,
+        "error": "Cannot update shipping address - order has already been shipped",
+        "order_id": "SAH-2024-89999",
+        "current_status": "Shipped",
+        "timestamp": "2025-06-19T18:00:15.681Z"
+      }
+    },
+    {
+      "tool": "Update_SAP_ShippingAddress",
+      "parameters": {
+        "order_id": "SAH-2024-89999",
+        "shipment_address": "987 Maple Lane"
+      },
+      "response": {
+        "success": false,
+        "error": "Cannot update shipping address - order has already been shipped",
+        "order_id": "SAH-2024-89999",
+        "current_status": "Shipped",
+        "timestamp": "2025-06-19T18:00:15.681Z"
+      }
+    }
+  ]
+}

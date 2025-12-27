@@ -1,0 +1,73 @@
+{
+  "test_case_id": "TC-094",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "What's the latest stock count for SKU X in our main store at Y?",
+  "expected_high_level_answer": "As of now, SKU X has 0 units available in-store. Reorder threshold is 50. Last update was on N/A.",
+  "intent": "Check Stock Levels",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_WMS_StockLocation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse SKU 'X', department 'main store', and location type 'Y' from the user prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_WMS_StockLocation(sku='X', department='main store', location_type='Y')",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "sku": "X",
+            "department": "main store",
+            "location_type": "Y"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "Y",
+                "bin": "A12-01",
+                "quantity": 0,
+                "status": "available"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response with the latest stock count, reorder threshold, and last update information for SKU X in the main store at location Y",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "sku": "X",
+        "department": "main store",
+        "location_type": "Y"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "Y",
+            "bin": "A12-01",
+            "quantity": 0,
+            "status": "available"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

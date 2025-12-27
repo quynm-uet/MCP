@@ -1,0 +1,104 @@
+{
+  "test_case_id": "TC-030",
+  "metadata": {
+    "audience": "Purchasing Agent",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Need to place PO with new vendor V-99999 for specialty alloy",
+  "expected_high_level_answer": "Vendor V-99999 not in AVL. Procurement blocked per ISO 9001:2015 §8.4. Required: D&B report (creditworthiness) ISO certification verification PPAP capability Conflict minerals declaration (CMRT) NDA execution. Submit via vendor portal. Typical approval: 4-6 weeks. Emergency waiver requires VP approval",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scm_suppliers",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scm_suppliers to verify supplier information and delivery status",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "check_avl_status"
+          },
+          "response": {
+            "avl_status": "Not approved",
+            "vendor_id": "V-99999",
+            "procurement_blocked": true,
+            "iso_9001_requirement": "8.4 compliance required"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to check material availability and specifications",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_procurement_block"
+          },
+          "response": {
+            "procurement_blocked": true,
+            "block_reason": "Vendor not in AVL",
+            "emergency_waiver": "VP approval required",
+            "vendor_portal": "Submit via portal",
+            "compliance_status": "Pending approval",
+            "required_documents": [
+              "D&B report",
+              "ISO certification",
+              "PPAP capability",
+              "Conflict minerals (CMRT)",
+              "NDA execution"
+            ],
+            "approval_timeline": "4-6 weeks"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "check_avl_status"
+      },
+      "response": {
+        "avl_status": "Not approved",
+        "vendor_id": "V-99999",
+        "procurement_blocked": true,
+        "iso_9001_requirement": "8.4 compliance required"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_procurement_block"
+      },
+      "response": {
+        "procurement_blocked": true,
+        "block_reason": "Vendor not in AVL",
+        "emergency_waiver": "VP approval required",
+        "vendor_portal": "Submit via portal",
+        "compliance_status": "Pending approval",
+        "required_documents": [
+          "D&B report",
+          "ISO certification",
+          "PPAP capability",
+          "Conflict minerals (CMRT)",
+          "NDA execution"
+        ],
+        "approval_timeline": "4-6 weeks"
+      }
+    }
+  ]
+}

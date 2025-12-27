@@ -1,0 +1,2 @@
+- Copy implementation and tests from mcp-tools-library/src/mcp_tools_library/internal_retail/sharepoint
+- Modify implementation to keep text data instead of binary. Tools should fetch text data from db convert it to base64 and return it as before changes. To convert data use file_converting tools

@@ -1,0 +1,246 @@
+{
+  "test_case_id": "TC-004",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Show me my EOB for the emergency room visit on February 15, 2024 at Mercy General ER. My member ID is UHC1234567.",
+  "expected_high_level_answer": "Here's your EOB for DOS 02/15/2024 at Mercy General ER. Total billed: $3, 250. Your responsibility: $150 copay. United Health paid: $3, 100.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_EOB",
+      "Get_Facility_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse the member ID (UHC1234567), date of service (02/15/2024), and facility (Mercy General ER) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Claims_EOB(member_id='UHC1234567', date_range={'from': '2024-02-15', 'to': '2024-02-15'}, claim_id='EOB12345678') to retrieve the Explanation of Benefits for the emergency room visit.",
+        "tool_call": {
+          "tool": "Get_Claims_EOB",
+          "parameters": {
+            "member_id": "UHC1234567",
+            "date_range": {
+              "from": "2024-02-15",
+              "to": "2024-02-15"
+            },
+            "claim_id": "EOB12345678"
+          },
+          "response": {
+            "eob_id": "EOB12345678",
+            "total_billed": 3250.0,
+            "member_responsibility": 150.0,
+            "plan_paid": 3100.0,
+            "service_details": [
+              {
+                "service_date": "2024-02-15",
+                "procedure_code": "99285",
+                "description": "Emergency department visit, high severity",
+                "billed_amount": 1750.0,
+                "allowed_amount": 1700.0,
+                "plan_paid": 1650.0,
+                "member_responsibility": 50.0,
+                "provider_name": "Mercy General ER"
+              },
+              {
+                "service_date": "2024-02-15",
+                "procedure_code": "80048",
+                "description": "Basic metabolic panel",
+                "billed_amount": 350.0,
+                "allowed_amount": 340.0,
+                "plan_paid": 340.0,
+                "member_responsibility": 0.0,
+                "provider_name": "Mercy General ER"
+              },
+              {
+                "service_date": "2024-02-15",
+                "procedure_code": "93005",
+                "description": "Electrocardiogram, tracing only",
+                "billed_amount": 150.0,
+                "allowed_amount": 145.0,
+                "plan_paid": 145.0,
+                "member_responsibility": 0.0,
+                "provider_name": "Mercy General ER"
+              },
+              {
+                "service_date": "2024-02-15",
+                "procedure_code": "71020",
+                "description": "Chest x-ray, two views",
+                "billed_amount": 350.0,
+                "allowed_amount": 340.0,
+                "plan_paid": 340.0,
+                "member_responsibility": 0.0,
+                "provider_name": "Mercy General ER"
+              },
+              {
+                "service_date": "2024-02-15",
+                "procedure_code": "A0999",
+                "description": "Miscellaneous ambulance service (ER copay)",
+                "billed_amount": 650.0,
+                "allowed_amount": 625.0,
+                "plan_paid": 625.0,
+                "member_responsibility": 100.0,
+                "provider_name": "Mercy General ER"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Facility_Info(facility_id='MG-ER-01983', facility_name='Mercy General ER') to gather additional information about the facility.",
+        "tool_call": {
+          "tool": "Get_Facility_Info",
+          "parameters": {
+            "facility_id": "MG-ER-01983",
+            "facility_name": "Mercy General ER"
+          },
+          "response": {
+            "facility_details": {
+              "facility_id": "MG-ER-01983",
+              "facility_name": "Mercy General ER",
+              "address": "1400 Mercy Drive, Sacramento, CA 95819",
+              "phone": "(916) 555-0100",
+              "website": "https://www.mercygeneraler.org",
+              "department": "Emergency Room",
+              "network_status": "In-Network"
+            },
+            "ratings": {
+              "average_rating": 4.3,
+              "number_of_reviews": 182,
+              "source": "Healthgrades"
+            },
+            "wait_times": {
+              "average_wait_minutes": 32,
+              "last_updated": "2024-02-15T08:00:00Z"
+            },
+            "services": [
+              "Adult Emergency Care",
+              "Pediatric Emergency Care",
+              "Trauma Care",
+              "Cardiac Emergency",
+              "On-site Imaging",
+              "Laboratory Services"
+            ],
+            "emergency_services": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a summary response with key EOB financial details, including total billed, member responsibility, and plan payment, along with relevant facility information."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_EOB",
+      "parameters": {
+        "member_id": "UHC1234567",
+        "date_range": {
+          "from": "2024-02-15",
+          "to": "2024-02-15"
+        },
+        "claim_id": "EOB12345678"
+      },
+      "response": {
+        "eob_id": "EOB12345678",
+        "total_billed": 3250.0,
+        "member_responsibility": 150.0,
+        "plan_paid": 3100.0,
+        "service_details": [
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "99285",
+            "description": "Emergency department visit, high severity",
+            "billed_amount": 1750.0,
+            "allowed_amount": 1700.0,
+            "plan_paid": 1650.0,
+            "member_responsibility": 50.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "80048",
+            "description": "Basic metabolic panel",
+            "billed_amount": 350.0,
+            "allowed_amount": 340.0,
+            "plan_paid": 340.0,
+            "member_responsibility": 0.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "93005",
+            "description": "Electrocardiogram, tracing only",
+            "billed_amount": 150.0,
+            "allowed_amount": 145.0,
+            "plan_paid": 145.0,
+            "member_responsibility": 0.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "71020",
+            "description": "Chest x-ray, two views",
+            "billed_amount": 350.0,
+            "allowed_amount": 340.0,
+            "plan_paid": 340.0,
+            "member_responsibility": 0.0,
+            "provider_name": "Mercy General ER"
+          },
+          {
+            "service_date": "2024-02-15",
+            "procedure_code": "A0999",
+            "description": "Miscellaneous ambulance service (ER copay)",
+            "billed_amount": 650.0,
+            "allowed_amount": 625.0,
+            "plan_paid": 625.0,
+            "member_responsibility": 100.0,
+            "provider_name": "Mercy General ER"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Facility_Info",
+      "parameters": {
+        "facility_id": "MG-ER-01983",
+        "facility_name": "Mercy General ER"
+      },
+      "response": {
+        "facility_details": {
+          "facility_id": "MG-ER-01983",
+          "facility_name": "Mercy General ER",
+          "address": "1400 Mercy Drive, Sacramento, CA 95819",
+          "phone": "(916) 555-0100",
+          "website": "https://www.mercygeneraler.org",
+          "department": "Emergency Room",
+          "network_status": "In-Network"
+        },
+        "ratings": {
+          "average_rating": 4.3,
+          "number_of_reviews": 182,
+          "source": "Healthgrades"
+        },
+        "wait_times": {
+          "average_wait_minutes": 32,
+          "last_updated": "2024-02-15T08:00:00Z"
+        },
+        "services": [
+          "Adult Emergency Care",
+          "Pediatric Emergency Care",
+          "Trauma Care",
+          "Cardiac Emergency",
+          "On-site Imaging",
+          "Laboratory Services"
+        ],
+        "emergency_services": true
+      }
+    }
+  ]
+}

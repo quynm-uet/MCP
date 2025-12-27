@@ -1,0 +1,300 @@
+{
+  "test_case_id": "TC-092",
+  "metadata": {
+    "audience": "Cost Analyst",
+    "category": "Finance Ops"
+  },
+  "user_prompt": "Generate report for monthly production cost vs standard and notify Finance and Ops heads",
+  "expected_high_level_answer": "Total cost: ₹8.23M (+5.1% vs standard). Tool triggered alerts to Finance and Ops via Slack and Email. Investigate tool wear cost overruns.",
+  "intent": "Cost Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "generate_analytics_reports",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify monthly cost analysis and notification requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to retrieve monthly production cost data vs standard",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_cost_analysis",
+            "period": "monthly",
+            "include_variance": true,
+            "cost_type": "actual_vs_standard"
+          },
+          "response": {
+            "period": "June 2025",
+            "total_actual_cost": 8230000,
+            "total_standard_cost": 7830000,
+            "variance_amount": 400000,
+            "variance_percent": 5.1,
+            "currency": "INR",
+            "cost_breakdown": {
+              "material": {
+                "actual": 3290000,
+                "standard": 3130000,
+                "variance_percent": 5.1
+              },
+              "labor": {
+                "actual": 2470000,
+                "standard": 2350000,
+                "variance_percent": 5.1
+              },
+              "overhead": {
+                "actual": 1650000,
+                "standard": 1570000,
+                "variance_percent": 5.1
+              },
+              "tooling": {
+                "actual": 820000,
+                "standard": 780000,
+                "variance_percent": 5.1,
+                "alert": "Cost overrun detected"
+              }
+            },
+            "cost_drivers": [
+              {
+                "category": "Tool wear",
+                "impact": 40000,
+                "reason": "Excessive cutting speeds"
+              },
+              {
+                "category": "Material waste",
+                "impact": 160000,
+                "reason": "Quality issues"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports to create detailed cost variance report",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "cost_variance",
+            "data_source": "sap_production",
+            "period": "monthly",
+            "format": "detailed",
+            "include_recommendations": true
+          },
+          "response": {
+            "report_id": "COST-RPT-2025-06-092",
+            "report_url": "https://analytics.internal/reports/cost-variance-2025-06",
+            "key_findings": {
+              "total_variance": "₹4.0L (+5.1%)",
+              "largest_variance": "Tool wear costs",
+              "trend": "Increasing for 2 months"
+            },
+            "recommendations": [
+              "Review tool replacement schedule",
+              "Implement speed monitoring on CNC machines",
+              "Conduct operator training on tool optimization"
+            ],
+            "distribution_list": [
+              "finance_head@company.com",
+              "operations_head@company.com"
+            ],
+            "report_generated": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_ehs_compliance to send notifications to Finance and Ops heads",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "send_alert",
+            "alert_type": "cost_variance",
+            "severity": "high",
+            "recipients": [
+              "finance_head",
+              "operations_head"
+            ],
+            "message": "Monthly cost variance alert: +5.1% vs standard. Tool wear investigation required.",
+            "channels": [
+              "email",
+              "slack"
+            ]
+          },
+          "response": {
+            "alerts_sent": true,
+            "alert_id": "ALERT-2025-06-092",
+            "recipients_notified": [
+              {
+                "name": "Finance Head",
+                "email": "finance.head@company.com",
+                "slack": "@finance_head",
+                "status": "delivered"
+              },
+              {
+                "name": "Operations Head",
+                "email": "ops.head@company.com",
+                "slack": "@ops_head",
+                "status": "delivered"
+              }
+            ],
+            "channels_used": {
+              "email": {
+                "sent": 2,
+                "subject": "Cost Variance Alert - June 2025"
+              },
+              "slack": {
+                "sent": 2,
+                "channel": "#cost-alerts"
+              }
+            },
+            "timestamp": "2025-06-16T14:30:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize cost analysis results and notification status",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_cost_analysis",
+        "period": "monthly",
+        "include_variance": true,
+        "cost_type": "actual_vs_standard"
+      },
+      "response": {
+        "status": "success",
+        "period": "June 2025",
+        "total_actual_cost": 8230000,
+        "total_standard_cost": 7830000,
+        "variance_amount": 400000,
+        "variance_percent": 5.1,
+        "currency": "INR",
+        "cost_breakdown": {
+          "material": {
+            "actual": 3290000,
+            "standard": 3130000,
+            "variance_percent": 5.1
+          },
+          "labor": {
+            "actual": 2470000,
+            "standard": 2350000,
+            "variance_percent": 5.1
+          },
+          "overhead": {
+            "actual": 1650000,
+            "standard": 1570000,
+            "variance_percent": 5.1
+          },
+          "tooling": {
+            "actual": 820000,
+            "standard": 780000,
+            "variance_percent": 5.1,
+            "alert": "Cost overrun detected"
+          }
+        },
+        "cost_drivers": [
+          {
+            "category": "Tool wear",
+            "impact": 40000,
+            "reason": "Excessive cutting speeds"
+          },
+          {
+            "category": "Material waste",
+            "impact": 160000,
+            "reason": "Quality issues"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "cost_variance",
+        "data_source": "sap_production",
+        "period": "monthly",
+        "format": "detailed",
+        "include_recommendations": true
+      },
+      "response": {
+        "status": "success",
+        "report_id": "COST-RPT-2025-06-092",
+        "report_url": "https://analytics.internal/reports/cost-variance-2025-06",
+        "key_findings": {
+          "total_variance": "₹4.0L (+5.1%)",
+          "largest_variance": "Tool wear costs",
+          "trend": "Increasing for 2 months"
+        },
+        "recommendations": [
+          "Review tool replacement schedule",
+          "Implement speed monitoring on CNC machines",
+          "Conduct operator training on tool optimization"
+        ],
+        "distribution_list": [
+          "finance_head@company.com",
+          "operations_head@company.com"
+        ],
+        "report_generated": true
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "send_alert",
+        "alert_type": "cost_variance",
+        "severity": "high",
+        "recipients": [
+          "finance_head",
+          "operations_head"
+        ],
+        "message": "Monthly cost variance alert: +5.1% vs standard. Tool wear investigation required.",
+        "channels": [
+          "email",
+          "slack"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "alerts_sent": true,
+        "alert_id": "ALERT-2025-06-092",
+        "recipients_notified": [
+          {
+            "name": "Finance Head",
+            "email": "finance.head@company.com",
+            "slack": "@finance_head",
+            "status": "delivered"
+          },
+          {
+            "name": "Operations Head",
+            "email": "ops.head@company.com",
+            "slack": "@ops_head",
+            "status": "delivered"
+          }
+        ],
+        "channels_used": {
+          "email": {
+            "sent": 2,
+            "subject": "Cost Variance Alert - June 2025"
+          },
+          "slack": {
+            "sent": 2,
+            "channel": "#cost-alerts"
+          }
+        },
+        "timestamp": "2025-06-16T14:30:00Z"
+      }
+    }
+  ]
+}

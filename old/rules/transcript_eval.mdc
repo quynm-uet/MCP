@@ -1,0 +1,155 @@
+---
+description: 
+globs: **/TC-*-transcript.txt
+alwaysApply: false
+---
+
+# Transcript Evaluation Summary
+
+## Overview
+Guidelines for evaluating agent interaction transcripts to assess quality and generate improvement reports. Evaluation reports should be created as `TC-XXX-evaluation-report.md` in the same directory as test case files. Also create `TC-XXX-evaluation.json`
+
+## Key Concepts
+
+### Validity vs Correctness
+- **Validity**: Agent had fair chance (proper tools, instructions, no system failures)
+- **Correctness**: Agent behaved as expected per test case
+
+### Fair Chance Criteria
+1. Clear agent instructions explaining purpose/capabilities
+2. Accurate tool descriptions with functionality
+3. Combined guidance enables correct task approach
+4. No missing critical information or system failures
+
+## Evaluation Process
+
+### 1. Initial Analysis
+- **Always examine TC-XXX.json as the test definition**
+- Identify test case ID and user prompt
+- Determine expected path (happy/negative)
+- Review golden path expectations
+- Check tool catalog availability
+
+### 2. Validity Assessment
+- Evaluate agent instructions clarity
+- Verify tool descriptions accuracy
+- Compare actual vs expected tool behavior
+- Check for system failures
+
+### 3. Performance Analysis
+- **Intent Understanding**: User intent vs agent interpretation
+- **Step Execution**: Expected steps vs actual steps
+- **Tool Usage**: Correct parameters and outputs
+- **Response Quality**: Accuracy and completeness
+
+### 4. Generate Recommendations
+
+#### Priority Levels
+- **P1 Critical**: Prevents task completion (missing tools, incorrect instructions)
+- **P2 Important**: Degrades performance (ambiguous instructions, error handling)
+- **P3 Enhancement**: Quality improvements (formatting, validation rules)
+
+## Report Structure
+
+### Required Sections
+1. **Metadata**: Transcript ID, test case, date, evaluator
+2. **Executive Summary**: Validity status, performance rating, key findings
+3. **Validity Assessment**: Fair chance checklist, tool behavior analysis
+4. **Performance Analysis**: Intent understanding, step execution, deviations
+5. **Recommendations**: Prioritized improvements with examples
+6. **Implementation Plan**: Suggested sequence and timeline
+7. **Validation Requirements**: Post-implementation testing steps
+
+## Common Issues & Solutions
+
+### Intent Misalignment
+- **Issue**: Agent misinterprets user request
+- **Fix**: Enhance intent recognition in instructions with examples
+
+### Incomplete Data Extraction
+- **Issue**: Tool returns data but agent doesn't use relevant fields
+- **Fix**: Add explicit field extraction guidance
+
+### Tool Parameter Errors
+- **Issue**: Wrong or missing parameters in tool calls
+- **Fix**: Clarify parameter requirements in tool descriptions
+
+### Response Format Issues
+- **Issue**: Raw data instead of user-friendly format
+- **Fix**: Add response templates for common queries
+
+## Best Practices
+
+### For Evaluators
+- Review complete transcript before judging
+- Use specific examples from transcript
+- Focus on factual observations
+- Prioritize user-impacting issues
+
+### For Recommendations
+- Provide concrete before/after examples
+- Include implementation location
+- Consider downstream impacts
+- Balance quick wins with long-term improvements
+
+## Quality Metrics
+- **Validity Rate**: % of valid transcripts
+- **Correctness Rate**: % of correct behavior in valid transcripts
+- **Intent Satisfaction**: 0-100% alignment
+- **Tool Usage Accuracy**: 0-100% correct usage
+
+## Implementation Guidelines
+1. **Immediate Actions** (Week 1): Update instructions, add templates
+2. **Short-term** (Week 2): Enhance tool descriptions, add training examples
+3. **Long-term** (Month 1): Develop comprehensive templates, error handling
+
+## File Naming Convention
+- Test case: `TC-XXX.json`
+- Transcript: `TC-XXX-transcript.txt`
+- **Evaluation**: `TC-XXX-evaluation-report.md` (same directory)
+- **Evaluation JSON**: `TC-XXX-evaluation.json` (**MUST be created** alongside the report)
+
+## Evaluation JSON Format
+
+The `TC-XXX-evaluation.json` file **must be created** for every transcript evaluation to provide structured, machine-readable assessment data. This file enables automated analysis and tracking of evaluation metrics across test cases.
+
+### Required Fields and Criteria
+
+```json
+{
+    "answer_match": true|false,
+    "fair_chance": true|false,
+    "expected_tool_calls": 3,
+    "actual_tool_calls": 3,
+    "all_tools_were_called": true|false
+}
+```
+
+#### Field Explanations
+
+- **`answer_match`** (boolean): Whether the agent's final response is similar to the expected answer in the TC file
+  - `true`: Agent's response matches the intent and key information from `expected_high_level_answer` in `TC-XXX.json`
+  - `false`: Agent's response differs significantly from the expected answer (doesn't need to be exactly the same, but should be substantially similar)
+
+- **`fair_chance`** (boolean): Whether the agent had adequate resources to succeed
+  - `true`: Agent had proper instructions, working tools, and sufficient information
+  - `false`: Missing tools, incorrect instructions, or system failures prevented success
+
+- **`expected_tool_calls`** (integer): Number of tools listed in the `tools_sequence` array from `TC-XXX.json`
+  - Derived from `execution_flow.tools_sequence` in the test case file
+  - Represents the required tools for completing the task as designed
+
+- **`actual_tool_calls`** (integer): Number of tool calls the agent actually made during execution
+  - Count all tool invocations in the transcript
+  - Includes both successful and failed attempts
+
+- **`all_tools_were_called`** (boolean): Whether the agent used all tools from the `tools_sequence` in the TC file
+  - `true`: Agent called all tools listed in `execution_flow.tools_sequence`
+  - `false`: Agent missed calling one or more tools from the required sequence
+
+### Usage Guidelines
+
+1. **Creation Requirement**: Every evaluation **must** include both the markdown report and JSON file
+2. **Consistency**: Ensure JSON metrics align with findings in the markdown report
+3. **Accuracy**: Base all boolean values on objective analysis of transcript behavior
+4. **Tool Counting**: Include only actual tool invocations, not mentions or references

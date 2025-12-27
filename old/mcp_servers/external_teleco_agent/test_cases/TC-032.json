@@ -1,0 +1,231 @@
+{
+  "test_case_id": "TC-032",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "Why has your chat support been down for so long? I'm in Springfield, IL and would like to book a support appointment for today, June 5th 2024, around 2pm if possible.",
+  "expected_high_level_answer": "Technical issues affecting chat. Phone support available at 1-800-GREENTEL. 5 minute wait currently.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_System_Status",
+      "Query_Store_Locations",
+      "Create_Appointment_Booking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Check_System_Status(component='chat') to determine the current availability of chat support.",
+        "tool_call": {
+          "tool": "Check_System_Status",
+          "parameters": {
+            "component": "chat"
+          },
+          "response": {
+            "status": "down",
+            "last_checked": "2024-06-05T10:45:00Z",
+            "details": "Live chat support is temporarily unavailable due to an unexpected outage impacting our messaging server. Our IT operations team is working to resolve the issue as soon as possible. Please use phone support or visit a GreenTel retail store for immediate assistance."
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Store_Locations(area='Springfield, IL', city='Springfield', radius_miles=10, services=['support']) to identify nearby retail stores offering support services.",
+        "tool_call": {
+          "tool": "Query_Store_Locations",
+          "parameters": {
+            "area": "Springfield, IL",
+            "city": "Springfield",
+            "radius_miles": 10,
+            "services": [
+              "support"
+            ]
+          },
+          "response": {
+            "stores": [
+              {
+                "store_id": "GT245",
+                "address": "1550 Main Street, Springfield, IL 62704",
+                "hours": {
+                  "monday": "09:00-19:00",
+                  "tuesday": "09:00-19:00",
+                  "wednesday": "09:00-19:00",
+                  "thursday": "09:00-19:00",
+                  "friday": "09:00-19:00",
+                  "saturday": "10:00-18:00",
+                  "sunday": "11:00-16:00"
+                },
+                "services": [
+                  "support",
+                  "device troubleshooting",
+                  "bill payment",
+                  "new connections"
+                ]
+              },
+              {
+                "store_id": "GT186",
+                "address": "872 Market Plaza, Springfield, IL 62703",
+                "hours": {
+                  "monday": "10:00-20:00",
+                  "tuesday": "10:00-20:00",
+                  "wednesday": "10:00-20:00",
+                  "thursday": "10:00-20:00",
+                  "friday": "10:00-20:00",
+                  "saturday": "10:00-17:00",
+                  "sunday": "closed"
+                },
+                "services": [
+                  "support",
+                  "device troubleshooting",
+                  "SIM replacement"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Appointment_Booking(store_id='GT245', date='2024-06-05', time_preference='14:00', service_type='support', customer_id='USR10283') to schedule a support appointment at the selected store.",
+        "tool_call": {
+          "tool": "Create_Appointment_Booking",
+          "parameters": {
+            "store_id": "GT245",
+            "date": "2024-06-05",
+            "time_preference": "14:00",
+            "service_type": "support",
+            "customer_id": "USR10283"
+          },
+          "response": {
+            "confirmation_number": "APPT872134",
+            "appointment_time": "2024-06-05T14:00:00Z",
+            "store_details": {
+              "store_id": "GT245",
+              "address": "1550 Main Street, Springfield, IL 62704",
+              "hours": {
+                "monday": "09:00-19:00",
+                "tuesday": "09:00-19:00",
+                "wednesday": "09:00-19:00",
+                "thursday": "09:00-19:00",
+                "friday": "09:00-19:00",
+                "saturday": "10:00-18:00",
+                "sunday": "11:00-16:00"
+              },
+              "services": [
+                "support",
+                "device troubleshooting",
+                "bill payment",
+                "new connections"
+              ]
+            },
+            "qr_code": "https://support.greentel.com/appointments/qr/APPT872134"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response to the user summarizing the chat outage, providing the phone support option (1-800-GREENTEL, current wait 5 minutes), listing local support stores, and confirming the in-store appointment booking with details and QR code."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_System_Status",
+      "parameters": {
+        "component": "chat"
+      },
+      "response": {
+        "status": "down",
+        "last_checked": "2024-06-05T10:45:00Z",
+        "details": "Live chat support is temporarily unavailable due to an unexpected outage impacting our messaging server. Our IT operations team is working to resolve the issue as soon as possible. Please use phone support or visit a GreenTel retail store for immediate assistance."
+      }
+    },
+    {
+      "tool": "Query_Store_Locations",
+      "parameters": {
+        "area": "Springfield, IL",
+        "city": "Springfield",
+        "radius_miles": 10,
+        "services": [
+          "support"
+        ]
+      },
+      "response": {
+        "stores": [
+          {
+            "store_id": "GT245",
+            "address": "1550 Main Street, Springfield, IL 62704",
+            "hours": {
+              "monday": "09:00-19:00",
+              "tuesday": "09:00-19:00",
+              "wednesday": "09:00-19:00",
+              "thursday": "09:00-19:00",
+              "friday": "09:00-19:00",
+              "saturday": "10:00-18:00",
+              "sunday": "11:00-16:00"
+            },
+            "services": [
+              "support",
+              "device troubleshooting",
+              "bill payment",
+              "new connections"
+            ]
+          },
+          {
+            "store_id": "GT186",
+            "address": "872 Market Plaza, Springfield, IL 62703",
+            "hours": {
+              "monday": "10:00-20:00",
+              "tuesday": "10:00-20:00",
+              "wednesday": "10:00-20:00",
+              "thursday": "10:00-20:00",
+              "friday": "10:00-20:00",
+              "saturday": "10:00-17:00",
+              "sunday": "closed"
+            },
+            "services": [
+              "support",
+              "device troubleshooting",
+              "SIM replacement"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Appointment_Booking",
+      "parameters": {
+        "store_id": "GT245",
+        "date": "2024-06-05",
+        "time_preference": "14:00",
+        "service_type": "support",
+        "customer_id": "USR10283"
+      },
+      "response": {
+        "confirmation_number": "APPT872134",
+        "appointment_time": "2024-06-05T14:00:00Z",
+        "store_details": {
+          "store_id": "GT245",
+          "address": "1550 Main Street, Springfield, IL 62704",
+          "hours": {
+            "monday": "09:00-19:00",
+            "tuesday": "09:00-19:00",
+            "wednesday": "09:00-19:00",
+            "thursday": "09:00-19:00",
+            "friday": "09:00-19:00",
+            "saturday": "10:00-18:00",
+            "sunday": "11:00-16:00"
+          },
+          "services": [
+            "support",
+            "device troubleshooting",
+            "bill payment",
+            "new connections"
+          ]
+        },
+        "qr_code": "https://support.greentel.com/appointments/qr/APPT872134"
+      }
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+{
+  "test_case_id": "TC-036",
+  "user_prompt": "Failed incoming inspection - 30% defect rate",
+  "expected_high_level_answer": "Critical quality alert QA-CRIT-2024-089. 30% defect rate unacceptable. Production stopped on batch LT-2024-0423. QA Director escalated. Containment: 100% screening initiated. Root cause investigation started. Update within 2 hours.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Escalate Critical Quality Issue",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Query_MES_ProductionProgress",
+      "Query_LIMS_Certificate",
+      "Process_ServiceNow_RMA"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "critical",
+          "source": "incoming",
+          "reference": {
+            "type": "batch",
+            "id": "LT-2024-0423"
+          },
+          "defect_qty": 30,
+          "sample_size": 100,
+          "defect_description": "Surface defects detected during incoming inspection of forged alloy steel bars; 30% defect rate exceeds spec.",
+          "spec_requirement": "Max 2 defects per 100 pcs (ASTM E165)",
+          "actual_result": "30 defects per 100 pcs detected",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-02457",
+          "created_date": "2024-06-27T08:47:13Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Dr. Susan Villarreal",
+            "department": "Quality Assurance",
+            "email": "susan.villarreal@acme-mfg.com"
+          },
+          "response_due": "2024-06-27T10:47:13Z",
+          "containment_actions": [
+            {
+              "action": "100% screening of batch LT-2024-0423 initiated",
+              "completed": false,
+              "date": "2024-06-27T08:50:00Z"
+            },
+            {
+              "action": "Production of batch LT-2024-0423 stopped",
+              "completed": true,
+              "date": "2024-06-27T08:49:18Z"
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 52000.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "LT-2024-0423",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "LT-2024-0423",
+          "routing_step": "Incoming Inspection",
+          "operation": "Material Receiving Inspection",
+          "progress_percentage": 65,
+          "cycle_time_actual": 80,
+          "cycle_time_standard": 60,
+          "estimated_completion": "2024-06-28T12:00:00Z",
+          "oee_metrics": {
+            "availability": 0.7,
+            "performance": 0.82,
+            "quality": 0.68
+          },
+          "bottlenecks": [
+            {
+              "work_center": "QA-Inspection-01",
+              "wait_time": 3.5
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "LT-2024-0423",
+          "material_code": "MTR-4011",
+          "test_standards": [
+            "ASTM E165",
+            "ASTM E18"
+          ],
+          "date_range": {
+            "from": "2024-06-25",
+            "to": "2024-06-27"
+          },
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-769312",
+          "lot_number": "LT-2024-0423",
+          "material": {
+            "code": "MTR-4011",
+            "description": "Forged Alloy Steel Bar",
+            "grade": "AISI 4140"
+          },
+          "manufacture_date": "2024-05-14",
+          "expiry_date": "2026-05-14",
+          "test_results": [
+            {
+              "test_name": "Surface Defect Inspection",
+              "method": "Visual (ASTM E165)",
+              "specification": {
+                "min": 0,
+                "max": 2,
+                "unit": "defects/100pcs"
+              },
+              "result": {
+                "value": 30,
+                "unit": "defects/100pcs"
+              },
+              "pass": false
+            },
+            {
+              "test_name": "Hardness",
+              "method": "ASTM E18",
+              "specification": {
+                "min": 28,
+                "max": 32,
+                "unit": "HRC"
+              },
+              "result": {
+                "value": 29.5,
+                "unit": "HRC"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "fail",
+          "certified_by": {
+            "name": "Eric Chan",
+            "title": "QA Manager",
+            "signature_date": "2024-06-25"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/QAdocs/CoA/CoA-769312.pdf",
+          "blockchain_hash": null
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "QA-CRIT-2024-089",
+          "reason": "Return of part related to case QA-CRIT-2024-089; requires RMA processing for defective or incorrect item.",
+          "case_type": "refund_request"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-02457",
+          "created_date": "2024-06-27T08:47:13Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Dr. Susan Villarreal",
+            "department": "Quality Assurance",
+            "email": "susan.villarreal@acme-mfg.com"
+          },
+          "response_due": "2024-06-27T10:47:13Z",
+          "containment_actions": [
+            {
+              "action": "100% screening of batch LT-2024-0423 initiated",
+              "completed": false,
+              "date": "2024-06-27T08:50:00Z"
+            },
+            {
+              "action": "Production of batch LT-2024-0423 stopped",
+              "completed": true,
+              "date": "2024-06-27T08:49:18Z"
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 52000.0
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "critical",
+        "source": "incoming",
+        "reference": {
+          "type": "batch",
+          "id": "LT-2024-0423"
+        },
+        "defect_qty": 30,
+        "sample_size": 100,
+        "defect_description": "Surface defects detected during incoming inspection of forged alloy steel bars; 30% defect rate exceeds spec.",
+        "spec_requirement": "Max 2 defects per 100 pcs (ASTM E165)",
+        "actual_result": "30 defects per 100 pcs detected",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-02457",
+        "created_date": "2024-06-27T08:47:13Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Dr. Susan Villarreal",
+          "department": "Quality Assurance",
+          "email": "susan.villarreal@acme-mfg.com"
+        },
+        "response_due": "2024-06-27T10:47:13Z",
+        "containment_actions": [
+          {
+            "action": "100% screening of batch LT-2024-0423 initiated",
+            "completed": false,
+            "date": "2024-06-27T08:50:00Z"
+          },
+          {
+            "action": "Production of batch LT-2024-0423 stopped",
+            "completed": true,
+            "date": "2024-06-27T08:49:18Z"
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 52000.0
+      }
+    },
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "LT-2024-0423",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "LT-2024-0423",
+        "routing_step": "Incoming Inspection",
+        "operation": "Material Receiving Inspection",
+        "progress_percentage": 65,
+        "cycle_time_actual": 80,
+        "cycle_time_standard": 60,
+        "estimated_completion": "2024-06-28T12:00:00Z",
+        "oee_metrics": {
+          "availability": 0.7,
+          "performance": 0.82,
+          "quality": 0.68
+        },
+        "bottlenecks": [
+          {
+            "work_center": "QA-Inspection-01",
+            "wait_time": 3.5
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "LT-2024-0423",
+        "material_code": "MTR-4011",
+        "test_standards": [
+          "ASTM E165",
+          "ASTM E18"
+        ],
+        "date_range": {
+          "from": "2024-06-25",
+          "to": "2024-06-27"
+        },
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-769312",
+        "lot_number": "LT-2024-0423",
+        "material": {
+          "code": "MTR-4011",
+          "description": "Forged Alloy Steel Bar",
+          "grade": "AISI 4140"
+        },
+        "manufacture_date": "2024-05-14",
+        "expiry_date": "2026-05-14",
+        "test_results": [
+          {
+            "test_name": "Surface Defect Inspection",
+            "method": "Visual (ASTM E165)",
+            "specification": {
+              "min": 0,
+              "max": 2,
+              "unit": "defects/100pcs"
+            },
+            "result": {
+              "value": 30,
+              "unit": "defects/100pcs"
+            },
+            "pass": false
+          },
+          {
+            "test_name": "Hardness",
+            "method": "ASTM E18",
+            "specification": {
+              "min": 28,
+              "max": 32,
+              "unit": "HRC"
+            },
+            "result": {
+              "value": 29.5,
+              "unit": "HRC"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "fail",
+        "certified_by": {
+          "name": "Eric Chan",
+          "title": "QA Manager",
+          "signature_date": "2024-06-25"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/QAdocs/CoA/CoA-769312.pdf",
+        "blockchain_hash": null
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "QA-CRIT-2024-089",
+        "reason": "Return of part related to case QA-CRIT-2024-089; requires RMA processing for defective or incorrect item.",
+        "case_type": "refund_request"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-02457",
+        "created_date": "2024-06-27T08:47:13Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Dr. Susan Villarreal",
+          "department": "Quality Assurance",
+          "email": "susan.villarreal@acme-mfg.com"
+        },
+        "response_due": "2024-06-27T10:47:13Z",
+        "containment_actions": [
+          {
+            "action": "100% screening of batch LT-2024-0423 initiated",
+            "completed": false,
+            "date": "2024-06-27T08:50:00Z"
+          },
+          {
+            "action": "Production of batch LT-2024-0423 stopped",
+            "completed": true,
+            "date": "2024-06-27T08:49:18Z"
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 52000.0
+      }
+    }
+  ]
+}

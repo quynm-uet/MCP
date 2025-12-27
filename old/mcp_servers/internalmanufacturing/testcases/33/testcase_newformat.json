@@ -1,0 +1,137 @@
+{
+  "test_case_id": "TC-033",
+  "metadata": {
+    "audience": "Assembly Lead",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Review tomorrow's labor plan against production schedule - any gaps in certified operators?",
+  "expected_high_level_answer": "Labor analysis 06/04: Required 47 operators (44 scheduled = 3 short). Gap in Assembly Area B Station 3 (wire harness cert required). Available cross-trained from Area A: 2 operators. Overtime approved for 1. Skills matrix shows 5 operators need J-STD-001 recert by 06/15. TWI training scheduled",
+  "intent": "Production Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract date reference (tomorrow = 06/04) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data(date='2025-06-04', data_type='labor_plan')",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "ALL",
+            "date": "2025-06-04",
+            "data_type": "labor_plan",
+            "include_certifications": true
+          },
+          "response": {
+            "date": "2025-06-04",
+            "operators_required": 47,
+            "operators_scheduled": 44,
+            "shortage": 3,
+            "gaps": [
+              {
+                "area": "Assembly Area B",
+                "station": "Station 3",
+                "certification_required": "wire_harness",
+                "operators_needed": 2
+              }
+            ],
+            "cross_trained_available": {
+              "from_area": "Area A",
+              "operators": 2,
+              "can_cover": "Assembly Area B"
+            },
+            "overtime_approved": 1
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance(action='check_certifications', date='2025-06-04')",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "check_certifications",
+            "date": "2025-06-04",
+            "certification_type": "J-STD-001",
+            "area": "production_floor"
+          },
+          "response": {
+            "certification_status": {
+              "total_operators": 47,
+              "j_std_001_current": 42,
+              "j_std_001_expiring": {
+                "count": 5,
+                "expiry_date": "2025-06-15"
+              }
+            },
+            "training_scheduled": {
+              "twi_training": "scheduled",
+              "recertification": "in_progress"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "ALL",
+        "date": "2025-06-04",
+        "data_type": "labor_plan",
+        "include_certifications": true
+      },
+      "response": {
+        "date": "2025-06-04",
+        "operators_required": 47,
+        "operators_scheduled": 44,
+        "shortage": 3,
+        "gaps": [
+          {
+            "area": "Assembly Area B",
+            "station": "Station 3",
+            "certification_required": "wire_harness",
+            "operators_needed": 2
+          }
+        ],
+        "cross_trained_available": {
+          "from_area": "Area A",
+          "operators": 2,
+          "can_cover": "Assembly Area B"
+        },
+        "overtime_approved": 1
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "check_certifications",
+        "date": "2025-06-04",
+        "certification_type": "J-STD-001",
+        "area": "production_floor"
+      },
+      "response": {
+        "certification_status": {
+          "total_operators": 47,
+          "j_std_001_current": 42,
+          "j_std_001_expiring": {
+            "count": 5,
+            "expiry_date": "2025-06-15"
+          }
+        },
+        "training_scheduled": {
+          "twi_training": "scheduled",
+          "recertification": "in_progress"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "test_case_id": "TC-090",
+  "metadata": {
+    "audience": "Partner",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Create payment history for recruiter billing",
+  "expected_high_level_answer": "Your payment history has been prepared. Please use the link below to download the report.",
+  "intent": "Recruiter payment history",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_Info",
+      "Generate_Documents"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve recruiter billing information by invoking Get_Billing_Info(member_id='REC-HC-24511', include_history=True, date_range={'from': '2024-04-01', 'to': '2024-06-13'}).",
+        "tool_call": {
+          "tool": "Get_Billing_Info",
+          "parameters": {
+            "member_id": "REC-HC-24511",
+            "include_history": true,
+            "date_range": {
+              "from": "2024-04-01",
+              "to": "2024-06-13"
+            }
+          },
+          "response": {
+            "current_balance": "850.75",
+            "due_date": "2024-07-10",
+            "payment_history": [
+              {
+                "payment_id": "PAY5678",
+                "amount": "1500.00",
+                "date": "2024-04-10",
+                "method": "ACH Transfer",
+                "status": "Completed",
+                "reference": "INV-2024-341"
+              },
+              {
+                "payment_id": "PAY5742",
+                "amount": "1300.00",
+                "date": "2024-05-10",
+                "method": "Credit Card",
+                "status": "Completed",
+                "reference": "INV-2024-403"
+              },
+              {
+                "payment_id": "PAY5789",
+                "amount": "1250.00",
+                "date": "2024-06-10",
+                "method": "ACH Transfer",
+                "status": "Completed",
+                "reference": "INV-2024-463"
+              }
+            ],
+            "autopay_status": {
+              "enabled": true,
+              "method": "ACH Transfer",
+              "last_attempt": "2024-06-10",
+              "next_scheduled": "2024-07-10"
+            },
+            "premium_details": {
+              "plan": "Healthcare Recruiter Pro",
+              "monthly_fee": "1250.00",
+              "coverage": [
+                "Nurse Staffing",
+                "Physician Placement",
+                "Locum Tenens Support"
+              ],
+              "support_level": "Priority"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Generate a payment history document by invoking Generate_Documents(member_id='REC-HC-24511', document_type='payment_history', parameters={'format': 'PDF', 'date_range': {'from': '2024-04-01', 'to': '2024-06-13'}, 'include_balance': True, 'company_name': 'CareStaff Solutions', 'division': 'Healthcare Staffing', 'billing_contact': 'accounts.payable@carestaffsolutions.com'}).",
+        "tool_call": {
+          "tool": "Generate_Documents",
+          "parameters": {
+            "member_id": "REC-HC-24511",
+            "document_type": "payment_history",
+            "parameters": {
+              "format": "PDF",
+              "date_range": {
+                "from": "2024-04-01",
+                "to": "2024-06-13"
+              },
+              "include_balance": true,
+              "company_name": "CareStaff Solutions",
+              "division": "Healthcare Staffing",
+              "billing_contact": "accounts.payable@carestaffsolutions.com"
+            }
+          },
+          "response": {
+            "document_id": "REC-PAYHIST-20240613-8132",
+            "download_url": "https://portal.carestaffsolutions.com/billing/docs/REC-PAYHIST-20240613-8132.pdf",
+            "expiration": "2024-07-13T23:59:59Z",
+            "format": "PDF"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response confirming the payment history is prepared, including the download link: https://portal.carestaffsolutions.com/billing/docs/REC-PAYHIST-20240613-8132.pdf.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_Info",
+      "parameters": {
+        "member_id": "REC-HC-24511",
+        "include_history": true,
+        "date_range": {
+          "from": "2024-04-01",
+          "to": "2024-06-13"
+        }
+      },
+      "response": {
+        "current_balance": "850.75",
+        "due_date": "2024-07-10",
+        "payment_history": [
+          {
+            "payment_id": "PAY5678",
+            "amount": "1500.00",
+            "date": "2024-04-10",
+            "method": "ACH Transfer",
+            "status": "Completed",
+            "reference": "INV-2024-341"
+          },
+          {
+            "payment_id": "PAY5742",
+            "amount": "1300.00",
+            "date": "2024-05-10",
+            "method": "Credit Card",
+            "status": "Completed",
+            "reference": "INV-2024-403"
+          },
+          {
+            "payment_id": "PAY5789",
+            "amount": "1250.00",
+            "date": "2024-06-10",
+            "method": "ACH Transfer",
+            "status": "Completed",
+            "reference": "INV-2024-463"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "method": "ACH Transfer",
+          "last_attempt": "2024-06-10",
+          "next_scheduled": "2024-07-10"
+        },
+        "premium_details": {
+          "plan": "Healthcare Recruiter Pro",
+          "monthly_fee": "1250.00",
+          "coverage": [
+            "Nurse Staffing",
+            "Physician Placement",
+            "Locum Tenens Support"
+          ],
+          "support_level": "Priority"
+        }
+      }
+    },
+    {
+      "tool": "Generate_Documents",
+      "parameters": {
+        "member_id": "REC-HC-24511",
+        "document_type": "payment_history",
+        "parameters": {
+          "format": "PDF",
+          "date_range": {
+            "from": "2024-04-01",
+            "to": "2024-06-13"
+          },
+          "include_balance": true,
+          "company_name": "CareStaff Solutions",
+          "division": "Healthcare Staffing",
+          "billing_contact": "accounts.payable@carestaffsolutions.com"
+        }
+      },
+      "response": {
+        "document_id": "REC-PAYHIST-20240613-8132",
+        "download_url": "https://portal.carestaffsolutions.com/billing/docs/REC-PAYHIST-20240613-8132.pdf",
+        "expiration": "2024-07-13T23:59:59Z",
+        "format": "PDF"
+      }
+    }
+  ]
+}

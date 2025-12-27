@@ -1,0 +1,90 @@
+{
+  "test_case_id": "TC-088",
+  "user_prompt": "My order PO-2024-66789 is stuck 'processing' for 5 days. What gives?",
+  "expected_high_level_answer": "Sorry about that delay on PO-2024-66789. Looks like a credit hold due to an overdue invoice INV-23-9934 ($12,340). Once that's paid, the order will release right away. Accounting knows and can help.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Order stuck due to credit hold",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-66789",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2024-66789",
+          "status": "confirmed",
+          "creation_date": "2024-06-11T09:52:17Z",
+          "items": [
+            {
+              "sku": "SKU-94711",
+              "quantity": 60,
+              "unit_price": 205.67,
+              "uom": "EA"
+            }
+          ],
+          "holds": [
+            {
+              "type": "credit",
+              "reason": "Overdue invoice INV-23-9934 ($12,340) from May 2024",
+              "resolution_eta": null
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-66789",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2024-66789",
+        "status": "confirmed",
+        "creation_date": "2024-06-11T09:52:17Z",
+        "items": [
+          {
+            "sku": "SKU-94711",
+            "quantity": 60,
+            "unit_price": 205.67,
+            "uom": "EA"
+          }
+        ],
+        "holds": [
+          {
+            "type": "credit",
+            "reason": "Overdue invoice INV-23-9934 ($12,340) from May 2024",
+            "resolution_eta": null
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

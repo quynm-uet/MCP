@@ -1,0 +1,282 @@
+{
+  "test_case_id": "TC-108",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "A suspicious config push was detected on RTR-DEN-CORE-01 last night (June 19, 2024). Pull access logs from the netops index for June 20, 2024 from midnight to 12:30 AM and check the certs of anyone who touched it. Generate an access_audit PDF report with the findings.",
+  "expected_high_level_answer": "Found access events on RTR-DEN-CORE-01 including authenticated access with valid CCNP certification and an unauthenticated access attempt. A full access audit report has been generated with the findings.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Query_HR_Records",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse device name \"RTR-DEN-CORE-01\", log index \"netops\", and timeframe from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='(source=\"RTR-DEN-CORE-01\" AND (event=\"config_push\" OR event=\"user_login\" OR event=\"access_*\"))', index='netops', timerange='2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z', limit=100) to retrieve access and configuration events on RTR-DEN-CORE-01 around midnight.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=[list of employee IDs from logs], include_certs=True) to verify certifications for the employees who accessed the device.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Generate_Analytics_Report(report_type='access_audit', data={audit findings}, format=['pdf']) to generate a comprehensive audit report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing the findings and providing a link to the generated access audit report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "(source=\"RTR-DEN-CORE-01\" AND (event=\"config_push\" OR event=\"user_login\" OR event=\"access_*\"))",
+            "index": "netops",
+            "timerange": "2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-20T00:03:17Z",
+                "source": "RTR-DEN-CORE-01",
+                "event": "config_push",
+                "severity": "warning",
+                "user": "E7890"
+              },
+              {
+                "timestamp": "2024-06-20T00:03:18Z",
+                "source": "RTR-DEN-CORE-01",
+                "event": "user_login",
+                "severity": "info",
+                "user": "E7890"
+              },
+              {
+                "timestamp": "2024-06-20T00:15:43Z",
+                "source": "RTR-DEN-CORE-01",
+                "event": "access_attempt_unauthenticated",
+                "severity": "critical"
+              }
+            ],
+            "count": 3
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "E7890"
+            ],
+            "include_skills": false,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "E7890",
+                "name": "Sonia Aguilar",
+                "certifications": [
+                  {
+                    "name": "CCNP Routing & Switching",
+                    "expiry": "2025-05-30"
+                  },
+                  {
+                    "name": "CompTIA Security+",
+                    "expiry": "2026-01-15"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "access_audit",
+            "data": {
+              "device": "RTR-DEN-CORE-01",
+              "log_timeframe": "2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z",
+              "events": [
+                {
+                  "timestamp": "2024-06-20T00:03:17Z",
+                  "event": "config_push",
+                  "user": "E7890"
+                },
+                {
+                  "timestamp": "2024-06-20T00:03:18Z",
+                  "event": "user_login",
+                  "user": "E7890"
+                },
+                {
+                  "timestamp": "2024-06-20T00:15:43Z",
+                  "event": "access_attempt_unauthenticated"
+                }
+              ],
+              "employee_certs": [
+                {
+                  "id": "E7890",
+                  "name": "Sonia Aguilar",
+                  "certifications": [
+                    {
+                      "name": "CCNP Routing & Switching",
+                      "expiry": "2025-05-30"
+                    },
+                    {
+                      "name": "CompTIA Security+",
+                      "expiry": "2026-01-15"
+                    }
+                  ]
+                }
+              ]
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://intranet.telecom.com/reports/access_audit_20240620.pdf",
+            "generated_at": "2024-06-20T01:15:00Z",
+            "expires_at": "2024-07-20T01:15:00Z"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "(source=\"RTR-DEN-CORE-01\" AND (event=\"config_push\" OR event=\"user_login\" OR event=\"access_*\"))",
+        "index": "netops",
+        "timerange": "2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-20T00:03:17Z",
+            "source": "RTR-DEN-CORE-01",
+            "event": "config_push",
+            "severity": "warning",
+            "user": "E7890"
+          },
+          {
+            "timestamp": "2024-06-20T00:03:18Z",
+            "source": "RTR-DEN-CORE-01",
+            "event": "user_login",
+            "severity": "info",
+            "user": "E7890"
+          },
+          {
+            "timestamp": "2024-06-20T00:15:43Z",
+            "source": "RTR-DEN-CORE-01",
+            "event": "access_attempt_unauthenticated",
+            "severity": "critical"
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "E7890"
+        ],
+        "include_skills": false,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "E7890",
+            "name": "Sonia Aguilar",
+            "certifications": [
+              {
+                "name": "CCNP Routing & Switching",
+                "expiry": "2025-05-30"
+              },
+              {
+                "name": "CompTIA Security+",
+                "expiry": "2026-01-15"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "access_audit",
+        "data": {
+          "device": "RTR-DEN-CORE-01",
+          "log_timeframe": "2024-06-20T00:00:00Z to 2024-06-20T00:30:00Z",
+          "events": [
+            {
+              "timestamp": "2024-06-20T00:03:17Z",
+              "event": "config_push",
+              "user": "E7890"
+            },
+            {
+              "timestamp": "2024-06-20T00:03:18Z",
+              "event": "user_login",
+              "user": "E7890"
+            },
+            {
+              "timestamp": "2024-06-20T00:15:43Z",
+              "event": "access_attempt_unauthenticated"
+            }
+          ],
+          "employee_certs": [
+            {
+              "id": "E7890",
+              "name": "Sonia Aguilar",
+              "certifications": [
+                {
+                  "name": "CCNP Routing & Switching",
+                  "expiry": "2025-05-30"
+                },
+                {
+                  "name": "CompTIA Security+",
+                  "expiry": "2026-01-15"
+                }
+              ]
+            }
+          ]
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://intranet.telecom.com/reports/access_audit_20240620.pdf",
+        "generated_at": "2024-06-20T01:15:00Z",
+        "expires_at": "2024-07-20T01:15:00Z"
+      }
+    }
+  ]
+}

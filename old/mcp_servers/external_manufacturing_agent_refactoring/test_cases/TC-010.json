@@ -1,0 +1,322 @@
+{
+  "test_case_id": "TC-010",
+  "user_prompt": "Why is my order delayed? PO-2024-11111",
+  "expected_high_level_answer": "Order PO-2024-11111 delayed due to raw material shortage (aluminum billet). New ETA: 03/25 (7-day delay). We've applied 5% delay discount. Alternative fulfillment from Plant-Texas available with 3-day lead time.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Handle Order Delay",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Check_WMS_Inventory",
+      "Update_Dynamics_Pricing",
+      "Search_SharePoint_ProductCatalog"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-11111",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2024-11111",
+          "status": "in_production",
+          "creation_date": "2024-02-27T09:52:00Z",
+          "items": [
+            {
+              "sku": "SKU-18495",
+              "quantity": 500,
+              "unit_price": 28.45,
+              "uom": "EA"
+            }
+          ],
+          "holds": [
+            {
+              "type": "material",
+              "reason": "Raw material (aluminum billet) out of stock – supplier delay.",
+              "resolution_eta": "2024-03-25T08:00:00Z"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "AL-BILLET-6061"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": false
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "AL-BILLET-6061",
+              "gtin": "01234567891234",
+              "description": "Aluminum Billet 6061, Industrial Grade",
+              "available_qty": 0,
+              "reserved_qty": 200,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-2024-10723",
+                  "qty": 1200,
+                  "eta": "2024-03-24"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "Main-Ohio",
+                  "zone": "A",
+                  "bin": "B12",
+                  "qty": 0,
+                  "lot_number": "LOT-3311"
+                }
+              ],
+              "reorder_point": 150,
+              "safety_stock": 100,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "product_id": "PO-2024-11111",
+          "discount_rate": 5,
+          "currency": "USD",
+          "effective_date": "2024-03-18",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "discount"
+          ],
+          "message": "Applied 5% delay compensation discount to PO-2024-11111 per company policy.",
+          "timestamp": "2024-03-18T13:46:19Z"
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Search product catalog for specifications and alternatives",
+        "tool_call": {
+          "tool": "Search_SharePoint_ProductCatalog"
+        },
+        "parameters": {
+          "query": "aluminum billet alternative plants inventory",
+          "model": "6061-T6",
+          "type": "Raw Material",
+          "material": "Aluminum",
+          "base_part": "BILLET-RAW"
+        },
+        "response": {
+          "results": [
+            {
+              "product_id": "AL-BILLET-6061",
+              "product_name": "Aluminum Billet 6061",
+              "model": "6061-T6",
+              "type": "Raw Material",
+              "material": "Aluminum",
+              "base_part": "BILLET-RAW",
+              "specifications": {
+                "weight": "9.5kg/pc",
+                "dimensions": "100mm x 100mm x 500mm",
+                "color": "Silver",
+                "power_rating": null,
+                "other_specs": {
+                  "grade": "6061",
+                  "temper": "T6"
+                }
+              },
+              "alternatives": [
+                {
+                  "product_id": "AL-BILLET-6061-TX",
+                  "product_name": "Aluminum Billet 6061 (Texas Plant)",
+                  "model": "6061-T6",
+                  "type": "Raw Material",
+                  "material": "Aluminum",
+                  "base_part": "BILLET-RAW"
+                }
+              ],
+              "availability_status": "Available at Plant-Texas, lead time 3 days",
+              "last_updated": "2024-03-18T12:32:00Z",
+              "catalog_url": "https://intranet.acme-mfg.com/products/AL-BILLET-6061"
+            }
+          ],
+          "total_results": 1,
+          "query_info": {
+            "query": "aluminum billet alternative plants inventory",
+            "model": "6061-T6",
+            "type": "Raw Material",
+            "material": "Aluminum",
+            "base_part": "BILLET-RAW"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-11111",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2024-11111",
+        "status": "in_production",
+        "creation_date": "2024-02-27T09:52:00Z",
+        "items": [
+          {
+            "sku": "SKU-18495",
+            "quantity": 500,
+            "unit_price": 28.45,
+            "uom": "EA"
+          }
+        ],
+        "holds": [
+          {
+            "type": "material",
+            "reason": "Raw material (aluminum billet) out of stock – supplier delay.",
+            "resolution_eta": "2024-03-25T08:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "AL-BILLET-6061"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": false
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "AL-BILLET-6061",
+            "gtin": "01234567891234",
+            "description": "Aluminum Billet 6061, Industrial Grade",
+            "available_qty": 0,
+            "reserved_qty": 200,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-2024-10723",
+                "qty": 1200,
+                "eta": "2024-03-24"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "Main-Ohio",
+                "zone": "A",
+                "bin": "B12",
+                "qty": 0,
+                "lot_number": "LOT-3311"
+              }
+            ],
+            "reorder_point": 150,
+            "safety_stock": 100,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "product_id": "PO-2024-11111",
+        "discount_rate": 5,
+        "currency": "USD",
+        "effective_date": "2024-03-18",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "discount"
+        ],
+        "message": "Applied 5% delay compensation discount to PO-2024-11111 per company policy.",
+        "timestamp": "2024-03-18T13:46:19Z"
+      }
+    },
+    {
+      "tool": "Search_SharePoint_ProductCatalog",
+      "parameters": {
+        "query": "aluminum billet alternative plants inventory",
+        "model": "6061-T6",
+        "type": "Raw Material",
+        "material": "Aluminum",
+        "base_part": "BILLET-RAW"
+      },
+      "response": {
+        "results": [
+          {
+            "product_id": "AL-BILLET-6061",
+            "product_name": "Aluminum Billet 6061",
+            "model": "6061-T6",
+            "type": "Raw Material",
+            "material": "Aluminum",
+            "base_part": "BILLET-RAW",
+            "specifications": {
+              "weight": "9.5kg/pc",
+              "dimensions": "100mm x 100mm x 500mm",
+              "color": "Silver",
+              "power_rating": null,
+              "other_specs": {
+                "grade": "6061",
+                "temper": "T6"
+              }
+            },
+            "alternatives": [
+              {
+                "product_id": "AL-BILLET-6061-TX",
+                "product_name": "Aluminum Billet 6061 (Texas Plant)",
+                "model": "6061-T6",
+                "type": "Raw Material",
+                "material": "Aluminum",
+                "base_part": "BILLET-RAW"
+              }
+            ],
+            "availability_status": "Available at Plant-Texas, lead time 3 days",
+            "last_updated": "2024-03-18T12:32:00Z",
+            "catalog_url": "https://intranet.acme-mfg.com/products/AL-BILLET-6061"
+          }
+        ],
+        "total_results": 1,
+        "query_info": {
+          "query": "aluminum billet alternative plants inventory",
+          "model": "6061-T6",
+          "type": "Raw Material",
+          "material": "Aluminum",
+          "base_part": "BILLET-RAW"
+        }
+      }
+    }
+  ]
+}

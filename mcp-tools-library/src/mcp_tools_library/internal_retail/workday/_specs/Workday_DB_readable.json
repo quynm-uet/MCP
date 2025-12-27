@@ -1,0 +1,253 @@
+{
+  "Employees": {
+    "description": "Core employee master data used for approvals, scheduling, and verification.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "manager_id", "references": "Employees.employee_id", "required": false },
+      { "field": "supervisor_id", "references": "Employees.employee_id", "required": false },
+      { "field": "department", "references": "Departments.name", "required": false }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Unique employee identifier in Workday." },
+      "email": { "required": true, "description": "Employee work email address." },
+      "personal_email": { "required": false, "description": "Employee personal email address." },
+      "phone": { "required": false, "description": "Primary phone number." },
+      "mailing_address": { "required": false, "description": "Primary mailing address." },
+      "preferred_name": { "required": false, "description": "Preferred name." },
+      "pronouns": { "required": false, "description": "Preferred pronouns." },
+      "name": { "required": true, "description": "Employee full legal or preferred name." },
+      "employment_status": { "required": true, "description": "Current employment status.", "enum": ["Active"] },
+      "time_zone": { "required": false, "description": "Employee’s time zone for scheduling." },
+      "tax_withholding_state": { "required": false, "description": "Two-letter state code for tax withholding (e.g., TX)." },
+      "site_id": { "required": false, "description": "Primary work site identifier (e.g., DC-NV)." },
+      "engagement_type": { "required": false, "description": "Engagement classification used in letters/routing (e.g., contractor)." }
+    },
+    "constraints": [
+      "At least one of manager_id or supervisor_id should be present depending on role/context; both are allowed."
+    ]
+  },
+  "EmploymentDetails": {
+    "description": "Employment attributes and reporting lines for employees.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "manager_id", "references": "Employees.employee_id", "required": false },
+      { "field": "hr_business_partner_id", "references": "Employees.employee_id", "required": false },
+      { "field": "department_id", "references": "Departments.department_id", "required": false }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "job_title": { "required": false, "description": "Job title." },
+      "department_id": { "required": false, "description": "Department identifier." },
+      "manager_id": { "required": false, "description": "Direct manager’s employee_id." },
+      "supervisor_id": { "required": false, "description": "Operational supervisor’s employee_id (used for time corrections approvals)." },
+      "employment_type": { "required": false, "description": "Employment type (e.g., Full-time, Part-time, Contractor)." },
+      "start_date": { "required": false, "description": "Start date (ISO-8601)." },
+      "probation_end_date": { "required": false, "description": "Probation period end date (ISO-8601)." },
+      "location": { "required": false, "description": "Primary work location." },
+      "hr_business_partner_id": { "required": false, "description": "HR business partner’s employee_id." },
+      "team_id": { "required": false, "description": "Team identifier used for team-scoped queries and coverage." },
+      "business_role": { "required": false, "description": "Business role label used for routing/filters (e.g., HR Business Partner)." }
+    }
+  },
+  "EmergencyContacts": {
+    "description": "Emergency contact information per employee.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "name": { "required": true, "description": "Emergency contact name." },
+      "phone": { "required": true, "description": "Emergency contact phone number." }
+    }
+  },
+  "Compensation": {
+    "description": "Compensation data for employees.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "base_salary": { "required": false, "description": "Base salary amount (currency scoped outside)." },
+      "pay_frequency": { "required": false, "description": "Pay cadence.", "enum": ["annual", "monthly", "biweekly"] }
+    }
+  },
+  "TeamDirectory": {
+    "description": "Directory of direct reports per manager.",
+    "primary_key": { "field": "manager_id", "required": true },
+    "foreign_keys": [
+      { "field": "manager_id", "references": "Employees.employee_id", "required": true },
+      { "field": "report_employee_ids", "references": "Employees.employee_id", "array": true, "required": false }
+    ],
+    "fields": {
+      "manager_id": { "required": true, "description": "Manager’s employee_id." },
+      "report_employee_ids": { "required": false, "description": "Array of direct report employee_ids." }
+    }
+  },
+  "EmployeeDocuments": {
+    "description": "Links to employee payroll and employment documents.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "payslip_links": { "required": false, "description": "Array of payslip URLs (latest first)." },
+      "contract_link": { "required": false, "description": "URL to the employment contract." },
+      "employee_id_card_link": { "required": false, "description": "URL to the employee ID card page." }
+    }
+  },
+  "TimeOffRequests": {
+    "description": "PTO/leave requests and their routing/exception context.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "approver_id", "references": "Employees.employee_id", "required": false },
+      { "field": "approver_chain", "references": "Employees.employee_id", "array": true, "required": false }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Requester’s employee_id." },
+      "type": { "required": true, "description": "Type of time off requested.", "enum": ["PTO"] },
+      "start_date": { "required": true, "description": "First day of the requested time off (ISO-8601)." },
+      "end_date": { "required": true, "description": "Last day of the requested time off (ISO-8601)." },
+      "days": { "required": false, "description": "Total number of requested days." },
+      "approver_id": { "required": false, "description": "Primary approver’s employee_id." },
+      "approver_chain": { "required": false, "description": "Ordered list of additional approver IDs (array of employee_ids)." },
+      "exception_note": { "required": false, "description": "Reason/context for exception to policy." },
+      "team_id": { "required": false, "description": "Team identifier for team-level retrievals." },
+      "status": { "required": false, "description": "Workflow status of the request.", "enum": ["submitted", "approved"] }
+    }
+  },
+  "TimeOffBalances": {
+    "description": "Balances and accruals for PTO and sick time.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "pto_balance_hours": { "required": true, "description": "Current PTO balance in hours." },
+      "sick_balance_hours": { "required": false, "description": "Current sick time balance in hours." },
+      "accrual_rate_hours_per_pay_period": { "required": false, "description": "Accrual rate per pay period in hours." },
+      "last_updated_at": { "required": false, "description": "Timestamp of last balance update (ISO-8601)." }
+    }
+  },
+  "HolidayCalendar": {
+    "description": "Company holidays by location.",
+    "primary_key": null,
+    "foreign_keys": [],
+    "fields": {
+      "location_code": { "required": true, "description": "Location code (e.g., HQ, DC-NV)." },
+      "holiday_date": { "required": true, "description": "Holiday date (ISO-8601)." },
+      "holiday_name": { "required": true, "description": "Holiday name." }
+    }
+  },
+  "TeamPtoCalendar": {
+    "description": "Approved or pending PTO dates by employee for team visibility.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "date_from": { "required": true, "description": "Start date (ISO-8601)." },
+      "date_to": { "required": true, "description": "End date (ISO-8601)." },
+      "status": { "required": true, "description": "Status of leave window.", "enum": ["approved", "approved-pending"] }
+    }
+  },
+  "BenefitsEnrollments": {
+    "description": "Employee benefits enrollment transactions and QLEs.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee initiating or targeted by the enrollment." },
+      "status": { "required": true, "description": "Workflow status of the enrollment.", "enum": ["initiated", "pending"] },
+      "qle_type": { "required": false, "description": "Qualifying life event type.", "enum": ["Birth", "DomesticPartner"] }
+    }
+  },
+  "Departments": {
+    "description": "Reference for departments and their operational aliases.",
+    "primary_key": { "field": "department_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "department_id": { "required": true, "description": "Department unique identifier." },
+      "department_name": { "required": true, "description": "Department name." },
+      "name": { "required": false, "description": "Deprecated: previous department name field." },
+      "hr_ops_alias": { "required": false, "description": "HR Operations group mailbox/alias used for escalations." }
+    }
+  },
+  "OrgChart": {
+    "description": "Organization mapping: reporting and HRBP assignment.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "manager_id", "references": "Employees.employee_id", "required": false },
+      { "field": "hrbp_id", "references": "Employees.employee_id", "required": false },
+      { "field": "department_id", "references": "Departments.department_id", "required": false }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "manager_id": { "required": false, "description": "Manager’s employee_id." },
+      "hrbp_id": { "required": false, "description": "HR business partner’s employee_id." },
+      "department_id": { "required": false, "description": "Department identifier." }
+    }
+  },
+  "TimeEntries": {
+    "description": "Atomic time entry records used to anchor corrections.",
+    "primary_key": { "field": "id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "id": { "required": true, "description": "Unique identifier of a time entry." },
+      "employee_id": { "required": true, "description": "Owner of the time entry." },
+      "date": { "required": true, "description": "Calendar date of the entry (ISO-8601)." }
+    }
+  },
+  "TimeCorrectionRequests": {
+    "description": "Requests to correct prior time entries, including codes and hour breakdown.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "time_entry_id", "references": "TimeEntries.id", "required": true },
+      { "field": "approver_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee whose time entry is being corrected." },
+      "time_entry_id": { "required": true, "description": "Reference id of the original time entry." },
+      "site_id": { "required": true, "description": "Work site identifier for audit and routing." },
+      "codes": { "required": true, "description": "Array of applied time codes for the correction." },
+      "hours.REG": { "required": false, "description": "Regular hours to apply in the correction." },
+      "hours.OT15": { "required": false, "description": "Overtime 1.5x hours to apply." },
+      "hours.OT20": { "required": false, "description": "Overtime 2.0x or holiday hours to apply." },
+      "reason": { "required": true, "description": "Human-readable explanation for the correction (e.g., Missed meal)." },
+      "supporting_attachment_link": { "required": false, "description": "Link to supporting evidence (e.g., timeclock photo)." },
+      "approver_id": { "required": true, "description": "Approver’s employee_id based on policy matrix." },
+      "date": { "required": false, "description": "Target date for the corrected entry (ISO-8601)." },
+      "shift_start": { "required": false, "description": "Shift start time for the corrected entry (local or ISO time)." },
+      "shift_end": { "required": false, "description": "Shift end time for the corrected entry (local or ISO time)." }
+    },
+    "constraints": [
+      "At least one of hours.REG, hours.OT15, hours.OT20 must be provided."
+    ]
+  },
+  "TrainingAssignments": {
+    "description": "Required and assigned trainings per employee with due dates.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Employee identifier." },
+      "training_id": { "required": true, "description": "Training identifier." },
+      "training_name": { "required": true, "description": "Training name." },
+      "due_date": { "required": false, "description": "Due date (ISO-8601)." },
+      "status": { "required": false, "description": "Status of training (e.g., assigned, completed, overdue)." }
+    }
+  }
+}
+

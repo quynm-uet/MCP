@@ -1,0 +1,169 @@
+ ~/project-m-copilot-mock-tools (main)> scripts/cli_wrapper.sh external_teleco_agent/test_cases/TC-002.json -i
+ℹ️  Extracted directory: external_teleco_agent
+ℹ️  Starting CLI test suite for 'external_teleco_agent/test_cases/TC-002.json' with model 'anthropic'
+ℹ️  Starting server in 'external_teleco_agent'...
+ℹ️  Server started with PID: 36388
+ℹ️  Waiting for server to be ready...
+INFO:src.utils:Loading test cases from 94 files in /Users/serg-v/project-m-copilot-mock-tools/external_teleco_agent/src/../test_cases
+INFO:src.utils:Loaded 94 test cases with 19 tool types
+DEBUG:mcp.server.lowlevel.server:Initializing server 'teleco-mock-tools-server'
+DEBUG:mcp.server.lowlevel.server:Registering handler for CallToolRequest
+DEBUG:mcp.server.lowlevel.server:Registering handler for ListToolsRequest
+DEBUG:asyncio:Using selector: KqueueSelector
+INFO:     Started server process [36391]
+INFO:     Waiting for application startup.
+INFO:mcp.server.streamable_http_manager:StreamableHTTP session manager started
+INFO:src.app:Application started with StreamableHTTP session manager!
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:src.app:Incoming request: GET http://localhost:8080/health
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:55965 - "GET /health HTTP/1.1" 200 OK
+✅ Server is ready!
+ℹ️  Running CLI MCP client...
+ℹ️  Executing: uv run cli_mcp_client --model anthropic --test-case ../external_teleco_agent/test_cases/TC-002.json --server http://localhost:8080/mcp/ --interactive
+🚀 Starting CLI MCP Client
+   Model: anthropic
+   Server: http://localhost:8080/mcp/
+   Test cases: 1
+
+📋 Running test case 1/1: TC-002.json
+
+================================================================================
+Test Case: TC-002
+Metadata: {'audience': 'External', 'category': 'Account Management'}
+================================================================================
+INFO:src.app:Incoming request: POST http://localhost:8080/mcp/
+/Users/serg-v/project-m-copilot-mock-tools/external_teleco_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:55968 - "POST /mcp/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":0,"result":{"protocolVersion":"2025-03-26","capabilities":{"experimental":{},"tools":{"listChanged":false}},"serverInfo":{"name":"teleco-mock-tools-server","version":"1.9.3"}}}\r\n\r\n'
+INFO:src.app:Incoming request: POST http://localhost:8080/mcp/
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+INFO:src.app:Response status: 202
+INFO:     127.0.0.1:55970 - "POST /mcp/ HTTP/1.1" 202 Accepted
+DEBUG:mcp.server.lowlevel.server:Received message: root=InitializedNotification(method='notifications/initialized', params=None, jsonrpc='2.0')
+INFO:src.app:Incoming request: POST http://localhost:8080/mcp/
+/Users/serg-v/project-m-copilot-mock-tools/external_teleco_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+DEBUG:mcp.server.lowlevel.server:Received message: <mcp.shared.session.RequestResponder object at 0x1150cf610>
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+DEBUG:mcp.server.lowlevel.server:Dispatching request of type ListToolsRequest
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:55972 - "POST /mcp/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.lowlevel.server:Response sent
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"Check_Port_Eligibility","description":"Checks if a phone number is eligible to be ported from the current carrier","inputSchema":{"type":"object","required":["phone_number","current_carrier","account_number"],"properties":{"phone_number":{"type":"string","description":"Phone number in E.164 format (+1XXXXXXXXXX)","pattern":"^\\\\+1[0-9]{10}$"},"current_carrier":{"type":"string","description":"Current carrier code (e.g., VZW, VERIZON, ACME)","minLength":2,"maxLength":20},"account_number":{"type":"string","description":"Account number with current carrier (numeric or alphanumeric)","minLength":1,"maxLength":50}}}},{"name":"Get_Billing_CurrentInvoice","description":"Retrieves the current billing invoice for a customer account","inputSchema":{"type":"object","required":["account_id","billing_cycle"],"properties":{"account_id":{"type":"string","description":"Customer account identifier"},"billing_cycle":{"type":"string","description":"Billing cycle to retrieve (e.g., \'current\', \'previous\')"}}}},{"name":"Query_Usage_DataMetrics","description":"Queries data usage metrics for a customer account","inputSchema":{"type":"object","required":["account_id","metric_type","period"],"properties":{"account_id":{"type":"string","description":"Customer account identifier"},"metric_type":{"type":"string","description":"Type of usage metric (e.g., \'mobile_data\', \'voice\', \'sms\')"},"period":{"type":"string","description":"Time period for metrics. Accepted values: \'MTD\' (Month to Date) or \'current_month\' (synonym for MTD), \'YTD\' (Year to Date) or \'current_year\' (synonym for YTD), \'cycle\', \'daily\'"}}}},{"name":"Initiate_Callback_Request","description":"Queue and schedule a callback for the customer via a chosen support channel","inputSchema":{"type":"object","required":["customer_id","channel","time_preference"],"properties":{"customer_id":{"type":"string","description":"Customer identifier"},"channel":{"type":"string","description":"Support channel (phone|video|virtual_assist)"},"time_preference":{"type":"string","description":"Time preference (ASAP|scheduled_time)"},"reason":{"type":"string","description":"Reason for callback (optional)"}}}},{"name":"Check_Account_Eligibility","description":"Verify if a customer account qualifies for plan suspension","inputSchema":{"type":"object","required":["account_id","eligibility_type"],"properties":{"account_id":{"type":"string","description":"Customer account identifier"},"eligibility_type":{"type":"string","description":"Type of eligibility check (military|senior|travel|seasonal|tradein|other)"}}}},{"name":"Get_Catalog_AddOns","description":"Retrieve available add-on services and bundles","inputSchema":{"type":"object","required":["service_type"],"properties":{"service_type":{"type":"string","enum":["streaming","international","data"],"description":"Type of service (streaming|international|data)"},"name":{"type":"string","description":"Optional service name filter"},"category":{"type":"string","description":"Optional service category filter"}}}},{"name":"Update_Account_Services","description":"Add/remove services from customer account","inputSchema":{"type":"object","required":["account_id","action","service_id"],"properties":{"account_id":{"type":"string","description":"Customer account identifier"},"action":{"type":"string","enum":["add","remove","modify"],"description":"Action to perform (add|remove|modify)"},"service_id":{"type":"string","description":"Service identifier to be added, removed, or modified"},"effective_date":{"type":"string","format":"date","description":"Effective date for the service change (optional)"}}}}]}}\r\n\r\n'
+
+📧 Connected to MCP server
+🔧 Available tools: 7
+
+👤 User:
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── User Prompt ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ I want to add Disney+ to my plan                                                                                                                                                                                                                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+🤖 Assistant (Anthropic):
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Response ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ I'll help you look up and add Disney+ streaming service to your account. However, I notice that I need a few pieces of information:                                                                                                                                          │
+│                                                                                                                                                                                                                                                                              │
+│ 1. First, let me check the streaming add-on options available.                                                                                                                                                                                                               │
+│ 2. Then I'll need your account ID to add the service to your account.                                                                                                                                                                                                        │
+│                                                                                                                                                                                                                                                                              │
+│ Let me start by checking the available streaming services:                                                                                                                                                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+🔧 Tool Calls:
+
+  Calling tool: Get_Catalog_AddOns
+  Arguments: {'service_type': 'streaming'}
+INFO:src.app:Incoming request: POST http://localhost:8080/mcp/
+/Users/serg-v/project-m-copilot-mock-tools/external_teleco_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+DEBUG:mcp.server.lowlevel.server:Received message: <mcp.shared.session.RequestResponder object at 0x1150cfed0>
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+DEBUG:mcp.server.lowlevel.server:Dispatching request of type CallToolRequest
+INFO:src.app:Conversation ID: cli-mcp-client-session
+INFO:src.app:Found matching services in test case TC-041
+INFO:src.app:Found matching services in test case TC-002
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:55978 - "POST /mcp/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.lowlevel.server:Response sent
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\\n  \\"services\\": [\\n    {\\n      \\"service_id\\": \\"ELITE_65_PROMO\\",\\n      \\"price\\": 65,\\n      \\"description\\": \\"Unlimited Elite retention offer: Unlimited talk, text, and data, with HBO Max streaming included for 12 months. Designed to match T-Mobile\\\\u2019s current competitive pricing for ACME Manufacturing employees considering switching providers.\\",\\n      \\"eligibility\\": true\\n    },\\n    {\\n      \\"service_id\\": \\"DISNEY_PLUS_BUNDLE\\",\\n      \\"price\\": 15.0,\\n      \\"description\\": \\"Disney+ streaming bundle including access to Disney, Pixar, Marvel, and National Geographic content. Available as an add-on for ACME Manufacturing employee accounts. First month free promotional offer.\\",\\n      \\"eligibility\\": true\\n    }\\n  ]\\n}"}],"isError":false}}\r\n\r\n'
+  ✅ Tool result:
+  {'services': [{'service_id': 'ELITE_65_PROMO', 'price': 65, 'description': 'Unlimited Elite retention offer: Unlimited talk, text, and data, with HBO Max streaming included for 12 months. Designed to ...
+
+🤖 Assistant (Anthropic):
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Response ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ I can see that there is a Disney+ streaming bundle available (service ID: DISNEY_PLUS_BUNDLE) for $15.00 per month. It includes access to Disney, Pixar, Marvel, and National Geographic content, and there's even a first month free promotional offer.                     │
+│                                                                                                                                                                                                                                                                              │
+│ To add this service to your account, I'll need your account ID. Could you please provide your account ID so I can help you add the Disney+ bundle to your plan?                                                                                                              │
+│                                                                                                                                                                                                                                                                              │
+│ Once you provide your account ID, I can use the Update_Account_Services tool to add this streaming service to your account.                                                                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+💬 Continue conversation? (Enter message or press Enter to quit): ACME-EMP-20231215-0893
+
+👤 User:
+╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── User Input ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ACME-EMP-20231215-0893                                                                                                                                                                                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+🤖 Assistant (Anthropic):
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Response ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ I'll help you add the Disney+ bundle to your account right now using your account ID:                                                                                                                                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+🔧 Tool Calls:
+
+  Calling tool: Update_Account_Services
+  Arguments: {'account_id': 'ACME-EMP-20231215-0893', 'action': 'add', 'service_id': 'DISNEY_PLUS_BUNDLE'}
+INFO:src.app:Incoming request: POST http://localhost:8080/mcp/
+/Users/serg-v/project-m-copilot-mock-tools/external_teleco_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+DEBUG:mcp.server.lowlevel.server:Received message: <mcp.shared.session.RequestResponder object at 0x114dc7820>
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+DEBUG:mcp.server.lowlevel.server:Dispatching request of type CallToolRequest
+INFO:src.app:Conversation ID: cli-mcp-client-session
+INFO:src.app:Found parameter match in test case TC-002
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:55983 - "POST /mcp/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.lowlevel.server:Response sent
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\\n  \\"confirmation_id\\": \\"ACME-ADD-20240612-4512\\",\\n  \\"status\\": \\"success\\",\\n  \\"effective_date\\": \\"2024-07-01\\",\\n  \\"billing_impact\\": 15.0\\n}"}],"isError":false}}\r\n\r\n'
+  ✅ Tool result:
+  {'confirmation_id': 'ACME-ADD-20240612-4512', 'status': 'success', 'effective_date': '2024-07-01', 'billing_impact': 15.0}
+
+🤖 Assistant (Anthropic):
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Response ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Great news! The Disney+ bundle has been successfully added to your account. Here are the details:                                                                                                                                                                            │
+│                                                                                                                                                                                                                                                                              │
+│ - Confirmation ID: ACME-ADD-20240612-4512                                                                                                                                                                                                                                    │
+│ - Status: Success                                                                                                                                                                                                                                                            │
+│ - Effective Date: July 1, 2024                                                                                                                                                                                                                                               │
+│ - Monthly Cost: $15.00                                                                                                                                                                                                                                                       │
+│                                                                                                                                                                                                                                                                              │
+│ The service will begin on July 1st, and remember, you'll get your first month free as part of the promotional offer. You'll have access to Disney, Pixar, Marvel, and National Geographic content through this bundle.                                                       │
+│                                                                                                                                                                                                                                                                              │
+│ Is there anything else you'd like to know about your new Disney+ streaming service?                                                                                                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+💬 Continue conversation? (Enter message or press Enter to quit):
+
+Conversation completed in 4 iteration(s)
+
+✅ CLI MCP client completed successfully!
+ℹ️  CLI test suite completed for 'external_teleco_agent/test_cases/TC-002.json'
+ℹ️  Shutting down server (PID: 36388)...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:src.app:Application shutting down...
+INFO:mcp.server.streamable_http_manager:StreamableHTTP session manager shutting down
+INFO:     Application shutdown complete.

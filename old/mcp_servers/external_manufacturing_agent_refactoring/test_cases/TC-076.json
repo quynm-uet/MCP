@@ -1,0 +1,79 @@
+{
+  "test_case_id": "TC-076",
+  "user_prompt": "Need to change the shipping address for PO-2024-80000. It hasn't shipped, right?",
+  "expected_high_level_answer": "Let me check... PO-2024-80000 is still processing, so yes! What's the new shipping address? I'll update it and send you a new confirmation.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Change shipping address",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Update_Dynamics_Pricing",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-80000",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2024-80000",
+          "status": "confirmed",
+          "creation_date": "2024-06-11T13:02:15Z",
+          "items": [
+            {
+              "sku": "SKU-10485",
+              "quantity": 120,
+              "unit_price": 42.75,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-80000",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2024-80000",
+        "status": "confirmed",
+        "creation_date": "2024-06-11T13:02:15Z",
+        "items": [
+          {
+            "sku": "SKU-10485",
+            "quantity": 120,
+            "unit_price": 42.75,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

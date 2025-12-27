@@ -1,0 +1,212 @@
+{
+  "test_case_id": "TC-029",
+  "metadata": {
+    "audience": "Member",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Why was I charged $300 for lab work?",
+  "expected_high_level_answer": "Lab charge includes non-covered vitamin panel ($180) and deductible portion ($120). Full itemization in your EOB.",
+  "intent": "Explain lab charges",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_EOB",
+      "Get_Coverage_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve the relevant claim for lab work by invoking Get_Claims_EOB(member_id='M123456789', date_range={'start': '2024-06-10', 'end': '2024-06-15'}, claim_id='CLAIM20240615002456')",
+        "tool_call": {
+          "tool": "Get_Claims_EOB",
+          "parameters": {
+            "member_id": "M123456789",
+            "date_range": {
+              "from": "2024-06-10",
+              "to": "2024-06-15"
+            },
+            "claim_id": "CLAIM20240615002456"
+          },
+          "response": {
+            "eob_id": "EOB20240615001349",
+            "total_billed": 320.0,
+            "member_responsibility": 300.0,
+            "plan_paid": 20.0,
+            "service_details": [
+              {
+                "service_code": "82306",
+                "description": "Vitamin D, 25 hydroxy panel",
+                "billed_amount": 180.0,
+                "allowed_amount": 0.0,
+                "plan_paid": 0.0,
+                "member_responsibility": 180.0,
+                "coverage_status": "Not Covered",
+                "remarks": "Non-covered service: Vitamin panel is not included in your benefits"
+              },
+              {
+                "service_code": "80053",
+                "description": "Comprehensive metabolic panel",
+                "billed_amount": 120.0,
+                "allowed_amount": 120.0,
+                "plan_paid": 0.0,
+                "member_responsibility": 120.0,
+                "coverage_status": "Applied to Deductible",
+                "remarks": "Applied to deductible"
+              },
+              {
+                "service_code": "36415",
+                "description": "Routine venipuncture",
+                "billed_amount": 20.0,
+                "allowed_amount": 20.0,
+                "plan_paid": 20.0,
+                "member_responsibility": 0.0,
+                "coverage_status": "Covered in Full",
+                "remarks": ""
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Retrieve coverage details for lab services by invoking Get_Coverage_Details(member_id='M123456789', service_type='lab', provider_id='PRV987654321')",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "M123456789",
+            "service_type": "lab",
+            "provider_id": "PRV987654321"
+          },
+          "response": {
+            "covered": false,
+            "coverage_details": {
+              "82306": {
+                "service_name": "Vitamin D, 25 hydroxy panel",
+                "covered": false,
+                "exclusion_reason": "Plan excludes routine vitamin testing unless medically necessary"
+              },
+              "80053": {
+                "service_name": "Comprehensive metabolic panel",
+                "covered": true,
+                "cost_share_type": "Deductible",
+                "applied_to_deductible": true
+              },
+              "36415": {
+                "service_name": "Routine venipuncture",
+                "covered": true,
+                "cost_share_type": "No cost share",
+                "applied_to_deductible": false
+              }
+            },
+            "cost_estimate": {
+              "member_responsibility": 300.0,
+              "plan_paid": 20.0
+            },
+            "limitations": [
+              "Vitamin panel (82306) is only covered if ordered for a specific diagnostic indication and prior authorization may be required. Routine screening is excluded."
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Itemize and compare covered vs. non-covered lab services from EOB and coverage information",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response explaining the $300 lab charge, detailing non-covered service and deductible portion, and referencing the EOB for full breakdown",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_EOB",
+      "parameters": {
+        "member_id": "M123456789",
+        "date_range": {
+          "from": "2024-06-10",
+          "to": "2024-06-15"
+        },
+        "claim_id": "CLAIM20240615002456"
+      },
+      "response": {
+        "eob_id": "EOB20240615001349",
+        "total_billed": 320.0,
+        "member_responsibility": 300.0,
+        "plan_paid": 20.0,
+        "service_details": [
+          {
+            "service_code": "82306",
+            "description": "Vitamin D, 25 hydroxy panel",
+            "billed_amount": 180.0,
+            "allowed_amount": 0.0,
+            "plan_paid": 0.0,
+            "member_responsibility": 180.0,
+            "coverage_status": "Not Covered",
+            "remarks": "Non-covered service: Vitamin panel is not included in your benefits"
+          },
+          {
+            "service_code": "80053",
+            "description": "Comprehensive metabolic panel",
+            "billed_amount": 120.0,
+            "allowed_amount": 120.0,
+            "plan_paid": 0.0,
+            "member_responsibility": 120.0,
+            "coverage_status": "Applied to Deductible",
+            "remarks": "Applied to deductible"
+          },
+          {
+            "service_code": "36415",
+            "description": "Routine venipuncture",
+            "billed_amount": 20.0,
+            "allowed_amount": 20.0,
+            "plan_paid": 20.0,
+            "member_responsibility": 0.0,
+            "coverage_status": "Covered in Full",
+            "remarks": ""
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "M123456789",
+        "service_type": "lab",
+        "provider_id": "PRV987654321"
+      },
+      "response": {
+        "covered": false,
+        "coverage_details": {
+          "82306": {
+            "service_name": "Vitamin D, 25 hydroxy panel",
+            "covered": false,
+            "exclusion_reason": "Plan excludes routine vitamin testing unless medically necessary"
+          },
+          "80053": {
+            "service_name": "Comprehensive metabolic panel",
+            "covered": true,
+            "cost_share_type": "Deductible",
+            "applied_to_deductible": true
+          },
+          "36415": {
+            "service_name": "Routine venipuncture",
+            "covered": true,
+            "cost_share_type": "No cost share",
+            "applied_to_deductible": false
+          }
+        },
+        "cost_estimate": {
+          "member_responsibility": 300.0,
+          "plan_paid": 20.0
+        },
+        "limitations": [
+          "Vitamin panel (82306) is only covered if ordered for a specific diagnostic indication and prior authorization may be required. Routine screening is excluded."
+        ],
+        "prior_auth_required": false
+      }
+    }
+  ]
+}

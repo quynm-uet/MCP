@@ -1,0 +1,159 @@
+{
+  "test_case_id": "TC-105",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "I want to appeal my denied physical therapy claim and check my coverage eligibility",
+  "expected_high_level_answer": "Appeal #APL-2025-00106 has been denied. Reason: Physical therapy services are not covered under your current plan. Coverage check confirms this service is excluded from your benefits. For further assistance, please contact Member Support.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "File_Appeal",
+      "Get_Claims_Status",
+      "Get_Coverage_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke File_Appeal(member_id='M-9021863', claim_id='PHYS-CLAIM-342170', appeal_info={'appeal_reason': 'Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.', 'supporting_documents': []})",
+        "tool_call": {
+          "tool": "File_Appeal",
+          "parameters": {
+            "member_id": "M-9021863",
+            "claim_id": "PHYS-CLAIM-342170",
+            "appeal_info": {
+              "appeal_reason": "Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.",
+              "supporting_documents": []
+            }
+          },
+          "response": {
+            "appeal_id": "APL-2025-00106",
+            "case_number": "PHYS-CLAIM-342170",
+            "timeline": {
+              "submitted": "2025-06-04T13:35:27Z",
+              "reviewed": "2025-06-06T09:14:42Z",
+              "decision": "2025-06-06T10:08:59Z"
+            },
+            "required_documents": [],
+            "status": "Denied"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Claims_Status(claim_id='PHYS-CLAIM-342170', member_id='M-9021863')",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "PHYS-CLAIM-342170",
+            "member_id": "M-9021863"
+          },
+          "response": {
+            "status": "Denied",
+            "last_updated": "2025-06-06T10:08:59Z",
+            "expected_completion": "2025-06-06",
+            "amount_billed": 720.0,
+            "amount_approved": 0.0,
+            "denial_reason": "Physical therapy services are not covered under your current health plan."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Coverage_Details(member_id='M-9021863', service_type='physical_therapy', provider_id='PRV-501493')",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "M-9021863",
+            "service_type": "physical_therapy",
+            "provider_id": "PRV-501493"
+          },
+          "response": {
+            "covered": false,
+            "coverage_details": {
+              "benefit_name": "Outpatient Physical Therapy",
+              "covered_status": "Excluded",
+              "plan_year": "2025",
+              "network_requirements": "N/A",
+              "notes": "Physical therapy is specifically listed as an excluded service in your Summary of Benefits document (Section 7.2)."
+            },
+            "cost_estimate": null,
+            "limitations": [
+              "This service is not available under your current plan.",
+              "No reimbursement is available for claims submitted for this service."
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming the appeal denial, specifying the coverage exclusion for physical therapy under the current plan, and advise the member to contact Member Support for further assistance."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "File_Appeal",
+      "parameters": {
+        "member_id": "M-9021863",
+        "claim_id": "PHYS-CLAIM-342170",
+        "appeal_info": {
+          "appeal_reason": "Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.",
+          "supporting_documents": []
+        }
+      },
+      "response": {
+        "appeal_id": "APL-2025-00106",
+        "case_number": "PHYS-CLAIM-342170",
+        "timeline": {
+          "submitted": "2025-06-04T13:35:27Z",
+          "reviewed": "2025-06-06T09:14:42Z",
+          "decision": "2025-06-06T10:08:59Z"
+        },
+        "required_documents": [],
+        "status": "Denied"
+      }
+    },
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "PHYS-CLAIM-342170",
+        "member_id": "M-9021863"
+      },
+      "response": {
+        "status": "Denied",
+        "last_updated": "2025-06-06T10:08:59Z",
+        "expected_completion": "2025-06-06",
+        "amount_billed": 720.0,
+        "amount_approved": 0.0,
+        "denial_reason": "Physical therapy services are not covered under your current health plan."
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "M-9021863",
+        "service_type": "physical_therapy",
+        "provider_id": "PRV-501493"
+      },
+      "response": {
+        "covered": false,
+        "coverage_details": {
+          "benefit_name": "Outpatient Physical Therapy",
+          "covered_status": "Excluded",
+          "plan_year": "2025",
+          "network_requirements": "N/A",
+          "notes": "Physical therapy is specifically listed as an excluded service in your Summary of Benefits document (Section 7.2)."
+        },
+        "cost_estimate": null,
+        "limitations": [
+          "This service is not available under your current plan.",
+          "No reimbursement is available for claims submitted for this service."
+        ],
+        "prior_auth_required": false
+      }
+    }
+  ]
+}

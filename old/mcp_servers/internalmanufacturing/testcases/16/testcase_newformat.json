@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-016",
+  "metadata": {
+    "audience": "Quality Inspector",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Need SPC charts for critical dimension 3.250±0.005\" on Part-7745 per PPAP Level 3",
+  "expected_high_level_answer": "Dimension 3.250±0.005\": Cpk=1.47 Ppk=1.41 (n=125 subgroups). X̄=3.2502 σ=0.0011. Western Electric rules: Pass. Control limits: UCL=3.2535 LCL=3.2469. Last calibration: Mitutoyo CMM 2025-05-28. PPAP PSW ready. Gage R&R: 8.7% (acceptable <10%)",
+  "intent": "Quality Control",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "analyze_spc_trends"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to analyze quality metrics and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "part_number": "Part-7745",
+            "dimension": "3.250±0.005",
+            "analysis_type": "spc_charts",
+            "ppap_level": 3
+          },
+          "response": {
+            "cpk": 1.47,
+            "ppk": 1.41,
+            "subgroups": 125,
+            "mean": 3.2502,
+            "sigma": 0.0011,
+            "western_electric_rules": "Pass",
+            "gage_rr": 8.7
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_spc_trends to perform statistical process control analysis",
+        "tool_call": {
+          "tool": "analyze_spc_trends",
+          "parameters": {
+            "process_id": "Part-7745",
+            "characteristic": "3.250±0.005",
+            "time_period": "current_month"
+          },
+          "response": {
+            "control_limits": {
+              "ucl": 3.2535,
+              "lcl": 3.2469,
+              "mean": 3.2502
+            },
+            "calibration_date": "2025-05-28",
+            "equipment": "Mitutoyo CMM",
+            "ppap_status": "PSW ready"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "part_number": "Part-7745",
+        "dimension": "3.250±0.005",
+        "analysis_type": "spc_charts",
+        "ppap_level": 3
+      },
+      "response": {
+        "cpk": 1.47,
+        "ppk": 1.41,
+        "subgroups": 125,
+        "mean": 3.2502,
+        "sigma": 0.0011,
+        "western_electric_rules": "Pass",
+        "gage_rr": 8.7
+      }
+    },
+    {
+      "tool": "analyze_spc_trends",
+      "parameters": {
+        "process_id": "Part-7745",
+        "characteristic": "3.250±0.005",
+        "time_period": "current_month"
+      },
+      "response": {
+        "control_limits": {
+          "ucl": 3.2535,
+          "lcl": 3.2469,
+          "mean": 3.2502
+        },
+        "calibration_date": "2025-05-28",
+        "equipment": "Mitutoyo CMM",
+        "ppap_status": "PSW ready"
+      }
+    }
+  ]
+}

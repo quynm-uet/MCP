@@ -1,0 +1,337 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "Zendesk": ["tickets", "users", "organizations", "articles"],
+    "Booking_Management_System": ["bookings", "group_bookings", "hotel_inventory"],
+    "Payment_Processing_System": ["transactions"],
+    "Hotel_Partner_Portal": ["hotels"],
+    "Corporate_Account_Management_System": ["corporate_accounts"],
+    "CRM_Salesforce": ["customer_profiles"]
+  },
+  "enums": {
+    "ticket_type": ["question", "incident", "task"],
+    "ticket_status": ["new", "open", "hold", "pending", "solved", "closed"],
+    "ticket_priority": ["low", "normal", "high", "urgent"],
+    "request_type_detail": [
+      "modify-dates",
+      "modify-guests",
+      "modify-room-type",
+      "modify-board-type",
+      "cancel-booking",
+      "request-refund",
+      "add-special-request",
+      "billing-inquiry",
+      "post-stay-issue",
+      "other"
+    ],
+    "resolution_action": [
+      "refund-full",
+      "refund-partial",
+      "modification-completed",
+      "escalated-hotel",
+      "policy-applied-no-action",
+      "information-provided",
+      "voucher-issued"
+    ],
+    "escalation_reason": [
+      "same-day-modification",
+      "hotel-confirmation-required",
+      "large-group-booking",
+      "system-error",
+      "high-value-dispute",
+      "guest-complaint"
+    ],
+    "user_type": ["b2c_customer", "corporate_account_holder", "group_coordinator", "hotel_partner"],
+    "booking_status": ["confirmed", "cancelled", "modified", "checked_in", "checked_out"],
+    "room_type": [
+      "standard_room",
+      "deluxe_room",
+      "suite",
+      "executive_suite",
+      "presidential_suite",
+      "family_room",
+      "accessible_room"
+    ],
+    "board_type": [
+      "without_breakfast",
+      "with_breakfast",
+      "half_board",
+      "full_board",
+      "all_inclusive"
+    ],
+    "hotel_partner_tier": ["premium", "standard", "budget"],
+    "corporate_account_tier": ["enterprise", "mid_market", "small_business"],
+    "account_status": ["active", "expired", "pending"],
+    "vip_tier": ["standard", "vip", "platinum"],
+    "transaction_type": ["charge", "refund", "dispute"],
+    "payment_status": ["successful", "pending", "failed"],
+    "organization_type": ["corporate", "hotel_partner"]
+  },
+  "id_conventions": {
+    "ticket_id": "TCK-########",
+    "user_id": "USR-########",
+    "organization_id": "ORG-########",
+    "article_id": "ART-########",
+    "booking_id": "BKG-########",
+    "group_booking_id": "GRP-########",
+    "hotel_inventory_id": "INV-########",
+    "transaction_id": "TXN-########",
+    "hotel_id": "HTL-########",
+    "corporate_account_id": "CRP-########",
+    "customer_profile_id": "CUS-########"
+  },
+  "tables": [
+    {
+      "name": "tickets",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "requester_id", "type": "string", "required": true},
+        {"name": "type", "type": "enum.ticket_type", "required": true, "default": "question"},
+        {"name": "status", "type": "enum.ticket_status", "required": true, "default": "new"},
+        {"name": "priority", "type": "enum.ticket_priority", "required": true, "default": "normal"},
+        {"name": "subject", "type": "string", "required": false},
+        {"name": "description", "type": "string", "required": false},
+        {"name": "tags", "type": "array<string>", "required": false, "default": []},
+        {"name": "booking_reference", "type": "string", "required": false},
+        {"name": "hotel_id", "type": "string", "required": false},
+        {"name": "check_in_date", "type": "datetime", "required": false},
+        {"name": "booking_value", "type": "decimal", "required": false},
+        {"name": "request_type_detail", "type": "enum.request_type_detail", "required": false},
+        {"name": "corporate_account_id", "type": "string", "required": false},
+        {"name": "group_booking_id", "type": "string", "required": false},
+        {"name": "resolution_action", "type": "enum.resolution_action", "required": false},
+        {"name": "refund_amount", "type": "decimal", "required": false},
+        {"name": "escalation_reason", "type": "enum.escalation_reason", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["requester_id"], ["status"], ["booking_reference"], ["hotel_id"]]
+    },
+    {
+      "name": "users",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "user_type", "type": "enum.user_type", "required": true},
+        {"name": "organization_id", "type": "string", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["email"], ["user_type"], ["organization_id"]]
+    },
+    {
+      "name": "organizations",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "organization_type", "type": "enum.organization_type", "required": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["organization_type"]]
+    },
+    {
+      "name": "articles",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "title", "type": "string", "required": true},
+        {"name": "body", "type": "string", "required": true},
+        {"name": "category", "type": "string", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["category"]],
+      "seed_data": [
+        {
+          "id": "ART-00000001",
+          "title": "Cancellation Policy Overview",
+          "body": "StayBridge cancellation policies are determined by your hotel's partner tier. PREMIUM HOTELS (24-hour window): Cancel 25+ hours before check-in for 100% refund minus $15 service fee. Cancel within 24 hours: no refund. STANDARD HOTELS (48-hour window): Cancel 49+ hours before check-in for 100% refund minus $15 service fee. Cancel 24-48 hours before: 50% refund minus $15 service fee. Cancel within 24 hours: no refund. BUDGET HOTELS (7-day window): Cancel 7+ days before check-in for 100% refund minus $15 service fee. Cancel 2-7 days before: 75% refund minus $15 service fee. Cancel 24-48 hours before: 50% refund minus $15 service fee. Cancel within 24 hours: no refund. Non-refundable bookings receive no refund regardless of timing. VIP and Platinum customers may receive enhanced refund benefits. Contact support with your booking reference for your specific cancellation terms and refund calculation.",
+          "category": "policies",
+          "created_at": "2025-11-01T10:00:00Z",
+          "updated_at": "2025-11-27T20:00:00Z"
+        },
+        {
+          "id": "ART-00000002",
+          "title": "Modification Policy",
+          "body": "You can modify booking dates, guest count (adults and children), room type, or board type (meal plans) through our support team. MODIFICATION FEES BY TIMING: Changes 7+ days before check-in are FREE. Changes 2-7 days before check-in: $25 base fee. Changes 24-48 hours before check-in: $50 base fee. Same-day changes (within 24 hours): require hotel partner approval. HOTEL TIER ADJUSTMENTS: Premium hotels apply 50% discount to fees. Standard hotels use standard fees. Budget hotels add 50% surcharge to fees. MULTIPLE MODIFICATIONS: Your second modification adds $15 to the fee. Third and subsequent modifications add $30 to the fee. BOARD TYPE OPTIONS: You can change between without breakfast, with breakfast, half-board (breakfast + dinner), full-board (all meals), or all-inclusive (meals + drinks + amenities) at any time. Platinum customers receive free modifications when booking changes are made 24+ hours in advance. Contact support to request a modification.",
+          "category": "policies",
+          "created_at": "2025-11-01T10:30:00Z",
+          "updated_at": "2025-11-27T20:00:00Z"
+        },
+        {
+          "id": "ART-00000003",
+          "title": "Corporate Account Benefits",
+          "body": "Corporate account benefits are tiered based on your company's account level. ENTERPRISE/GOLD TIER: Net 60 payment terms, monthly consolidated invoicing with detailed reporting, $200,000 credit limit, 1% monthly late payment fee, same-day cancellations allowed with fee waived, unlimited free booking modifications, up to 50 rooms per booking, approval required for bookings over $10,000. MID-MARKET/SILVER TIER: Net 45 payment terms, monthly consolidated invoicing, $50,000 credit limit, 1.5% monthly late payment fee, 24-hour cancellation notice with fee waived, same-day modifications allowed with up to 5 free changes, up to 15 rooms per booking, approval required for bookings over $5,000. SMALL BUSINESS/BRONZE TIER: Net 30 payment terms, per-booking invoicing, $10,000 credit limit, 2% monthly late payment fee, 48-hour cancellation notice with fee waived, 24-hour modification notice with up to 2 free changes, up to 5 rooms per booking, approval required for bookings over $2,000. All corporate accounts receive priority support and simplified expense reporting. Contact your account manager for assistance.",
+          "category": "corporate",
+          "created_at": "2025-11-01T11:00:00Z",
+          "updated_at": "2025-11-27T20:00:00Z"
+        },
+        {
+          "id": "ART-00000004",
+          "title": "Group Booking Guidelines",
+          "body": "Group bookings (2 or more rooms) follow special policies based on total group size. SMALL GROUPS (2-5 rooms): Modifications 7+ days before check-in are free. Changes 2-7 days before incur $25 per room (adjusted by hotel tier). Changes 24-48 hours before require hotel confirmation and incur $50 per room (adjusted by hotel tier). Same-day changes require hotel approval. MEDIUM GROUPS (6-15 rooms): Modifications 7+ days before check-in are free. Changes 2-7 days before incur $25 per room with hotel notification (adjusted by hotel tier). Any changes within 48 hours require mandatory hotel partner approval. Budget hotels require approval for changes within 7 days. LARGE GROUPS (16+ rooms): ALL modifications at ANY time require hotel partner approval as these are treated as contract modifications, not standard booking changes. Hotel tier adjustments: Premium hotels offer 50% discount on per-room fees, Standard hotels use base fees, Budget hotels add 50% surcharge. Group coordinators should plan changes well in advance. Contact support with your group booking ID for modification assistance.",
+          "category": "group_bookings",
+          "created_at": "2025-11-01T11:30:00Z",
+          "updated_at": "2025-11-27T20:00:00Z"
+        },
+        {
+          "id": "ART-00000005",
+          "title": "Refund Processing Timeline",
+          "body": "Once your refund is approved by our support team, processing follows this timeline: INTERNAL PROCESSING: 3-5 business days from approval to refund initiation. PAYMENT METHOD TIMELINES: Credit card refunds appear within 5-7 business days after processing. Debit card refunds appear within 5-10 business days. Bank transfers may take 7-10 business days. Other payment methods vary by provider. CONFIRMATION: You will receive an email confirmation with your refund transaction ID (format TXN-########) once processing begins. This transaction ID can be used to track your refund status. REFUND AMOUNT: Your refund will reflect the cancellation policy applicable to your booking, which may include deduction of a $15 service fee depending on timing and customer tier. Platinum customers may receive service fee waivers. If you have questions about a pending refund or need to verify refund amount calculations, contact support with your booking reference number and transaction ID.",
+          "category": "refunds",
+          "created_at": "2025-11-01T12:00:00Z",
+          "updated_at": "2025-11-27T20:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "bookings",
+      "sor": "Booking_Management_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "booking_reference", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "hotel_id", "type": "string", "required": true},
+        {"name": "check_in_date", "type": "datetime", "required": true},
+        {"name": "check_out_date", "type": "datetime", "required": true},
+        {"name": "booking_value", "type": "decimal", "required": true},
+        {"name": "room_type", "type": "enum.room_type", "required": true},
+        {"name": "board_type", "type": "enum.board_type", "required": true},
+        {"name": "adults_count", "type": "integer", "required": true},
+        {"name": "children_count", "type": "integer", "required": true, "default": 0},
+        {"name": "booking_status", "type": "enum.booking_status", "required": true, "default": "confirmed"},
+        {"name": "corporate_account_id", "type": "string", "required": false},
+        {"name": "group_booking_id", "type": "string", "required": false},
+        {"name": "modification_history", "type": "array<string>", "required": false, "default": []},
+        {"name": "special_requests", "type": "array<string>", "required": false, "default": []},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["booking_reference"], ["customer_id"], ["hotel_id"], ["check_in_date"], ["corporate_account_id"], ["group_booking_id"]]
+    },
+    {
+      "name": "group_bookings",
+      "sor": "Booking_Management_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "group_booking_id", "type": "string", "required": true},
+        {"name": "coordinator_name", "type": "string", "required": true},
+        {"name": "coordinator_email", "type": "string", "required": true},
+        {"name": "coordinator_phone", "type": "string", "required": true},
+        {"name": "total_rooms", "type": "integer", "required": true},
+        {"name": "check_in_date", "type": "datetime", "required": true},
+        {"name": "check_out_date", "type": "datetime", "required": true},
+        {"name": "hotel_id", "type": "string", "required": true},
+        {"name": "booking_references", "type": "array<string>", "required": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["group_booking_id"], ["coordinator_email"], ["hotel_id"]]
+    },
+    {
+      "name": "hotel_inventory",
+      "sor": "Booking_Management_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "hotel_id", "type": "string", "required": true},
+        {"name": "room_type", "type": "enum.room_type", "required": true},
+        {"name": "board_type", "type": "enum.board_type", "required": true},
+        {"name": "date", "type": "datetime", "required": true},
+        {"name": "available_count", "type": "integer", "required": true},
+        {"name": "price_per_night", "type": "decimal", "required": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["hotel_id", "date"], ["hotel_id", "room_type", "board_type", "date"]]
+    },
+    {
+      "name": "transactions",
+      "sor": "Payment_Processing_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "transaction_id", "type": "string", "required": true},
+        {"name": "booking_reference", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "currency", "type": "string", "required": true, "default": "USD"},
+        {"name": "transaction_type", "type": "enum.transaction_type", "required": true},
+        {"name": "payment_status", "type": "enum.payment_status", "required": true},
+        {"name": "payment_method", "type": "string", "required": false},
+        {"name": "reason", "type": "string", "required": false},
+        {"name": "processing_time_estimate", "type": "string", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["transaction_id"], ["booking_reference"], ["customer_id"], ["payment_status"]]
+    },
+    {
+      "name": "hotels",
+      "sor": "Hotel_Partner_Portal",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "hotel_id", "type": "string", "required": true},
+        {"name": "hotel_name", "type": "string", "required": true},
+        {"name": "location", "type": "string", "required": true},
+        {"name": "partner_tier", "type": "enum.hotel_partner_tier", "required": true},
+        {"name": "contact_name", "type": "string", "required": true},
+        {"name": "contact_email", "type": "string", "required": true},
+        {"name": "contact_phone", "type": "string", "required": true},
+        {"name": "escalation_contact", "type": "string", "required": false},
+        {"name": "amenities", "type": "array<string>", "required": false, "default": []},
+        {"name": "supports_pets", "type": "boolean", "required": true, "default": false},
+        {"name": "accessible_rooms_available", "type": "boolean", "required": true, "default": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["hotel_id"], ["location"], ["partner_tier"]]
+    },
+    {
+      "name": "corporate_accounts",
+      "sor": "Corporate_Account_Management_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "corporate_account_id", "type": "string", "required": true},
+        {"name": "company_name", "type": "string", "required": true},
+        {"name": "account_tier", "type": "enum.corporate_account_tier", "required": true},
+        {"name": "account_status", "type": "enum.account_status", "required": true},
+        {"name": "contact_name", "type": "string", "required": true},
+        {"name": "contact_email", "type": "string", "required": true},
+        {"name": "contact_phone", "type": "string", "required": true},
+        {"name": "booking_limit", "type": "integer", "required": true},
+        {"name": "credit_limit", "type": "decimal", "required": true},
+        {"name": "payment_terms", "type": "string", "required": true},
+        {"name": "expiration_date", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["corporate_account_id"], ["company_name"], ["account_tier"], ["account_status"]]
+    },
+    {
+      "name": "customer_profiles",
+      "sor": "CRM_Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "full_name", "type": "string", "required": true},
+        {"name": "vip_tier", "type": "enum.vip_tier", "required": true, "default": "standard"},
+        {"name": "loyalty_program_status", "type": "string", "required": false},
+        {"name": "lifetime_value", "type": "decimal", "required": true, "default": 0},
+        {"name": "total_bookings_count", "type": "integer", "required": true, "default": 0},
+        {"name": "preferences", "type": "array<string>", "required": false, "default": []},
+        {"name": "special_notes", "type": "array<string>", "required": false, "default": []},
+        {"name": "complaint_count", "type": "integer", "required": true, "default": 0},
+        {"name": "last_booking_date", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [["customer_id"], ["email"], ["vip_tier"]]
+    }
+  ]
+}
+

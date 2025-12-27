@@ -1,0 +1,623 @@
+[
+  {
+    "function_name": "booking_api.get_booking",
+    "app": "Booking Management System",
+    "summary": "Retrieve complete booking details by booking reference or customer identifier.",
+    "description": "Fetches comprehensive booking information including dates, hotel details, room configuration, guest counts, booking status, and modification history. Used as the first step in most booking-related workflows to gather context before taking action.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": false, "example": "BKG-00012345" },
+      { "name": "customer_id", "type": "string", "required": false, "example": "CUS-00012345" }
+    ],
+    "output_schema": [
+      { "name": "booking_data", "type": "object", "required": true, "explanation": "Complete booking record from bookings table including all fields: id, booking_reference, customer_id, hotel_id, check_in_date, check_out_date, booking_value, room_type, board_type, adults_count, children_count, booking_status, corporate_account_id, group_booking_id, modification_history, special_requests, created_at, updated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Booking found and returned successfully." },
+      { "code": 404, "meaning": "Booking not found with provided identifier." },
+      { "code": 400, "meaning": "Invalid input parameters or missing required identifier." }
+    ],
+    "example_call": "booking_api.get_booking(booking_reference='BKG-00012345')",
+    "call_instructions": "Use at the start of any booking-related request to retrieve full booking context. Accepts either booking_reference or customer_id. When using customer_id, returns the first matching booking.",
+    "implementation_instructions": "Query the bookings table by booking_reference (exact match) or customer_id (returns first match) and return the complete record with all fields including dates, hotel_id, room_type, board_type, adults_count, children_count, booking_status, corporate_account_id, group_booking_id, modification_history array, and special_requests array."
+  },
+  {
+    "function_name": "booking_api.get_booking_history",
+    "app": "Booking Management System",
+    "summary": "Retrieve customer's complete booking history.",
+    "description": "Fetches all past and current bookings for a specific customer, ordered by booking date. Returns comprehensive booking details for each reservation to analyze customer patterns and history.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" }
+    ],
+    "output_schema": [
+      { "name": "bookings", "type": "array<object>", "required": true, "explanation": "Array of booking records from bookings table, each containing full booking details including dates, hotel information, and booking status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Booking history retrieved successfully." },
+      { "code": 404, "meaning": "Customer not found or has no bookings." },
+      { "code": 400, "meaning": "Invalid customer_id parameter." }
+    ],
+    "example_call": "booking_api.get_booking_history(customer_id='CUS-00012345')",
+    "call_instructions": "Use to retrieve complete booking history for customer context, pattern analysis, or when customer references a previous booking. Returns all bookings ordered from most recent to oldest.",
+    "implementation_instructions": "Query bookings table WHERE customer_id = ? ORDER BY created_at DESC and return array of all matching booking records with complete field data."
+  },
+  {
+    "function_name": "booking_api.check_hotel_availability",
+    "app": "Booking Management System",
+    "summary": "Check room availability for a specific hotel and date range.",
+    "description": "Validates availability for specific hotel, dates, room type, and board type combination. Returns available room count and supported board types for the requested configuration. Essential for modification requests to verify feasibility before executing changes.",
+    "input_schema": [
+      { "name": "hotel_id", "type": "string", "required": true, "example": "HTL-00012345" },
+      { "name": "check_in_date", "type": "datetime", "required": true, "example": "2025-12-15T15:00:00Z" },
+      { "name": "check_out_date", "type": "datetime", "required": true, "example": "2025-12-18T11:00:00Z" },
+      { "name": "room_type", "type": "enum.room_type", "required": true, "example": "deluxe_room" },
+      { "name": "board_type", "type": "enum.board_type", "required": true, "example": "with_breakfast" },
+      { "name": "adults_count", "type": "integer", "required": true, "example": 2 },
+      { "name": "children_count", "type": "integer", "required": true, "example": 1 }
+    ],
+    "output_schema": [
+      { "name": "available_count", "type": "integer", "required": true, "explanation": "Number of available rooms matching the criteria for the entire date range." },
+      { "name": "available_board_types", "type": "array<string>", "required": true, "explanation": "Array of board type enums available for the requested room type during the date range." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Availability check completed successfully." },
+      { "code": 404, "meaning": "Hotel not found." },
+      { "code": 400, "meaning": "Invalid parameters or date range." }
+    ],
+    "example_call": "booking_api.check_hotel_availability(hotel_id='HTL-00012345', check_in_date='2025-12-15T15:00:00Z', check_out_date='2025-12-18T11:00:00Z', room_type='deluxe_room', board_type='with_breakfast', adults_count=2, children_count=1)",
+    "call_instructions": "Always check availability before confirming modifications or alternative bookings. Use to verify room and board type combinations are available for the requested dates.",
+    "implementation_instructions": "Query hotel_inventory table WHERE hotel_id = ? AND room_type = ? AND board_type = ? AND date BETWEEN check_in_date AND check_out_date, calculate minimum available_count across all dates in range, and return distinct board_types available for that room_type during the period."
+  },
+  {
+    "function_name": "booking_api.search_hotels_by_location",
+    "app": "Booking Management System",
+    "summary": "Search for available hotels in a specific location.",
+    "description": "Searches for hotels in a given location that have availability for specified dates, room type, and guest configuration. Returns hotel details with availability information to present alternatives when customers need to change hotels or find new accommodations.",
+    "input_schema": [
+      { "name": "location", "type": "string", "required": true, "example": "New York" },
+      { "name": "check_in_date", "type": "datetime", "required": true, "example": "2025-12-15T15:00:00Z" },
+      { "name": "check_out_date", "type": "datetime", "required": true, "example": "2025-12-18T11:00:00Z" },
+      { "name": "room_type", "type": "enum.room_type", "required": true, "example": "deluxe_room" },
+      { "name": "board_type", "type": "enum.board_type", "required": true, "example": "with_breakfast" },
+      { "name": "adults_count", "type": "integer", "required": true, "example": 2 },
+      { "name": "children_count", "type": "integer", "required": true, "example": 1 },
+    ],
+    "output_schema": [
+      { "name": "hotels", "type": "array<object>", "required": true, "explanation": "Array of hotel records from hotels table with availability data, including hotel_id, hotel_name, location, partner_tier, available_count, and price_per_night from hotel_inventory." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Search completed successfully." },
+      { "code": 404, "meaning": "No hotels found matching criteria." },
+      { "code": 400, "meaning": "Invalid search parameters." }
+    ],
+    "example_call": "booking_api.search_hotels_by_location(location='New York', check_in_date='2025-12-15T15:00:00Z', check_out_date='2025-12-18T11:00:00Z', room_type='deluxe_room', board_type='with_breakfast', adults_count=2, children_count=1, radius=25)",
+    "call_instructions": "Use when customer needs to find alternative hotels, change booking location, or search for new accommodations. Radius parameter is optional and defaults to broad location match.",
+    "implementation_instructions": "Query hotels table WHERE location LIKE '%?%' (case-insensitive contains match), join with hotel_inventory to check availability WHERE room_type = ? AND board_type = ? AND date BETWEEN check_in_date AND check_out_date, filter hotels with available_count > 0 for entire date range, and return array with hotel details and pricing."
+  },
+  {
+    "function_name": "booking_api.get_group_booking",
+    "app": "Booking Management System",
+    "summary": "Retrieve group booking details and associated room reservations.",
+    "description": "Fetches comprehensive group booking information including coordinator details, total room count, and all associated individual booking references. Used for managing multi-room bookings for events, conferences, or group travel.",
+    "input_schema": [
+      { "name": "group_booking_id", "type": "string", "required": true, "example": "GRP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "group_booking_data", "type": "object", "required": true, "explanation": "Complete group booking record from group_bookings table including id, group_booking_id, coordinator_name, coordinator_email, coordinator_phone, total_rooms, check_in_date, check_out_date, hotel_id, booking_references array, created_at, updated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Group booking found and returned successfully." },
+      { "code": 404, "meaning": "Group booking not found." },
+      { "code": 400, "meaning": "Invalid group_booking_id parameter." }
+    ],
+    "example_call": "booking_api.get_group_booking(group_booking_id='GRP-00012345')",
+    "call_instructions": "Use when handling group coordination requests, modifications affecting multiple rooms, or when customer references a group booking. Returns coordinator contact and all associated individual booking references.",
+    "implementation_instructions": "Query group_bookings table WHERE group_booking_id = ? and return complete record including coordinator contact information, total_rooms count, hotel_id, check-in/check-out dates, and booking_references array containing all individual booking IDs in the group."
+  },
+  {
+    "function_name": "booking_api.modify_booking",
+    "app": "Booking Management System",
+    "summary": "Execute modifications to an existing booking.",
+    "description": "Updates booking details including dates, room type, board type, guest counts, or special requests. Calculates price differences, applies modification tracking, and returns updated booking confirmation. This is the primary write operation for all booking changes.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" },
+      { "name": "modification_details", "type": "object", "required": true, "example": {"check_in_date": "2025-12-16T15:00:00Z", "room_type": "suite", "special_requests": ["late checkout"]} }
+    ],
+    "output_schema": [
+      { "name": "updated_booking", "type": "object", "required": true, "explanation": "Updated booking record with new configuration." },
+      { "name": "price_difference", "type": "decimal", "required": true, "explanation": "Price difference due to modification (positive for additional charge, negative for refund)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Booking modified successfully." },
+      { "code": 404, "meaning": "Booking not found." },
+      { "code": 403, "meaning": "Booking cannot be modified due to status or timing constraints." },
+      { "code": 409, "meaning": "Requested configuration not available." }
+    ],
+    "example_call": "booking_api.modify_booking(booking_reference='BKG-00012345', modification_details={'check_in_date': '2025-12-16T15:00:00Z', 'room_type': 'suite'})",
+    "call_instructions": "Use after validating availability and applying business rules. modification_details object can include: check_in_date, check_out_date, room_type, board_type, adults_count, children_count, special_requests array, or booking_status. Always verify availability before calling.",
+    "implementation_instructions": "UPDATE bookings table SET fields from modification_details WHERE booking_reference = ?, calculate price_difference based on hotel_inventory pricing for date range, append modification entry to modification_history array with timestamp and changed fields, validate booking_status is 'confirmed' before allowing changes, and return updated booking record with price_difference."
+  },
+  {
+    "function_name": "payment_api.process_refund",
+    "app": "Stripe Payment Processing",
+    "summary": "Process a full or partial refund for a booking.",
+    "description": "Initiates refund transaction through the payment processor. Handles both full and partial refunds with reason tracking. Returns transaction details and estimated processing timeline for customer communication.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" },
+      { "name": "refund_amount", "type": "decimal", "required": true, "example": 250.00 },
+      { "name": "reason", "type": "string", "required": true, "example": "cancellation" }
+    ],
+    "output_schema": [
+      { "name": "transaction_id", "type": "string", "required": true, "explanation": "Unique transaction identifier for the refund in format TXN-########." },
+      { "name": "refund_status", "type": "enum.payment_status", "required": true, "explanation": "Status of refund: successful, pending, or failed." },
+      { "name": "processing_time_estimate", "type": "string", "required": true, "explanation": "Estimated time for refund to appear in customer's account (e.g., '3-5 business days')." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Refund processed successfully." },
+      { "code": 404, "meaning": "Booking not found or no payment record exists." },
+      { "code": 400, "meaning": "Invalid refund amount or missing parameters." }
+    ],
+    "example_call": "payment_api.process_refund(booking_reference='BKG-00012345', refund_amount=250.00, reason='cancellation')",
+    "call_instructions": "Use after calculating refund amount based on cancellation or modification policies. Always provide exact refund amount and reason for audit trail. Inform customer of processing timeline from response.",
+    "implementation_instructions": "INSERT into transactions table with transaction_type='refund', amount=refund_amount, booking_reference, customer_id (from booking), payment_status='successful', reason, processing_time_estimate='3-5 business days', generate sequential transaction_id (TXN-########), and return transaction details."
+  },
+  {
+    "function_name": "payment_api.check_payment_status",
+    "app": "Stripe Payment Processing",
+    "summary": "Check payment status for a booking.",
+    "description": "Retrieves current payment status and transaction details for a booking. Used to verify payment completion, identify failed transactions, or check refund processing status.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" }
+    ],
+    "output_schema": [
+      { "name": "payment_status", "type": "enum.payment_status", "required": true, "explanation": "Current payment status: successful, pending, or failed." },
+      { "name": "transaction_id", "type": "string", "required": true, "explanation": "Most recent transaction ID for the booking." },
+      { "name": "payment_method", "type": "string", "required": false, "explanation": "Payment method used (e.g., 'Visa ending in 4242')." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Payment status retrieved successfully." },
+      { "code": 404, "meaning": "Booking not found or no payment record exists." },
+      { "code": 400, "meaning": "Invalid booking_reference parameter." }
+    ],
+    "example_call": "payment_api.check_payment_status(booking_reference='BKG-00012345')",
+    "call_instructions": "Use to verify payment completion status, troubleshoot payment issues, or check refund processing. Returns most recent transaction details for the booking.",
+    "implementation_instructions": "Query transactions table WHERE booking_reference = ? ORDER BY created_at DESC LIMIT 1 and return payment_status, transaction_id, and payment_method fields from the most recent transaction record."
+  },
+  {
+    "function_name": "payment_api.get_transaction_history",
+    "app": "Stripe Payment Processing",
+    "summary": "Retrieve complete transaction history for a customer or booking.",
+    "description": "Fetches all payment transactions including charges, refunds, and disputes. Provides comprehensive payment history for financial inquiries, dispute resolution, or audit purposes.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": false, "example": "CUS-00012345" },
+      { "name": "booking_reference", "type": "string", "required": false, "example": "BKG-00012345" }
+    ],
+    "output_schema": [
+      { "name": "transactions", "type": "array<object>", "required": true, "explanation": "Array of transaction records from transactions table, each containing transaction_id, booking_reference, customer_id, amount, currency, transaction_type, payment_status, payment_method, reason, processing_time_estimate, created_at, updated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Transaction history retrieved successfully." },
+      { "code": 404, "meaning": "No transactions found for provided identifier." },
+      { "code": 400, "meaning": "Invalid parameters or missing required identifier." }
+    ],
+    "example_call": "payment_api.get_transaction_history(booking_reference='BKG-00012345')",
+    "call_instructions": "Use to investigate billing inquiries, verify refund history, or resolve payment disputes. Accepts either customer_id for all customer transactions or booking_reference for specific booking transactions.",
+    "implementation_instructions": "Query transactions table WHERE customer_id = ? OR booking_reference = ? ORDER BY created_at DESC and return array of all matching transaction records with complete field data including transaction_type (charge, refund, dispute) and payment_status."
+  },
+  {
+    "function_name": "payment_api.generate_invoice",
+    "app": "Stripe Payment Processing",
+    "summary": "Generate invoice or receipt document for a booking.",
+    "description": "Creates downloadable invoice or receipt document for customer records, expense reporting, or tax purposes. Returns document URL for customer access.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" },
+      { "name": "invoice_type", "type": "string", "required": true, "example": "receipt" }
+    ],
+    "output_schema": [
+      { "name": "invoice_url", "type": "string", "required": true, "explanation": "URL to download the generated invoice or receipt document." },
+      { "name": "invoice_id", "type": "string", "required": true, "explanation": "Unique identifier for the generated invoice." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Invoice generated successfully." },
+      { "code": 404, "meaning": "Booking not found." },
+      { "code": 400, "meaning": "Invalid parameters or invoice type." }
+    ],
+    "example_call": "payment_api.generate_invoice(booking_reference='BKG-00012345', invoice_type='receipt')",
+    "call_instructions": "Use when customer requests invoice or receipt for reimbursement or tax purposes. invoice_type can be 'receipt' for standard receipt or 'invoice' for detailed invoice format.",
+    "implementation_instructions": "Generate invoice document from booking and transaction data, create downloadable URL (format: https://staybridge.com/invoices/{booking_reference}-{timestamp}.pdf), return URL and generate unique invoice_id for tracking, no database write required as this is document generation only."
+  },
+  {
+    "function_name": "payment_api.update_payment_method",
+    "app": "Stripe Payment Processing",
+    "summary": "Update payment method for a customer.",
+    "description": "Updates stored payment method information for future transactions. Used when payment fails or customer wants to change their payment details.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" },
+      { "name": "new_payment_method", "type": "string", "required": true, "example": "card_1234567890" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "Indicates whether payment method update was successful." },
+      { "name": "payment_method_last4", "type": "string", "required": false, "explanation": "Last 4 digits of new payment method for confirmation." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Payment method updated successfully." },
+      { "code": 404, "meaning": "Customer not found." },
+      { "code": 400, "meaning": "Invalid payment method or parameters." }
+    ],
+    "example_call": "payment_api.update_payment_method(customer_id='CUS-00012345', new_payment_method='card_1234567890')",
+    "call_instructions": "Use when customer needs to update payment information due to failed payment or proactive change. Verify customer identity before updating payment method.",
+    "implementation_instructions": "Update payment processor (Stripe) with new payment method for customer_id, store payment_method reference in customer record, return success status and last 4 digits for confirmation, no direct database write needed as this updates external payment system."
+  },
+  {
+    "function_name": "payment_api.process_charge_dispute",
+    "app": "Stripe Payment Processing",
+    "summary": "Process and track charge dispute or chargeback.",
+    "description": "Creates dispute case for customer charge disputes or chargebacks. Tracks dispute details, status, and resolution. Used for investigating billing discrepancies and customer charge challenges.",
+    "input_schema": [
+      { "name": "transaction_id", "type": "string", "required": true, "example": "TXN-00012345" },
+      { "name": "dispute_details", "type": "object", "required": true, "example": {"reason": "unrecognized charge", "dispute_amount": 150.00} }
+    ],
+    "output_schema": [
+      { "name": "dispute_case_id", "type": "string", "required": true, "explanation": "Unique identifier for the dispute case." },
+      { "name": "dispute_status", "type": "string", "required": true, "explanation": "Current status of dispute: under_review, resolved, or escalated." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Dispute case created successfully." },
+      { "code": 404, "meaning": "Transaction not found." },
+      { "code": 400, "meaning": "Invalid dispute details or parameters." }
+    ],
+    "example_call": "payment_api.process_charge_dispute(transaction_id='TXN-00012345', dispute_details={'reason': 'unrecognized charge', 'dispute_amount': 150.00})",
+    "call_instructions": "Use when customer disputes a charge or initiates chargeback. Document dispute reason and amount. Initiate investigation workflow and provide dispute_case_id to customer for tracking.",
+    "implementation_instructions": "INSERT into transactions table with transaction_type='dispute', link to original transaction_id, store dispute_details in reason field, set payment_status='pending', generate dispute_case_id (format: DSP-########), set dispute_status='under_review', and return case tracking information."
+  },
+  {
+    "function_name": "hotel_partner_api.get_hotel_info",
+    "app": "Hotel Partner Portal",
+    "summary": "Retrieve hotel partner information and details.",
+    "description": "Fetches comprehensive hotel information including partner tier, contact details, amenities, and policies. Essential for applying hotel-specific policies and determining escalation contacts.",
+    "input_schema": [
+      { "name": "hotel_id", "type": "string", "required": true, "example": "HTL-00012345" }
+    ],
+    "output_schema": [
+      { "name": "hotel_data", "type": "object", "required": true, "explanation": "Complete hotel record from hotels table including id, hotel_id, hotel_name, location, partner_tier, contact_name, contact_email, contact_phone, escalation_contact, amenities array, supports_pets boolean, accessible_rooms_available boolean, created_at, updated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Hotel information retrieved successfully." },
+      { "code": 404, "meaning": "Hotel not found." },
+      { "code": 400, "meaning": "Invalid hotel_id parameter." }
+    ],
+    "example_call": "hotel_partner_api.get_hotel_info(hotel_id='HTL-00012345')",
+    "call_instructions": "Use to retrieve hotel partner tier for policy application, get contact information for escalations, or verify hotel amenities and capabilities. partner_tier determines cancellation windows and modification policies.",
+    "implementation_instructions": "Query hotels table WHERE hotel_id = ? and return complete record including hotel_name, location, partner_tier (premium, standard, budget), contact details, escalation_contact for urgent issues, amenities array, supports_pets flag, and accessible_rooms_available flag."
+  },
+  {
+    "function_name": "hotel_partner_api.escalate_to_hotel",
+    "app": "Hotel Partner Portal",
+    "summary": "Escalate issue to hotel partner for resolution.",
+    "description": "Creates escalation ticket to hotel partner for issues requiring their direct involvement such as same-day modifications, guest complaints, or booking discrepancies. Returns escalation tracking information and hotel contact.",
+    "input_schema": [
+      { "name": "hotel_id", "type": "string", "required": true, "example": "HTL-00012345" },
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" },
+      { "name": "escalation_details", "type": "object", "required": true, "example": {"issue_type": "same_day_modification", "description": "Customer needs to change check-in time to 2 PM today"} }
+    ],
+    "output_schema": [
+      { "name": "escalation_ticket_id", "type": "string", "required": true, "explanation": "Unique identifier for the escalation ticket." },
+      { "name": "hotel_contact_email", "type": "string", "required": true, "explanation": "Hotel contact email for escalation follow-up." },
+      { "name": "hotel_contact_phone", "type": "string", "required": true, "explanation": "Hotel contact phone number for urgent escalations." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Escalation created successfully." },
+      { "code": 404, "meaning": "Hotel or booking not found." },
+      { "code": 400, "meaning": "Invalid parameters or escalation details." }
+    ],
+    "example_call": "hotel_partner_api.escalate_to_hotel(hotel_id='HTL-00012345', booking_reference='BKG-00012345', escalation_details={'issue_type': 'same_day_modification', 'description': 'Customer needs to change check-in time'})",
+    "call_instructions": "Use when hotel partner confirmation required (same-day modifications, large group changes, guest complaints). Provide escalation_ticket_id to customer for tracking. Hotel contact information enables direct follow-up if needed.",
+    "implementation_instructions": "Take the ticket_id (format: TCK-########), retrieve hotel contact_email and contact_phone (or escalation_contact if provided) from hotels table, update the ticket in Zendesk tickets table with hotel_id, booking_reference, escalation_reason, issue details and booking context, return ticked_id and contact details for follow-up."
+  },
+  {
+    "function_name": "hotel_partner_api.verify_availability",
+    "app": "Hotel Partner Portal",
+    "summary": "Verify availability directly with hotel partner system.",
+    "description": "Performs real-time availability verification with hotel partner for critical modifications. Used when standard inventory check needs hotel confirmation, typically for same-day changes or high-value bookings.",
+    "input_schema": [
+      { "name": "hotel_id", "type": "string", "required": true, "example": "HTL-00012345" },
+      { "name": "check_in_date", "type": "datetime", "required": true, "example": "2025-12-15T15:00:00Z" },
+      { "name": "check_out_date", "type": "datetime", "required": true, "example": "2025-12-18T11:00:00Z" },
+      { "name": "room_type", "type": "enum.room_type", "required": true, "example": "deluxe_room" },
+      { "name": "board_type", "type": "enum.board_type", "required": true, "example": "with_breakfast" },
+      { "name": "adults_count", "type": "integer", "required": true, "example": 2 },
+      { "name": "children_count", "type": "integer", "required": true, "example": 1 }
+    ],
+    "output_schema": [
+      { "name": "availability_confirmed", "type": "boolean", "required": true, "explanation": "Hotel partner confirmation of availability for requested configuration." },
+      { "name": "confirmation_notes", "type": "string", "required": false, "explanation": "Additional notes or conditions from hotel partner." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Availability verification completed." },
+      { "code": 404, "meaning": "Hotel not found." },
+      { "code": 400, "meaning": "Invalid parameters or date range." }
+    ],
+    "example_call": "hotel_partner_api.verify_availability(hotel_id='HTL-00012345', check_in_date='2025-12-15T15:00:00Z', check_out_date='2025-12-18T11:00:00Z', room_type='deluxe_room', board_type='with_breakfast', adults_count=2, children_count=1)",
+    "call_instructions": "Use for same-day modifications requiring hotel confirmation, high-value bookings, or when standard inventory check shows limited availability. Provides hotel partner verification beyond system inventory data.",
+    "implementation_instructions": "Query hotel partner API/system for real-time availability confirmation for specified hotel_id, dates, room_type, board_type, and guest counts, return availability_confirmed boolean based on hotel response, include any special notes or conditions from hotel in confirmation_notes field."
+  },
+  {
+    "function_name": "hotel_partner_api.get_hotel_contact",
+    "app": "Hotel Partner Portal",
+    "summary": "Retrieve hotel partner contact information.",
+    "description": "Fetches primary and escalation contact details for a hotel partner. Used when agent needs to contact hotel directly or provide contact information to customer.",
+    "input_schema": [
+      { "name": "hotel_id", "type": "string", "required": true, "example": "HTL-00012345" }
+    ],
+    "output_schema": [
+      { "name": "contact_name", "type": "string", "required": true, "explanation": "Primary contact name at hotel." },
+      { "name": "contact_email", "type": "string", "required": true, "explanation": "Primary contact email." },
+      { "name": "contact_phone", "type": "string", "required": true, "explanation": "Primary contact phone number." },
+      { "name": "escalation_contact", "type": "string", "required": false, "explanation": "Escalation contact for urgent issues (typically manager or supervisor)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Contact information retrieved successfully." },
+      { "code": 404, "meaning": "Hotel not found." },
+      { "code": 400, "meaning": "Invalid hotel_id parameter." }
+    ],
+    "example_call": "hotel_partner_api.get_hotel_contact(hotel_id='HTL-00012345')",
+    "call_instructions": "Use when direct hotel contact is needed for coordination, escalation follow-up, or when providing contact details to customer for direct communication about special requests.",
+    "implementation_instructions": "Query hotels table WHERE hotel_id = ? and return contact_name, contact_email, contact_phone, and escalation_contact fields from hotel record."
+  },
+  {
+    "function_name": "corporate_api.get_account_details",
+    "app": "Corporate Account Management System",
+    "summary": "Retrieve corporate account details and entitlements.",
+    "description": "Fetches complete corporate account information including tier, status, credit limits, and payment terms. Essential for applying corporate-specific policies and determining booking entitlements.",
+    "input_schema": [
+      { "name": "corporate_account_id", "type": "string", "required": true, "example": "CRP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "account_data", "type": "object", "required": true, "explanation": "Complete corporate account record from corporate_accounts table including id, corporate_account_id, company_name, account_tier, account_status, contact_name, contact_email, contact_phone, booking_limit, credit_limit, payment_terms, expiration_date, created_at, updated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Account details retrieved successfully." },
+      { "code": 404, "meaning": "Corporate account not found." },
+      { "code": 400, "meaning": "Invalid corporate_account_id parameter." }
+    ],
+    "example_call": "corporate_api.get_account_details(corporate_account_id='CRP-00012345')",
+    "call_instructions": "Use to retrieve account_tier (enterprise, mid_market, small_business) for policy application, verify account_status is active, check booking and credit limits, and get contact information for corporate coordination.",
+    "implementation_instructions": "Query corporate_accounts table WHERE corporate_account_id = ? and return complete record including company_name, account_tier for determining policies, account_status (active, expired, pending), contact details, booking_limit (max concurrent bookings), credit_limit, payment_terms, and expiration_date."
+  },
+  {
+    "function_name": "corporate_api.verify_account_status",
+    "app": "Corporate Account Management System",
+    "summary": "Verify corporate account status and entitlements.",
+    "description": "Validates corporate account is active and within booking limits. Quick verification for booking eligibility without retrieving full account details.",
+    "input_schema": [
+      { "name": "corporate_account_id", "type": "string", "required": true, "example": "CRP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "is_active", "type": "boolean", "required": true, "explanation": "Indicates if account status is active." },
+      { "name": "expiration_date", "type": "datetime", "required": false, "explanation": "Account expiration date if applicable." },
+      { "name": "booking_limit_remaining", "type": "integer", "required": true, "explanation": "Number of bookings remaining under account limit." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Account status verified successfully." },
+      { "code": 404, "meaning": "Corporate account not found." },
+      { "code": 400, "meaning": "Invalid corporate_account_id parameter." }
+    ],
+    "example_call": "corporate_api.verify_account_status(corporate_account_id='CRP-00012345')",
+    "call_instructions": "Use to quickly verify account is active and has available booking capacity before processing corporate booking requests. Check is_active and booking_limit_remaining before proceeding.",
+    "implementation_instructions": "Query corporate_accounts table WHERE corporate_account_id = ?, check account_status='active' for is_active, return expiration_date, calculate booking_limit_remaining by subtracting COUNT of active bookings (from bookings table WHERE corporate_account_id = ? AND booking_status='confirmed') from booking_limit."
+  },
+  {
+    "function_name": "corporate_api.get_corporate_booking_history",
+    "app": "Corporate Account Management System",
+    "summary": "Retrieve booking history for a corporate account.",
+    "description": "Fetches all bookings associated with a corporate account for reporting, analysis, or billing purposes. Returns comprehensive booking details across all corporate travelers.",
+    "input_schema": [
+      { "name": "corporate_account_id", "type": "string", "required": true, "example": "CRP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "corporate_bookings", "type": "array<object>", "required": true, "explanation": "Array of booking records from bookings table where corporate_account_id matches, including all booking details and customer information." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Corporate booking history retrieved successfully." },
+      { "code": 404, "meaning": "Corporate account not found or has no bookings." },
+      { "code": 400, "meaning": "Invalid corporate_account_id parameter." }
+    ],
+    "example_call": "corporate_api.get_corporate_booking_history(corporate_account_id='CRP-00012345')",
+    "call_instructions": "Use for corporate account reporting, billing reconciliation, or when corporate account manager requests booking history. Returns all bookings associated with the account regardless of status.",
+    "implementation_instructions": "Query bookings table WHERE corporate_account_id = ? ORDER BY created_at DESC and return array of all matching booking records with complete details including customer_id, hotel_id, dates, booking_value, and booking_status."
+  },
+  {
+    "function_name": "corporate_api.generate_corporate_invoice",
+    "app": "Corporate Account Management System",
+    "summary": "Generate corporate-formatted invoice for a booking.",
+    "description": "Creates corporate invoice with specific formatting, billing codes, and payment terms required for corporate reimbursement and accounting systems. Different from standard invoice format.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" },
+      { "name": "corporate_account_id", "type": "string", "required": true, "example": "CRP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "invoice_url", "type": "string", "required": true, "explanation": "URL to download corporate invoice document." },
+      { "name": "invoice_id", "type": "string", "required": true, "explanation": "Unique corporate invoice identifier." },
+      { "name": "payment_terms", "type": "string", "required": true, "explanation": "Payment terms from corporate account (e.g., 'Net 30')." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Corporate invoice generated successfully." },
+      { "code": 404, "meaning": "Booking or corporate account not found." },
+      { "code": 400, "meaning": "Invalid parameters or booking not associated with corporate account." }
+    ],
+    "example_call": "corporate_api.generate_corporate_invoice(booking_reference='BKG-00012345', corporate_account_id='CRP-00012345')",
+    "call_instructions": "Use when corporate customer requests invoice for expense reporting or accounts payable. Includes corporate-specific formatting, payment terms, and billing codes not in standard invoices.",
+    "implementation_instructions": "Query booking and corporate_accounts tables to gather invoice data, generate corporate-formatted invoice document with company_name, payment_terms, billing codes, create downloadable URL (format: https://staybridge.com/corporate-invoices/{corporate_account_id}-{booking_reference}.pdf), generate unique invoice_id for tracking, return URL and payment terms."
+  },
+  {
+    "function_name": "crm_api.get_customer_profile",
+    "app": "Salesforce CRM",
+    "summary": "Retrieve complete customer profile and history.",
+    "description": "Fetches comprehensive customer information including booking history metrics, lifetime value, loyalty status, preferences, and special notes. Essential for personalizing support and applying customer-specific policies.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" }
+    ],
+    "output_schema": [
+      { "name": "customer_data", "type": "object", "required": true, "explanation": "Complete customer profile record from customer_profiles table including id, customer_id, email, full_name, vip_tier, loyalty_program_status, lifetime_value, total_bookings_count, preferences array, special_notes array, complaint_count, last_booking_date, created_at, updated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer profile retrieved successfully." },
+      { "code": 404, "meaning": "Customer not found." },
+      { "code": 400, "meaning": "Invalid customer_id parameter." }
+    ],
+    "example_call": "crm_api.get_customer_profile(customer_id='CUS-00012345')",
+    "call_instructions": "Use at the start of customer interactions to retrieve vip_tier for policy application, check complaint_count for service recovery opportunities, review preferences for personalization, and assess total_bookings_count and lifetime_value for customer importance.",
+    "implementation_instructions": "Query customer_profiles table WHERE customer_id = ? and return complete record including email, full_name, vip_tier (standard, vip, platinum) for policy exceptions, loyalty_program_status, lifetime_value for customer prioritization, total_bookings_count, preferences array, special_notes array, complaint_count for service recovery tracking, and last_booking_date."
+  },
+  {
+    "function_name": "crm_api.check_vip_status",
+    "app": "Salesforce CRM",
+    "summary": "Check customer VIP tier and loyalty status.",
+    "description": "Quick lookup of customer tier level for policy application. Returns VIP status and loyalty program information without full profile details.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" }
+    ],
+    "output_schema": [
+      { "name": "vip_tier", "type": "enum.vip_tier", "required": true, "explanation": "Customer tier: standard, vip, or platinum." },
+      { "name": "loyalty_program_status", "type": "string", "required": false, "explanation": "Loyalty program enrollment and status details." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "VIP status retrieved successfully." },
+      { "code": 404, "meaning": "Customer not found." },
+      { "code": 400, "meaning": "Invalid customer_id parameter." }
+    ],
+    "example_call": "crm_api.check_vip_status(customer_id='CUS-00012345')",
+    "call_instructions": "Use when specifically checking for VIP policy exceptions without needing full customer profile. vip_tier determines fee waivers and enhanced service policies (platinum receives most benefits).",
+    "implementation_instructions": "Query customer_profiles table WHERE customer_id = ? and return only vip_tier (standard, vip, platinum) and loyalty_program_status fields for quick tier verification without loading complete profile."
+  },
+  {
+    "function_name": "crm_api.get_customer_preferences",
+    "app": "Salesforce CRM",
+    "summary": "Retrieve customer preferences and special notes.",
+    "description": "Fetches customer preferences, special requests history, and service notes for personalized support. Used to proactively address customer needs and preferences in interactions.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" }
+    ],
+    "output_schema": [
+      { "name": "preferences", "type": "array<string>", "required": true, "explanation": "Array of customer preferences (e.g., 'high floor', 'quiet room', 'late checkout')." },
+      { "name": "special_notes", "type": "array<string>", "required": true, "explanation": "Array of special notes about customer needs, past issues, or service considerations." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer preferences retrieved successfully." },
+      { "code": 404, "meaning": "Customer not found." },
+      { "code": 400, "meaning": "Invalid customer_id parameter." }
+    ],
+    "example_call": "crm_api.get_customer_preferences(customer_id='CUS-00012345')",
+    "call_instructions": "Use when personalizing booking modifications, adding special requests, or proactively addressing known customer preferences. Review special_notes for service recovery opportunities or sensitivity considerations.",
+    "implementation_instructions": "Query customer_profiles table WHERE customer_id = ? and return preferences array (customer's stated preferences and common requests) and special_notes array (agent notes about customer history, past complaints, or special handling instructions)."
+  },
+  {
+    "function_name": "crm_api.update_customer_info",
+    "app": "Salesforce CRM",
+    "summary": "Update customer profile information.",
+    "description": "Updates customer profile fields including preferences, special notes, or contact information. Used to maintain accurate customer records and track service interactions.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" },
+      { "name": "update_fields", "type": "object", "required": true, "example": {"preferences": ["quiet room", "high floor"], "complaint_count": 2} }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "Indicates whether profile update was successful." },
+      { "name": "updated_fields", "type": "array<string>", "required": true, "explanation": "List of fields that were updated." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer profile updated successfully." },
+      { "code": 404, "meaning": "Customer not found." },
+      { "code": 400, "meaning": "Invalid parameters or update fields." }
+    ],
+    "example_call": "crm_api.update_customer_info(customer_id='CUS-00012345', update_fields={'preferences': ['quiet room', 'high floor'], 'complaint_count': 2})",
+    "call_instructions": "Use to add customer preferences, increment complaint_count for service recovery tracking, update special_notes with interaction details, or modify contact information. Track what was updated for audit purposes.",
+    "implementation_instructions": "UPDATE customer_profiles table SET fields from update_fields object WHERE customer_id = ?, validate only allowed fields are updated (preferences, special_notes, complaint_count, contact info - NOT vip_tier or lifetime_value which are system-calculated), return success boolean and array of field names that were modified."
+  },
+  {
+    "function_name": "validate_booking_reference",
+    "app": "Booking Management System",
+    "summary": "Validate booking reference format and existence.",
+    "description": "Quickly validates that a booking reference exists in the system and returns basic booking identifier. Used for early validation before retrieving full booking details.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": true, "example": "BKG-00012345" }
+    ],
+    "output_schema": [
+      { "name": "is_valid", "type": "boolean", "required": true, "explanation": "Indicates if booking reference exists and is valid." },
+      { "name": "booking_id", "type": "string", "required": false, "explanation": "Internal booking ID if reference is valid." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Validation completed successfully." },
+      { "code": 400, "meaning": "Invalid booking reference format." }
+    ],
+    "example_call": "validate_booking_reference(booking_reference='BKG-00012345')",
+    "call_instructions": "Use to quickly validate customer-provided booking reference before proceeding with detailed lookups. Helps catch typos or invalid references early in the workflow.",
+    "implementation_instructions": "Query bookings table WHERE booking_reference = ?, return is_valid=true and booking_id if record exists, return is_valid=false if not found, validate format matches BKG-######## pattern before querying."
+  },
+  {
+    "function_name": "lookup_hotel_id",
+    "app": "Hotel Partner Portal",
+    "summary": "Look up hotel ID from hotel name or location.",
+    "description": "Searches for hotels by name or location to retrieve hotel_id. Used when customer provides hotel name instead of ID for booking or modification requests.",
+    "input_schema": [
+      { "name": "hotel_name", "type": "string", "required": false, "example": "Grand Plaza Hotel" },
+      { "name": "location", "type": "string", "required": false, "example": "New York" }
+    ],
+    "output_schema": [
+      { "name": "results", "type": "array<object>", "required": true, "explanation": "Array of matching hotels with hotel_id, hotel_name, and location." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Hotel lookup completed successfully." },
+      { "code": 404, "meaning": "No hotels found matching criteria." },
+      { "code": 400, "meaning": "Invalid parameters or missing search criteria." }
+    ],
+    "example_call": "lookup_hotel_id(hotel_name='Grand Plaza Hotel')",
+    "call_instructions": "Use when customer refers to hotel by name without providing ID. Returns multiple matches if name is ambiguous - agent must disambiguate with customer. Provide at least one parameter.",
+    "implementation_instructions": "Query hotels table WHERE hotel_name LIKE '%?%' OR location LIKE '%?%' (case-insensitive contains matching), return array of matching records with hotel_id, hotel_name, and location for agent to present to customer for selection."
+  },
+  {
+    "function_name": "lookup_corporate_account_id",
+    "app": "Corporate Account Management System",
+    "summary": "Look up corporate account ID from company name or customer email.",
+    "description": "Searches for corporate account by company name or employee email to retrieve corporate_account_id. Used when customer mentions corporate affiliation without providing account ID.",
+    "input_schema": [
+      { "name": "company_name", "type": "string", "required": false, "example": "Acme Corporation" },
+      { "name": "customer_email", "type": "string", "required": false, "example": "john.doe@acme.com" }
+    ],
+    "output_schema": [
+      { "name": "corporate_account_id", "type": "string", "required": false, "explanation": "Corporate account ID if found." },
+      { "name": "company_name", "type": "string", "required": false, "explanation": "Company name for confirmation." },
+      { "name": "account_tier", "type": "enum.corporate_account_tier", "required": false, "explanation": "Account tier: enterprise, mid_market, or small_business." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Corporate account lookup completed successfully." },
+      { "code": 404, "meaning": "No corporate account found matching criteria." },
+      { "code": 400, "meaning": "Invalid parameters or missing search criteria." }
+    ],
+    "example_call": "lookup_corporate_account_id(company_name='Acme Corporation')",
+    "call_instructions": "Use when customer mentions corporate affiliation or email domain suggests corporate account. Verify company_name with customer before applying corporate policies. Provide at least one parameter.",
+    "implementation_instructions": "Query corporate_accounts table WHERE company_name LIKE '%?%' (case-insensitive) OR extract domain from customer_email and match against known corporate email domains, return corporate_account_id, company_name, and account_tier if match found."
+  },
+  {
+    "function_name": "lookup_group_booking_id",
+    "app": "Booking Management System",
+    "summary": "Look up group booking ID from booking reference or coordinator contact.",
+    "description": "Searches for group booking by individual booking reference or coordinator email to retrieve group_booking_id. Used when customer mentions group booking without providing group ID.",
+    "input_schema": [
+      { "name": "booking_reference", "type": "string", "required": false, "example": "BKG-00012345" },
+      { "name": "coordinator_email", "type": "string", "required": false, "example": "coordinator@company.com" }
+    ],
+    "output_schema": [
+      { "name": "group_booking_id", "type": "string", "required": false, "explanation": "Group booking ID if found." },
+      { "name": "total_rooms", "type": "integer", "required": false, "explanation": "Total number of rooms in group booking." },
+      { "name": "coordinator_contact", "type": "string", "required": false, "explanation": "Group coordinator name and email." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Group booking lookup completed successfully." },
+      { "code": 404, "meaning": "No group booking found matching criteria or booking is not part of a group." },
+      { "code": 400, "meaning": "Invalid parameters or missing search criteria." }
+    ],
+    "example_call": "lookup_group_booking_id(booking_reference='BKG-00012345')",
+    "call_instructions": "Use when customer mentions group booking or coordinator role. Returns group context if individual booking is part of a group. Provide at least one parameter.",
+    "implementation_instructions": "If booking_reference provided, query bookings table for group_booking_id field, then query group_bookings table; if coordinator_email provided, query group_bookings WHERE coordinator_email = ?; return group_booking_id, total_rooms, and coordinator_contact (name + email) if group booking found."
+  }
+]
+

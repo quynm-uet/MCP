@@ -1,0 +1,172 @@
+{
+  "test_case_id": "TC-098",
+  "user_prompt": "Can you provide the current status of my order PO-2025-56789 and the available inventory for SKU-12345 in DC-East warehouse?",
+  "expected_high_level_answer": "Your order PO-2025-56789 is confirmed and being prepared for shipment. Available inventory for SKU-12345 in DC-East is 120 units.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order and Inventory"
+  },
+  "intent": "Order Status and Inventory for Specific SKU",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2025-56789",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2025-56789",
+          "status": "confirmed",
+          "creation_date": "2025-06-12T09:18:44Z",
+          "items": [
+            {
+              "sku": "SKU-12345",
+              "quantity": 100,
+              "unit_price": 15.75,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "SKU-12345"
+          ],
+          "warehouse": "DC-East",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": false
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "SKU-12345",
+              "gtin": "00812345001234",
+              "description": "ACME Precision Gear Assembly",
+              "available_qty": 120,
+              "reserved_qty": 60,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-2025-57011",
+                  "qty": 80,
+                  "eta": "2025-06-20"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "DC-East",
+                  "zone": "Zone-A",
+                  "bin": "A12-07",
+                  "qty": 90,
+                  "lot_number": "L202506A"
+                },
+                {
+                  "warehouse": "DC-East",
+                  "zone": "Zone-B",
+                  "bin": "B03-14",
+                  "qty": 30,
+                  "lot_number": "L202505E"
+                }
+              ],
+              "reorder_point": 50,
+              "safety_stock": 30,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2025-56789",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2025-56789",
+        "status": "confirmed",
+        "creation_date": "2025-06-12T09:18:44Z",
+        "items": [
+          {
+            "sku": "SKU-12345",
+            "quantity": 100,
+            "unit_price": 15.75,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "SKU-12345"
+        ],
+        "warehouse": "DC-East",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": false
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "SKU-12345",
+            "gtin": "00812345001234",
+            "description": "ACME Precision Gear Assembly",
+            "available_qty": 120,
+            "reserved_qty": 60,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-2025-57011",
+                "qty": 80,
+                "eta": "2025-06-20"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "DC-East",
+                "zone": "Zone-A",
+                "bin": "A12-07",
+                "qty": 90,
+                "lot_number": "L202506A"
+              },
+              {
+                "warehouse": "DC-East",
+                "zone": "Zone-B",
+                "bin": "B03-14",
+                "qty": 30,
+                "lot_number": "L202505E"
+              }
+            ],
+            "reorder_point": 50,
+            "safety_stock": 30,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

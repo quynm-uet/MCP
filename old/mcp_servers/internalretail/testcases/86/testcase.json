@@ -1,0 +1,121 @@
+{
+  "test_case_id": "TC-086",
+  "metadata": {
+    "audience": "Buyer",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Update vendor info for VND-94831 \u2013 change address and tax ID",
+  "expected_high_level_answer": "Update denied. Submitted address format doesn't match standard. Tax ID not verified. Please correct fields before resubmitting.",
+  "intent": "Update Vendor Information",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProductMaster_Catalog",
+      "Get_VendorMgmt_Analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse vendor ID 'VND-94831' and extract requested changes (update address and tax ID) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductMaster_Catalog(search_term='VND-94831', category='suppliers', active_only=True) to confirm the existence and active status of the supplier.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "search_term": "VND-94831",
+            "category": "suppliers",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "VND-94831",
+                "name": "IKARU Logistics",
+                "category": "suppliers",
+                "price": null,
+                "status": "active"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='VND-94831', metrics=['data_completeness'], date_range={'from': '2025-01-01', 'to': '2025-06-01'}) to assess the data completeness and validate fields for address and tax ID.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "VND-94831",
+            "metrics": [
+              "data_completeness"
+            ],
+            "date_range": {
+              "from": "2025-01-01",
+              "to": "2025-06-01"
+            }
+          },
+          "response": {
+            "vendor_name": "IKARU Logistics",
+            "otd_rate": 91,
+            "fill_rate": 94,
+            "quality_score": 89,
+            "avg_lead_time": 4.5,
+            "data_completeness": 87,
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "search_term": "VND-94831",
+        "category": "suppliers",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "VND-94831",
+            "name": "IKARU Logistics",
+            "category": "suppliers",
+            "price": null,
+            "status": "active"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "VND-94831",
+        "metrics": [
+          "data_completeness"
+        ],
+        "date_range": {
+          "from": "2025-01-01",
+          "to": "2025-06-01"
+        }
+      },
+      "response": {
+        "vendor_name": "IKARU Logistics",
+        "otd_rate": 91,
+        "fill_rate": 94,
+        "quality_score": 89,
+        "avg_lead_time": 4.5,
+        "data_completeness": 87,
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

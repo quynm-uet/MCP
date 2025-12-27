@@ -1,0 +1,601 @@
+[
+  {
+    "function_name": "crm.get_customer_by_email",
+    "app": "Internal CRM Adapter",
+    "summary": "Look up a customer record by email address.",
+    "description": "Searches the CRM system for a customer using their email address. Returns basic customer identification if found. Use this as the first step to identify a customer before retrieving their full profile.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@email.com" }
+    ],
+    "output_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "explanation": "The unique customer identifier (CUS-########)." },
+      { "name": "first_name", "type": "string", "required": true, "explanation": "Customer's first name." },
+      { "name": "last_name", "type": "string", "required": true, "explanation": "Customer's last name." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer found." },
+      { "code": 404, "meaning": "No customer found with this email." }
+    ],
+    "example_call": "crm.get_customer_by_email(email='john.smith@email.com')",
+    "call_instructions": "Use when you have a customer's email but need their customer_id. This is typically the first step in customer identification.",
+    "implementation_instructions": "Mock: Query customers table by email field. Return customer_id, first_name, last_name if found."
+  },
+  {
+    "function_name": "crm.get_customer_profile",
+    "app": "Internal CRM Adapter",
+    "summary": "Retrieve the full customer profile by customer ID.",
+    "description": "Fetches complete customer information including their service tier, account flags, and verification data. Does not return the security answer directly for security reasons.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" }
+    ],
+    "output_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "explanation": "The customer identifier." },
+      { "name": "email", "type": "string", "required": true, "explanation": "Customer's email address." },
+      { "name": "first_name", "type": "string", "required": true, "explanation": "Customer's first name." },
+      { "name": "last_name", "type": "string", "required": true, "explanation": "Customer's last name." },
+      { "name": "date_of_birth", "type": "string", "required": true, "explanation": "Customer's date of birth (YYYY-MM-DD)." },
+      { "name": "phone", "type": "string", "required": false, "explanation": "Customer's phone number." },
+      { "name": "tier", "type": "enum.customer_tier", "required": true, "explanation": "Customer service tier: Standard, Preferred, or Premium." },
+      { "name": "fraud_flag", "type": "boolean", "required": true, "explanation": "Whether customer has been flagged for fraud." },
+      { "name": "security_question", "type": "string", "required": false, "explanation": "The security question for verification (answer not returned)." },
+      { "name": "has_ssn_on_file", "type": "boolean", "required": true, "explanation": "Whether SSN last 4 is available for verification." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer profile retrieved." },
+      { "code": 404, "meaning": "Customer not found." }
+    ],
+    "example_call": "crm.get_customer_profile(customer_id='CUS-00012345')",
+    "call_instructions": "Use after identifying customer to get their tier and fraud status. Required for determining eligibility for various services.",
+    "implementation_instructions": "Mock: Query customers table by id. Return all fields except security_answer and ssn_last_4. Return has_ssn_on_file as boolean based on whether ssn_last_4 exists."
+  },
+  {
+    "function_name": "crm.verify_identity",
+    "app": "Internal CRM Adapter",
+    "summary": "Verify customer identity using security credentials.",
+    "description": "Validates customer-provided identity information against stored records. Supports verification via SSN last 4 digits or security question answer. Returns verification result.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" },
+      { "name": "ssn_last_4", "type": "string", "required": false, "example": "1234" },
+      { "name": "security_answer", "type": "string", "required": false, "example": "Fluffy" }
+    ],
+    "output_schema": [
+      { "name": "verified", "type": "boolean", "required": true, "explanation": "Whether the provided credentials match." },
+      { "name": "verification_method", "type": "string", "required": true, "explanation": "Which method was used: 'ssn' or 'security_question'." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Verification completed (check verified field for result)." },
+      { "code": 400, "meaning": "Must provide either ssn_last_4 or security_answer." },
+      { "code": 404, "meaning": "Customer not found." }
+    ],
+    "example_call": "crm.verify_identity(customer_id='CUS-00012345', ssn_last_4='1234')",
+    "call_instructions": "Use to verify customer identity before processing sensitive requests. At least one verification method must be provided.",
+    "implementation_instructions": "Mock: Compare provided ssn_last_4 or security_answer against stored values (case-insensitive for security_answer). Return verified=true if match."
+  },
+  {
+    "function_name": "policy.get_policy_details",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Retrieve core policy information.",
+    "description": "Fetches the main policy record including status, state, key dates, and insured party references. Does not include vehicles or drivers - use separate calls for those.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "explanation": "The policy identifier." },
+      { "name": "customer_id", "type": "string", "required": true, "explanation": "The customer who owns this policy." },
+      { "name": "status", "type": "enum.policy_status", "required": true, "explanation": "Current policy status." },
+      { "name": "state", "type": "enum.state", "required": true, "explanation": "State where policy is issued." },
+      { "name": "effective_date", "type": "string", "required": true, "explanation": "Policy effective date (YYYY-MM-DD)." },
+      { "name": "expiration_date", "type": "string", "required": true, "explanation": "Policy expiration date (YYYY-MM-DD)." },
+      { "name": "renewal_date", "type": "string", "required": true, "explanation": "Next renewal date (YYYY-MM-DD)." },
+      { "name": "cancellation_date", "type": "string", "required": false, "explanation": "Scheduled or actual cancellation date if applicable." },
+      { "name": "cancellation_reason", "type": "enum.cancellation_reason", "required": false, "explanation": "Reason for cancellation if applicable." },
+      { "name": "named_insured_id", "type": "string", "required": true, "explanation": "Customer ID of the named insured." },
+      { "name": "co_insured_id", "type": "string", "required": false, "explanation": "Customer ID of the co-insured if any." },
+      { "name": "automatic_extension_days", "type": "integer", "required": true, "explanation": "Days of automatic coverage for newly acquired vehicles." },
+      { "name": "at_fault_claims_3_years", "type": "integer", "required": true, "explanation": "Number of at-fault claims in last 3 years." },
+      { "name": "lapse_flag", "type": "boolean", "required": true, "explanation": "Whether policy has had a coverage lapse." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Policy found." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "policy.get_policy_details(policy_id='POL-0012345678')",
+    "call_instructions": "Use to get core policy information. For vehicles and drivers, use the respective list calls.",
+    "implementation_instructions": "Mock: Query policies table by id. Return all policy-level fields."
+  },
+  {
+    "function_name": "policy.get_policy_vehicles",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "List all vehicles on a policy.",
+    "description": "Returns a list of all vehicles currently or previously on the policy. Includes basic vehicle information but not detailed coverage data.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "active_only", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "vehicles", "type": "array", "required": true, "explanation": "List of vehicle objects with id, vin, year, make, model, status, effective_date." },
+      { "name": "vehicle_count", "type": "integer", "required": true, "explanation": "Total number of vehicles returned." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vehicles retrieved (may be empty array)." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "policy.get_policy_vehicles(policy_id='POL-0012345678', active_only=true)",
+    "call_instructions": "Use to get list of vehicles on policy. Set active_only=true to filter out removed vehicles. For coverage details, use get_vehicle_details.",
+    "implementation_instructions": "Mock: Query vehicles table by policy_id. If active_only=true, filter to status='Active'. Return list with basic fields and count."
+  },
+  {
+    "function_name": "policy.get_vehicle_details",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Get detailed information for a specific vehicle including coverages.",
+    "description": "Retrieves complete vehicle record including all coverage flags and underwriting status.",
+    "input_schema": [
+      { "name": "vehicle_id", "type": "string", "required": true, "example": "VEH-00012345" }
+    ],
+    "output_schema": [
+      { "name": "vehicle_id", "type": "string", "required": true, "explanation": "The vehicle identifier." },
+      { "name": "policy_id", "type": "string", "required": true, "explanation": "The policy this vehicle belongs to." },
+      { "name": "vin", "type": "string", "required": true, "explanation": "Vehicle Identification Number." },
+      { "name": "year", "type": "integer", "required": true, "explanation": "Model year." },
+      { "name": "make", "type": "string", "required": true, "explanation": "Vehicle manufacturer." },
+      { "name": "model", "type": "string", "required": true, "explanation": "Vehicle model." },
+      { "name": "status", "type": "enum.vehicle_status", "required": true, "explanation": "Active or Removed." },
+      { "name": "effective_date", "type": "string", "required": true, "explanation": "Date vehicle coverage became effective." },
+      { "name": "date_added_to_policy", "type": "string", "required": true, "explanation": "Original date added to this policy." },
+      { "name": "collision_coverage", "type": "boolean", "required": true, "explanation": "Whether collision coverage is active." },
+      { "name": "comprehensive_coverage", "type": "boolean", "required": true, "explanation": "Whether comprehensive coverage is active." },
+      { "name": "rental_coverage", "type": "boolean", "required": true, "explanation": "Whether rental car coverage is active." },
+      { "name": "uw_pending", "type": "boolean", "required": true, "explanation": "Whether underwriting review is pending." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vehicle found." },
+      { "code": 404, "meaning": "Vehicle not found." }
+    ],
+    "example_call": "policy.get_vehicle_details(vehicle_id='VEH-00012345')",
+    "call_instructions": "Use when you need coverage information for a specific vehicle, such as when processing a claim.",
+    "implementation_instructions": "Mock: Query vehicles table by id. Return full vehicle record including all coverage booleans."
+  },
+  {
+    "function_name": "policy.get_policy_drivers",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "List all drivers on a policy.",
+    "description": "Returns all drivers associated with the policy including their status and role (named insured, co-insured, or listed driver).",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "active_only", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "drivers", "type": "array", "required": true, "explanation": "List of driver objects with id, name, date_of_birth, status, is_named_insured, is_co_insured, effective_date." },
+      { "name": "driver_count", "type": "integer", "required": true, "explanation": "Total number of drivers returned." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Drivers retrieved (may be empty array)." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "policy.get_policy_drivers(policy_id='POL-0012345678', active_only=true)",
+    "call_instructions": "Use to get list of drivers on policy. Check is_named_insured and is_co_insured flags to determine authority level.",
+    "implementation_instructions": "Mock: Query drivers table by policy_id. If active_only=true, filter to status IN ['Rated', 'Excluded']. Return list and count."
+  },
+  {
+    "function_name": "policy.add_vehicle",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Add a new vehicle to an existing policy.",
+    "description": "Creates a new vehicle record on the policy with the specified details. Sets initial coverage defaults.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "vin", "type": "string", "required": true, "example": "1HGCM82633A123456" },
+      { "name": "year", "type": "integer", "required": true, "example": 2022 },
+      { "name": "make", "type": "string", "required": true, "example": "Honda" },
+      { "name": "model", "type": "string", "required": true, "example": "Accord" },
+      { "name": "effective_date", "type": "string", "required": true, "example": "2025-01-15" },
+      { "name": "uw_pending", "type": "boolean", "required": false, "example": false }
+    ],
+    "output_schema": [
+      { "name": "vehicle_id", "type": "string", "required": true, "explanation": "The newly created vehicle identifier." }
+    ],
+    "status_codes": [
+      { "code": 201, "meaning": "Vehicle successfully added." },
+      { "code": 400, "meaning": "Invalid input data." },
+      { "code": 404, "meaning": "Policy not found." },
+      { "code": 409, "meaning": "VIN already exists on this policy." }
+    ],
+    "example_call": "policy.add_vehicle(policy_id='POL-0012345678', vin='1HGCM82633A123456', year=2022, make='Honda', model='Accord', effective_date='2025-01-15')",
+    "call_instructions": "Use after verifying customer authority and vehicle eligibility. Set uw_pending=true if underwriting review is required.",
+    "implementation_instructions": "Mock: Generate new VEH-######## id. Create vehicle record with status='Active', default coverages (collision=true, comprehensive=true, rental=false). Set date_added_to_policy=effective_date."
+  },
+  {
+    "function_name": "policy.update_vehicle_status",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Update the status of a vehicle on a policy.",
+    "description": "Changes a vehicle's status, typically used to mark a vehicle as removed from the policy.",
+    "input_schema": [
+      { "name": "vehicle_id", "type": "string", "required": true, "example": "VEH-00012345" },
+      { "name": "new_status", "type": "enum.vehicle_status", "required": true, "example": "Removed" },
+      { "name": "effective_date", "type": "string", "required": true, "example": "2025-01-15" }
+    ],
+    "output_schema": [
+      { "name": "vehicle_id", "type": "string", "required": true, "explanation": "The updated vehicle identifier." },
+      { "name": "status", "type": "enum.vehicle_status", "required": true, "explanation": "The new status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vehicle status updated." },
+      { "code": 404, "meaning": "Vehicle not found." }
+    ],
+    "example_call": "policy.update_vehicle_status(vehicle_id='VEH-00012345', new_status='Removed', effective_date='2025-01-15')",
+    "call_instructions": "Use to remove a vehicle from the policy. Ensure no open claims exist on the vehicle before removing.",
+    "implementation_instructions": "Mock: Update vehicle record status. If new_status='Removed', set removal_date=effective_date."
+  },
+  {
+    "function_name": "policy.add_driver",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Add a new driver to an existing policy.",
+    "description": "Creates a new driver record on the policy. Driver can be added as rated or excluded based on state rules and risk factors.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "name", "type": "string", "required": true, "example": "John Smith Jr" },
+      { "name": "date_of_birth", "type": "string", "required": true, "example": "1995-03-15" },
+      { "name": "license_number", "type": "string", "required": false, "example": "D1234567" },
+      { "name": "license_state", "type": "string", "required": false, "example": "CA" },
+      { "name": "relationship", "type": "string", "required": true, "example": "Son" },
+      { "name": "status", "type": "enum.driver_status", "required": true, "example": "Rated" },
+      { "name": "effective_date", "type": "string", "required": true, "example": "2025-01-15" },
+      { "name": "uw_pending", "type": "boolean", "required": false, "example": false },
+      { "name": "exclusion_form_required", "type": "boolean", "required": false, "example": false }
+    ],
+    "output_schema": [
+      { "name": "driver_id", "type": "string", "required": true, "explanation": "The newly created driver identifier." },
+      { "name": "status", "type": "enum.driver_status", "required": true, "explanation": "The driver's status on the policy." }
+    ],
+    "status_codes": [
+      { "code": 201, "meaning": "Driver successfully added." },
+      { "code": 400, "meaning": "Invalid input data." },
+      { "code": 404, "meaning": "Policy not found." },
+      { "code": 409, "meaning": "Driver with same name and DOB already exists on policy." }
+    ],
+    "example_call": "policy.add_driver(policy_id='POL-0012345678', name='John Smith Jr', date_of_birth='1995-03-15', license_number='D1234567', license_state='CA', relationship='Son', status='Rated', effective_date='2025-01-15')",
+    "call_instructions": "Use after verifying customer authority. Set status='Excluded' for excluded drivers. Set uw_pending=true if underwriting review required.",
+    "implementation_instructions": "Mock: Generate new DRV-######## id. Create driver record with is_named_insured=false, is_co_insured=false."
+  },
+  {
+    "function_name": "policy.update_driver_status",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Update the status of a driver on a policy.",
+    "description": "Changes a driver's status, used to remove drivers or change their exclusion status.",
+    "input_schema": [
+      { "name": "driver_id", "type": "string", "required": true, "example": "DRV-00012345" },
+      { "name": "new_status", "type": "enum.driver_status", "required": true, "example": "Removed" },
+      { "name": "effective_date", "type": "string", "required": true, "example": "2025-01-15" }
+    ],
+    "output_schema": [
+      { "name": "driver_id", "type": "string", "required": true, "explanation": "The updated driver identifier." },
+      { "name": "status", "type": "enum.driver_status", "required": true, "explanation": "The new status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Driver status updated." },
+      { "code": 404, "meaning": "Driver not found." }
+    ],
+    "example_call": "policy.update_driver_status(driver_id='DRV-00012345', new_status='Removed', effective_date='2025-01-15')",
+    "call_instructions": "Use to remove a driver from the policy.",
+    "implementation_instructions": "Mock: Update driver status. If new_status='Removed', set removal_date=effective_date."
+  },
+  {
+    "function_name": "policy.schedule_cancellation",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Schedule a policy for cancellation.",
+    "description": "Sets a policy to pending cancellation status with the specified effective date and reason.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "cancellation_date", "type": "string", "required": true, "example": "2025-01-31" },
+      { "name": "cancellation_reason", "type": "enum.cancellation_reason", "required": true, "example": "User Requested" }
+    ],
+    "output_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "explanation": "The policy identifier." },
+      { "name": "status", "type": "enum.policy_status", "required": true, "explanation": "Will be 'Pending Cancellation'." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Cancellation scheduled." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "policy.schedule_cancellation(policy_id='POL-0012345678', cancellation_date='2025-01-31', cancellation_reason='User Requested')",
+    "call_instructions": "Use after verifying customer authority and calculating appropriate cancellation date based on state rules.",
+    "implementation_instructions": "Mock: Update policy status to 'Pending Cancellation'. Set cancellation_date and cancellation_reason from inputs."
+  },
+  {
+    "function_name": "policy.reinstate_policy",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Reinstate a cancelled policy.",
+    "description": "Restores a policy that was cancelled for non-payment back to active status. Records any coverage lapse if applicable.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "lapse_flag", "type": "boolean", "required": true, "example": true },
+      { "name": "lapse_start", "type": "string", "required": false, "example": "2025-01-15" },
+      { "name": "lapse_end", "type": "string", "required": false, "example": "2025-01-20" }
+    ],
+    "output_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "explanation": "The policy identifier." },
+      { "name": "status", "type": "enum.policy_status", "required": true, "explanation": "Will be 'Active'." },
+      { "name": "lapse_flag", "type": "boolean", "required": true, "explanation": "Whether a lapse was recorded." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Policy reinstated." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "policy.reinstate_policy(policy_id='POL-0012345678', lapse_flag=true, lapse_start='2025-01-15', lapse_end='2025-01-20')",
+    "call_instructions": "Use after confirming payment has been received. Set lapse fields based on whether there was a gap in coverage.",
+    "implementation_instructions": "Mock: Update policy status to 'Active'. Clear cancellation_date and cancellation_reason. Set lapse_flag and lapse dates from inputs."
+  },
+  {
+    "function_name": "policy.generate_document_link",
+    "app": "Policy Administration System (Guidewire PolicyCenter)",
+    "summary": "Generate a temporary secure link for policy documents.",
+    "description": "Generates a temporary, secure link for policy documents (e.g., Proof of Insurance, Declarations Page, or ID Card) to be shared with the customer. The link expires at the specified date/time.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678", "description": "ID of the policy." },
+      { "name": "document_type", "type": "enum.document_type", "required": true, "example": "proof_of_insurance", "description": "Type of document to generate." },
+      { "name": "ticket_id", "type": "string", "required": true, "example": "1", "description": "The Zendesk ticket ID associated with this request for audit purposes." },
+      { "name": "expiration_date", "type": "string", "required": true, "example": "2024-01-16T10:05:00Z", "description": "Date and time when the link expires (ISO 8601 format)." }
+    ],
+    "output_schema": [
+      { "name": "document_id", "type": "string", "required": true, "explanation": "The newly created document record identifier (DOC-######)." },
+      { "name": "url", "type": "string", "required": true, "explanation": "Secure URL to access the document." },
+      { "name": "expires_at", "type": "string", "required": true, "explanation": "Timestamp when the link expires (ISO 8601 format)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Document link generated successfully." },
+      { "code": 404, "meaning": "Policy not found." },
+      { "code": 400, "meaning": "Invalid expiration_date format." }
+    ],
+    "example_call": "policy.generate_document_link(policy_id='POL-0012345678', document_type='proof_of_insurance', ticket_id='1', expiration_date='2024-01-16T10:05:00Z')",
+    "call_instructions": "Use when customer requests policy documents. Set expiration_date typically 24-48 hours from now. Track ticket_id for audit purposes.",
+    "implementation_instructions": "Mock: Create policy_documents record with deterministic URL generation. Store policy_id, ticket_id, document_type, URL, created_at, and expires_at."
+  },
+  {
+    "function_name": "billing.get_account_details",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Retrieve billing account information.",
+    "description": "Fetches the billing account associated with a policy, including current balance and payment status.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "policy_id", "type": "string", "required": true, "explanation": "The associated policy." },
+      { "name": "status", "type": "enum.billing_account_status", "required": true, "explanation": "Current billing status." },
+      { "name": "monthly_payment", "type": "integer", "required": true, "explanation": "Regular monthly payment amount in cents." },
+      { "name": "past_due_amount", "type": "integer", "required": true, "explanation": "Amount currently past due in cents." },
+      { "name": "current_due_date", "type": "string", "required": true, "explanation": "Current payment due date." },
+      { "name": "payment_received", "type": "boolean", "required": true, "explanation": "Whether payment for current cycle has been received." },
+      { "name": "arrangement_type", "type": "enum.arrangement_type", "required": true, "explanation": "Current arrangement type if any." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Account found." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.get_account_details(policy_id='POL-0012345678')",
+    "call_instructions": "Use to check billing status and determine eligibility for arrangements or reinstatement.",
+    "implementation_instructions": "Mock: Query billing_accounts table by policy_id. Return account details excluding arrangement history count."
+  },
+  {
+    "function_name": "billing.get_arrangement_history",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Get the count of payment arrangements in the last 12 months.",
+    "description": "Returns how many payment arrangements have been granted for this account in the rolling 12-month period.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "arrangements_12_months", "type": "integer", "required": true, "explanation": "Number of arrangements granted in last 12 months." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Count retrieved." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.get_arrangement_history(policy_id='POL-0012345678')",
+    "call_instructions": "Use to check if customer has remaining arrangement eligibility based on their tier limit.",
+    "implementation_instructions": "Mock: Query billing_accounts table by policy_id. Return only the arrangements_12_months field."
+  },
+  {
+    "function_name": "billing.grant_extension",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Grant a payment extension on a billing account.",
+    "description": "Extends the payment due date and increments the arrangement count for the account.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "new_due_date", "type": "string", "required": true, "example": "2025-01-25" }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "arrangements_12_months", "type": "integer", "required": true, "explanation": "Updated arrangement count." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Extension granted." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.grant_extension(policy_id='POL-0012345678', new_due_date='2025-01-25')",
+    "call_instructions": "Use after verifying customer tier limit and account eligibility. Calculate new_due_date as current_due_date + extension days.",
+    "implementation_instructions": "Mock: Update billing_accounts: set arrangement_type='Extension', new_due_date from input, increment arrangements_12_months."
+  },
+  {
+    "function_name": "billing.create_installment_plan",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Create a payment installment plan for past-due amount.",
+    "description": "Sets up a structured payment plan to split the past-due balance into multiple payments.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "installment_count", "type": "integer", "required": true, "example": 2 },
+      { "name": "installment_amount", "type": "integer", "required": true, "example": 15000 }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "arrangements_12_months", "type": "integer", "required": true, "explanation": "Updated arrangement count." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Installment plan created." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.create_installment_plan(policy_id='POL-0012345678', installment_count=2, installment_amount=15000)",
+    "call_instructions": "Use after verifying customer tier, arrangement limit, and past-due amount thresholds. Calculate installment_amount as past_due / installment_count.",
+    "implementation_instructions": "Mock: Update billing_accounts: set arrangement_type='Installment Plan', installment_count and installment_amount from inputs, increment arrangements_12_months."
+  },
+  {
+    "function_name": "billing.reset_account_status",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Reset billing account to current status after payment.",
+    "description": "Used during policy reinstatement to clear past-due amounts and reset account status.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "status", "type": "enum.billing_account_status", "required": true, "explanation": "Will be 'Current'." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Account status reset." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.reset_account_status(policy_id='POL-0012345678')",
+    "call_instructions": "Use as part of policy reinstatement after confirming payment received.",
+    "implementation_instructions": "Mock: Update billing_accounts: set status='Current', past_due_amount=0, arrangement_type='None', clear installment fields."
+  },
+  {
+    "function_name": "claims.create_fnol",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Create a First Notice of Loss claim record.",
+    "description": "Creates a new claim in the claims system with all initial incident details and flags.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "vehicle_id", "type": "string", "required": false, "example": "VEH-00012345" },
+      { "name": "vehicle_vin", "type": "string", "required": false, "example": "1HGCM82633A123456" },
+      { "name": "driver_id", "type": "string", "required": false, "example": "DRV-00012345" },
+      { "name": "date_of_loss", "type": "string", "required": true, "example": "2025-01-14" },
+      { "name": "loss_location", "type": "string", "required": true, "example": "Los Angeles, CA" },
+      { "name": "claim_type", "type": "enum.claim_type", "required": true, "example": "Collision – Multi-Vehicle" },
+      { "name": "severity", "type": "enum.claim_severity", "required": true, "example": "Moderate" },
+      { "name": "siu_flag", "type": "enum.siu_flag", "required": false, "example": "None" },
+      { "name": "unlisted_driver_flag", "type": "boolean", "required": false, "example": false },
+      { "name": "has_bodily_injury", "type": "boolean", "required": false, "example": false },
+      { "name": "police_report_required", "type": "boolean", "required": false, "example": false },
+      { "name": "police_report_number", "type": "string", "required": false, "example": "2025-12345" },
+      { "name": "other_party_name", "type": "string", "required": false, "example": "Jane Doe" },
+      { "name": "other_party_phone", "type": "string", "required": false, "example": "555-123-4567" },
+      { "name": "other_party_insurance", "type": "string", "required": false, "example": "State Farm" }
+    ],
+    "output_schema": [
+      { "name": "claim_id", "type": "string", "required": true, "explanation": "The newly created claim identifier (CLM-##########)." },
+      { "name": "claim_stage", "type": "enum.claim_stage", "required": true, "explanation": "Initial stage, will be 'Open – Initial Review'." }
+    ],
+    "status_codes": [
+      { "code": 201, "meaning": "Claim created successfully." },
+      { "code": 400, "meaning": "Invalid input data." },
+      { "code": 404, "meaning": "Policy or vehicle not found." }
+    ],
+    "example_call": "claims.create_fnol(policy_id='POL-0012345678', vehicle_id='VEH-00012345', date_of_loss='2025-01-14', loss_location='Los Angeles, CA', claim_type='Collision – Multi-Vehicle', severity='Moderate')",
+    "call_instructions": "Use after verifying policy status, vehicle coverage, and determining claim type from user's description.",
+    "implementation_instructions": "Mock: Generate new CLM-########## id. Create claim record with claim_stage='Open – Initial Review'. All other fields from inputs."
+  },
+  {
+    "function_name": "claims.get_policy_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Get all claims associated with a policy.",
+    "description": "Returns a list of all claims filed on the policy, useful for history checks and fraud detection.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "months_back", "type": "integer", "required": false, "example": 24 }
+    ],
+    "output_schema": [
+      { "name": "claims", "type": "array", "required": true, "explanation": "List of claim objects with id, date_of_loss, claim_type, claim_stage, severity, created_date." },
+      { "name": "total_count", "type": "integer", "required": true, "explanation": "Total number of claims in the period." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Claims retrieved (may be empty)." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "claims.get_policy_claims(policy_id='POL-0012345678', months_back=24)",
+    "call_instructions": "Use to check claim history. Set months_back to filter to recent claims (e.g., 24 for fraud checks).",
+    "implementation_instructions": "Mock: Query claims table by policy_id. If months_back provided, filter by created_date field."
+  },
+  {
+    "function_name": "claims.get_vehicle_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Get claims for a specific vehicle.",
+    "description": "Returns all claims associated with a particular vehicle, used to check for open claims before vehicle removal.",
+    "input_schema": [
+      { "name": "vehicle_id", "type": "string", "required": true, "example": "VEH-00012345" },
+      { "name": "open_only", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "claims", "type": "array", "required": true, "explanation": "List of claim objects associated with this vehicle." },
+      { "name": "has_open_claims", "type": "boolean", "required": true, "explanation": "Whether any claims are in an open stage." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Claims retrieved." },
+      { "code": 404, "meaning": "Vehicle not found." }
+    ],
+    "example_call": "claims.get_vehicle_claims(vehicle_id='VEH-00012345', open_only=true)",
+    "call_instructions": "Use before removing a vehicle to check for blocking open claims.",
+    "implementation_instructions": "Mock: Query claims table by vehicle_id. If open_only=true, filter to claim_stage starting with 'Open'. Set has_open_claims based on result."
+  },
+  {
+    "function_name": "claims.get_driver_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Get claims where a specific driver was the driver at loss.",
+    "description": "Returns claims where the specified driver was driving at the time of the incident.",
+    "input_schema": [
+      { "name": "driver_id", "type": "string", "required": true, "example": "DRV-00012345" },
+      { "name": "open_only", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "claims", "type": "array", "required": true, "explanation": "List of claim objects where this driver was at loss." },
+      { "name": "has_open_claims", "type": "boolean", "required": true, "explanation": "Whether any claims are in an open stage." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Claims retrieved." },
+      { "code": 404, "meaning": "Driver not found." }
+    ],
+    "example_call": "claims.get_driver_claims(driver_id='DRV-00012345', open_only=true)",
+    "call_instructions": "Use before removing a driver to check for blocking open claims.",
+    "implementation_instructions": "Mock: Query claims table by driver_id. If open_only=true, filter to claim_stage starting with 'Open'. Set has_open_claims based on result."
+  },
+  {
+    "function_name": "claims.check_open_major_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Check if policy has any open claims with major severity.",
+    "description": "Specifically checks for the presence of open major-severity claims, which affects billing arrangement eligibility.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "has_major_claim", "type": "boolean", "required": true, "explanation": "Whether an open major-severity claim exists." },
+      { "name": "major_claim_count", "type": "integer", "required": true, "explanation": "Count of open major-severity claims." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Check completed." },
+      { "code": 404, "meaning": "Policy not found." }
+    ],
+    "example_call": "claims.check_open_major_claims(policy_id='POL-0012345678')",
+    "call_instructions": "Use when evaluating billing arrangement eligibility to check for major claim restrictions.",
+    "implementation_instructions": "Mock: Query claims table by policy_id where claim_stage starts with 'Open' AND severity='Major'. Return count and boolean."
+  },
+  {
+    "function_name": "lookup.validate_vin",
+    "app": "Vehicle Data Service (NHTSA vPIC Integration)",
+    "summary": "Validate and decode a Vehicle Identification Number.",
+    "description": "Validates VIN format and returns decoded vehicle information from the national database.",
+    "input_schema": [
+      { "name": "vin", "type": "string", "required": true, "example": "1HGCM82633A123456" }
+    ],
+    "output_schema": [
+      { "name": "valid", "type": "boolean", "required": true, "explanation": "Whether the VIN is valid format." },
+      { "name": "year", "type": "integer", "required": false, "explanation": "Decoded model year." },
+      { "name": "make", "type": "string", "required": false, "explanation": "Decoded manufacturer." },
+      { "name": "model", "type": "string", "required": false, "explanation": "Decoded model name." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "VIN processed." },
+      { "code": 400, "meaning": "Invalid VIN format (must be 17 characters)." }
+    ],
+    "example_call": "lookup.validate_vin(vin='1HGCM82633A123456')",
+    "call_instructions": "Use to validate VIN before adding a vehicle. Can help verify user-provided year/make/model.",
+    "implementation_instructions": "Mock: Check VIN is 17 alphanumeric characters. Return valid=true and echo back provided vehicle info or generate realistic values based on VIN pattern."
+  }
+]

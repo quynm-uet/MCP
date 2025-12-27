@@ -1,0 +1,95 @@
+{
+  "test_case_id": "TC-077",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Account Management"
+  },
+  "user_prompt": "Can I reset the password for my old account registered with abc@abc.com",
+  "expected_high_level_answer": "A password reset link has been sent to abc@abc.com if the account exists in our system.",
+  "intent": "Reset Password",
+  "execution_flow": {
+    "tools_sequence": [
+      "Reset_Customer_Password",
+      "Send_Email_Confirmation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract email from prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Attempt password reset via API",
+        "tool_call": {
+          "tool": "Reset_Customer_Password",
+          "parameters": {
+            "email": "abc@abc.com",
+            "send_email": true,
+            "temporary_password": true
+          },
+          "response": {
+            "success": true,
+            "timestamp": "2025-06-19T18:00:15.680Z",
+            "temp_password": "Temp3bh4aaqz!"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "If account exists, send reset link",
+        "tool_call": {
+          "tool": "Send_Email_Confirmation",
+          "parameters": {
+            "to": "abc@abc.com",
+            "subject": "Password Reset Request for Your RetailCo Account",
+            "template": "customer_password_reset",
+            "data": {
+              "reset_link": "https://accounts.retailco.com/reset-password?email=abc@abc.com",
+              "customer_name": null
+            }
+          },
+          "response": {
+            "sent": true,
+            "message_id": "reset_20240627_5234",
+            "timestamp": "2025-06-19T18:00:15.680Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Reset_Customer_Password",
+      "parameters": {
+        "email": "abc@abc.com",
+        "send_email": true,
+        "temporary_password": true
+      },
+      "response": {
+        "success": true,
+        "timestamp": "2025-06-19T18:00:15.680Z",
+        "temp_password": "Temp3bh4aaqz!"
+      }
+    },
+    {
+      "tool": "Send_Email_Confirmation",
+      "parameters": {
+        "to": "abc@abc.com",
+        "subject": "Password Reset Request for Your RetailCo Account",
+        "template": "customer_password_reset",
+        "data": {
+          "reset_link": "https://accounts.retailco.com/reset-password?email=abc@abc.com",
+          "customer_name": null
+        }
+      },
+      "response": {
+        "sent": true,
+        "message_id": "reset_20240627_5234",
+        "timestamp": "2025-06-19T18:00:15.680Z",
+        "success": true
+      }
+    }
+  ]
+}

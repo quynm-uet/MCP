@@ -1,0 +1,180 @@
+{
+  "test_case_id": "TC-052",
+  "user_prompt": "What's the lead time if I order 500 of SKU-88934?",
+  "expected_high_level_answer": "For 500 units of SKU-88934, the expected manufacturing time is about 4 weeks. Shipping to your region typically takes 5-7 business days. Would you like a full quote with freight included?",
+  "meta": {
+    "audience": "Partner",
+    "category": "Product Information"
+  },
+  "intent": "Bulk order lead time",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_MES_ProductionProgress",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "PO-1589221",
+          "plant": "Michigan",
+          "include_oee": false
+        },
+        "response": {
+          "order_id": "PO-1589221",
+          "routing_step": "Final Assembly",
+          "operation": "assembly",
+          "progress_percentage": 70,
+          "cycle_time_actual": null,
+          "cycle_time_standard": 22,
+          "estimated_completion": "2024-07-18T18:00:00Z",
+          "oee_metrics": {
+            "availability": 0.92,
+            "performance": 0.88,
+            "quality": 0.98
+          },
+          "bottlenecks": [
+            {
+              "work_center": "CNC Machining Center #3",
+              "wait_time": 12
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "PO-1589221"
+          },
+          "carrier_code": "ACML",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z245W672395447621",
+          "carrier": {
+            "name": "ACME Logistics",
+            "scac": "ACML",
+            "mode": "ltl"
+          },
+          "status": "picked_up",
+          "current_location": {
+            "facility": "ACME Main Distribution Center",
+            "city": "Columbus",
+            "country": "USA",
+            "coordinates": {
+              "lat": 39.9612,
+              "lng": -82.9988
+            }
+          },
+          "eta": "2024-07-25T20:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 625,
+            "pieces": 10,
+            "pallets": 2
+          },
+          "events": [],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "PO-1589221",
+        "plant": "Michigan",
+        "include_oee": false
+      },
+      "response": {
+        "order_id": "PO-1589221",
+        "routing_step": "Final Assembly",
+        "operation": "assembly",
+        "progress_percentage": 70,
+        "cycle_time_actual": null,
+        "cycle_time_standard": 22,
+        "estimated_completion": "2024-07-18T18:00:00Z",
+        "oee_metrics": {
+          "availability": 0.92,
+          "performance": 0.88,
+          "quality": 0.98
+        },
+        "bottlenecks": [
+          {
+            "work_center": "CNC Machining Center #3",
+            "wait_time": 12
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "PO-1589221"
+        },
+        "carrier_code": "ACML",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z245W672395447621",
+        "carrier": {
+          "name": "ACME Logistics",
+          "scac": "ACML",
+          "mode": "ltl"
+        },
+        "status": "picked_up",
+        "current_location": {
+          "facility": "ACME Main Distribution Center",
+          "city": "Columbus",
+          "country": "USA",
+          "coordinates": {
+            "lat": 39.9612,
+            "lng": -82.9988
+          }
+        },
+        "eta": "2024-07-25T20:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 625,
+          "pieces": 10,
+          "pallets": 2
+        },
+        "events": [],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

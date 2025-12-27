@@ -1,0 +1,247 @@
+swagger: '2.0'
+info:
+  title: Manufacturing MCP Server - Part 2
+  description: Manufacturing Intelligence MCP Server Part 2 - Analytics & Systems Tools
+  version: 2.0.0
+host: f8db-2a01-e0a-20b-fac0-d9c9-45c-97ee-166a.ngrok-free.app
+basePath: /
+schemes:
+  - https
+paths:
+  /part2/:
+    post:
+      summary: Manufacturing MCP Server Part 2 - Analytics & Systems Tools
+      x-ms-agentic-protocol: mcp-streamable-1.0
+      operationId: InvokeMCPPart2
+      parameters:
+        - name: ngrok-skip-browser-warning
+          in: header
+          required: true
+          type: string
+          default: "true"
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            properties:
+              jsonrpc:
+                type: string
+                description: JSON-RPC version
+                default: "2.0"
+              method:
+                type: string
+                description: MCP method to invoke
+                enum:
+                  - initialize
+                  - tools/list
+                  - tools/call
+              params:
+                type: object
+                description: Parameters for the MCP method
+              id:
+                type: integer
+                description: Request ID for JSON-RPC
+            required:
+              - jsonrpc
+              - method
+      responses:
+        '200':
+          description: Success
+          schema:
+            type: object
+            properties:
+              jsonrpc:
+                type: string
+                default: "2.0"
+              result:
+                type: object
+              id:
+                type: integer
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+      description: |
+        Invoke manufacturing analytics and systems tools via MCP protocol.
+        
+        This server provides access to advanced analytics and system integration tools including:
+        
+        **Available Tools (15 tools max):**
+        
+        1. **analyze_oee_trends** - Analyze Overall Equipment Effectiveness trends
+           - Historical OEE analysis across multiple time periods
+           - Trend identification and forecasting
+           - Comparative analysis between production lines
+        
+        2. **get_azureiot_sensor_data** - Retrieve Azure IoT sensor data
+           - Real-time sensor readings from IoT devices
+           - Historical sensor data analysis
+           - Environmental monitoring and alerts
+        
+        3. **get_sensor_analytics** - Analyze sensor data patterns
+           - Statistical analysis of sensor readings
+           - Anomaly detection in sensor patterns
+           - Predictive maintenance indicators
+        
+        4. **analyze_inventory_turnover** - Analyze inventory turnover metrics
+           - Inventory rotation analysis
+           - Stock level optimization recommendations
+           - Lead time and demand forecasting
+        
+        5. **get_environmental_data** - Environmental compliance monitoring
+           - Air quality, temperature, humidity monitoring
+           - Environmental compliance reporting
+           - Energy usage tracking and optimization
+        
+        6. **send_email_notification** - Send email notifications
+           - Automated email alerts for critical events
+           - Production report distribution
+           - Maintenance notification system
+        
+        7. **analyze_cost_variances** - Cost variance analysis
+           - Manufacturing cost analysis
+           - Budget vs actual variance reporting
+           - Cost center performance tracking
+        
+        8. **get_compliance_audit_trail** - Compliance and audit trail
+           - Regulatory compliance tracking
+           - Audit trail documentation
+           - Quality certification management
+        
+        9. **analyze_capacity_planning** - Production capacity planning
+           - Capacity utilization analysis
+           - Bottleneck identification
+           - Resource optimization recommendations
+        
+        10. **get_bi_analytics_data** - Business Intelligence analytics
+            - Advanced analytics and reporting
+            - KPI dashboards and scorecards
+            - Cross-functional performance metrics
+        
+        11. **manage_erp_integration** - ERP system integration
+            - Multi-system data synchronization
+            - ERP workflow automation
+            - Data consistency validation
+        
+        12. **analyze_predictive_maintenance** - Predictive maintenance analytics
+            - Equipment failure prediction
+            - Maintenance schedule optimization
+            - Parts inventory planning
+        
+        13. **get_supply_chain_analytics** - Supply chain analytics
+            - Supplier performance analysis
+            - Supply chain risk assessment
+            - Logistics optimization
+        
+        14. **analyze_energy_consumption** - Energy consumption analysis
+            - Power usage monitoring and optimization
+            - Carbon footprint tracking
+            - Energy efficiency recommendations
+        
+        15. **generate_executive_reports** - Executive reporting
+            - High-level performance dashboards
+            - Strategic analytics and insights
+            - Board-level reporting automation
+        
+        **Usage Examples:**
+        
+        Initialize connection:
+        ```json
+        {
+          "jsonrpc": "2.0",
+          "method": "initialize",
+          "params": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {"tools": {}},
+            "clientInfo": {"name": "copilot-studio", "version": "1.0.0"}
+          },
+          "id": 1
+        }
+        ```
+        
+        List available tools:
+        ```json
+        {
+          "jsonrpc": "2.0",
+          "method": "tools/list",
+          "params": {},
+          "id": 2
+        }
+        ```
+        
+        Call analytics tool:
+        ```json
+        {
+          "jsonrpc": "2.0",
+          "method": "tools/call",
+          "params": {
+            "name": "analyze_oee_trends",
+            "arguments": {
+              "timeframe": "last_30_days",
+              "lines": ["LINE-01", "LINE-02"],
+              "analysis_type": "trend_forecast"
+            }
+          },
+          "id": 3
+        }
+        ```
+
+  /part2/health:
+    get:
+      summary: Health Check for Part 2
+      operationId: HealthCheckPart2
+      parameters:
+        - name: ngrok-skip-browser-warning
+          in: header
+          required: true
+          type: string
+          default: "true"
+      responses:
+        '200':
+          description: Server is healthy
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+                default: "healthy"
+              service:
+                type: string
+                default: "manufacturing-mcp-server-part2"
+              timestamp:
+                type: string
+                format: date-time
+      description: Check if the Manufacturing MCP Server Part 2 is running and healthy.
+
+definitions:
+  MCPRequest:
+    type: object
+    properties:
+      method:
+        type: string
+        description: MCP method to invoke
+      params:
+        type: object
+        description: Parameters for the method
+      id:
+        type: integer
+        description: Request ID
+    required:
+      - method
+      
+  MCPResponse:
+    type: object
+    properties:
+      jsonrpc:
+        type: string
+        default: "2.0"
+      result:
+        type: object
+        description: Method result
+      id:
+        type: integer
+        description: Request ID
+      error:
+        type: object
+        description: Error information if method failed

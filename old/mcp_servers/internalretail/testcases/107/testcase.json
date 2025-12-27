@@ -1,0 +1,73 @@
+{
+  "test_case_id": "TC-107",
+  "metadata": {
+    "audience": "CSR Team Lead",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Customer says their package (ORD-998347) shows as delivered, but it was marked delivered to zone B-3, not their home. Can we confirm what happened?\"",
+  "expected_high_level_answer": "Thank you for noticing this \u2014 your shipment ORD-998347 was mistakenly marked as delivered, but is still in our B-3 zone container. Please confirm that you require reshipment and a change in delivery status.",
+  "intent": "Track Order Status",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_WMS_StockLocation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse order number ORD-998347 from the customer message.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_WMS_StockLocation(department='shipping', location_type='delivery_zone', sku='ORD-998347') to determine the current physical location and delivery status of the package.",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "department": "shipping",
+            "location_type": "delivery_zone",
+            "sku": "ORD-998347"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "B-3",
+                "bin": "DELIVERY-OVERRIDE",
+                "quantity": 1,
+                "status": "misrouted"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose a response to the customer informing them that shipment ORD-998347 is still in the B-3 zone container, was mistakenly marked as delivered, and ask for confirmation if they require reshipment and a status correction.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "department": "shipping",
+        "location_type": "delivery_zone",
+        "sku": "ORD-998347"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "B-3",
+            "bin": "DELIVERY-OVERRIDE",
+            "quantity": 1,
+            "status": "misrouted"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

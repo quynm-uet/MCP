@@ -1,0 +1,152 @@
+{
+  "test_case_id": "TC-039",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "My home at 112 Broad St, New York, NY 10004 still has a dead zone—wasn't this reported months ago? My account is 33251",
+  "expected_high_level_answer": "New cell site GT-437 activated nearby. Signal strength improved by 40%. Please test and confirm.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Schedule_Service_Change",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse user's report regarding persistent cellular dead zone at 112 Broad St, New York, NY"
+      },
+      {
+        "step_number": 2,
+        "description": "10004."
+      },
+      {
+        "step_number": 3,
+        "description": "2. Invoke Query_Network_Coverage(lat=40.712476, lng=-74.006972, network_type='4G', address='112 Broad St, New York, NY 10004') to check current network signal and available coverage.",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 40.712476,
+            "lng": -74.006972,
+            "network_type": "4G",
+            "address": "112 Broad St, New York, NY 10004"
+          },
+          "response": {
+            "coverage_available": true,
+            "signal_strength": "Good (RSRP: -88 dBm, SINR: 19 dB)",
+            "network_types": [
+              "4G",
+              "5G"
+            ],
+            "tower_distance": 0.32
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "3. Invoke Schedule_Service_Change(account_id='33251', change_type='network_upgrade_notification', effective_date='2024-06-18', services=['cellular_coverage']) to confirm and communicate recent network upgrades affecting this location.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "33251",
+            "change_type": "network_upgrade_notification",
+            "effective_date": "2024-06-18",
+            "services": [
+              "cellular_coverage"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH_47821_20240618",
+            "confirmation": "Network upgrade notification for account 33251 scheduled effective 2024-06-18. Cellular coverage service will reflect enhancements due to new site GT-437 activation.",
+            "reminder_set": true,
+            "billing_preview": {}
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "4. Invoke Execute_Network_Diagnostics(device_id='353123456789013', test_type='signal', location={'lat':"
+      },
+      {
+        "step_number": 6,
+        "description": "40.712476, 'lng': -74.006972}) to compare pre- and post-upgrade signal strengths and validate improvements."
+      },
+      {
+        "step_number": 7,
+        "description": "5. Compose response summarizing the new cell site GT-437 activation, quantifying the 40% signal improvement, and advising the user to reboot their mobile device and test signal in the previously affected area."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 40.712476,
+        "lng": -74.006972,
+        "network_type": "4G",
+        "address": "112 Broad St, New York, NY 10004"
+      },
+      "response": {
+        "coverage_available": true,
+        "signal_strength": "Good (RSRP: -88 dBm, SINR: 19 dB)",
+        "network_types": [
+          "4G",
+          "5G"
+        ],
+        "tower_distance": 0.32
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "33251",
+        "change_type": "network_upgrade_notification",
+        "effective_date": "2024-06-18",
+        "services": [
+          "cellular_coverage"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH_47821_20240618",
+        "confirmation": "Network upgrade notification for account 33251 scheduled effective 2024-06-18. Cellular coverage service will reflect enhancements due to new site GT-437 activation.",
+        "reminder_set": true,
+        "billing_preview": {}
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "353123456789013",
+        "test_type": "signal",
+        "location": {
+          "lat": 40.712476,
+          "lng": -74.006972
+        }
+      },
+      "response": {
+        "test_results": [
+          {
+            "timestamp": "2024-03-12T09:10:22Z",
+            "signal_strength": "Poor (RSRP: -116 dBm, SINR: 2 dB)",
+            "tower_id": "GT-412",
+            "network_type": "4G"
+          },
+          {
+            "timestamp": "2024-06-18T15:44:06Z",
+            "signal_strength": "Good (RSRP: -88 dBm, SINR: 19 dB)",
+            "tower_id": "GT-437",
+            "network_type": "4G"
+          }
+        ],
+        "issues_found": [],
+        "recommendations": [
+          "Reboot your mobile device to allow it to register on the improved network.",
+          "Test connectivity in the previously reported dead zone location."
+        ],
+        "test_id": "DIAG-981237-NY"
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "test_case_id": "TC-082",
+  "user_prompt": "Our custom parts PO #P12345 is 'On Hold'. Why?",
+  "expected_high_level_answer": "Let me look up PO #P12345... Ah, it's on hold waiting for engineering drawing approval for custom part CX-100. Our engineers sent it to design@partner.com on March 10th. Once that's approved, the hold lifts.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Order Management"
+  },
+  "intent": "Order on hold",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-P12345",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-P12345",
+          "status": "confirmed",
+          "creation_date": "2024-03-07T14:15:00Z",
+          "items": [
+            {
+              "sku": "CX-100",
+              "quantity": 50,
+              "unit_price": 325.0,
+              "uom": "EA"
+            }
+          ],
+          "holds": [
+            {
+              "type": "compliance",
+              "reason": "Pending engineering drawing approval for custom part CX-100. Drawings sent to design@partner.com on 2024-03-10 for review.",
+              "resolution_eta": null
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-P12345",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-P12345",
+        "status": "confirmed",
+        "creation_date": "2024-03-07T14:15:00Z",
+        "items": [
+          {
+            "sku": "CX-100",
+            "quantity": 50,
+            "unit_price": 325.0,
+            "uom": "EA"
+          }
+        ],
+        "holds": [
+          {
+            "type": "compliance",
+            "reason": "Pending engineering drawing approval for custom part CX-100. Drawings sent to design@partner.com on 2024-03-10 for review.",
+            "resolution_eta": null
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

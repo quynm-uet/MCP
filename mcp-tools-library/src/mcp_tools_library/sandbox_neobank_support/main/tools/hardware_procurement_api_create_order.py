@@ -1,0 +1,114 @@
+"""Hardware Procurement - Create Order Tool."""
+
+from datetime import datetime, timezone, timedelta
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Dict, Any, Optional
+
+from mcp_core import InMemoryDatabase, Tool
+from mcp_core.utils.schema_utils import get_schema_without_refs
+from mcp_tools_library.sandbox_neobank_support.main.models import (
+    ProcurementOrder,
+    Employee,
+    DeviceType,
+    ProcurementOrderStatus,
+)
+
+FIXED_CURRENT_TIME = datetime(2025, 12, 18, 10, 0, 0, tzinfo=timezone.utc)
+
+
+class HardwareProcurementCreateOrderInput(BaseModel):
+    """Input model for hardware procurement create order."""
+    
+    model_config = ConfigDict(extra='forbid')
+    
+    device_type: DeviceType = Field(..., description="Device type to order", examples=["laptop_premium"])
+    device_model: str = Field(..., description="Device model", examples=["MacBook Pro 14"])
+    quantity: int = Field(..., description="Quantity to order", examples=[1])
+    ship_to_location: str = Field(..., description="Shipping address", examples=["123 Main St, San Francisco, CA 94102"])
+    requester_email: str = Field(..., description="Requester employee email", examples=["john.smith@vdb.com"])
+    ticket_id: Optional[str] = Field(None, description="Associated ticket ID", examples=["TCK-00012345"])
+
+
+class HardwareProcurementCreateOrderOutput(BaseModel):
+    """Output model for hardware procurement create order."""
+    
+    model_config = ConfigDict(extra='forbid')
+    
+    order_id: str = Field(..., description="Procurement order ID (format: HW-ORDER-#######)")
+    expected_delivery_date: str = Field(..., description="Estimated delivery date in ISO 8601 format")
+    status: str = Field(..., description="Initial order status (pending)")
+
+
+class HardwareProcurementCreateOrderTool(Tool):
+    """Tool for creating hardware procurement orders."""
+    
+    @property
+    def name(self) -> str:
+        return "hardware_procurement_api_create_order"
+    
+    @property
+    def description(self) -> str:
+        return "Create a hardware procurement order. Places a hardware order with the vendor when inventory is not available. Returns an order ID for tracking and estimated delivery date."
+    
+    @property
+    def input_schema(self) -> Dict[str, Any]:
+        return get_schema_without_refs(HardwareProcurementCreateOrderInput)
+    
+    @property
+    def output_schema(self) -> Dict[str, Any]:
+        return get_schema_without_refs(HardwareProcurementCreateOrderOutput)
+    
+    @property
+    def request_model(self) -> type[BaseModel]:
+        return HardwareProcurementCreateOrderInput
+    
+    @property
+    def output_model(self) -> type[BaseModel]:
+        return HardwareProcurementCreateOrderOutput
+    
+    async def run(self, db: InMemoryDatabase, request: HardwareProcurementCreateOrderInput) -> HardwareProcurementCreateOrderOutput:
+        """Create a hardware procurement order."""
+        # Validate employee exists
+        all_employees = db.get_all(Employee)
+        employees = [e for e in all_employees if e.email == request.requester_email]
+        
+        if not employees:
+            raise Tool.ExecutionError(f"Requester not found: {request.requester_email}")
+        
+        employee = employees[0]
+        
+        # Generate new order ID
+        all_existing = db.get_all(ProcurementOrder)
+        next_id = len(all_existing) + 1
+        order_id = f"HW-ORDER-{next_id:07d}"
+        
+        # Calculate expected delivery date based on device type
+        # Lead times: laptops/monitors: 10 business days, accessories: 5 business days
+        if request.device_type in [DeviceType.LAPTOP_STANDARD, DeviceType.LAPTOP_PREMIUM, DeviceType.MONITOR, DeviceType.DOCKING_STATION]:
+            lead_time_days = 10
+        else:  # accessories (headset, keyboard, mouse)
+            lead_time_days = 5
+        
+        expected_delivery = FIXED_CURRENT_TIME + timedelta(days=lead_time_days)
+        
+        # Create new procurement order
+        new_order = ProcurementOrder(
+            id=order_id,
+            device_type=request.device_type.value,
+            device_model=request.device_model,
+            quantity=request.quantity,
+            ship_to_location=request.ship_to_location,
+            requester_id=employee.id,
+            ticket_id=request.ticket_id,
+            status=ProcurementOrderStatus.PENDING,
+            created_at=FIXED_CURRENT_TIME,
+            expected_delivery_date=expected_delivery
+        )
+        
+        db.create(new_order)
+        
+        return HardwareProcurementCreateOrderOutput(
+            order_id=order_id,
+            expected_delivery_date=expected_delivery.isoformat(),
+            status="pending"
+        )

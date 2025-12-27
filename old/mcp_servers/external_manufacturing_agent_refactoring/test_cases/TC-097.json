@@ -1,0 +1,194 @@
+{
+  "test_case_id": "TC-097",
+  "user_prompt": "Can you tell me where my order #ORD-458921 is and when it will be delivered?",
+  "expected_high_level_answer": "Your order ORD-458921 is currently in transit. Estimated delivery date is June 9th, 2025. Carrier: FedEx, Tracking #: 7882123US.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Tracking, Delivery ETA"
+  },
+  "intent": "Order Tracking with Delivery ETA",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "ORD-458921",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "ORD-458921",
+          "status": "shipped",
+          "creation_date": "2025-06-01T08:21:14Z",
+          "items": [
+            {
+              "sku": "SKU-10091",
+              "quantity": 8,
+              "unit_price": 129.5,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "tracking",
+            "value": "7882123US"
+          },
+          "carrier_code": "FDXG",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "7882123US",
+          "carrier": {
+            "name": "FedEx",
+            "scac": "FDXG",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "FedEx Distribution Center",
+            "city": "Columbus",
+            "country": "USA",
+            "coordinates": {
+              "lat": 39.9977,
+              "lng": -82.8912
+            }
+          },
+          "eta": "2025-06-09T18:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 24.7,
+            "pieces": 3,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2025-06-06T14:02:20Z",
+              "location": "FedEx Distribution Center, Columbus, USA",
+              "status": "Arrived at facility",
+              "details": "Shipment scanned at distribution center"
+            },
+            {
+              "timestamp": "2025-06-06T08:19:44Z",
+              "location": "ACME Main Plant, Cleveland, USA",
+              "status": "Picked up",
+              "details": "Picked up from ACME Manufacturing - Shipping Dock 3"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "ORD-458921",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "ORD-458921",
+        "status": "shipped",
+        "creation_date": "2025-06-01T08:21:14Z",
+        "items": [
+          {
+            "sku": "SKU-10091",
+            "quantity": 8,
+            "unit_price": 129.5,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "tracking",
+          "value": "7882123US"
+        },
+        "carrier_code": "FDXG",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "7882123US",
+        "carrier": {
+          "name": "FedEx",
+          "scac": "FDXG",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "FedEx Distribution Center",
+          "city": "Columbus",
+          "country": "USA",
+          "coordinates": {
+            "lat": 39.9977,
+            "lng": -82.8912
+          }
+        },
+        "eta": "2025-06-09T18:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 24.7,
+          "pieces": 3,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2025-06-06T14:02:20Z",
+            "location": "FedEx Distribution Center, Columbus, USA",
+            "status": "Arrived at facility",
+            "details": "Shipment scanned at distribution center"
+          },
+          {
+            "timestamp": "2025-06-06T08:19:44Z",
+            "location": "ACME Main Plant, Cleveland, USA",
+            "status": "Picked up",
+            "details": "Picked up from ACME Manufacturing - Shipping Dock 3"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

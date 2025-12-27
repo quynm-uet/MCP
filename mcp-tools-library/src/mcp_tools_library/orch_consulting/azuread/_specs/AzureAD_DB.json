@@ -1,0 +1,89 @@
+{
+  "Users": {
+    "description": "Azure AD user accounts for identity management, authentication, MFA, licensing, and access control. Central identity provider synced with Workday for employee provisioning.",
+    "primary_key": { "field": "user_id", "required": true },
+    "foreign_keys": [
+      { "field": "email", "references": "Workday.Employees.email", "required": false, "note": "Azure AD accounts are provisioned from Workday employee records" }
+    ],
+    "fields": {
+      "user_id": { "required": true, "description": "Unique Azure AD user identifier (ObjectID)." },
+      "email": { "required": true, "description": "User principal name (UPN) / primary email address." },
+      "account_status": { "required": false, "description": "Overall account status for reporting.", "enum": ["Active", "Disabled", "Suspended"] },
+      "account_enabled": { "required": true, "description": "Whether account is enabled for sign-in.", "enum": [true, false] },
+      "disabled_date": { "required": false, "description": "Date when account was disabled (ISO-8601)." },
+      "disabled_reason": { "required": false, "description": "Reason for account disablement (e.g., 'Termination', 'Security violation', 'Extended leave')." },
+      "disabled_at": { "required": false, "description": "Timestamp when account was disabled (ISO-8601)." },
+      "mfa_status": { "required": false, "description": "Multi-factor authentication enrollment status.", "enum": ["Enabled", "Disabled", "Enforced", "Not Registered"] },
+      "last_signin": { "required": false, "description": "Timestamp of last successful sign-in (ISO-8601)." },
+      "signin_location_history": { "required": false, "description": "Array of recent sign-in locations for security monitoring (e.g., ['New York, US', 'London, UK'])." },
+      "password_sync_status": { "required": false, "description": "Password synchronization status with on-premises AD if applicable." },
+      "last_password_change": { "required": false, "description": "Timestamp of last password change (ISO-8601)." },
+      "reset_mfa": { "required": false, "description": "Flag to trigger MFA reset on next sign-in.", "enum": [true, false] },
+      "powerbi_license": { "required": false, "description": "Power BI license assignment status.", "enum": ["Assigned", "Not Assigned", "Expired"] },
+      "license_expiration_date": { "required": false, "description": "Power BI license expiration date (ISO-8601)." },
+      "powerbi_last_login": { "required": false, "description": "Last Power BI login timestamp (ISO-8601)." },
+      "powerbi_license_renewal": { "required": false, "description": "Scheduled renewal date for Power BI license (ISO-8601)." },
+      "license_assigned_date": { "required": false, "description": "Date when license was assigned (ISO-8601)." },
+      "license_status": { "required": false, "description": "Overall license status.", "enum": ["Active", "Expired", "Pending", "Revoked"] },
+      "usb_access_enabled": { "required": false, "description": "Whether USB device access is enabled for this user.", "enum": [true, false] },
+      "usb_exception_expiration": { "required": false, "description": "Expiration date for temporary USB access exception (ISO-8601)." },
+      "vpn_connection_history": { "required": false, "description": "Array of recent VPN connection timestamps and locations for security monitoring." }
+    },
+    "constraints": [
+      "email must be unique across all Azure AD users.",
+      "If account_enabled=false, disabled_date and disabled_reason should be populated.",
+      "If powerbi_license='Assigned', license_assigned_date should be populated.",
+      "If usb_access_enabled=true, usb_exception_expiration should be populated for temporary exceptions.",
+      "mfa_status should be 'Enabled' or 'Enforced' for all active users per security policy.",
+      "email should match a valid employee email in Workday.Employees for employee accounts."
+    ]
+  },
+  "Devices": {
+    "description": "Mobile devices and endpoints managed through Azure AD/Intune. Used for device provisioning, security management, and remote wipe capabilities.",
+    "primary_key": { "field": "device_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "device_id": { "required": true, "description": "Unique device identifier in Azure AD." },
+      "status": { "required": true, "description": "Current device management status.", "enum": ["Active", "Disabled", "Pending Wipe", "Wiped", "Lost", "Stolen"] },
+      "wipe_command": { "required": false, "description": "Remote wipe command status.", "enum": ["Pending", "In Progress", "Completed", "Failed", null] },
+      "disabled_reason": { "required": false, "description": "Reason for device disablement (e.g., 'Lost', 'Stolen', 'Employee termination', 'Device replacement')." },
+      "disabled_at": { "required": false, "description": "Timestamp when device was disabled (ISO-8601)." }
+    },
+    "constraints": [
+      "If status='Disabled', disabled_reason and disabled_at should be populated.",
+      "If status='Pending Wipe' or 'Wiped', wipe_command should be populated.",
+      "wipe_command='Pending' triggers remote wipe on next device check-in.",
+      "Once wipe_command='Completed', device cannot be re-enabled and must be re-enrolled."
+    ]
+  },
+  "GroupMemberships": {
+    "description": "Azure AD security group memberships for access control. Used for SharePoint access, Teams channels, project folders, and resource permissions. Tracks membership lifecycle and temporary access grants.",
+    "primary_key": { "field": "composite_key", "required": true, "note": "Composite key: group_id + upn" },
+    "foreign_keys": [
+      { "field": "upn", "references": "Users.email", "required": true },
+      { "field": "added_by", "references": "Workday.Employees.employee_id", "required": false },
+      { "field": "removed_by", "references": "Workday.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "group_id": { "required": true, "description": "Azure AD group identifier (ObjectID)." },
+      "group_name": { "required": true, "description": "Human-readable group name (e.g., 'PRJ-2025-001-Team', 'Finance-Dept', 'VPN-Users')." },
+      "upn": { "required": true, "description": "User principal name (email) of the group member." },
+      "added_at": { "required": false, "description": "Timestamp when user was added to group (ISO-8601)." },
+      "added_by": { "required": false, "description": "Employee ID of person who granted the membership." },
+      "purpose": { "required": false, "description": "Purpose/justification for group membership (e.g., 'Project team access', 'Department access', 'Temporary audit support')." },
+      "expiration_date": { "required": false, "description": "Expiration date for temporary access grants (ISO-8601). User is automatically removed after this date." },
+      "removed_date": { "required": false, "description": "Date when user was removed from group (ISO-8601)." },
+      "removed_by": { "required": false, "description": "Employee ID of person who revoked the membership." },
+      "removal_reason": { "required": false, "description": "Reason for membership removal (e.g., 'Project completed', 'Role change', 'Termination', 'Security violation')." }
+    },
+    "constraints": [
+      "Composite primary key: Unique combination of group_id + upn.",
+      "upn must reference a valid user in Users table.",
+      "If expiration_date is populated and past current date, membership should be automatically revoked.",
+      "If removed_date is populated, removed_by and removal_reason should also be populated.",
+      "group_id may correspond to SAP.ProjectCodes.azure_ad_group for project-based access control.",
+      "When employee terminates (Workday employment_status='Terminated'), all their group memberships should be removed."
+    ]
+  }
+}
+

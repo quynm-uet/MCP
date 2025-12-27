@@ -1,0 +1,286 @@
+{
+  "test_case_id": "TC-103",
+  "metadata": {
+    "audience": "Process Engineer",
+    "category": "Line Optimization"
+  },
+  "user_prompt": "Show production output of Line 3 today and pull SCADA data for Station 4 to analyze anomalies",
+  "expected_high_level_answer": "Line 3 output: 1,892 units (Target: 1,950). SCADA shows microstops at Station 4 every 35 mins due to temperature dips. Recommend PID tuning.",
+  "intent": "Line Optimization",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "get_azure_iot_analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify Line 3 production requirements and Station 4 SCADA analysis",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Retrieve Line 3 production metrics including current output vs target and station performance",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-03",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "production_count",
+              "station_performance"
+            ],
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "oee": 82.1,
+            "availability": 91.4,
+            "performance": 97.0,
+            "quality": 92.6,
+            "production_count": 1892,
+            "target_count": 1950,
+            "achievement_percentage": 97.0,
+            "variance_from_target": -58,
+            "shift_summary": {
+              "total_runtime_minutes": 462,
+              "planned_runtime_minutes": 480,
+              "actual_output": 1892,
+              "planned_output": 1950,
+              "efficiency_loss": "Station 4 temperature-related microstops"
+            },
+            "station_performance": {
+              "station_1": {
+                "efficiency": 98.2,
+                "output": 1925
+              },
+              "station_2": {
+                "efficiency": 96.8,
+                "output": 1910
+              },
+              "station_3": {
+                "efficiency": 97.5,
+                "output": 1918
+              },
+              "station_4": {
+                "efficiency": 89.3,
+                "output": 1892,
+                "status": "bottleneck"
+              },
+              "station_5": {
+                "efficiency": 98.7,
+                "output": 1936
+              }
+            },
+            "downtime_analysis": [
+              {
+                "reason": "Station 4 Temperature Dips",
+                "duration_min": 3,
+                "frequency": 14,
+                "station": "Station 4",
+                "pattern": "Every 35 minutes average",
+                "root_cause": "PID controller needs tuning",
+                "impact": "Microstops causing 58 unit shortfall"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Query SCADA data for Station 4 to analyze temperature anomalies and patterns",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "equipment_id": "STATION-4",
+            "include_sensors": true,
+            "analysis_type": "predictive_maintenance"
+          },
+          "response": {
+            "equipment_id": "STATION-4",
+            "equipment_status": "running_with_issues",
+            "health_score": 73.2,
+            "sensor_readings": {
+              "temperature": {
+                "current_value": 69.8,
+                "setpoint": 72.0,
+                "deviation": -2.2,
+                "trend": "oscillating",
+                "pattern_detected": "Temperature dips every 35 minutes"
+              },
+              "pressure": {
+                "current_value": 5.8,
+                "trend": "stable"
+              },
+              "cycle_time": {
+                "current_value": 51.3,
+                "target_value": 46.2,
+                "variance": 5.1,
+                "efficiency_impact": "11% cycle time increase"
+              }
+            },
+            "active_alarms": 1,
+            "alarm_details": [
+              {
+                "alarm_id": "ALM004",
+                "sensor_id": "TEMP_ST4_001",
+                "alarm_type": "warning",
+                "description": "Temperature dips causing microstops every 35 minutes",
+                "pattern": "Cyclical temperature drops",
+                "frequency": "Every 35 minutes average",
+                "production_impact": "58 units behind target",
+                "recommended_action": "PID controller tuning required - contact controls engineer"
+              }
+            ],
+            "anomaly_detection": {
+              "pattern_identified": "Temperature dips every 35 minutes",
+              "frequency": "14 occurrences in 8 hours",
+              "impact": "Microstops causing 3% production loss",
+              "trend": "Worsening over past 2 weeks",
+              "recommended_action": "PID controller tuning"
+            },
+            "pid_controller": {
+              "setpoint": 72.0,
+              "tuning_required": true,
+              "last_tuned": "2024-06-15",
+              "drift_detected": true
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize production data and SCADA anomaly analysis to provide actionable recommendations",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-03",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "production_count",
+          "station_performance"
+        ],
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "oee": 82.1,
+        "availability": 91.4,
+        "performance": 97.0,
+        "quality": 92.6,
+        "production_count": 1892,
+        "target_count": 1950,
+        "achievement_percentage": 97.0,
+        "variance_from_target": -58,
+        "shift_summary": {
+          "total_runtime_minutes": 462,
+          "planned_runtime_minutes": 480,
+          "actual_output": 1892,
+          "planned_output": 1950,
+          "efficiency_loss": "Station 4 temperature-related microstops"
+        },
+        "station_performance": {
+          "station_1": {
+            "efficiency": 98.2,
+            "output": 1925
+          },
+          "station_2": {
+            "efficiency": 96.8,
+            "output": 1910
+          },
+          "station_3": {
+            "efficiency": 97.5,
+            "output": 1918
+          },
+          "station_4": {
+            "efficiency": 89.3,
+            "output": 1892,
+            "status": "bottleneck"
+          },
+          "station_5": {
+            "efficiency": 98.7,
+            "output": 1936
+          }
+        },
+        "downtime_analysis": [
+          {
+            "reason": "Station 4 Temperature Dips",
+            "duration_min": 3,
+            "frequency": 14,
+            "station": "Station 4",
+            "pattern": "Every 35 minutes average",
+            "root_cause": "PID controller needs tuning",
+            "impact": "Microstops causing 58 unit shortfall"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "equipment_id": "STATION-4",
+        "include_sensors": true,
+        "analysis_type": "predictive_maintenance"
+      },
+      "response": {
+        "equipment_id": "STATION-4",
+        "equipment_status": "running_with_issues",
+        "health_score": 73.2,
+        "sensor_readings": {
+          "temperature": {
+            "current_value": 69.8,
+            "setpoint": 72.0,
+            "deviation": -2.2,
+            "trend": "oscillating",
+            "pattern_detected": "Temperature dips every 35 minutes"
+          },
+          "pressure": {
+            "current_value": 5.8,
+            "trend": "stable"
+          },
+          "cycle_time": {
+            "current_value": 51.3,
+            "target_value": 46.2,
+            "variance": 5.1,
+            "efficiency_impact": "11% cycle time increase"
+          }
+        },
+        "active_alarms": 1,
+        "alarm_details": [
+          {
+            "alarm_id": "ALM004",
+            "sensor_id": "TEMP_ST4_001",
+            "alarm_type": "warning",
+            "description": "Temperature dips causing microstops every 35 minutes",
+            "pattern": "Cyclical temperature drops",
+            "frequency": "Every 35 minutes average",
+            "production_impact": "58 units behind target",
+            "recommended_action": "PID controller tuning required - contact controls engineer"
+          }
+        ],
+        "anomaly_detection": {
+          "pattern_identified": "Temperature dips every 35 minutes",
+          "frequency": "14 occurrences in 8 hours",
+          "impact": "Microstops causing 3% production loss",
+          "trend": "Worsening over past 2 weeks",
+          "recommended_action": "PID controller tuning"
+        },
+        "pid_controller": {
+          "setpoint": 72.0,
+          "tuning_required": true,
+          "last_tuned": "2024-06-15",
+          "drift_detected": true
+        }
+      }
+    }
+  ]
+}

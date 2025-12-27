@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-031",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Emergency: Major fiber cut reported on ring Metro-East-01, assess impact",
+  "expected_high_level_answer": "47 cell sites affected, 12,000 customers impacted. Rerouting via Metro-East-02. ETR: 4 hours",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Identify affected fiber ring (Metro-East-01) and segment (ME-01-S07) from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=Metro-East-01-FiberRing OR source=NOC-Monitor OR source=OSS-ImpactAnalysis OR source=SDN-Controller OR source=Field-Ops (event=\"fiber cut\" OR event=\"offline\" OR event=\"connectivity alarm\" OR event=\"reroute\" OR event=\"repair\")', index='network-events', timerange='last 6 hours', limit=100) to gather detailed event and impact data.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Major fiber cut detected on Metro-East-01 ring (segment ME-01-S07). 47 cell sites offline, impacting approximately 12,000 customers. Traffic rerouted to Metro-East-02 ring; estimated service recovery time is 4 hours. Field crew dispatched for repair.', assignment_group='Metro-East Network Operations', affected_ci=['Metro-East-01-FiberRing', 'CST-234', 'CST-255', 'CST-260', 'CST-271', 'CST-295']) to log the incident and initiate response.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Summarize impact for the user: 47 cell sites and 12,000 customers affected; traffic rerouted via Metro-East-02; estimated time to recovery is 4 hours.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=Metro-East-01-FiberRing OR source=NOC-Monitor OR source=OSS-ImpactAnalysis OR source=SDN-Controller OR source=Field-Ops (event=\"fiber cut\" OR event=\"offline\" OR event=\"connectivity alarm\" OR event=\"reroute\" OR event=\"repair\")",
+            "index": "network-events",
+            "timerange": "last 6 hours",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-13T10:22:15Z",
+                "source": "Metro-East-01-FiberRing",
+                "event": "Major fiber cut detected at segment ME-01-S07. Link down. 47 cell sites offline.",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-13T10:22:17Z",
+                "source": "NOC-Monitor",
+                "event": "Loss of connectivity alarm: Cell sites [CST-234, CST-255, ..., CST-295] unreachable on Metro-East-01.",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-13T10:22:21Z",
+                "source": "OSS-ImpactAnalysis",
+                "event": "Estimated 12,000 customers affected by fiber cut on Metro-East-01 ring.",
+                "severity": "major"
+              },
+              {
+                "timestamp": "2024-06-13T10:23:08Z",
+                "source": "SDN-Controller",
+                "event": "Automatic reroute in progress: Traffic shifting to Metro-East-02 ring. Estimated Time to Recovery: 4 hours.",
+                "severity": "major"
+              },
+              {
+                "timestamp": "2024-06-13T10:24:13Z",
+                "source": "Field-Ops",
+                "event": "Repair crew dispatched to ME-01-S07 cut location (GPS: 40.4324,-88.9932). Estimated repair time: 4 hours.",
+                "severity": "info"
+              }
+            ],
+            "count": 5
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Major fiber cut detected on Metro-East-01 ring (segment ME-01-S07). 47 cell sites offline, impacting approximately 12,000 customers. Traffic rerouted to Metro-East-02 ring; estimated service recovery time is 4 hours. Field crew dispatched for repair.",
+            "assignment_group": "Metro-East Network Operations",
+            "affected_ci": [
+              "Metro-East-01-FiberRing",
+              "CST-234",
+              "CST-255",
+              "CST-260",
+              "CST-271",
+              "CST-295"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC1028471",
+            "status": "created",
+            "assigned_to": "Metro-East Network Operations"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=Metro-East-01-FiberRing OR source=NOC-Monitor OR source=OSS-ImpactAnalysis OR source=SDN-Controller OR source=Field-Ops (event=\"fiber cut\" OR event=\"offline\" OR event=\"connectivity alarm\" OR event=\"reroute\" OR event=\"repair\")",
+        "index": "network-events",
+        "timerange": "last 6 hours",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-13T10:22:15Z",
+            "source": "Metro-East-01-FiberRing",
+            "event": "Major fiber cut detected at segment ME-01-S07. Link down. 47 cell sites offline.",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-13T10:22:17Z",
+            "source": "NOC-Monitor",
+            "event": "Loss of connectivity alarm: Cell sites [CST-234, CST-255, ..., CST-295] unreachable on Metro-East-01.",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-13T10:22:21Z",
+            "source": "OSS-ImpactAnalysis",
+            "event": "Estimated 12,000 customers affected by fiber cut on Metro-East-01 ring.",
+            "severity": "major"
+          },
+          {
+            "timestamp": "2024-06-13T10:23:08Z",
+            "source": "SDN-Controller",
+            "event": "Automatic reroute in progress: Traffic shifting to Metro-East-02 ring. Estimated Time to Recovery: 4 hours.",
+            "severity": "major"
+          },
+          {
+            "timestamp": "2024-06-13T10:24:13Z",
+            "source": "Field-Ops",
+            "event": "Repair crew dispatched to ME-01-S07 cut location (GPS: 40.4324,-88.9932). Estimated repair time: 4 hours.",
+            "severity": "info"
+          }
+        ],
+        "count": 5
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Major fiber cut detected on Metro-East-01 ring (segment ME-01-S07). 47 cell sites offline, impacting approximately 12,000 customers. Traffic rerouted to Metro-East-02 ring; estimated service recovery time is 4 hours. Field crew dispatched for repair.",
+        "assignment_group": "Metro-East Network Operations",
+        "affected_ci": [
+          "Metro-East-01-FiberRing",
+          "CST-234",
+          "CST-255",
+          "CST-260",
+          "CST-271",
+          "CST-295"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC1028471",
+        "status": "created",
+        "assigned_to": "Metro-East Network Operations"
+      }
+    }
+  ]
+}

@@ -1,0 +1,558 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "Workday": ["employees"],
+    "Okta": ["okta_app_access", "okta_group_memberships"],
+    "AWS": ["aws_access"],
+    "VPN": ["vpn_access"],
+    "License_Management": ["software_licenses", "license_allocations"],
+    "Asset_Management": ["hardware_assets", "asset_assignments"],
+    "Approval_Workflow": ["approval_requests"],
+    "Actimize": ["actimize_access"],
+    "Quantivate": ["quantivate_access", "compliance_cases"],
+    "Snowflake": ["snowflake_access"],
+    "BI_Platform": ["bi_dashboard_access"],
+    "Core_Banking": ["core_banking_access"],
+    "Admin_Panel": ["admin_panel_access"],
+    "GitHub": ["github_access"],
+    "Hardware_Procurement": ["procurement_orders"],
+    "Email_Notification": ["email_notifications"]
+  },
+  "enums": {
+    "department": [
+      "customer_support",
+      "product_engineering",
+      "compliance_risk",
+      "finance_accounting",
+      "it_operations",
+      "it_security",
+      "sales_business_development",
+      "marketing_growth",
+      "hr_people_operations",
+      "executive_leadership"
+    ],
+    "employment_status": ["active", "on_leave", "departing"],
+    "office_location": ["sf", "nyc", "austin", "remote"],
+    "aws_environment": ["development", "staging", "production"],
+    "aws_access_level": ["read_only", "power_user", "admin"],
+    "vpn_profile": [
+      "standard_employee",
+      "engineer_dev",
+      "engineer_prod",
+      "compliance",
+      "finance"
+    ],
+    "license_type": ["standard", "enterprise", "individual", "unlimited"],
+    "device_type": [
+      "laptop_standard",
+      "laptop_premium",
+      "monitor",
+      "docking_station",
+      "headset",
+      "keyboard",
+      "mouse"
+    ],
+    "warehouse_location": ["sf", "nyc", "austin", "remote_ship"],
+    "device_condition": ["new", "good", "fair", "poor", "retired"],
+    "approval_request_type": [
+      "access_request",
+      "data_export",
+      "hardware_purchase",
+      "license_purchase",
+      "exception_request"
+    ],
+    "approval_request_status": ["pending", "approved", "rejected"],
+    "approval_urgency": ["standard", "urgent", "critical"],
+    "actimize_access_level": ["analyst", "investigator", "admin"],
+    "quantivate_role": ["viewer", "case_manager", "admin"],
+    "compliance_case_status": ["open", "closed", "pending_review"],
+    "compliance_case_type": [
+      "aml_investigation",
+      "fraud_investigation",
+      "regulatory_audit",
+      "internal_audit"
+    ],
+    "snowflake_warehouse_role": ["read_only", "analyst", "data_engineer", "admin"],
+    "bi_platform": ["tableau", "looker"],
+    "bi_permission_level": ["viewer", "editor", "admin"],
+    "bi_access_group": [
+      "bi_marketing_viewers",
+      "bi_finance_viewers",
+      "bi_executive",
+      "bi_product_analytics",
+      "bi_operations",
+      "bi_compliance"
+    ],
+    "generic_access_level": ["none", "read_only", "read_write", "admin"],
+    "github_access_level": ["none", "read", "write", "admin"],
+    "availability_status": ["available", "on_leave"],
+    "procurement_order_status": [
+      "pending",
+      "ordered",
+      "shipped",
+      "delivered",
+      "cancelled"
+    ],
+    "notification_type": [
+      "access_provisioned",
+      "access_revoked",
+      "incident_access_granted",
+      "post_facto_manager_alert",
+      "breaking_glass_alert",
+      "hardware_assigned",
+      "hardware_ordered",
+      "ticket_update",
+      "escalation_notice"
+    ],
+    "email_priority": [
+      "low",
+      "normal",
+      "high",
+      "urgent"
+    ],
+    "email_delivery_status": [
+      "queued",
+      "sent",
+      "delivered",
+      "failed",
+      "bounced"
+    ]
+  },
+  "id_conventions": {
+    "employee_id": "WD-######",
+    "app_access_id": "OAA-########",
+    "group_membership_id": "OGM-########",
+    "aws_access_id": "AWS-########",
+    "vpn_access_id": "VPN-########",
+    "license_id": "LIC-########",
+    "allocation_id": "LAL-########",
+    "asset_id": "VDB-HW-#####",
+    "assignment_id": "ASN-########",
+    "approval_request_id": "APR-########",
+    "actimize_access_id": "ACT-########",
+    "quantivate_access_id": "QNT-########",
+    "compliance_case_id": "COMP-#######",
+    "snowflake_access_id": "SNF-########",
+    "bi_access_id": "BIA-########",
+    "core_banking_access_id": "CBA-########",
+    "admin_panel_access_id": "APA-########",
+    "github_access_id": "GHA-########",
+    "procurement_order_id": "HW-ORDER-#######",
+    "notification_id": "NTF-########"
+  },
+  "tables": [
+    {
+      "name": "employees",
+      "sor": "Workday",
+      "description": "Employee master data from Workday HRIS including organizational hierarchy",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "full_name", "type": "string", "required": true},
+        {"name": "level", "type": "integer", "required": true},
+        {"name": "department", "type": "enum.department", "required": true},
+        {"name": "role", "type": "string", "required": true},
+        {"name": "office_location", "type": "enum.office_location", "required": true},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "manager_id", "type": "string", "required": false},
+        {"name": "employment_status", "type": "enum.employment_status", "required": true, "default": "active"},
+        {"name": "is_contractor", "type": "boolean", "required": true, "default": false}
+      ],
+      "indexes": [
+        ["email"],
+        ["department"],
+        ["manager_id"],
+        ["employment_status"]
+      ]
+    },
+    {
+      "name": "okta_app_access",
+      "sor": "Okta",
+      "description": "Records of application access granted to employees via Okta SSO",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "app_name", "type": "string", "required": true},
+        {"name": "access_level", "type": "enum.generic_access_level", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["app_name"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "okta_group_memberships",
+      "sor": "Okta",
+      "description": "Okta group memberships for employees including BI access groups",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "group_name", "type": "string", "required": true},
+        {"name": "added_at", "type": "datetime", "required": true},
+        {"name": "added_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["group_name"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "aws_access",
+      "sor": "AWS",
+      "description": "AWS console access records for employees across environments",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "environment", "type": "enum.aws_environment", "required": true},
+        {"name": "access_level", "type": "enum.aws_access_level", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_temporary", "type": "boolean", "required": true, "default": false},
+        {"name": "expires_at", "type": "datetime", "required": false},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["environment"],
+        ["is_active"],
+        ["is_temporary"]
+      ]
+    },
+    {
+      "name": "vpn_access",
+      "sor": "VPN",
+      "description": "VPN profile access records for employees",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "vpn_profile", "type": "enum.vpn_profile", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_temporary", "type": "boolean", "required": true, "default": false},
+        {"name": "expires_at", "type": "datetime", "required": false},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["vpn_profile"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "software_licenses",
+      "sor": "License_Management",
+      "description": "Software license pool inventory tracking",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "software_name", "type": "string", "required": true},
+        {"name": "license_type", "type": "enum.license_type", "required": true},
+        {"name": "total_licenses", "type": "integer", "required": false},
+        {"name": "annual_cost_per_license", "type": "integer", "required": false}
+      ],
+      "indexes": [
+        ["software_name"]
+      ]
+    },
+    {
+      "name": "license_allocations",
+      "sor": "License_Management",
+      "description": "Individual license allocations to employees",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "license_id", "type": "string", "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "allocated_at", "type": "datetime", "required": true},
+        {"name": "allocated_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "deallocated_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["license_id"],
+        ["employee_id"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "hardware_assets",
+      "sor": "Asset_Management",
+      "description": "Hardware asset inventory including laptops, monitors, and accessories",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "device_type", "type": "enum.device_type", "required": true},
+        {"name": "device_model", "type": "string", "required": true},
+        {"name": "purchase_date", "type": "datetime", "required": true},
+        {"name": "warehouse_location", "type": "enum.warehouse_location", "required": true},
+        {"name": "condition", "type": "enum.device_condition", "required": true, "default": "new"},
+        {"name": "is_assigned", "type": "boolean", "required": true, "default": false}
+      ],
+      "indexes": [
+        ["device_type"],
+        ["warehouse_location"],
+        ["is_assigned"],
+        ["condition"]
+      ]
+    },
+    {
+      "name": "asset_assignments",
+      "sor": "Asset_Management",
+      "description": "Records of hardware assets assigned to employees",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "asset_id", "type": "string", "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "assigned_at", "type": "datetime", "required": true},
+        {"name": "assigned_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "returned_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["asset_id"],
+        ["employee_id"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "approval_requests",
+      "sor": "Approval_Workflow",
+      "description": "Multi-level approval requests for access, hardware, and exceptions",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "request_type", "type": "enum.approval_request_type", "required": true},
+        {"name": "requester_id", "type": "string", "required": true},
+        {"name": "approver_id", "type": "string", "required": true},
+        {"name": "status", "type": "enum.approval_request_status", "required": true, "default": "pending"},
+        {"name": "urgency", "type": "enum.approval_urgency", "required": true, "default": "standard"},
+        {"name": "details", "type": "string", "required": true},
+        {"name": "ticket_id", "type": "string", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "decided_at", "type": "datetime", "required": false},
+        {"name": "approver_feedback", "type": "string", "required": false}
+      ],
+      "indexes": [
+        ["requester_id"],
+        ["approver_id"],
+        ["status"],
+        ["request_type"],
+        ["ticket_id"]
+      ]
+    },
+    {
+      "name": "actimize_access",
+      "sor": "Actimize",
+      "description": "Actimize AML platform access records for compliance team",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "access_level", "type": "enum.actimize_access_level", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "quantivate_access",
+      "sor": "Quantivate",
+      "description": "Quantivate compliance case management system access records",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "role", "type": "enum.quantivate_role", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "compliance_cases",
+      "sor": "Quantivate",
+      "description": "Compliance investigation cases for AML, fraud, and regulatory audits",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "case_type", "type": "enum.compliance_case_type", "required": true},
+        {"name": "status", "type": "enum.compliance_case_status", "required": true, "default": "open"},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "created_by", "type": "string", "required": true},
+        {"name": "closed_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["case_type"],
+        ["status"],
+        ["created_by"]
+      ]
+    },
+    {
+      "name": "snowflake_access",
+      "sor": "Snowflake",
+      "description": "Snowflake data warehouse access records",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "warehouse_role", "type": "enum.snowflake_warehouse_role", "required": true},
+        {"name": "database_name", "type": "string", "required": false},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_temporary", "type": "boolean", "required": true, "default": false},
+        {"name": "expires_at", "type": "datetime", "required": false},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["warehouse_role"],
+        ["is_active"],
+        ["is_temporary"]
+      ]
+    },
+    {
+      "name": "bi_dashboard_access",
+      "sor": "BI_Platform",
+      "description": "Tableau and Looker dashboard access records",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "platform", "type": "enum.bi_platform", "required": true},
+        {"name": "dashboard_id", "type": "string", "required": true},
+        {"name": "permission_level", "type": "enum.bi_permission_level", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["platform"],
+        ["dashboard_id"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "core_banking_access",
+      "sor": "Core_Banking",
+      "description": "Core banking platform access records for customer data",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "access_level", "type": "enum.generic_access_level", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "admin_panel_access",
+      "sor": "Admin_Panel",
+      "description": "Internal Admin Panel access records for customer account management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "access_level", "type": "enum.generic_access_level", "required": true},
+        {"name": "business_justification", "type": "string", "required": false},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["access_level"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "github_access",
+      "sor": "GitHub",
+      "description": "GitHub Enterprise repository access records",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "repository_name", "type": "string", "required": true},
+        {"name": "access_level", "type": "enum.github_access_level", "required": true},
+        {"name": "granted_at", "type": "datetime", "required": true},
+        {"name": "granted_by", "type": "string", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["employee_id"],
+        ["repository_name"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "procurement_orders",
+      "sor": "Hardware_Procurement",
+      "description": "Hardware procurement orders placed with vendors",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "device_type", "type": "enum.device_type", "required": true},
+        {"name": "device_model", "type": "string", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "ship_to_location", "type": "string", "required": true},
+        {"name": "requester_id", "type": "string", "required": true},
+        {"name": "ticket_id", "type": "string", "required": false},
+        {"name": "status", "type": "enum.procurement_order_status", "required": true, "default": "pending"},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "expected_delivery_date", "type": "datetime", "required": false},
+        {"name": "delivered_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [
+        ["requester_id"],
+        ["status"],
+        ["ticket_id"],
+        ["device_type"]
+      ]
+    },
+    {
+      "name": "email_notifications",
+      "sor": "Email_Notification",
+      "description": "Audit log of all email notifications sent through the internal support system",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "recipient_id", "type": "string", "required": true},
+        {"name": "recipient_email", "type": "string", "required": true},
+        {"name": "notification_type", "type": "enum.notification_type", "required": true},
+        {"name": "subject", "type": "string", "required": true},
+        {"name": "body", "type": "string", "required": true},
+        {"name": "ticket_id", "type": "string", "required": false},
+        {"name": "priority", "type": "enum.email_priority", "required": true, "default": "normal"},
+        {"name": "cc_emails", "type": "array<string>", "required": false},
+        {"name": "sent_at", "type": "datetime", "required": true},
+        {"name": "delivery_status", "type": "enum.email_delivery_status", "required": true, "default": "queued"},
+        {"name": "delivered_at", "type": "datetime", "required": false},
+        {"name": "sent_by", "type": "string", "required": true}
+      ],
+      "indexes": [
+        ["recipient_id"],
+        ["notification_type"],
+        ["ticket_id"],
+        ["sent_at"],
+        ["delivery_status"]
+      ]
+    }
+  ]
+}
+

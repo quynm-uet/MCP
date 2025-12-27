@@ -1,0 +1,251 @@
+{
+  "test_case_id": "TC-041",
+  "metadata": {
+    "audience": "Setup Technician",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Pull setup package for Job-9945 on Haas VF-4SS including tool list and proven program",
+  "expected_high_level_answer": "Job-9945 setup package: Program O9945 (Rev-C proven). Tools: 12 required per BOM-T-9945. First article: Required per AS9102. Setup time: 45min (SMED target 30min). Fixtures: FX-9945-A/B verified. Work offset: G54-G57. In-process inspection: Every 25th part. QR code for video work instruction: QR-9945",
+  "intent": "Setup Package Retrieval",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "manage_sap_production",
+      "query_wms_inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify job number (Job-9945) and machine (Haas VF-4SS)",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find setup package documentation",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "Job-9945 setup package Haas VF-4SS program tool list",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "Job-9945 Setup Package",
+                "relevance": 0.98,
+                "summary": "Complete setup documentation for Job-9945 on Haas VF-4SS. Program O9945 Rev-C proven. Includes tool list, fixtures, and work offsets.",
+                "url": "sharepoint/jobs/J9945/setup-package.pdf",
+                "content_preview": "Program: O9945 (Rev-C proven), First article required per AS9102, Setup time: 45min, SMED target: 30min"
+              },
+              {
+                "title": "BOM-T-9945 Tool List",
+                "relevance": 0.92,
+                "summary": "Tool requirements for Job-9945. 12 tools required including holders and inserts.",
+                "url": "sharepoint/tools/BOM-T-9945.pdf"
+              },
+              {
+                "title": "QR-9945 Video Work Instructions",
+                "relevance": 0.88,
+                "summary": "Video work instructions for Job-9945 setup and operation",
+                "url": "sharepoint/videos/QR-9945"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to get job details and production requirements",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_production_order",
+            "order_id": "Job-9945"
+          },
+          "response": {
+            "order_id": "Job-9945",
+            "machine": "Haas VF-4SS",
+            "program": {
+              "number": "O9945",
+              "revision": "Rev-C",
+              "status": "proven"
+            },
+            "tool_requirements": {
+              "bom_id": "BOM-T-9945",
+              "tool_count": 12,
+              "critical_tools": [
+                "T01-FaceMill",
+                "T03-Drill",
+                "T07-Tap"
+              ]
+            },
+            "fixtures": [
+              "FX-9945-A",
+              "FX-9945-B"
+            ],
+            "work_offsets": [
+              "G54",
+              "G55",
+              "G56",
+              "G57"
+            ],
+            "quality_requirements": {
+              "first_article": "AS9102 required",
+              "in_process_inspection": "Every 25th part"
+            },
+            "setup_standards": {
+              "standard_time": 45,
+              "smed_target": 30
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call query_wms_inventory to verify tool and fixture availability",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "check_tool_availability",
+            "bom_id": "BOM-T-9945",
+            "location": "tool_crib"
+          },
+          "response": {
+            "bom_id": "BOM-T-9945",
+            "tools_required": 12,
+            "tools_available": 12,
+            "status": "all_available",
+            "fixtures": {
+              "FX-9945-A": {
+                "status": "available",
+                "location": "fixture_rack_03",
+                "last_inspection": "2025-06-01"
+              },
+              "FX-9945-B": {
+                "status": "available",
+                "location": "fixture_rack_03",
+                "last_inspection": "2025-06-01"
+              }
+            },
+            "video_instruction": {
+              "qr_code": "QR-9945",
+              "url": "internal/videos/job9945-setup.mp4"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize setup package information from all sources",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "Job-9945 setup package Haas VF-4SS program tool list",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "Job-9945 Setup Package",
+            "relevance": 0.98,
+            "summary": "Complete setup documentation for Job-9945 on Haas VF-4SS. Program O9945 Rev-C proven. Includes tool list, fixtures, and work offsets.",
+            "url": "sharepoint/jobs/J9945/setup-package.pdf",
+            "content_preview": "Program: O9945 (Rev-C proven), First article required per AS9102, Setup time: 45min, SMED target: 30min"
+          },
+          {
+            "title": "BOM-T-9945 Tool List",
+            "relevance": 0.92,
+            "summary": "Tool requirements for Job-9945. 12 tools required including holders and inserts.",
+            "url": "sharepoint/tools/BOM-T-9945.pdf"
+          },
+          {
+            "title": "QR-9945 Video Work Instructions",
+            "relevance": 0.88,
+            "summary": "Video work instructions for Job-9945 setup and operation",
+            "url": "sharepoint/videos/QR-9945"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_production_order",
+        "order_id": "Job-9945"
+      },
+      "response": {
+        "order_id": "Job-9945",
+        "machine": "Haas VF-4SS",
+        "program": {
+          "number": "O9945",
+          "revision": "Rev-C",
+          "status": "proven"
+        },
+        "tool_requirements": {
+          "bom_id": "BOM-T-9945",
+          "tool_count": 12,
+          "critical_tools": [
+            "T01-FaceMill",
+            "T03-Drill",
+            "T07-Tap"
+          ]
+        },
+        "fixtures": [
+          "FX-9945-A",
+          "FX-9945-B"
+        ],
+        "work_offsets": [
+          "G54",
+          "G55",
+          "G56",
+          "G57"
+        ],
+        "quality_requirements": {
+          "first_article": "AS9102 required",
+          "in_process_inspection": "Every 25th part"
+        },
+        "setup_standards": {
+          "standard_time": 45,
+          "smed_target": 30
+        }
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "check_tool_availability",
+        "bom_id": "BOM-T-9945",
+        "location": "tool_crib"
+      },
+      "response": {
+        "bom_id": "BOM-T-9945",
+        "tools_required": 12,
+        "tools_available": 12,
+        "status": "all_available",
+        "fixtures": {
+          "FX-9945-A": {
+            "status": "available",
+            "location": "fixture_rack_03",
+            "last_inspection": "2025-06-01"
+          },
+          "FX-9945-B": {
+            "status": "available",
+            "location": "fixture_rack_03",
+            "last_inspection": "2025-06-01"
+          }
+        },
+        "video_instruction": {
+          "qr_code": "QR-9945",
+          "url": "internal/videos/job9945-setup.mp4"
+        }
+      }
+    }
+  ]
+}

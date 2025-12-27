@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-073",
+  "metadata": {
+    "audience": "Billing & Authorization Specialist",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Create a prior authorization request for complex joint injection (CPT 20610) for patient 8899000, and then check the status of their existing authorization PA-2024-JOINT to see if they have other approved procedures",
+  "expected_high_level_answer": "Prior Authorization Management - CPT 20610 NEW Authorization Created: • Authorization ID: PA-2025-0077 • Service: Complex Joint Injection (CPT 20610) • Patient: MRN 8899000 • Approved Units: 1 • Expiration Date: 2025-12-31 • Status: approved EXISTING Authorization Status: • Auth ID: PA-2024-JOINT • Status: approved • Service: Physical therapy • Valid Through: 2025-06-30 • Units Approved: 12 • Units Used: 3 Both authorizations active - patient has coordinated care approvals",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Create_Facets_Authorization(service='Surgical Procedure', cpt='20610', sessions=1, member_id='8899000').",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Surgical Procedure",
+            "cpt": "20610",
+            "sessions": 1,
+            "diagnosis": "",
+            "member_id": "8899000"
+          },
+          "response": {
+            "auth_number": "PA-2025-0077",
+            "approved_units": 1,
+            "expiration": "2025-12-31"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-JOINT', include_clinical=False).",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-JOINT",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Physical therapy",
+              "valid_through": "2025-06-30",
+              "units_approved": 12,
+              "units_used": 3
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose a response summarizing both the new prior authorization for complex joint injection and the status/details of the patient's existing authorization, highlighting coordinated care approvals."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "Surgical Procedure",
+        "cpt": "20610",
+        "sessions": 1,
+        "diagnosis": "",
+        "member_id": "8899000"
+      },
+      "response": {
+        "auth_number": "PA-2025-0077",
+        "approved_units": 1,
+        "expiration": "2025-12-31"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "PA-2024-JOINT",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "approved",
+          "service": "Physical therapy",
+          "valid_through": "2025-06-30",
+          "units_approved": 12,
+          "units_used": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+SCHEMA INCONSISTENCIES BETWEEN TOOL CATALOG AND TEST CASES
+============================================================
+
+Generated: 2025-01-27
+Analysis of inconsistencies between tool_catalog.tsv schemas and test case files in /tools directory.
+
+LEGEND:
+✓ = Consistent with catalog
+✗ = Missing from catalog (should be added)
+? = Optional parameter missing in some test cases (acceptable)
+! = Required parameter missing in test cases (error)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+1. GET_EPIC_PROVIDERSCHEDULE
+----------------------------
+Catalog Input: {"provider_id": "string", "date": "date", "location_id": "string?"}
+Catalog Output: {"appointments": [{"time": "datetime", "patient_mrn": "string", "type": "string", "duration": "integer"}]}
+
+INPUT INCONSISTENCIES:
+! TC-009: Missing optional "location_id" field entirely (not even null)
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - patient_name (TC-001)
+  - room (TC-001) 
+  - procedure_name (TC-001)
+  - provider_id (TC-036, TC-009) - returned in appointments array
+
+═══════════════════════════════════════════════════════════════════════════════
+
+2. SEARCH_EPIC_APPOINTMENTSLOTS
+-------------------------------
+Catalog Input: {"provider_id": "string", "slot_type": "string", "date": "date", "duration": "integer?"}
+Catalog Output: {"slots": [{"start_time": "datetime", "end_time": "datetime", "location": "string"}]}
+
+INPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+OUTPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+═══════════════════════════════════════════════════════════════════════════════
+
+3. GET_EPIC_LABRESULTS
+----------------------
+Catalog Input: {"mrn": "string", "test_type": "string?", "months": "integer?"}
+Catalog Output: {"results": [{"test": "string", "value": "string", "date": "date", "reference_range": "string"}]}
+
+INPUT INCONSISTENCIES:
+✗ TC-051: Uses "drug" and "period" fields instead of "test_type" and "months" - appears to be wrong tool name
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - status (TC-002)
+  - mrn (TC-074) - returned in results array
+
+═══════════════════════════════════════════════════════════════════════════════
+
+4. GET_SURESCRIPTS_MEDICATIONADHERENCE
+--------------------------------------
+Catalog Input: {"mrn": "string", "drug": "string?", "period": "string?"}
+Catalog Output: {"adherence_rate": "float", "gaps": [{"date": "date", "days_missed": "integer"}]}
+
+INPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - adherence_status (TC-002)
+  - total_days (TC-002)
+  - days_covered (TC-002)
+  - reason (TC-002) - in gaps array
+  - adherence_summaries (TC-074) - entirely different structure
+
+═══════════════════════════════════════════════════════════════════════════════
+
+5. UPDATE_EPIC_CAREPLAN
+-----------------------
+Catalog Input: {"patient_id": "string", "service": "string", "frequency": "string", "provider": "string?"}
+Catalog Output: {"care_plan_id": "string", "status": "string", "effective_date": "date"}
+
+INPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - alert_settings (TC-039)
+  - next_appointment (TC-003)
+  - provider_name (TC-003)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+6. CREATE_FACETS_AUTHORIZATION
+------------------------------
+Catalog Input: {"service": "string", "cpt": "string?", "sessions": "integer?", "diagnosis": "string", "member_id": "string"}
+Catalog Output: {"auth_number": "string", "approved_units": "integer", "expiration": "date"}
+
+INPUT INCONSISTENCIES:
+! TC-003: Missing "cpt" field entirely (not even null)
+! TC-008: Missing "sessions" field entirely
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - status (TC-003)
+  - frequency (TC-003)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+7. GET_FACETS_CLAIMSTATUS
+-------------------------
+Catalog Input: {"claim_id": "string", "include_history": "boolean?"}
+Catalog Output: {"status": "string", "submitted_date": "date", "adjudication_date": "date?", "amount": "decimal"}
+
+INPUT INCONSISTENCIES:
+! TC-006: Missing "include_history" field entirely (not even null)
+
+OUTPUT INCONSISTENCIES:
+✗ TC-029: Returns array format instead of single object when include_history=true
+
+═══════════════════════════════════════════════════════════════════════════════
+
+8. GET_HEDIS_GAPLIST
+--------------------
+Catalog Input: {"measure": "string", "status": "string?", "population": "string?"}
+Catalog Output: {"gaps": [{"member_id": "string", "gap_type": "string", "due_date": "date"}]}
+
+INPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+OUTPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+═══════════════════════════════════════════════════════════════════════════════
+
+9. SEARCH_PROVIDERDIRECTORY_PROVIDERS
+-------------------------------------
+Catalog Input: {"specialty": "string", "zip": "string", "radius": "integer", "accepting": "string?", "language": "string?"}
+Catalog Output: {"providers": [{"provider_id": "string", "name": "string", "distance": "float", "quality_score": "float"}]}
+
+INPUT INCONSISTENCIES:
+! TC-060: Missing "accepting" field entirely (not even null)
+! TC-097: Missing "accepting" and "language" fields entirely
+! TC-086: Missing "accepting" and "language" fields entirely  
+! TC-090: Missing "accepting" and "language" fields entirely
+! TC-032: Missing "accepting" and "language" fields entirely
+
+OUTPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+═══════════════════════════════════════════════════════════════════════════════
+
+10. GET_AUTHUB_AUTHORIZATION
+----------------------------
+Catalog Input: {"auth_id": "string", "include_clinical": "boolean?"}
+Catalog Output: {"authorization": {"status": "string", "service": "string", "valid_through": "date", "units_approved": "integer"}}
+
+INPUT INCONSISTENCIES:
+! TC-008: Missing "include_clinical" field entirely (not even null)
+! TC-065: Missing "include_clinical" field entirely
+! TC-073: Missing "include_clinical" field entirely
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - units_used (TC-030, TC-073)
+  - member (TC-030)
+  - facility (TC-030)
+  - surgeon (TC-030)
+  - special_requirements (TC-030)
+✗ TC-015: Missing required fields entirely (only has "status")
+
+═══════════════════════════════════════════════════════════════════════════════
+
+11. CREATE_GRC_INCIDENT
+------------------------
+Catalog Input: {"type": "string", "description": "string", "severity": "string", "reporter": "string?"}
+Catalog Output: {"incident_id": "string", "created_date": "datetime", "assigned_to": "string"}
+
+INPUT INCONSISTENCIES:
+! TC-010: Missing "reporter" field entirely (not even null)
+! TC-054: Missing "reporter" field entirely
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - expected_response (TC-006)
+  - documents_attached (TC-006)
+✗ TC-013: Input includes "datetime" field not in catalog schema
+
+═══════════════════════════════════════════════════════════════════════════════
+
+12. GET_FORMULARY_COVERAGE
+--------------------------
+Catalog Input: {"drug": "string", "strength": "string?", "plan": "string"}
+Catalog Output: {"tier": "integer", "copay": "decimal", "prior_auth_required": "boolean", "alternatives": ["string"]}
+
+INPUT INCONSISTENCIES:
+! TC-097: Missing "strength" field entirely (not even null)
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - deductible_applies (TC-026)
+  - plan (TC-026) - echoing input
+  - drug (TC-026) - echoing input
+  - strength (TC-026) - echoing input
+  - formulary_status (TC-026)
+  - pa_criteria (TC-026)
+  - quantity_limit (TC-026)
+  - generic_available (TC-026)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+13. UPDATE_CAQH_CREDENTIALS
+---------------------------
+Catalog Input: {"provider": "string", "license_type": "string", "number": "string", "expiry": "date"}
+Catalog Output: {"update_status": "string", "caqh_provider_id": "string", "next_attestation": "date"}
+
+INPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+OUTPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+═══════════════════════════════════════════════════════════════════════════════
+
+14. GET_GENESYS_CALLMETRICS
+---------------------------
+Catalog Input: {"metrics": ["string"], "time_period": "string?", "queue": "string?"}
+Catalog Output: {"metrics": {"abandonment_rate": "float", "hold_time": "duration", "sla_performance": "float"}}
+
+INPUT INCONSISTENCIES:
+✓ All test cases consistent with catalog schema
+
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases have inconsistent output formats:
+  - TC-063: hold_time as "00:01:45" instead of duration format
+  - TC-035: hold_time as "00:02:47" instead of duration format
+  - TC-044: hold_time as "00:01:07" instead of duration format
+  - TC-063: sla_performance as 98.5 instead of 0.985 (percentage vs decimal)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+15. CHECK_FIRSTDATABANK_INTERACTIONS
+------------------------------------
+Catalog Input: {"drugs": ["string"], "patient_factors": "object?"}
+Catalog Output: {"interactions": [{"severity": "string", "drugs": ["string"], "clinical_impact": "string", "monitoring": "string"}]}
+
+INPUT INCONSISTENCIES:
+✗ Multiple test cases use wrong input schema:
+  - TC-051: Uses {"mrn": "string", "drug": "string", "period": "string"} - appears to be medication adherence call
+  
+OUTPUT INCONSISTENCIES:
+✗ Multiple test cases include additional fields not in catalog:
+  - mechanism (TC-039)
+  - recommendations (TC-039)
+✗ TC-051: Returns adherence data instead of interaction data - wrong tool usage
+
+═══════════════════════════════════════════════════════════════════════════════
+
+16. UPDATE_CAQH_CREDENTIAL (NOT IN CATALOG)
+-------------------------------------------
+This tool appears in test cases but is NOT DEFINED in the catalog:
+- TC-066: {"input": null, "output": "No tool output"}
+- TC-056: {"input": {}, "output": "No tool output"}
+
+This tool should either be:
+1. Added to the catalog with proper schema definition, OR
+2. Removed from test cases if it's not a valid tool
+
+═══════════════════════════════════════════════════════════════════════════════
+
+SUMMARY
+-------
+Total Tools Analyzed: 16 (15 from catalog + 1 undefined)
+Tools with Input Inconsistencies: 8
+Tools with Output Inconsistencies: 10
+Tools with Missing Catalog Definition: 1
+
+RECOMMENDATIONS:
+1. Update catalog schemas to include additional output fields found in test cases
+2. Fix test cases missing required input fields
+3. Standardize output formats (especially for time/duration fields)
+4. Define schema for Update_CAQH_Credential or remove from test cases
+5. Fix incorrect tool usage in test cases (e.g., TC-051 in FirstDatabank) 

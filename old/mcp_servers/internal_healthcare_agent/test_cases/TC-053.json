@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-053",
+  "metadata": {
+    "audience": "Care Manager",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Check monthly insurance benefits for patient Martinez's chronic care management program (authorization: AUTH-CCM-2025-1234) and update care plan based on covered services",
+  "expected_high_level_answer": "Authorization Status & Care Plan Update   Authorization Verification - Patient Martinez: - Member ID: MEM-567890 - Authorization ID: AUTH-CCM-2025-1234 - Service Type: Chronic Care Management  APPROVED AUTHORIZATIONS:  **Transitional Care Management:** - Authorization: AUTH-TCM-2025-5678 - Status: Approved  - Valid Through: June 30, 2025 - Units Approved: 12 episodes - Remaining Units: 10  **Chronic Care Management (Basic):** - Authorization: AUTH-CCM-2025-1234 - Status: Approved  - Valid Through: December 31, 2025 - Units Approved: 240 minutes/month - Remaining Units: 240 (unused)  **Remote Patient Monitoring:** - Authorization: AUTH-RPM-2025-9012 - Status: Pending Review  - Submitted: January 20, 2025 - Expected Decision: February 5, 2025   DENIED AUTHORIZATION: - Service: Wellness Coaching - Reason: Not a covered benefit - Appeal Deadline: February 15, 2025  Updated Care Plan (CP-2025-3456): - Added: TCM services (immediate implementation) - Added: Basic CCM program (240 min/month approved) - On Hold: RPM services (pending auth decision) - Removed: Wellness coaching (denied coverage) - Next Review: March 15, 2025 - Care Plan Status: Updated and Active   Next Steps: - Begin TCM services immediately - Enroll in CCM program this week - Follow up on RPM authorization decision - Patient notification of coverage limitations",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_AuthHub_Authorization",
+      "Update_Epic_CarePlan"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient Martinez's information and the request to check insurance benefits for Chronic Care Management (CCM) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_AuthHub_Authorization(auth_id='AUTH-CCM-2025-1234', include_clinical=True) to retrieve current authorization status and clinical details for the patient's CCM program.",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "AUTH-CCM-2025-1234",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Chronic Care Management (Basic)",
+              "valid_through": "2025-12-31",
+              "units_approved": 240,
+              "units_used": 0,
+              "member": "Martinez",
+              "member_id": "MEM-567890"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Epic_CarePlan(patient_id='MEM-567890', service='Chronic Care Management (Basic)', frequency='monthly') to update the patient's care plan in the EHR with covered CCM services.",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "MEM-567890",
+            "service": "Chronic Care Management (Basic)",
+            "frequency": "monthly"
+          },
+          "response": {
+            "care_plan_id": "CP-2025-3456",
+            "status": "Updated and Active",
+            "effective_date": "2025-01-23"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Summarize and compose a comprehensive response outlining the authorization findings and resulting care plan updates for patient Martinez."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "AUTH-CCM-2025-1234",
+        "include_clinical": true
+      },
+      "response": {
+        "authorization": {
+          "status": "Approved",
+          "service": "Chronic Care Management (Basic)",
+          "valid_through": "2025-12-31",
+          "units_approved": 240,
+          "units_used": 0,
+          "member": "Martinez",
+          "member_id": "MEM-567890"
+        }
+      }
+    },
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "MEM-567890",
+        "service": "Chronic Care Management (Basic)",
+        "frequency": "monthly"
+      },
+      "response": {
+        "care_plan_id": "CP-2025-3456",
+        "status": "Updated and Active",
+        "effective_date": "2025-01-23"
+      }
+    }
+  ]
+}

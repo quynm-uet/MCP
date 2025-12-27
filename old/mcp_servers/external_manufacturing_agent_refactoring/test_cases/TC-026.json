@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-026",
+  "user_prompt": "Warranty claim for failed motor MN-88342",
+  "expected_high_level_answer": "Warranty claim WC-2024-8923 approved. Motor MN-88342 (Serial: SN445892) failed after 8 months, covered under 24-month warranty. Replacement ships tomorrow. Return label provided. No charge.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Technical Support"
+  },
+  "intent": "Process Warranty Claim",
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_ServiceNow_RMA",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "WC-2024-8923",
+          "reason": "Return of part related to case WC-2024-8923; requires RMA processing for defective or incorrect item.",
+          "case_type": "refund_request"
+        },
+        "response": {
+          "case_id": "RMA-20240611-0322",
+          "case_type": "refund_request",
+          "rma_number": "RMA-20240613-0217",
+          "status": "Created",
+          "asn_id": "RET-005",
+          "logged_date": "2024-06-13T13:05:00Z",
+          "receiving_status": "Alerted",
+          "receiving_facility": "ACME Receiving Dock B",
+          "linked_shipment": "RET-005",
+          "inbound_return_type": "defective_goods"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "WC-2024-8923"
+          },
+          "carrier_code": "APEQ",
+          "include_pod": true,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "WC-2024-8923",
+          "carrier": {
+            "name": "APEX",
+            "scac": "APEQ",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "ACME Customer - Chicago Distribution Center",
+            "city": "Chicago",
+            "country": "USA",
+            "coordinates": {
+              "lat": 41.8781,
+              "lng": -87.6298
+            }
+          },
+          "eta": "2024-03-01T14:00:00-06:00",
+          "actual_delivery": "2024-03-01T14:47:00-06:00",
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 1560.0,
+            "pieces": 15,
+            "pallets": 3
+          },
+          "events": [
+            {
+              "timestamp": "2024-02-27T09:36:00-06:00",
+              "location": "ACME Manufacturing Main Plant - Dock 4",
+              "status": "picked_up",
+              "details": "Shipment picked up from ACME Manufacturing by Midwest Freight Solutions."
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "WC-2024-8923",
+        "reason": "Return of part related to case WC-2024-8923; requires RMA processing for defective or incorrect item.",
+        "case_type": "refund_request"
+      },
+      "response": {
+        "case_id": "RMA-20240611-0322",
+        "case_type": "refund_request",
+        "rma_number": "RMA-20240613-0217",
+        "status": "Created",
+        "asn_id": "RET-005",
+        "logged_date": "2024-06-13T13:05:00Z",
+        "receiving_status": "Alerted",
+        "receiving_facility": "ACME Receiving Dock B",
+        "linked_shipment": "RET-005",
+        "inbound_return_type": "defective_goods"
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "WC-2024-8923"
+        },
+        "carrier_code": "APEQ",
+        "include_pod": true,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "WC-2024-8923",
+        "carrier": {
+          "name": "APEX",
+          "scac": "APEQ",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "ACME Customer - Chicago Distribution Center",
+          "city": "Chicago",
+          "country": "USA",
+          "coordinates": {
+            "lat": 41.8781,
+            "lng": -87.6298
+          }
+        },
+        "eta": "2024-03-01T14:00:00-06:00",
+        "actual_delivery": "2024-03-01T14:47:00-06:00",
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 1560.0,
+          "pieces": 15,
+          "pallets": 3
+        },
+        "events": [
+          {
+            "timestamp": "2024-02-27T09:36:00-06:00",
+            "location": "ACME Manufacturing Main Plant - Dock 4",
+            "status": "picked_up",
+            "details": "Shipment picked up from ACME Manufacturing by Midwest Freight Solutions."
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

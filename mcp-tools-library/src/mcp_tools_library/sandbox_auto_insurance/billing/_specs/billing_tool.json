@@ -1,0 +1,110 @@
+[
+      {
+    "function_name": "billing.get_account_details",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Retrieve billing account information.",
+    "description": "Fetches the billing account associated with a policy, including current balance and payment status.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "policy_id", "type": "string", "required": true, "explanation": "The associated policy." },
+      { "name": "status", "type": "enum.billing_account_status", "required": true, "explanation": "Current billing status." },
+      { "name": "monthly_payment", "type": "integer", "required": true, "explanation": "Regular monthly payment amount in cents." },
+      { "name": "past_due_amount", "type": "integer", "required": true, "explanation": "Amount currently past due in cents." },
+      { "name": "current_due_date", "type": "string", "required": true, "explanation": "Current payment due date." },
+      { "name": "payment_received", "type": "boolean", "required": true, "explanation": "Whether payment for current cycle has been received." },
+      { "name": "arrangement_type", "type": "enum.arrangement_type", "required": true, "explanation": "Current arrangement type if any." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Account found." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.get_account_details(policy_id='POL-0012345678')",
+    "call_instructions": "Use to check billing status and determine eligibility for arrangements or reinstatement.",
+    "implementation_instructions": "Mock: Query billing_accounts table by policy_id. Return account details excluding arrangement history count."
+  },
+  {
+    "function_name": "billing.get_arrangement_history",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Get the count of payment arrangements in the last 12 months.",
+    "description": "Returns how many payment arrangements have been granted for this account in the rolling 12-month period.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "arrangements_12_months", "type": "integer", "required": true, "explanation": "Number of arrangements granted in last 12 months." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Count retrieved." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.get_arrangement_history(policy_id='POL-0012345678')",
+    "call_instructions": "Use to check if customer has remaining arrangement eligibility based on their tier limit.",
+    "implementation_instructions": "Mock: Query billing_accounts table by policy_id. Return only the arrangements_12_months field."
+  },
+  {
+    "function_name": "billing.grant_extension",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Grant a payment extension on a billing account.",
+    "description": "Extends the payment due date and increments the arrangement count for the account.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "new_due_date", "type": "string", "required": true, "example": "2025-01-25" }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "arrangements_12_months", "type": "integer", "required": true, "explanation": "Updated arrangement count." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Extension granted." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.grant_extension(policy_id='POL-0012345678', new_due_date='2025-01-25')",
+    "call_instructions": "Use after verifying customer tier limit and account eligibility. Calculate new_due_date as current_due_date + extension days.",
+    "implementation_instructions": "Mock: Update billing_accounts: set arrangement_type='Extension', new_due_date from input, increment arrangements_12_months."
+  },
+  {
+    "function_name": "billing.create_installment_plan",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Create a payment installment plan for past-due amount.",
+    "description": "Sets up a structured payment plan to split the past-due balance into multiple payments.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" },
+      { "name": "installment_count", "type": "integer", "required": true, "example": 2 },
+      { "name": "installment_amount", "type": "integer", "required": true, "example": 15000 }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "arrangements_12_months", "type": "integer", "required": true, "explanation": "Updated arrangement count." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Installment plan created." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.create_installment_plan(policy_id='POL-0012345678', installment_count=2, installment_amount=15000)",
+    "call_instructions": "Use after verifying customer tier, arrangement limit, and past-due amount thresholds. Calculate installment_amount as past_due / installment_count.",
+    "implementation_instructions": "Mock: Update billing_accounts: set arrangement_type='Installment Plan', installment_count and installment_amount from inputs, increment arrangements_12_months."
+  },
+  {
+    "function_name": "billing.reset_account_status",
+    "app": "Billing System (Guidewire BillingCenter)",
+    "summary": "Reset billing account to current status after payment.",
+    "description": "Used during policy reinstatement to clear past-due amounts and reset account status.",
+    "input_schema": [
+      { "name": "policy_id", "type": "string", "required": true, "example": "POL-0012345678" }
+    ],
+    "output_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "explanation": "The billing account identifier." },
+      { "name": "status", "type": "enum.billing_account_status", "required": true, "explanation": "Will be 'Current'." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Account status reset." },
+      { "code": 404, "meaning": "No billing account found for this policy." }
+    ],
+    "example_call": "billing.reset_account_status(policy_id='POL-0012345678')",
+    "call_instructions": "Use as part of policy reinstatement after confirming payment received.",
+    "implementation_instructions": "Mock: Update billing_accounts: set status='Current', past_due_amount=0, arrangement_type='None', clear installment fields."
+  }
+]

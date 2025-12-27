@@ -1,0 +1,137 @@
+{
+  "test_case_id": "TC-117",
+  "metadata": {
+    "audience": "Inventory Specialist",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Recommend the automatic reorder threshold for SKU 239483203 in store 2145 based on past 90 days of sales.",
+  "expected_high_level_answer": "The automatic reorder point for SKU 239483203 at store 2145 is 252 units, based on a 14-day supply with increasing sales trend.",
+  "intent": "Manage Reorder Points",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Analytics_Sales",
+      "Search_ProductMaster_Catalog"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse SKU 239483203 and store ID 2145 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductMaster_Catalog(search_term='239483203', category='all', active_only=True) to confirm the product is active and retrieve product details.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "search_term": "239483203",
+            "category": "all",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "239483203",
+                "name": "Organic Almond Butter",
+                "category": "Grocery",
+                "price": 8,
+                "status": "active"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2145'], date_range={'days': 90}, metrics=['units_sold', 'daily_average', 'trend'], group_by='sku') to obtain past 90 days of sales data for the SKU at the specified store.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "store_ids": [
+              "2145"
+            ],
+            "date_range": {
+              "days": 90
+            },
+            "metrics": [
+              "units_sold",
+              "daily_average",
+              "trend"
+            ],
+            "group_by": "sku"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "2145",
+                "period": "2024-03-01 to 2024-05-30",
+                "sku": "239483203",
+                "units_sold": 1650,
+                "daily_average": 18,
+                "trend": "increasing"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "search_term": "239483203",
+        "category": "all",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "239483203",
+            "name": "Organic Almond Butter",
+            "category": "Grocery",
+            "price": 8,
+            "status": "active"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "store_ids": [
+          "2145"
+        ],
+        "date_range": {
+          "days": 90
+        },
+        "metrics": [
+          "units_sold",
+          "daily_average",
+          "trend"
+        ],
+        "group_by": "sku"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "2145",
+            "period": "2024-03-01 to 2024-05-30",
+            "sku": "239483203",
+            "units_sold": 1650,
+            "daily_average": 18,
+            "trend": "increasing"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,608 @@
+[
+  {
+    "function_name": "crm.get_customer_profile",
+    "app": "Internal CRM Adapter to Salesforce",
+    "summary": "Retrieve comprehensive customer profile information including account status, standing, and preferences.",
+    "description": "Fetches a complete customer profile from the CRM system using customer profile ID, email, or phone number. Returns account status, credit information, service region, billing address, and communication preferences.",
+    "input_schema": [
+      { "name": "customer_profile_id", "type": "string", "required": false, "example": "CUST-12345678" },
+      { "name": "email", "type": "string", "required": false, "example": "customer@example.com" },
+      { "name": "phone", "type": "string", "required": false, "example": "+15551234567" }
+    ],
+    "output_schema": [
+      { "name": "customer_profile", "type": "object", "required": true, "explanation": "Complete customer profile object conforming to customer_profiles table schema with all fields including customer_type, account_status, account_standing, credit_status, service_region, billing address fields, and preferences." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer profile found and returned." },
+      { "code": 404, "meaning": "Customer profile not found with provided identifiers." }
+    ],
+    "example_call": "crm.get_customer_profile(email='customer@example.com')",
+    "call_instructions": "Use as the first step for any customer-specific request to verify identity and retrieve key account attributes like account status, standing, and customer type.",
+    "implementation_instructions": "Mock: Query customer_profiles table by customer_profile_id, email (via consumers/customer_contacts join), or phone. Return full customer profile record. If multiple identifiers provided, use customer_profile_id first, then email, then phone."
+  },
+  {
+    "function_name": "billing.get_billing_account",
+    "app": "Internal Billing Adapter to Amdocs",
+    "summary": "Retrieve billing account details including current balance, past due amount, and billing cycle information.",
+    "description": "Fetches billing account information from the billing system using billing account ID or customer profile ID. Returns account balances, billing cycle details, and primary payment method reference.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": false, "example": "BILL-12345678" },
+      { "name": "customer_profile_id", "type": "string", "required": false, "example": "CUST-12345678" }
+    ],
+    "output_schema": [
+      { "name": "billing_account", "type": "object", "required": true, "explanation": "Complete billing account object conforming to billing_accounts table schema with account_balance, current_balance, past_due_amount, billing_cycle, billing_day, and primary_payment_method_id." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Billing account found and returned." },
+      { "code": 404, "meaning": "Billing account not found with provided identifiers." }
+    ],
+    "example_call": "billing.get_billing_account(customer_profile_id='CUST-12345678')",
+    "call_instructions": "Use to retrieve current billing account status, balances, and payment information for billing inquiries, payment processing, or account status verification.",
+    "implementation_instructions": "Mock: Query billing_accounts table by billing_account_id or customer_profile_id. Return full billing account record. If customer has multiple billing accounts, return the primary one (first match or most recent)."
+  },
+  {
+    "function_name": "billing.get_billing_charges",
+    "app": "Internal Billing Adapter to Amdocs",
+    "summary": "Retrieve billing charges and transaction history for a billing account.",
+    "description": "Fetches billing charges from the billing system for a specific billing account, optionally filtered by date range, line ID, or charge type. Returns detailed charge information including amounts, descriptions, and billing periods.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "line_id", "type": "string", "required": false, "example": "LINE-12345678" },
+      { "name": "charge_type", "type": "enum.charge_type", "required": false, "example": "Monthly Service Charge" },
+      { "name": "start_date", "type": "string", "required": false, "example": "2024-01-01T00:00:00Z" },
+      { "name": "end_date", "type": "string", "required": false, "example": "2024-12-31T23:59:59Z" }
+    ],
+    "output_schema": [
+      { "name": "charges", "type": "array", "required": true, "explanation": "Array of billing charge objects conforming to billing_charges table schema, each with id, billing_account_id, line_id, charge_type, amount, description, billing_period_start, billing_period_end, and charged_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Charges retrieved successfully. Array may be empty if no charges match filters." },
+      { "code": 404, "meaning": "Billing account not found." }
+    ],
+    "example_call": "billing.get_billing_charges(billing_account_id='BILL-12345678', start_date='2024-11-01T00:00:00Z', end_date='2024-11-30T23:59:59Z')",
+    "call_instructions": "Use to retrieve billing history for bill explanations, dispute investigations, or charge verification. Filter by date range for specific billing periods or by line_id for line-specific charges.",
+    "implementation_instructions": "Mock: Query billing_charges table by billing_account_id, applying optional filters for line_id, charge_type, and date range (charged_at between start_date and end_date). Return array of matching charge records sorted by charged_at descending."
+  },
+  {
+    "function_name": "billing.get_device_installment_plan",
+    "app": "Internal Billing Adapter to Amdocs",
+    "summary": "Retrieve device installment plan details including remaining balance and payment schedule.",
+    "description": "Fetches device installment plan information for a specific device or line, including original price, payment amounts, remaining balance, and installment details.",
+    "input_schema": [
+      { "name": "device_id", "type": "string", "required": false, "example": "DEV-12345678" },
+      { "name": "line_id", "type": "string", "required": false, "example": "LINE-12345678" },
+      { "name": "billing_account_id", "type": "string", "required": false, "example": "BILL-12345678" }
+    ],
+    "output_schema": [
+      { "name": "installment_plan", "type": "object", "required": false, "explanation": "Device installment plan object conforming to device_installment_plans table schema with original_device_price, down_payment, monthly_payment_amount, total_paid, remaining_balance, installments_remaining, total_installments, and started_at. Null if no installment plan exists." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Installment plan retrieved or no plan exists (returns null)." },
+      { "code": 404, "meaning": "Device, line, or billing account not found." }
+    ],
+    "example_call": "billing.get_device_installment_plan(device_id='DEV-12345678')",
+    "call_instructions": "Use to check device financing status when processing device upgrades, trade-ins, or cancellations. Also useful for explaining device charges on bills.",
+    "implementation_instructions": "Mock: Query device_installment_plans table by device_id, line_id, or billing_account_id. Return the most recent active plan if multiple exist. Return null if no installment plan found."
+  },
+  {
+    "function_name": "billing.calculate_prorated_charge",
+    "app": "Internal Billing Calculation Service",
+    "summary": "Calculate prorated charges for plan changes occurring mid-billing cycle.",
+    "description": "Calculates the prorated amount that should be charged when a plan change occurs during an active billing period. Takes into account the old plan price, new plan price, billing cycle dates, and effective date of change.",
+    "input_schema": [
+      { "name": "old_plan_id", "type": "string", "required": true, "example": "PLAN-12345678" },
+      { "name": "new_plan_id", "type": "string", "required": true, "example": "PLAN-87654321" },
+      { "name": "billing_period_start", "type": "string", "required": true, "example": "2024-11-01T00:00:00Z" },
+      { "name": "billing_period_end", "type": "string", "required": true, "example": "2024-11-30T23:59:59Z" },
+      { "name": "change_effective_date", "type": "string", "required": true, "example": "2024-11-15T00:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "prorated_amount", "type": "number", "required": true, "explanation": "Calculated prorated charge amount in dollars. Positive for upgrades, negative for downgrades." },
+      { "name": "old_plan_portion", "type": "number", "required": true, "explanation": "Prorated amount for the portion of billing period using old plan." },
+      { "name": "new_plan_portion", "type": "number", "required": true, "explanation": "Prorated amount for the portion of billing period using new plan." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Prorated charge calculated successfully." },
+      { "code": 404, "meaning": "One or both plan IDs not found." },
+      { "code": 400, "meaning": "Invalid date parameters (effective date outside billing period)." }
+    ],
+    "example_call": "billing.calculate_prorated_charge(old_plan_id='PLAN-12345678', new_plan_id='PLAN-87654321', billing_period_start='2024-11-01T00:00:00Z', billing_period_end='2024-11-30T23:59:59Z', change_effective_date='2024-11-15T00:00:00Z')",
+    "call_instructions": "Use when processing plan changes to calculate the prorated amount that will appear on the customer's bill. Required for explaining plan change costs to customers.",
+    "implementation_instructions": "Mock: Retrieve old_plan and new_plan from plans table. Calculate days in billing period and days before/after change. Calculate old_plan_portion = (old_plan.monthly_price * days_before / total_days) and new_plan_portion = (new_plan.monthly_price * days_after / total_days). Return prorated_amount = new_plan_portion - old_plan_portion. Hard guard: change_effective_date must be between billing_period_start and billing_period_end."
+  },
+  {
+    "function_name": "billing.apply_billing_credit",
+    "app": "Internal Billing Adapter to Amdocs",
+    "summary": "Apply a billing credit or adjustment to a billing account.",
+    "description": "Creates a credit/adjustment charge record for a billing account, typically used to correct billing errors or provide service credits. The credit amount is added to the billing account balance.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "amount", "type": "number", "required": true, "example": 25.50 },
+      { "name": "description", "type": "string", "required": true, "example": "Service credit for network outage on 2024-11-15" },
+      { "name": "line_id", "type": "string", "required": false, "example": "LINE-12345678" }
+    ],
+    "output_schema": [
+      { "name": "charge_id", "type": "string", "required": true, "explanation": "ID of the created credit charge record." },
+      { "name": "updated_account_balance", "type": "number", "required": true, "explanation": "New account balance after credit application." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Credit applied successfully." },
+      { "code": 404, "meaning": "Billing account not found." },
+      { "code": 400, "meaning": "Invalid amount (must be positive)." }
+    ],
+    "example_call": "billing.apply_billing_credit(billing_account_id='BILL-12345678', amount=25.50, description='Service credit for network outage')",
+    "call_instructions": "Use to apply credits for billing disputes, service issues, or account adjustments. Credits over $100 may require additional approval workflow per business rules.",
+    "implementation_instructions": "Mock: Create new billing_charges record with charge_type='Credit/Adjustment', amount (negative value), description, billing_account_id, and line_id if provided. Update billing_accounts.current_balance by subtracting amount. Hard guard: amount must be positive (will be stored as negative in charge record)."
+  },
+  {
+    "function_name": "account.get_service_lines",
+    "app": "Internal Account Management Service",
+    "summary": "Retrieve service lines associated with a billing account or customer profile.",
+    "description": "Fetches all service lines (mobile lines or home internet services) for a billing account or customer profile, including line status, plan details, device information, and service addresses.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": false, "example": "BILL-12345678" },
+      { "name": "customer_profile_id", "type": "string", "required": false, "example": "CUST-12345678" },
+      { "name": "line_id", "type": "string", "required": false, "example": "LINE-12345678" },
+      { "name": "line_status", "type": "enum.line_status", "required": false, "example": "Active" }
+    ],
+    "output_schema": [
+      { "name": "service_lines", "type": "array", "required": true, "explanation": "Array of service line objects conforming to service_lines table schema, each with id, billing_account_id, customer_profile_id, line_status, service_type, phone_number, plan_id, device_id, contract_end_date, service address fields, and activated_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Service lines retrieved successfully. Array may be empty if no lines match filters." },
+      { "code": 404, "meaning": "Billing account or customer profile not found." }
+    ],
+    "example_call": "account.get_service_lines(billing_account_id='BILL-12345678', line_status='Active')",
+    "call_instructions": "Use to retrieve all active services for a customer account, view line-specific information, or check service status. Essential for plan modifications, device support, and service inquiries.",
+    "implementation_instructions": "Mock: Query service_lines table by billing_account_id, customer_profile_id, line_id, or line_status. Return array of matching service line records. If no filters provided, return all lines for the account."
+  },
+  {
+    "function_name": "account.get_available_plans",
+    "app": "Internal Account Management Service",
+    "summary": "Retrieve available service plans filtered by service type and other criteria.",
+    "description": "Fetches available service plans from the plan catalog, optionally filtered by service type, mobile plan type, or active status. Returns plan details including pricing, features, and contract terms.",
+    "input_schema": [
+      { "name": "service_type", "type": "enum.service_type", "required": false, "example": "Mobile Service" },
+      { "name": "mobile_plan_type", "type": "enum.mobile_plan_type", "required": false, "example": "Individual Plan" },
+      { "name": "is_active", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "plans", "type": "array", "required": true, "explanation": "Array of plan objects conforming to plans table schema, each with id, plan_name, service_type, mobile_plan_type, mobile_plan_tier, home_internet_speed_tier, monthly_price, data_limit_gb, is_unlimited_data, contract_term, is_promotional, promotional_price, and promotion_end_date." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Plans retrieved successfully." }
+    ],
+    "example_call": "account.get_available_plans(service_type='Mobile Service', is_active=true)",
+    "call_instructions": "Use to retrieve available plans for plan change requests, new service activations, or plan comparison inquiries. Filter by service type to show relevant options.",
+    "implementation_instructions": "Mock: Query plans table applying optional filters for service_type, mobile_plan_type, and is_active. Return array of matching plan records sorted by monthly_price ascending."
+  },
+  {
+    "function_name": "account.modify_service_line_plan",
+    "app": "Internal Account Management Service",
+    "summary": "Change the service plan for an existing service line.",
+    "description": "Updates a service line to use a new plan, creating an account modification record. Handles plan upgrades, downgrades, and changes. May trigger proration calculations and contract considerations.",
+    "input_schema": [
+      { "name": "line_id", "type": "string", "required": true, "example": "LINE-12345678" },
+      { "name": "new_plan_id", "type": "string", "required": true, "example": "PLAN-87654321" },
+      { "name": "effective_date", "type": "string", "required": false, "example": "2024-11-15T00:00:00Z" },
+      { "name": "immediate_change", "type": "boolean", "required": false, "default": false, "example": false }
+    ],
+    "output_schema": [
+      { "name": "modification_id", "type": "string", "required": true, "explanation": "ID of the created account modification record." },
+      { "name": "prorated_amount", "type": "number", "required": false, "explanation": "Calculated prorated charge if change is immediate and mid-cycle." },
+      { "name": "early_termination_fee", "type": "number", "required": false, "explanation": "Calculated early termination fee if applicable." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Plan modification initiated successfully." },
+      { "code": 404, "meaning": "Service line or plan not found." },
+      { "code": 400, "meaning": "Invalid modification (e.g., downgrade restricted by device installment plan)." }
+    ],
+    "example_call": "account.modify_service_line_plan(line_id='LINE-12345678', new_plan_id='PLAN-87654321', immediate_change=true)",
+    "call_instructions": "Use to process plan upgrade, downgrade, or change requests. If immediate_change is true, change takes effect immediately and may result in proration. If false, change takes effect at next billing cycle.",
+    "implementation_instructions": "Mock: Retrieve service_line and new_plan. Check if line has active device installment plan that requires minimum plan tier (hard guard if downgrade violates requirement). Create account_modifications record with modification_type='Plan Change', old_plan_id from service_line, new_plan_id, and modification_status='Pending'. If immediate_change, calculate proration using billing.calculate_prorated_charge logic and set effective_date. Update service_line.plan_id. Check contract status and calculate early_termination_fee if applicable. Return modification_id and calculated fees."
+  },
+  {
+    "function_name": "account.add_service_line",
+    "app": "Internal Account Management Service",
+    "summary": "Add a new service line to an existing billing account.",
+    "description": "Creates a new service line for a billing account, typically for adding a line to a family plan or adding home internet to an existing mobile account. Creates service activation record and may require plan selection and device assignment.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "customer_profile_id", "type": "string", "required": true, "example": "CUST-12345678" },
+      { "name": "service_type", "type": "enum.service_type", "required": true, "example": "Mobile Service" },
+      { "name": "plan_id", "type": "string", "required": true, "example": "PLAN-12345678" },
+      { "name": "device_id", "type": "string", "required": false, "example": "DEV-12345678" },
+      { "name": "service_address_line1", "type": "string", "required": false, "example": "123 Main St" },
+      { "name": "service_city", "type": "string", "required": false, "example": "Chicago" },
+      { "name": "service_state", "type": "string", "required": false, "example": "IL" },
+      { "name": "service_zip", "type": "string", "required": false, "example": "60601" }
+    ],
+    "output_schema": [
+      { "name": "line_id", "type": "string", "required": true, "explanation": "ID of the created service line." },
+      { "name": "activation_id", "type": "string", "required": true, "explanation": "ID of the created service activation record." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Service line added and activation initiated successfully." },
+      { "code": 404, "meaning": "Billing account, customer profile, or plan not found." },
+      { "code": 400, "meaning": "Invalid request (e.g., service unavailable at address, plan incompatible with account type)." }
+    ],
+    "example_call": "account.add_service_line(billing_account_id='BILL-12345678', customer_profile_id='CUST-12345678', service_type='Mobile Service', plan_id='PLAN-12345678')",
+    "call_instructions": "Use to add new lines to family plans or add home internet service to existing accounts. For home internet, service address is required. Device assignment is optional (can be BYOD).",
+    "implementation_instructions": "Mock: Verify billing_account and customer_profile exist. For home internet, verify service availability at address using coverage check. Create service_lines record with line_status='Pending Activation', plan_id, device_id if provided, and service address if provided. Create service_activations record with activation_status='Pending'. Return line_id and activation_id. Hard guard: For home internet, service_address fields are required."
+  },
+  {
+    "function_name": "account.remove_service_line",
+    "app": "Internal Account Management Service",
+    "summary": "Remove or cancel a service line from a billing account.",
+    "description": "Cancels a service line, updating its status and creating an account modification record. Calculates early termination fees if applicable and handles device installment plan balances.",
+    "input_schema": [
+      { "name": "line_id", "type": "string", "required": true, "example": "LINE-12345678" },
+      { "name": "cancellation_reason", "type": "string", "required": false, "example": "Customer requested cancellation" },
+      { "name": "effective_date", "type": "string", "required": false, "example": "2024-12-01T00:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "modification_id", "type": "string", "required": true, "explanation": "ID of the created account modification record." },
+      { "name": "early_termination_fee", "type": "number", "required": false, "explanation": "Calculated early termination fee if applicable." },
+      { "name": "remaining_device_balance", "type": "number", "required": false, "explanation": "Remaining balance on device installment plan if applicable." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Service line cancellation initiated successfully." },
+      { "code": 404, "meaning": "Service line not found." },
+      { "code": 400, "meaning": "Service line already cancelled or invalid status." }
+    ],
+    "example_call": "account.remove_service_line(line_id='LINE-12345678', cancellation_reason='Customer requested cancellation')",
+    "call_instructions": "Use to process service cancellations. Calculates fees and remaining device balances. Effective date defaults to end of current billing cycle if not specified.",
+    "implementation_instructions": "Mock: Retrieve service_line. Hard guard: line_status must be 'Active' or 'Suspended'. Check contract_end_date and calculate early_termination_fee if cancellation before contract end. Check for active device_installment_plan and return remaining_balance. Create account_modifications record with modification_type='Service Cancellation', modification_status='Pending'. Update service_line.line_status='Cancelled' with effective_date. Return modification_id and calculated fees."
+  },
+  {
+    "function_name": "account.update_account_modification_status",
+    "app": "Internal Account Management Service",
+    "summary": "Update the status of an account modification record (approve, complete, reject, or cancel).",
+    "description": "Updates the status of an existing account modification, typically used to approve pending modifications, mark them as completed, or reject/cancel them. May update related service line or billing account records.",
+    "input_schema": [
+      { "name": "modification_id", "type": "string", "required": true, "example": "MOD-12345678" },
+      { "name": "modification_status", "type": "enum.modification_status", "required": true, "example": "Approved" },
+      { "name": "approved_by", "type": "string", "required": false, "example": "agent-12345" },
+      { "name": "completed_at", "type": "string", "required": false, "example": "2024-11-15T12:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "modification", "type": "object", "required": true, "explanation": "Updated account modification object with new status and timestamps." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Modification status updated successfully." },
+      { "code": 404, "meaning": "Account modification not found." },
+      { "code": 400, "meaning": "Invalid status transition (e.g., cannot complete a rejected modification)." }
+    ],
+    "example_call": "account.update_account_modification_status(modification_id='MOD-12345678', modification_status='Completed', completed_at='2024-11-15T12:00:00Z')",
+    "call_instructions": "Use to approve pending modifications, mark them as completed after processing, or reject/cancel modifications that cannot be processed.",
+    "implementation_instructions": "Mock: Retrieve account_modifications record. Update modification_status, approved_by if provided, approved_at if status is 'Approved', and completed_at if status is 'Completed'. Hard guard: Status transitions must be valid (e.g., Pending -> Approved -> Completed, or Pending -> Rejected/Cancelled). Return updated modification record."
+  },
+  {
+    "function_name": "account.get_account_modifications",
+    "app": "Internal Account Management Service",
+    "summary": "Retrieve account modification history for a billing account or customer profile.",
+    "description": "Fetches account modification records showing plan changes, service cancellations, and other account modifications. Can be filtered by date range, modification type, line ID, or status. Returns detailed modification history including old and new plan IDs, effective dates, prorated amounts, and early termination fees.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": false, "example": "BILL-12345678" },
+      { "name": "customer_profile_id", "type": "string", "required": false, "example": "CUST-12345678" },
+      { "name": "line_id", "type": "string", "required": false, "example": "LINE-12345678" },
+      { "name": "modification_type", "type": "string", "required": false, "example": "Plan Change" },
+      { "name": "start_date", "type": "string", "required": false, "example": "2024-01-01T00:00:00Z" },
+      { "name": "end_date", "type": "string", "required": false, "example": "2024-12-31T23:59:59Z" }
+    ],
+    "output_schema": [
+      { "name": "modifications", "type": "array", "required": true, "explanation": "Array of account modification objects conforming to account_modifications table schema, each with id, billing_account_id, customer_profile_id, line_id, modification_type, modification_status, old_plan_id, new_plan_id, effective_date, prorated_amount, early_termination_fee, requires_approval, approved_by, approved_at, completed_at, created_at, and updated_at. Array may be empty if no modifications match filters." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Modifications retrieved successfully. Array may be empty if no modifications match filters." },
+      { "code": 404, "meaning": "Billing account or customer profile not found." }
+    ],
+    "example_call": "account.get_account_modifications(billing_account_id='BILL-12345678', start_date='2024-01-01T00:00:00Z', end_date='2024-12-31T23:59:59Z')",
+    "call_instructions": "Use to retrieve account modification history for billing dispute investigations, plan change verification, or account history inquiries. Filter by date range to check modifications during specific billing periods. Filter by modification_type to find specific types of changes (e.g., 'Plan Change', 'Service Cancellation').",
+    "implementation_instructions": "Mock: Query account_modifications table by billing_account_id, customer_profile_id, line_id, or modification_type, applying optional date range filter (created_at between start_date and end_date). Return array of matching modification records sorted by created_at descending. If multiple identifiers provided, use billing_account_id first, then customer_profile_id, then line_id. If no filters provided, return all modifications for the account."
+  },
+  {
+    "function_name": "account.calculate_early_termination_fee",
+    "app": "Internal Account Management Service",
+    "summary": "Calculate early termination fee for service cancellation or contract-breaking plan changes.",
+    "description": "Calculates the early termination fee based on contract terms, months remaining, and any device discounts received. Used for cancellations and plan downgrades that violate contract terms.",
+    "input_schema": [
+      { "name": "line_id", "type": "string", "required": true, "example": "LINE-12345678" },
+      { "name": "cancellation_date", "type": "string", "required": true, "example": "2024-11-15T00:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "early_termination_fee", "type": "number", "required": true, "explanation": "Calculated early termination fee amount. Zero if no contract or contract already expired." },
+      { "name": "months_remaining", "type": "integer", "required": true, "explanation": "Number of months remaining in contract at cancellation date." },
+      { "name": "has_device_discount", "type": "boolean", "required": true, "explanation": "Whether customer received device discount when signing contract." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Early termination fee calculated successfully." },
+      { "code": 404, "meaning": "Service line not found." }
+    ],
+    "example_call": "account.calculate_early_termination_fee(line_id='LINE-12345678', cancellation_date='2024-11-15T00:00:00Z')",
+    "call_instructions": "Use when processing cancellations or plan downgrades to calculate applicable early termination fees. Returns zero for month-to-month plans or expired contracts.",
+    "implementation_instructions": "Mock: Retrieve service_line and associated plan. Check contract_end_date. If no contract (contract_term is 'Month-to-Month') or contract already expired, return zero fee. Otherwise, calculate months_remaining. Check if device was purchased with discount (check device_installment_plans for original_device_price vs device.original_price). Calculate fee based on months_remaining and device discount amount. Return calculated fee, months_remaining, and has_device_discount flag."
+  },
+  {
+    "function_name": "payment.get_payment_methods",
+    "app": "Internal Payment Processing Adapter",
+    "summary": "Retrieve payment methods associated with a billing account.",
+    "description": "Fetches all payment methods (credit cards, bank accounts) on file for a billing account, including primary payment method designation and payment method status.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "is_active", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "payment_methods", "type": "array", "required": true, "explanation": "Array of payment method objects conforming to payment_methods table schema, each with id, billing_account_id, payment_method_type, is_primary, last_four_digits, expiration_month, expiration_year, billing_name, and is_active." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Payment methods retrieved successfully. Array may be empty if no payment methods on file." },
+      { "code": 404, "meaning": "Billing account not found." }
+    ],
+    "example_call": "payment.get_payment_methods(billing_account_id='BILL-12345678', is_active=true)",
+    "call_instructions": "Use to retrieve payment methods on file for payment processing, payment method updates, or payment inquiry resolution.",
+    "implementation_instructions": "Mock: Query payment_methods table by billing_account_id, applying optional is_active filter. Return array of matching payment method records sorted by is_primary descending, then created_at descending."
+  },
+  {
+    "function_name": "payment.get_payment_history",
+    "app": "Internal Payment Processing Adapter",
+    "summary": "Retrieve payment transaction history for a billing account.",
+    "description": "Fetches payment transaction records for a billing account, optionally filtered by date range or payment status. Returns transaction details including amounts, payment methods used, and processing status.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "payment_status", "type": "enum.payment_status", "required": false, "example": "Paid" },
+      { "name": "start_date", "type": "string", "required": false, "example": "2024-01-01T00:00:00Z" },
+      { "name": "end_date", "type": "string", "required": false, "example": "2024-12-31T23:59:59Z" }
+    ],
+    "output_schema": [
+      { "name": "transactions", "type": "array", "required": true, "explanation": "Array of payment transaction objects conforming to payment_transactions table schema, each with id, billing_account_id, payment_method_id, amount, payment_status, transaction_type, failure_reason, processed_at, and created_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Payment history retrieved successfully. Array may be empty if no transactions match filters." },
+      { "code": 404, "meaning": "Billing account not found." }
+    ],
+    "example_call": "payment.get_payment_history(billing_account_id='BILL-12345678', start_date='2024-11-01T00:00:00Z', end_date='2024-11-30T23:59:59Z')",
+    "call_instructions": "Use to retrieve payment history for payment inquiries, failed payment investigations, or payment status verification.",
+    "implementation_instructions": "Mock: Query payment_transactions table by billing_account_id, applying optional filters for payment_status and date range (created_at between start_date and end_date). Return array of matching transaction records sorted by created_at descending."
+  },
+  {
+    "function_name": "payment.add_payment_method",
+    "app": "Internal Payment Processing Adapter",
+    "summary": "Add a new payment method to a billing account.",
+    "description": "Creates a new payment method record for a billing account. Payment method details are stored securely. The new payment method can be set as primary if specified.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "payment_method_type", "type": "enum.payment_method_type", "required": true, "example": "Credit Card" },
+      { "name": "last_four_digits", "type": "string", "required": false, "example": "1234" },
+      { "name": "expiration_month", "type": "integer", "required": false, "example": 12 },
+      { "name": "expiration_year", "type": "integer", "required": false, "example": 2025 },
+      { "name": "billing_name", "type": "string", "required": false, "example": "John Doe" },
+      { "name": "is_primary", "type": "boolean", "required": false, "default": false, "example": false }
+    ],
+    "output_schema": [
+      { "name": "payment_method_id", "type": "string", "required": true, "explanation": "ID of the created payment method record." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Payment method added successfully." },
+      { "code": 404, "meaning": "Billing account not found." },
+      { "code": 400, "meaning": "Invalid payment method data (e.g., expired card, invalid expiration date)." }
+    ],
+    "example_call": "payment.add_payment_method(billing_account_id='BILL-12345678', payment_method_type='Credit Card', last_four_digits='1234', expiration_month=12, expiration_year=2025, is_primary=true)",
+    "call_instructions": "Use to add new payment methods when customers want to update their payment information or add additional payment options.",
+    "implementation_instructions": "Mock: Verify billing_account exists. Create payment_methods record with provided fields, is_active=true. If is_primary=true, set all other payment methods for this billing_account to is_primary=false, and update billing_accounts.primary_payment_method_id. Hard guard: If expiration_month and expiration_year provided, verify card is not expired (expiration date must be in future)."
+  },
+  {
+    "function_name": "payment.process_payment",
+    "app": "Internal Payment Processing Adapter",
+    "summary": "Process a one-time payment for a billing account.",
+    "description": "Processes a payment transaction for a billing account using a specified payment method. Updates billing account balance and creates payment transaction record. Handles payment failures and retries.",
+    "input_schema": [
+      { "name": "billing_account_id", "type": "string", "required": true, "example": "BILL-12345678" },
+      { "name": "payment_method_id", "type": "string", "required": true, "example": "PAYM-12345678" },
+      { "name": "amount", "type": "number", "required": true, "example": 75.50 },
+      { "name": "transaction_type", "type": "string", "required": true, "example": "One-time Payment" }
+    ],
+    "output_schema": [
+      { "name": "transaction_id", "type": "string", "required": true, "explanation": "ID of the created payment transaction record." },
+      { "name": "payment_status", "type": "enum.payment_status", "required": true, "explanation": "Status of the payment transaction (Paid, Pending, or Failed)." },
+      { "name": "updated_account_balance", "type": "number", "required": false, "explanation": "New account balance after successful payment." },
+      { "name": "failure_reason", "type": "string", "required": false, "explanation": "Reason for payment failure if status is Failed." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Payment processed. Check payment_status to determine if successful." },
+      { "code": 404, "meaning": "Billing account or payment method not found." },
+      { "code": 400, "meaning": "Invalid payment amount (must be positive) or payment method inactive/expired." }
+    ],
+    "example_call": "payment.process_payment(billing_account_id='BILL-12345678', payment_method_id='PAYM-12345678', amount=75.50, transaction_type='One-time Payment')",
+    "call_instructions": "Use to process one-time payments for past-due accounts, partial payments, or customer-requested payments. Check payment_status in response to determine if payment succeeded or failed.",
+    "implementation_instructions": "Mock: Verify billing_account and payment_method exist and payment_method.is_active=true. Hard guard: amount must be positive. Create payment_transactions record with payment_status='Pending'. Simulate payment processing (randomly succeed 90% of time, fail 10% with reasons like 'Insufficient funds' or 'Card declined'). If successful, update payment_status='Paid', processed_at=now, update billing_accounts.current_balance by subtracting amount, and update billing_accounts.past_due_amount if applicable. If failed, set payment_status='Failed' and failure_reason. Return transaction_id, payment_status, updated_account_balance if successful, and failure_reason if failed."
+  },
+  {
+    "function_name": "device.get_device_info",
+    "app": "Internal Device Management Service",
+    "summary": "Retrieve device information including warranty status, condition, and installment plan details.",
+    "description": "Fetches comprehensive device information from the device management system using device ID, line ID, IMEI, or serial number. Returns device specifications, warranty status, protection plan status, and condition.",
+    "input_schema": [
+      { "name": "device_id", "type": "string", "required": false, "example": "DEV-12345678" },
+      { "name": "line_id", "type": "string", "required": false, "example": "LINE-12345678" },
+      { "name": "imei", "type": "string", "required": false, "example": "123456789012345" },
+      { "name": "serial_number", "type": "string", "required": false, "example": "SN123456789" }
+    ],
+    "output_schema": [
+      { "name": "device", "type": "object", "required": false, "explanation": "Device object conforming to devices table schema with id, line_id, device_model, device_manufacturer, device_category, imei, serial_number, device_status, purchase_date, warranty_status, device_protection_plan_status, device_condition, trade_in_value, and original_price. Null if device not found." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device information retrieved or device not found (returns null)." }
+    ],
+    "example_call": "device.get_device_info(device_id='DEV-12345678')",
+    "call_instructions": "Use to retrieve device information for device support, replacement eligibility checks, warranty inquiries, or device troubleshooting.",
+    "implementation_instructions": "Mock: Query devices table by device_id, line_id, imei, or serial_number. Return device record if found, null otherwise. If multiple identifiers provided, use device_id first, then line_id, then imei, then serial_number."
+  },
+  {
+    "function_name": "device.get_device_inventory",
+    "app": "Internal Device Management Service",
+    "summary": "Retrieve device inventory information including availability and pricing.",
+    "description": "Fetches device inventory records showing available devices, quantities, and pricing. Used for device replacement, upgrade, or new device selection.",
+    "input_schema": [
+      { "name": "device_model", "type": "string", "required": false, "example": "iPhone 15 Pro" },
+      { "name": "device_category", "type": "enum.device_category", "required": false, "example": "Smartphone" },
+      { "name": "is_active", "type": "boolean", "required": false, "example": true }
+    ],
+    "output_schema": [
+      { "name": "inventory_items", "type": "array", "required": true, "explanation": "Array of device inventory objects conforming to device_inventory table schema, each with id, device_model, device_manufacturer, device_category, quantity_available, unit_price, and is_active." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device inventory retrieved successfully." }
+    ],
+    "example_call": "device.get_device_inventory(device_category='Smartphone', is_active=true)",
+    "call_instructions": "Use to check device availability for replacements or upgrades, or to retrieve device pricing information for customer inquiries.",
+    "implementation_instructions": "Mock: Query device_inventory table applying optional filters for device_model, device_category, and is_active. Return array of matching inventory records sorted by device_model."
+  },
+  {
+    "function_name": "device.calculate_trade_in_value",
+    "app": "Internal Device Management Service",
+    "summary": "Calculate trade-in value for a device based on model, age, and condition.",
+    "description": "Calculates the estimated trade-in value for a device considering device model, purchase date (age), and current condition. Used for device upgrade scenarios where customers want to trade in their current device.",
+    "input_schema": [
+      { "name": "device_id", "type": "string", "required": true, "example": "DEV-12345678" },
+      { "name": "device_condition", "type": "enum.device_condition", "required": false, "example": "Good" }
+    ],
+    "output_schema": [
+      { "name": "trade_in_value", "type": "number", "required": true, "explanation": "Calculated trade-in value in dollars. Zero if device not eligible for trade-in." },
+      { "name": "is_eligible", "type": "boolean", "required": true, "explanation": "Whether device is eligible for trade-in based on age, condition, and installment plan status." },
+      { "name": "eligibility_reason", "type": "string", "required": false, "explanation": "Reason if device is not eligible (e.g., 'Device has active installment plan', 'Device condition too poor')." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Trade-in value calculated successfully." },
+      { "code": 404, "meaning": "Device not found." }
+    ],
+    "example_call": "device.calculate_trade_in_value(device_id='DEV-12345678', device_condition='Good')",
+    "call_instructions": "Use when customers inquire about device upgrade options with trade-in. Check is_eligible flag to determine if trade-in is possible. Device must be fully paid off and in acceptable condition.",
+    "implementation_instructions": "Mock: Retrieve device. Check if device has active device_installment_plan with remaining_balance > 0 (hard guard: not eligible if has balance). Check device_condition - if 'Poor' or 'Damaged', not eligible. Calculate age from purchase_date. Apply depreciation based on age and condition. Return trade_in_value (zero if not eligible), is_eligible flag, and eligibility_reason if not eligible."
+  },
+  {
+    "function_name": "device.initiate_device_replacement",
+    "app": "Internal Device Management Service",
+    "summary": "Initiate a device replacement process for warranty or protection plan claims.",
+    "description": "Creates a device replacement order for a device under warranty or protection plan. Updates device status and creates replacement device assignment. Handles warranty eligibility and protection plan coverage.",
+    "input_schema": [
+      { "name": "device_id", "type": "string", "required": true, "example": "DEV-12345678" },
+      { "name": "replacement_reason", "type": "string", "required": true, "example": "Manufacturing defect - screen not responding" },
+      { "name": "replacement_device_id", "type": "string", "required": false, "example": "DEV-87654321" }
+    ],
+    "output_schema": [
+      { "name": "replacement_order_id", "type": "string", "required": true, "explanation": "ID of the replacement order (can be same as new device_id if replacement device specified)." },
+      { "name": "replacement_cost", "type": "number", "required": true, "explanation": "Cost of replacement (zero for warranty replacements, may have deductible for protection plan)." },
+      { "name": "requires_device_return", "type": "boolean", "required": true, "explanation": "Whether original device must be returned." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device replacement initiated successfully." },
+      { "code": 404, "meaning": "Device not found." },
+      { "code": 400, "meaning": "Device not eligible for replacement (warranty expired, damage voided warranty, etc.)." }
+    ],
+    "example_call": "device.initiate_device_replacement(device_id='DEV-12345678', replacement_reason='Manufacturing defect')",
+    "call_instructions": "Use to process warranty replacements or protection plan claims. Verifies eligibility based on warranty status and device condition. Replacement cost is zero for warranty claims but may have deductible for protection plans.",
+    "implementation_instructions": "Mock: Retrieve device. Check warranty_status and device_protection_plan_status. Hard guard: Device must have active warranty or protection plan, and device_condition must not be 'Damaged' (unless covered by protection plan). If replacement_device_id provided, verify it exists in device_inventory with quantity_available > 0. Create new device record for replacement (or use provided replacement_device_id). Update original device.device_status='Replaced'. Calculate replacement_cost (zero for warranty, deductible amount for protection plan). Return replacement_order_id (new device_id), replacement_cost, and requires_device_return=true."
+  },
+  {
+    "function_name": "network.get_network_incidents",
+    "app": "Internal Network Operations Adapter to OSS",
+    "summary": "Retrieve active network incidents affecting specific locations or service areas.",
+    "description": "Fetches network incident information from the network operations system, filtered by location (zip code, city, region) or service type. Returns incident details including status, affected areas, and description.",
+    "input_schema": [
+      { "name": "zip_code", "type": "string", "required": false, "example": "60601" },
+      { "name": "city", "type": "string", "required": false, "example": "Chicago" },
+      { "name": "affected_region", "type": "enum.service_region", "required": false, "example": "Midwest Region (Illinois, Indiana, Michigan, Ohio)" },
+      { "name": "service_type", "type": "enum.service_type", "required": false, "example": "Mobile Service" },
+      { "name": "network_status", "type": "enum.network_status", "required": false, "example": "Degraded Service" }
+    ],
+    "output_schema": [
+      { "name": "incidents", "type": "array", "required": true, "explanation": "Array of network incident objects conforming to network_incidents table schema, each with id, incident_type, network_status, affected_region, affected_city, affected_zip_codes, service_type, description, started_at, and resolved_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Network incidents retrieved successfully. Array may be empty if no incidents match filters." }
+    ],
+    "example_call": "network.get_network_incidents(zip_code='60601', service_type='Mobile Service')",
+    "call_instructions": "Use to check for known network issues when customers report service problems. Check by zip code or city to see if network incidents are affecting the customer's area.",
+    "implementation_instructions": "Mock: Query network_incidents table applying optional filters. For zip_code filter, check if zip_code is in affected_zip_codes array. Return array of matching incident records where resolved_at is null (active incidents) or within last 24 hours, sorted by started_at descending."
+  },
+  {
+    "function_name": "network.get_coverage_info",
+    "app": "Internal Network Operations Adapter to OSS",
+    "summary": "Retrieve service coverage and availability information for a specific location.",
+    "description": "Fetches coverage information from the network operations system for a specific address or location. Returns service availability status and coverage area classification for mobile and home internet services.",
+    "input_schema": [
+      { "name": "zip_code", "type": "string", "required": true, "example": "60601" },
+      { "name": "city", "type": "string", "required": false, "example": "Chicago" },
+      { "name": "state", "type": "string", "required": false, "example": "IL" },
+      { "name": "service_type", "type": "enum.service_type", "required": true, "example": "Mobile Service" }
+    ],
+    "output_schema": [
+      { "name": "coverage_info", "type": "object", "required": false, "explanation": "Coverage area object conforming to coverage_areas table schema with id, city, state, zip_code, service_type, service_availability, coverage_area, and service_region. Null if no coverage data found for location." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Coverage information retrieved or not available (returns null)." }
+    ],
+    "example_call": "network.get_coverage_info(zip_code='60601', service_type='Home Internet Service')",
+    "call_instructions": "Use to check service availability for new service activations or to answer coverage inquiries. Required for home internet activations to verify service availability at specific address.",
+    "implementation_instructions": "Mock: Query coverage_areas table by zip_code (required), optionally filtered by city, state, and service_type. Return matching coverage record if found, null otherwise. If multiple matches, return the most specific match (with city/state if provided)."
+  },
+  {
+    "function_name": "activation.initiate_service_activation",
+    "app": "Internal Service Activation Adapter",
+    "summary": "Initiate a new service activation for a customer.",
+    "description": "Creates a new service activation record for activating mobile or home internet service. Handles plan assignment, device assignment, SIM card provisioning, and service address configuration.",
+    "input_schema": [
+      { "name": "customer_profile_id", "type": "string", "required": true, "example": "CUST-12345678" },
+      { "name": "billing_account_id", "type": "string", "required": false, "example": "BILL-12345678" },
+      { "name": "service_type", "type": "enum.service_type", "required": true, "example": "Mobile Service" },
+      { "name": "plan_id", "type": "string", "required": true, "example": "PLAN-12345678" },
+      { "name": "device_id", "type": "string", "required": false, "example": "DEV-12345678" },
+      { "name": "activation_fee", "type": "number", "required": false, "example": 35.00 },
+      { "name": "service_address_line1", "type": "string", "required": false, "example": "123 Main St" },
+      { "name": "service_city", "type": "string", "required": false, "example": "Chicago" },
+      { "name": "service_state", "type": "string", "required": false, "example": "IL" },
+      { "name": "service_zip", "type": "string", "required": false, "example": "60601" },
+      { "name": "scheduled_activation_date", "type": "string", "required": false, "example": "2024-11-20T00:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "activation_id", "type": "string", "required": true, "explanation": "ID of the created service activation record." },
+      { "name": "line_id", "type": "string", "required": false, "explanation": "ID of the created service line if activation is for new line." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Service activation initiated successfully." },
+      { "code": 404, "meaning": "Customer profile, billing account, or plan not found." },
+      { "code": 400, "meaning": "Invalid activation (e.g., service unavailable at address, plan incompatible)." }
+    ],
+    "example_call": "activation.initiate_service_activation(customer_profile_id='CUST-12345678', service_type='Mobile Service', plan_id='PLAN-12345678')",
+    "call_instructions": "Use to initiate new service activations for new customers or existing customers adding services. For home internet, service address is required and must be verified for availability. Activation fee is typically charged for new activations.",
+    "implementation_instructions": "Mock: Verify customer_profile and plan exist. For home internet, verify service availability at address using network.get_coverage_info (hard guard: service must be available). Create service_activations record with activation_status='Pending', plan_id, device_id if provided, activation_fee (default 35.00 if not provided), service address if provided, and scheduled_activation_date. If billing_account_id provided, also create service_lines record with line_status='Pending Activation'. Return activation_id and line_id if created."
+  },
+  {
+    "function_name": "crm.update_customer_profile",
+    "app": "Internal CRM Adapter to Salesforce",
+    "summary": "Update customer profile information including contact details and preferences.",
+    "description": "Updates customer profile fields such as billing address, contact information, or communication preferences. Used for account information updates and preference changes.",
+    "input_schema": [
+      { "name": "customer_profile_id", "type": "string", "required": true, "example": "CUST-12345678" },
+      { "name": "billing_address_line1", "type": "string", "required": false, "example": "123 Main St" },
+      { "name": "billing_address_line2", "type": "string", "required": false, "example": "Apt 4B" },
+      { "name": "billing_city", "type": "string", "required": false, "example": "Chicago" },
+      { "name": "billing_state", "type": "string", "required": false, "example": "IL" },
+      { "name": "billing_zip", "type": "string", "required": false, "example": "60601" },
+      { "name": "preferences_paperless_billing", "type": "boolean", "required": false, "example": true },
+      { "name": "preferences_communication_email", "type": "boolean", "required": false, "example": true },
+      { "name": "preferences_communication_sms", "type": "boolean", "required": false, "example": false }
+    ],
+    "output_schema": [
+      { "name": "customer_profile", "type": "object", "required": true, "explanation": "Updated customer profile object with new field values." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer profile updated successfully." },
+      { "code": 404, "meaning": "Customer profile not found." }
+    ],
+    "example_call": "crm.update_customer_profile(customer_profile_id='CUST-12345678', preferences_paperless_billing=true)",
+    "call_instructions": "Use to update customer contact information, billing address, or communication preferences when customers request account information changes.",
+    "implementation_instructions": "Mock: Retrieve customer_profiles record. Update provided fields. Return updated customer profile record."
+  }
+]

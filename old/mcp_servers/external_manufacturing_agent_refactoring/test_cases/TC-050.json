@@ -1,0 +1,76 @@
+{
+  "test_case_id": "TC-050",
+  "user_prompt": "Close my account and final settlement",
+  "expected_high_level_answer": "Account closure initiated. Final balance: $3,456.78 credit. Refund processing via ACH within 5-7 days. Open orders: none. Returns window extended 30 days. Data retention per policy: 7 years. Confirmation email sent. Thank you for your business.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Account Management"
+  },
+  "intent": "Process Account Closure",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "currency": "USD",
+          "customer_id": "ACME-003517",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "account_status: closed",
+            "final_balance: 3456.78 credit",
+            "open_orders: none",
+            "returns_window_extended: 30 days",
+            "refund_status: initiated (ACH)",
+            "data_retention_policy: 7 years"
+          ],
+          "message": "Account ACME-003517 successfully closed. Final balance: $3,456.78 credit. Refund initiated via ACH (expected within 5-7 days). No open orders remain. Returns window extended by 30 days. Per ACME Manufacturing policy, account data will be securely archived for 7 years.",
+          "timestamp": "2024-06-17T15:23:10Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "currency": "USD",
+        "customer_id": "ACME-003517",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "account_status: closed",
+          "final_balance: 3456.78 credit",
+          "open_orders: none",
+          "returns_window_extended: 30 days",
+          "refund_status: initiated (ACH)",
+          "data_retention_policy: 7 years"
+        ],
+        "message": "Account ACME-003517 successfully closed. Final balance: $3,456.78 credit. Refund initiated via ACH (expected within 5-7 days). No open orders remain. Returns window extended by 30 days. Per ACME Manufacturing policy, account data will be securely archived for 7 years.",
+        "timestamp": "2024-06-17T15:23:10Z"
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

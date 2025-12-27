@@ -1,0 +1,175 @@
+{
+  "test_case_id": "TC-007",
+  "metadata": {
+    "audience": "Maintenance Tech",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Check PM for Atlas Copco GA90VSD-03 and verify oil analysis trending",
+  "expected_high_level_answer": "PM-A due: 2025-06-08 (153 runtime hrs remaining). Oil analysis: ISO 4406 18/16/13 (stable vs. 19/17/14 last quarter). Viscosity 67.2 cSt@40°C (within spec, minor drop from 69.0). Parts staged at M-47: Filters (PN-2903101701/02), O-rings per PM-KIT-GA90. Lock out procedure LO-COMP-03 required.",
+  "intent": "Preventive Maintenance Schedule",
+  "execution_flow": {
+    "tools_sequence": [
+      "execute_maximo_maintenance",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract equipment ID (GA90VSD-03)",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call execute_maximo_maintenance(action='query_pm', equipment='GA90VSD-03')",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "query_pm",
+            "equipment": "GA90VSD-03"
+          },
+          "response": {
+            "equipment_id": "GA90VSD-03",
+            "equipment_name": "Atlas Copco GA90VSD-03",
+            "pm_schedule": {
+              "pm_type": "PM-A",
+              "due_date": "2025-06-08",
+              "runtime_hours_remaining": 153,
+              "interval_hours": 2000
+            },
+            "oil_analysis": {
+              "current": {
+                "iso_4406": "18/16/13",
+                "viscosity_cst_40c": 67.2,
+                "date": "2025-06-01"
+              },
+              "previous": {
+                "iso_4406": "19/17/14",
+                "viscosity_cst_40c": 69.0,
+                "date": "2025-03-01"
+              },
+              "trend": "stable",
+              "within_spec": true
+            },
+            "lockout_procedure": "LO-COMP-03"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production(action='check_parts', equipment='GA90VSD-03')",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_parts",
+            "equipment": "GA90VSD-03",
+            "pm_kit": "PM-KIT-GA90"
+          },
+          "response": {
+            "equipment": "GA90VSD-03",
+            "pm_kit": "PM-KIT-GA90",
+            "parts_staged": true,
+            "staging_location": "M-47",
+            "parts_list": [
+              {
+                "part_number": "PN-2903101701",
+                "description": "Air Filter",
+                "quantity": 1,
+                "available": true
+              },
+              {
+                "part_number": "PN-2903101702",
+                "description": "Oil Filter",
+                "quantity": 1,
+                "available": true
+              },
+              {
+                "part_number": "O-RING-SET-GA90",
+                "description": "O-ring Set",
+                "quantity": 1,
+                "available": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Verify runtime hours against PM interval",
+        "tool_call": {}
+      },
+      {
+        "step_number": 5,
+        "description": "Confirm parts availability and location",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "query_pm",
+        "equipment": "GA90VSD-03"
+      },
+      "response": {
+        "equipment_id": "GA90VSD-03",
+        "equipment_name": "Atlas Copco GA90VSD-03",
+        "pm_schedule": {
+          "pm_type": "PM-A",
+          "due_date": "2025-06-08",
+          "runtime_hours_remaining": 153,
+          "interval_hours": 2000
+        },
+        "oil_analysis": {
+          "current": {
+            "iso_4406": "18/16/13",
+            "viscosity_cst_40c": 67.2,
+            "date": "2025-06-01"
+          },
+          "previous": {
+            "iso_4406": "19/17/14",
+            "viscosity_cst_40c": 69.0,
+            "date": "2025-03-01"
+          },
+          "trend": "stable",
+          "within_spec": true
+        },
+        "lockout_procedure": "LO-COMP-03"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_parts",
+        "equipment": "GA90VSD-03",
+        "pm_kit": "PM-KIT-GA90"
+      },
+      "response": {
+        "equipment": "GA90VSD-03",
+        "pm_kit": "PM-KIT-GA90",
+        "parts_staged": true,
+        "staging_location": "M-47",
+        "parts_list": [
+          {
+            "part_number": "PN-2903101701",
+            "description": "Air Filter",
+            "quantity": 1,
+            "available": true
+          },
+          {
+            "part_number": "PN-2903101702",
+            "description": "Oil Filter",
+            "quantity": 1,
+            "available": true
+          },
+          {
+            "part_number": "O-RING-SET-GA90",
+            "description": "O-ring Set",
+            "quantity": 1,
+            "available": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "Tickets": {
+    "description": "IT service tickets, incidents, and requests. Used for hardware provisioning, technical support, facility requests, and IT operations management.",
+    "primary_key": { "field": "ticket_id", "required": true },
+    "foreign_keys": [
+      { "field": "requester_employee_id", "references": "Workday.Employees.employee_id", "required": false },
+      { "field": "assigned_to", "references": "Workday.Employees.employee_id", "required": false },
+      { "field": "depends_on", "references": "Tickets.ticket_id", "required": false, "note": "For ticket dependencies - references another ticket that must be completed first" }
+    ],
+    "fields": {
+      "ticket_id": { "required": true, "description": "Unique ticket identifier in Jira Service Management." },
+      "ticket_type": { "required": true, "description": "Type of ticket.", "enum": ["Incident", "Service Request", "Change Request", "Problem"] },
+      "category": { "required": false, "description": "Ticket category for classification (e.g., Hardware, Software, Access, Facility, Network)." },
+      "project": { "required": false, "description": "Jira project key (e.g., ITSM, HELP, FAC)." },
+      "summary": { "required": true, "description": "Brief ticket summary/title." },
+      "description": { "required": false, "description": "Detailed ticket description with issue details and context." },
+      "priority": { "required": false, "description": "Ticket priority level.", "enum": ["Critical", "High", "Medium", "Low"] },
+      "requester_employee_id": { "required": false, "description": "Employee ID of person who created/requested the ticket." },
+      "assigned_to": { "required": false, "description": "Employee ID of IT staff member assigned to resolve the ticket." },
+      "status": { "required": true, "description": "Current ticket workflow status.", "enum": ["Open", "In Progress", "Waiting for Customer", "Waiting for Vendor", "Resolved", "Closed", "Cancelled"] },
+      "due_date": { "required": false, "description": "Target resolution date based on SLA (ISO-8601)." },
+      "labels": { "required": false, "description": "Array of labels/tags for ticket categorization (e.g., ['VPN', 'Urgent', 'New Hire'])." },
+      "completed_date": { "required": false, "description": "Date when ticket was resolved/completed (ISO-8601)." },
+      "depends_on": { "required": false, "description": "Ticket ID of dependency - this ticket cannot be completed until the referenced ticket is resolved." },
+      "resolution_description": { "required": false, "description": "Description of how the ticket was resolved." },
+      "updated_at": { "required": false, "description": "Timestamp of last update to ticket (ISO-8601)." }
+    },
+    "constraints": [
+      "If status='Resolved' or 'Closed', completed_date and resolution_description should be populated.",
+      "If status='Resolved' or 'Closed', assigned_to must be populated.",
+      "requester_employee_id must reference an active employee in Workday.Employees.",
+      "assigned_to must reference an employee in Workday.Employees (typically IT staff).",
+      "due_date is calculated based on priority and SLA rules when ticket is created.",
+      "depends_on creates ticket dependency chain - child ticket cannot close until parent ticket closes."
+    ]
+  },
+  "HardwareAssets": {
+    "description": "Hardware inventory and asset tracking. Used for asset lifecycle management, warranty tracking, and assignment to employees.",
+    "primary_key": { "field": "asset_id", "required": true },
+    "foreign_keys": [
+      { "field": "assigned_to_employee_id", "references": "Workday.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "asset_id": { "required": true, "description": "Unique asset identifier (auto-generated)." },
+      "serial_number": { "required": false, "description": "Manufacturer serial number." },
+      "asset_tag": { "required": false, "description": "Company asset tag/barcode number for physical tracking." },
+      "model": { "required": false, "description": "Hardware model name (e.g., 'Dell Latitude 5520', 'MacBook Pro 16-inch', 'iPhone 14 Pro')." },
+      "purchase_date": { "required": false, "description": "Date when asset was purchased (ISO-8601)." },
+      "warranty_expiration": { "required": false, "description": "Warranty expiration date (ISO-8601)." },
+      "assigned_to_employee_id": { "required": false, "description": "Employee ID of person currently assigned this asset. Null if unassigned or in inventory." }
+    },
+    "constraints": [
+      "serial_number should be unique when populated (same serial number cannot be assigned to multiple assets).",
+      "assigned_to_employee_id must reference an active employee in Workday.Employees with employment_status='Active'.",
+      "When employee is terminated, assigned_to_employee_id should be set to null and asset returned to inventory.",
+      "warranty_expiration should be >= purchase_date when both are populated."
+    ]
+  }
+}
+

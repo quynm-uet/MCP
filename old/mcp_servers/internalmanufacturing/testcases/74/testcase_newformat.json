@@ -1,0 +1,173 @@
+{
+  "test_case_id": "TC-074",
+  "metadata": {
+    "audience": "Safety Officer",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Analyze and report the near miss incident logged near Skin Pass Mill - need immediate containment actions and root cause analysis",
+  "expected_high_level_answer": "Near miss NM-2025-0847 logged on 06/03 at 14:35 near Skin Pass Mill exit area. Category: Slip/Trip/Fall. Root cause: Oil leak from hydraulic system, inadequate lighting, missing anti-slip flooring. Immediate Actions: Area cordoned off, warning signs posted, hydraulic leak repair scheduled (due 06/04). Safety benchmark: Industry average 0.3 incidents/10,000 hours. Recommend area safety audit within 48 hours and include in toolbox talks.",
+  "intent": "Near Miss Reporting",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call manage_ehs_compliance (action='create', parameter='near_miss', location='Skin Pass Mill', incident_id='[new incident ID]', assigned='[safety officer]')",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "get_compliance_status",
+            "area": "production_floor"
+          },
+          "response": {
+            "status": "success",
+            "data": "Mock response for Manage_EHS_Compliance"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge (topic='Safety procedures', doc_type='containment actions', query='trip and fall')",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "TPM best practices OEE improvement",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "TPM Best Practices",
+                "relevance": 0.95,
+                "summary": "Autonomous maintenance implementation guide",
+                "url": "sharepoint/tpm-guide.pdf"
+              },
+              {
+                "title": "SMED Procedures",
+                "relevance": 0.88,
+                "summary": "Quick changeover techniques",
+                "url": "sharepoint/smed-procedures.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Suggest containment actions and safety benchmarking based on search results",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "report_near_miss",
+        "location": "Skin Pass Mill",
+        "incident_type": "trip_and_fall",
+        "severity": "medium",
+        "immediate_actions": [
+          "Area cordoned off",
+          "Warning signs posted"
+        ],
+        "area": "production_floor"
+      },
+      "response": {
+        "near_miss_id": "NM-2025-0847",
+        "location": "Skin Pass Mill exit area",
+        "reported_time": "2025-06-03T14:35:00Z",
+        "incident_time": "2025-06-03T14:17:00Z",
+        "classification": "slip_trip_fall",
+        "root_causes": [
+          "Oil leak from hydraulic system",
+          "Inadequate lighting in area",
+          "Missing anti-slip flooring"
+        ],
+        "immediate_containment": [
+          "Area cordoned off",
+          "Warning signs posted",
+          "Spill absorbent materials deployed",
+          "Temporary lighting installed"
+        ],
+        "corrective_actions": [
+          {
+            "action": "Repair hydraulic leak",
+            "responsible": "Maintenance Team",
+            "due_date": "2025-06-04",
+            "status": "scheduled"
+          },
+          {
+            "action": "Install additional lighting",
+            "responsible": "Facilities",
+            "due_date": "2025-06-10",
+            "status": "planned"
+          },
+          {
+            "action": "Apply anti-slip coating",
+            "responsible": "EHS Team",
+            "due_date": "2025-06-07",
+            "status": "materials_ordered"
+          }
+        ],
+        "safety_metrics": {
+          "current_rate": 0.7,
+          "benchmark_rate": 0.3,
+          "metric_unit": "incidents_per_10000_hours"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "trip and fall prevention containment actions safety procedures",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 4,
+        "results": [
+          {
+            "title": "Slip, Trip and Fall Prevention Guide",
+            "relevance": 0.96,
+            "url": "sharepoint/safety/slip-trip-fall-prevention.pdf",
+            "summary": "Comprehensive guide for preventing workplace falls",
+            "key_points": [
+              "Identify and mark trip hazards",
+              "Maintain 3-point contact rule",
+              "Regular housekeeping audits"
+            ]
+          },
+          {
+            "title": "Emergency Spill Response Procedure",
+            "relevance": 0.89,
+            "url": "sharepoint/safety/spill-response-sop.pdf",
+            "summary": "Immediate actions for liquid spills including oils"
+          },
+          {
+            "title": "Mill Area Safety Requirements",
+            "relevance": 0.85,
+            "url": "sharepoint/safety/mill-safety-requirements.pdf",
+            "summary": "Specific safety protocols for mill operations"
+          }
+        ],
+        "recommended_actions": [
+          "Deploy spill kit immediately",
+          "Install temporary barriers",
+          "Conduct area safety audit within 48 hours",
+          "Include incident in next toolbox talk"
+        ],
+        "best_practices": [
+          "Document all near misses within 24 hours",
+          "Share learnings across all shifts",
+          "Update area risk assessment"
+        ],
+        "status": "success"
+      }
+    }
+  ]
+}

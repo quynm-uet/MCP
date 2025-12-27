@@ -1,0 +1,239 @@
+{
+  "test_case_id": "TC-100",
+  "metadata": {
+    "audience": "Partner",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Dispute a $1,200 lab charge for client ID 7890 and check coverage details.",
+  "expected_high_level_answer": "Dispute #DSP-2025-00104 opened, credit issued. Lab test 80% covered, you owe $240. Resolution by June 26, 2025.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "File_Appeal",
+      "Get_Billing_Info",
+      "Get_Coverage_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract client ID 7890 and lab charge details from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke File_Appeal(member_id='7890', claim_id='7890-2025-LT', appeal_info={'reason': 'Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.', 'documents': [{'type': 'Lab Test Invoice', 'description': 'Official invoice from Precision Medical Labs for claim #7890-2025-LT'}, {'type': 'Coverage Denial Letter', 'description': 'Copy of initial coverage denial notice'}]}).",
+        "tool_call": {
+          "tool": "File_Appeal",
+          "parameters": {
+            "member_id": "7890",
+            "claim_id": "7890-2025-LT",
+            "appeal_info": {
+              "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+              "documents": [
+                {
+                  "type": "Lab Test Invoice",
+                  "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                },
+                {
+                  "type": "Coverage Denial Letter",
+                  "description": "Copy of initial coverage denial notice"
+                }
+              ]
+            }
+          },
+          "response": {
+            "appeal_id": "DSP-2025-00104",
+            "case_number": "LAB-APPL-2025-9182",
+            "timeline": {
+              "opened": "2025-06-12",
+              "resolution_expected": "2025-06-26",
+              "last_updated": "2025-06-12"
+            },
+            "required_documents": [
+              {
+                "type": "Lab Test Invoice",
+                "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+              },
+              {
+                "type": "Coverage Denial Letter",
+                "description": "Copy of initial coverage denial notice"
+              }
+            ],
+            "status": "Credit issued"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Billing_Info(member_id='7890', include_history=True, date_range={'from': '2025-05-01', 'to': '2025-06-12'}).",
+        "tool_call": {
+          "tool": "Get_Billing_Info",
+          "parameters": {
+            "member_id": "7890",
+            "include_history": true,
+            "date_range": {
+              "from": "2025-05-01",
+              "to": "2025-06-12"
+            }
+          },
+          "response": {
+            "current_balance": 240.0,
+            "due_date": "2025-07-05",
+            "payment_history": [
+              {
+                "date": "2025-05-28",
+                "amount": 960.0,
+                "description": "Insurance payment applied for lab claim #7890-2025-LT"
+              }
+            ],
+            "autopay_status": {
+              "enabled": false,
+              "method": null,
+              "next_payment_date": null
+            },
+            "premium_details": {
+              "monthly_premium": 310.0,
+              "plan_name": "HealthFlex PPO 80/20"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Coverage_Details(member_id='7890', service_type='lab_test', provider_id='PRC-MED-LABS').",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "7890",
+            "service_type": "lab_test",
+            "provider_id": "PRC-MED-LABS"
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "plan_coverage_percent": 80,
+              "plan_limit_per_year": 5000,
+              "lab_test_network_status": "In-Network",
+              "lab_provider": "Precision Medical Labs",
+              "deductible_remaining": 0.0
+            },
+            "cost_estimate": {
+              "total_cost": 1200.0,
+              "covered_amount": 960.0,
+              "patient_responsibility": 240.0
+            },
+            "limitations": [
+              "Maximum of four lab panels per calendar year",
+              "Coverage only for medically necessary tests ordered by an in-network provider"
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response including dispute ID, appeal status, coverage percentage, patient responsibility, and expected resolution date."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "File_Appeal",
+      "parameters": {
+        "member_id": "7890",
+        "claim_id": "7890-2025-LT",
+        "appeal_info": {
+          "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+          "documents": [
+            {
+              "type": "Lab Test Invoice",
+              "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+            },
+            {
+              "type": "Coverage Denial Letter",
+              "description": "Copy of initial coverage denial notice"
+            }
+          ]
+        }
+      },
+      "response": {
+        "appeal_id": "DSP-2025-00104",
+        "case_number": "LAB-APPL-2025-9182",
+        "timeline": {
+          "opened": "2025-06-12",
+          "resolution_expected": "2025-06-26",
+          "last_updated": "2025-06-12"
+        },
+        "required_documents": [
+          {
+            "type": "Lab Test Invoice",
+            "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+          },
+          {
+            "type": "Coverage Denial Letter",
+            "description": "Copy of initial coverage denial notice"
+          }
+        ],
+        "status": "Credit issued"
+      }
+    },
+    {
+      "tool": "Get_Billing_Info",
+      "parameters": {
+        "member_id": "7890",
+        "include_history": true,
+        "date_range": {
+          "from": "2025-05-01",
+          "to": "2025-06-12"
+        }
+      },
+      "response": {
+        "current_balance": 240.0,
+        "due_date": "2025-07-05",
+        "payment_history": [
+          {
+            "date": "2025-05-28",
+            "amount": 960.0,
+            "description": "Insurance payment applied for lab claim #7890-2025-LT"
+          }
+        ],
+        "autopay_status": {
+          "enabled": false,
+          "method": null,
+          "next_payment_date": null
+        },
+        "premium_details": {
+          "monthly_premium": 310.0,
+          "plan_name": "HealthFlex PPO 80/20"
+        }
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "7890",
+        "service_type": "lab_test",
+        "provider_id": "PRC-MED-LABS"
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "plan_coverage_percent": 80,
+          "plan_limit_per_year": 5000,
+          "lab_test_network_status": "In-Network",
+          "lab_provider": "Precision Medical Labs",
+          "deductible_remaining": 0.0
+        },
+        "cost_estimate": {
+          "total_cost": 1200.0,
+          "covered_amount": 960.0,
+          "patient_responsibility": 240.0
+        },
+        "limitations": [
+          "Maximum of four lab panels per calendar year",
+          "Coverage only for medically necessary tests ordered by an in-network provider"
+        ],
+        "prior_auth_required": false
+      }
+    }
+  ]
+}

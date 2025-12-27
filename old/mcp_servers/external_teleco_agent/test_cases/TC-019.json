@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-019",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Show me my data usage breakdown by app for account ACME-USER-00342",
+  "expected_high_level_answer": "Top usage: YouTube 4.2GB Netflix 3.1GB Instagram 2.3GB. Enable data saver for 20% reduction.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Usage_DataMetrics",
+      "Get_Catalog_AddOns"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACME-USER-00342 from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Usage_DataMetrics(account_id='ACME-USER-00342', metric_type='mobile_data', period='cycle') to retrieve detailed app-wise mobile data usage for the current cycle.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "ACME-USER-00342",
+            "metric_type": "mobile_data",
+            "period": "cycle"
+          },
+          "response": {
+            "usage_amount": 9.6,
+            "usage_unit": "GB",
+            "limit": 15,
+            "percentage_used": 64,
+            "trending": {
+              "apps": [
+                {
+                  "name": "YouTube",
+                  "usage": 4.2
+                },
+                {
+                  "name": "Netflix",
+                  "usage": 3.1
+                },
+                {
+                  "name": "Instagram",
+                  "usage": 2.3
+                }
+              ],
+              "period": "current_cycle",
+              "highest_app": "YouTube"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Catalog_AddOns(service_type='data', category='data_saver') to check for available data-saving services eligible for ACME Manufacturing users.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "category": "data_saver"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "ACME-DATA-SAVER-001",
+                "price": 0,
+                "description": "ACME Manufacturing Data Saver—reduce mobile data usage on streaming/social apps by up to 20%. Enable in ACME Connect app.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response showing app-wise data usage breakdown and offer to enable ACME Manufacturing Data Saver for up to 20% reduction, including relevant enablement guidance."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "ACME-USER-00342",
+        "metric_type": "mobile_data",
+        "period": "cycle"
+      },
+      "response": {
+        "usage_amount": 9.6,
+        "usage_unit": "GB",
+        "limit": 15,
+        "percentage_used": 64,
+        "trending": {
+          "apps": [
+            {
+              "name": "YouTube",
+              "usage": 4.2
+            },
+            {
+              "name": "Netflix",
+              "usage": 3.1
+            },
+            {
+              "name": "Instagram",
+              "usage": 2.3
+            }
+          ],
+          "period": "current_cycle",
+          "highest_app": "YouTube"
+        }
+      }
+    },
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "category": "data_saver"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "ACME-DATA-SAVER-001",
+            "price": 0,
+            "description": "ACME Manufacturing Data Saver—reduce mobile data usage on streaming/social apps by up to 20%. Enable in ACME Connect app.",
+            "eligibility": true
+          }
+        ]
+      }
+    }
+  ]
+}

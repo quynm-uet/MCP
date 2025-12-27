@@ -1,0 +1,76 @@
+[project]
+name = "mcp_core"
+version = "0.1.4"
+description = "Shared core for MCP mock tool servers (db, middleware, server factory)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "anyio>=4.5",
+    "fastapi",
+    "mcp",
+    "pydantic",
+    "python-jose",
+    "uvicorn",
+    "langgraph>=0.2.30",
+    "langchain>=0.2.11",
+    "langchain-openai>=0.1.17",
+    "langchain-anthropic>=0.1.23",
+    "typesense>=0.21.0",
+    "remote-llm>=3.16.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_core"]
+
+[tool.pyright]
+include = ["src"]
+venvPath = "."
+venv = ".venv"
+
+[tool.flake8]
+max-line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = []
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.3.3",
+    "anyio>=4.10.0",
+    "trio>=0.27.0",
+    "testcontainers>=4.0.0",
+    "requests>=2.31.0",
+    "docker>=7.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+# Ignore model loader files in initial_data directories
+norecursedirs = ["initial_data"]
+# Logging configuration
+log_cli = true
+log_cli_level = "INFO"
+log_cli_format = "%(asctime)s [%(levelname)8s] %(name)s: %(message)s"
+log_cli_date_format = "%Y-%m-%d %H:%M:%S"
+# Show logs for specific modules
+log_level = "INFO"
+
+[[tool.uv.index]]
+name = "toloka-azure"
+url = "https://pkgs.dev.azure.com/toloka/_packaging/Python/pypi/simple/"
+
+[tool.uv.sources]
+remote-llm = { index = "toloka-azure" }
+

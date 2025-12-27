@@ -1,0 +1,80 @@
+{
+  "test_case_id": "TC-055",
+  "user_prompt": "Need to change our main contact for billing stuff.",
+  "expected_high_level_answer": "No problem. Just give me the new billing contact's full name, email, and phone. I'll update it right away, and it'll be effective once confirmed.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Account Management"
+  },
+  "intent": "Update account contact",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "customer_id": "acme-001",
+          "apply_credit_limit": false,
+          "record_type": "account",
+          "account_id": "acme-001",
+          "field_to_update": "billing_contact_info",
+          "new_value": {
+            "name": "Linda Park",
+            "email": "linda.park@acme-mfg.com",
+            "phone": "+1-312-555-8942"
+          }
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "billing_contact_info"
+          ],
+          "message": "Billing contact information for ACME Manufacturing updated to Linda Park (linda.park@acme-mfg.com, +1-312-555-8942) effective immediately.",
+          "timestamp": "2024-06-15T14:32:19Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "customer_id": "acme-001",
+        "apply_credit_limit": false,
+        "record_type": "account",
+        "account_id": "acme-001",
+        "field_to_update": "billing_contact_info",
+        "new_value": {
+          "name": "Linda Park",
+          "email": "linda.park@acme-mfg.com",
+          "phone": "+1-312-555-8942"
+        }
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "billing_contact_info"
+        ],
+        "message": "Billing contact information for ACME Manufacturing updated to Linda Park (linda.park@acme-mfg.com, +1-312-555-8942) effective immediately.",
+        "timestamp": "2024-06-15T14:32:19Z"
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

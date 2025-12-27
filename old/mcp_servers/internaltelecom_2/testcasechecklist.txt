@@ -1,0 +1,84 @@
+# **TEST CASE QUALITY CHECKLIST - FOCUSED VERSION**
+
+## **🎯 CORE PRINCIPLE**
+Only fix what prevents:
+1. The agent from successfully calling the tools
+2. The agent from generating the expected answer from tool responses
+
+## **✅ ESSENTIAL CHECKS**
+
+### **1. Tool Existence**
+- [ ] Tool names match exactly what's implemented in tools.py
+- [ ] No typos or incorrect tool names
+
+### **2. Parameter Extraction**
+- [ ] All required parameters can be extracted from the user prompt
+- [ ] No "magic" values that aren't in the prompt (e.g., specific vendor IDs, store IDs)
+- [ ] Parameter types match tool signatures (e.g., vendor_id expects string, not list)
+
+### **3. Tool Response Completeness**
+- [ ] Tool responses contain all data needed for the expected answer
+- [ ] No information in expected answer that isn't in tool responses
+- [ ] Tool response format matches what the tool actually returns
+
+### **4. Minimal Changes Only**
+- [ ] Don't replace entire testcases if only parameters need fixing
+- [ ] Don't change the business scenario unless tools don't exist
+- [ ] Preserve original intent when possible
+
+## **❌ WHAT NOT TO CHANGE**
+
+### **Don't Change If:**
+- The tools exist and can be called (even if responses are mocked)
+- Parameters can reasonably be extracted or have sensible defaults
+- Tool responses provide enough info for the expected answer
+- The scenario makes business sense
+
+### **Common Over-corrections to Avoid:**
+- Replacing manufacturing scenarios with retail ones when tools exist
+- Changing entire workflows when only parameter fixes are needed
+- Rewriting testcases that work but have minor response format issues
+
+## **🔧 WHEN TO MAKE CHANGES**
+
+### **Fix Parameter Issues:**
+```json
+// BAD - vendor_id as list when tool expects string
+"parameters": {
+  "vendor_id": ["VEN-3847", "VEN-9203", "VEN-7362"]
+}
+
+// GOOD - vendor_id as single string or remove if not in prompt
+"parameters": {
+  "vendor_id": "VEN-3847"  // or null if optional
+}
+```
+
+### **Fix Missing Data in Responses:**
+```json
+// BAD - Response missing data needed for expected answer
+"response": {
+  "success": true
+}
+
+// GOOD - Response includes required data
+"response": {
+  "suppliers": [
+    {"vendor_id": "VEN-3847", "price": 3.20, "delivery": "48hr"}
+  ],
+  "success": true
+}
+```
+
+### **Fix Non-existent Tools:**
+Only replace the tool if it truly doesn't exist in tools.py
+
+## **📋 QUICK VALIDATION**
+
+For each testcase, ask:
+1. **Can the agent call this tool?** (exists, correct parameters)
+2. **Can the agent extract parameters from the prompt?**
+3. **Does the tool response contain data for the expected answer?**
+
+If all three are YES → Don't change it
+If any are NO → Fix only that specific issue

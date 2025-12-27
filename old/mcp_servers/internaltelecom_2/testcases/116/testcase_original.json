@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-116",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Fiber Optic Diagnostics"
+  },
+  "user_prompt": "I'm getting telemetry errors from fiber trunk F-UK-MAN-808. Find out what's wrong.",
+  "expected_high_level_answer": "Unable to run OTDR diagnostics on segment F-UK-MAN-808; the tool is not responding. A P2 ticket, INC0123474, has been created for a field technician to manually investigate both the telemetry issue and the potential fiber fault.",
+  "intent": "Fiber Optic Diagnostics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_FiberDiagnostics",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse fiber segment ID F-UK-MAN-808 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='F-UK-MAN-808', test_type=['OTDR']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description='OTDR diagnostic tool failed to respond for fiber trunk F-UK-MAN-808. Manual investigation required due to persistent telemetry errors and suspected fiber fault.', assignment_group='Field Technicians - Manchester', affected_ci=['F-UK-MAN-808']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing the diagnostic tool failure, ticket creation (INC0123474), and field dispatch for manual investigation.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_FiberDiagnostics",
+          "parameters": {
+            "segment_id": "F-UK-MAN-808",
+            "test_type": [
+              "OTDR"
+            ]
+          },
+          "response": {
+            "segment_id": "F-UK-MAN-808",
+            "loss_db": null,
+            "reflections": []
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "OTDR diagnostic tool failed to respond for fiber trunk F-UK-MAN-808. Manual investigation required due to persistent telemetry errors and suspected fiber fault.",
+            "assignment_group": "Field Technicians - Manchester",
+            "affected_ci": [
+              "F-UK-MAN-808"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123474",
+            "status": "created",
+            "assigned_to": "field.tech.manchester@telecom-britannica.co.uk"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "F-UK-MAN-808",
+        "test_type": [
+          "OTDR"
+        ]
+      },
+      "response": {
+        "segment_id": "F-UK-MAN-808",
+        "loss_db": null,
+        "reflections": []
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "OTDR diagnostic tool failed to respond for fiber trunk F-UK-MAN-808. Manual investigation required due to persistent telemetry errors and suspected fiber fault.",
+        "assignment_group": "Field Technicians - Manchester",
+        "affected_ci": [
+          "F-UK-MAN-808"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123474",
+        "status": "created",
+        "assigned_to": "field.tech.manchester@telecom-britannica.co.uk"
+      }
+    }
+  ]
+}

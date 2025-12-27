@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-014",
+  "metadata": {
+    "audience": "Auditor",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Show open CMS compliance gaps for Medicare population for corrective action planning and initiate incident for reviewing the gaps",
+  "expected_high_level_answer": "CMS Compliance Gap Report - Medicare Population Open CMS Compliance Gaps Identified: • Member ID: MEM-45879214, Gap Type: Annual Wellness Visit, Due Date: 2024-09-15 • Member ID: MEM-23788106, Gap Type: Colorectal Cancer Screening, Due Date: 2024-12-01 • Member ID: MEM-37492015, Gap Type: Breast Cancer Screening, Due Date: 2024-08-21 Corrective Action: Compliance incident created (INC-20240625-00123) for systematic gap closure initiative.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_GRC_Incident",
+      "Get_HEDIS_GapList"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract key information from user request: \"Pull the CMS audit findings from Q4 2024 for corrective action planning.\""
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_GRC_Incident(type='quality_improvement', description='Attempt to initiate review for Q4 2024 CMS audit findings for corrective action planning; direct historical retrieval is not supported with current tools.', severity='medium')",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "quality_improvement",
+            "description": "Initiate review for Q4 2024 CMS audit findings",
+            "severity": "medium"
+          },
+          "response": {
+            "incident_id": "INC-20240625-00123",
+            "created_date": "2024-06-25T10:15:00Z",
+            "assigned_to": "compliance.team@healthsyscare.com"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_HEDIS_GapList(measure='CMS', status='open', population='Medicare')",
+        "tool_call": {
+          "tool": "Get_HEDIS_GapList",
+          "parameters": {
+            "measure": "CMS",
+            "status": "open",
+            "population": "Medicare"
+          },
+          "response": {
+            "gaps": [
+              {
+                "member_id": "MEM-45879214",
+                "gap_type": "Annual Wellness Visit",
+                "due_date": "2024-09-15"
+              },
+              {
+                "member_id": "MEM-23788106",
+                "gap_type": "Colorectal Cancer Screening",
+                "due_date": "2024-12-01"
+              },
+              {
+                "member_id": "MEM-37492015",
+                "gap_type": "Breast Cancer Screening",
+                "due_date": "2024-08-21"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response informing the user that direct retrieval of historical CMS audit findings for Q4 2024 is not supported by current tools, but a new compliance incident was initiated and current CMS-related HEDIS care gaps have been identified for potential quality action."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "quality_improvement",
+        "description": "Initiate review for Q4 2024 CMS audit findings",
+        "severity": "medium"
+      },
+      "response": {
+        "incident_id": "INC-20240625-00123",
+        "created_date": "2024-06-25T10:15:00Z",
+        "assigned_to": "compliance.team@healthsyscare.com"
+      }
+    },
+    {
+      "tool": "Get_HEDIS_GapList",
+      "parameters": {
+        "measure": "CMS",
+        "status": "open",
+        "population": "Medicare"
+      },
+      "response": {
+        "gaps": [
+          {
+            "member_id": "MEM-45879214",
+            "gap_type": "Annual Wellness Visit",
+            "due_date": "2024-09-15"
+          },
+          {
+            "member_id": "MEM-23788106",
+            "gap_type": "Colorectal Cancer Screening",
+            "due_date": "2024-12-01"
+          },
+          {
+            "member_id": "MEM-37492015",
+            "gap_type": "Breast Cancer Screening",
+            "due_date": "2024-08-21"
+          }
+        ]
+      }
+    }
+  ]
+}

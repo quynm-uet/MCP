@@ -1,0 +1,430 @@
+{
+  "connector_name": "Avature",
+  "connector_description": "Avature ATS (Applicant Tracking System) connector for Northbridge Insight Partners recruiting operations. Supports candidate management, job requisition tracking, recruitment pipeline monitoring, and hiring workflow automation.",
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Avature connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Candidates, CandidatePersonalInfo, JobRequisitions).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "avature_get_tables"
+      ]
+    },
+    {
+      "model_name": "Candidate",
+      "description": "Candidate record with recruitment pipeline information.",
+      "fields": {
+        "candidate_id": {
+          "type": "string",
+          "description": "Unique candidate identifier",
+          "required": true
+        },
+        "first_name": {
+          "type": "string",
+          "description": "Candidate first name",
+          "required": true
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Candidate last name",
+          "required": true
+        },
+        "requisition_id": {
+          "type": "string",
+          "description": "Job requisition ID",
+          "required": false
+        },
+        "current_stage": {
+          "type": "string",
+          "description": "Current recruitment stage (Applied, Phone Screen, Technical Interview, Manager Interview, Partner Interview, Offer Extended, Offer Accepted, Offer Declined, Rejected, Withdrawn)",
+          "required": false
+        },
+        "assigned_recruiter_employee_id": {
+          "type": "string",
+          "description": "Assigned recruiter employee ID",
+          "required": false
+        },
+        "hiring_manager_employee_id": {
+          "type": "string",
+          "description": "Hiring manager employee ID",
+          "required": false
+        },
+        "offer_extended_date": {
+          "type": "string",
+          "description": "Date when offer was extended to candidate (ISO format)",
+          "required": false
+        },
+        "confirmed_start_date": {
+          "type": "string",
+          "description": "Confirmed start date for accepted offers (ISO format)",
+          "required": false
+        },
+        "stage_updated_at": {
+          "type": "string",
+          "description": "Timestamp when current_stage was last updated (ISO format)",
+          "required": false
+        },
+        "days_in_current_stage": {
+          "type": "number",
+          "description": "Days in current stage (auto-calculated)",
+          "required": false
+        },
+        "escalation_flag": {
+          "type": "boolean",
+          "description": "Whether candidate requires escalation",
+          "required": false
+        },
+        "escalation_reason": {
+          "type": "string",
+          "description": "Reason for escalation",
+          "required": false
+        },
+        "days_overdue": {
+          "type": "number",
+          "description": "Number of days the candidate process is overdue based on SLA targets",
+          "required": false
+        },
+        "referrer_employee_id": {
+          "type": "string",
+          "description": "Employee ID of internal employee who referred this candidate",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "avature_get_item",
+        "avature_get_items",
+        "avature_update_item"
+      ]
+    },
+    {
+      "model_name": "CandidatePersonalInfo",
+      "description": "Candidate personal contact information.",
+      "fields": {
+        "candidate_id": {
+          "type": "string",
+          "description": "Candidate identifier",
+          "required": true
+        },
+        "email": {
+          "type": "string",
+          "description": "Candidate email address",
+          "required": false
+        },
+        "phone": {
+          "type": "string",
+          "description": "Candidate phone number",
+          "required": false
+        },
+        "current_address": {
+          "type": "string",
+          "description": "Street address",
+          "required": false
+        },
+        "address_city": {
+          "type": "string",
+          "description": "City",
+          "required": false
+        },
+        "address_state": {
+          "type": "string",
+          "description": "State or province",
+          "required": false
+        },
+        "address_zip": {
+          "type": "string",
+          "description": "Postal/ZIP code",
+          "required": false
+        },
+        "address_updated_at": {
+          "type": "string",
+          "description": "Timestamp when address was last updated (ISO format)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "avature_get_item",
+        "avature_get_items"
+      ]
+    },
+    {
+      "model_name": "JobRequisition",
+      "description": "Job requisition record for open positions.",
+      "fields": {
+        "requisition_id": {
+          "type": "string",
+          "description": "Unique requisition identifier",
+          "required": true
+        },
+        "job_title": {
+          "type": "string",
+          "description": "Job title",
+          "required": true
+        },
+        "department_id": {
+          "type": "string",
+          "description": "Department ID",
+          "required": false
+        },
+        "status": {
+          "type": "string",
+          "description": "Requisition status (Open, On Hold, Filled, Cancelled)",
+          "required": true
+        },
+        "hiring_manager_employee_id": {
+          "type": "string",
+          "description": "Hiring manager employee ID",
+          "required": false
+        },
+        "office_location": {
+          "type": "string",
+          "description": "Office location",
+          "required": false
+        },
+        "remote_eligible": {
+          "type": "boolean",
+          "description": "Whether position is remote eligible",
+          "required": false
+        },
+        "base_salary": {
+          "type": "number",
+          "description": "Base salary amount",
+          "required": false
+        },
+        "target_bonus": {
+          "type": "number",
+          "description": "Target bonus amount or percentage",
+          "required": false
+        },
+        "benefits_package": {
+          "type": "string",
+          "description": "Description of benefits package offered",
+          "required": false
+        },
+        "target_start_date": {
+          "type": "string",
+          "description": "Target start date for new hire (ISO format)",
+          "required": false
+        },
+        "business_justification": {
+          "type": "string",
+          "description": "Business justification for the hiring need",
+          "required": false
+        },
+        "employment_type": {
+          "type": "string",
+          "description": "Employment type (Full-Time, Part-Time, Contractor, Intern)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "avature_get_item",
+        "avature_get_items",
+        "avature_update_item"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from any Avature table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "avature_get_item",
+        "avature_get_items",
+        "avature_update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "avature_get_item",
+      "summary": "Retrieve a single record from a specified table by unique identifier.",
+      "description": "Reads one record from a specified Avature table by its unique ID. Use to get candidate details, job requisition information, or personal contact info.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Candidates",
+          "explanation": "Target table name: Candidates, CandidatePersonalInfo, or JobRequisitions"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "CAND-00123",
+          "explanation": "Unique identifier of the record (candidate_id or requisition_id)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "candidate_id": "CAND-00123",
+            "first_name": "Sarah",
+            "last_name": "Johnson",
+            "requisition_id": "REQ-2025-001",
+            "current_stage": "Manager Interview",
+            "assigned_recruiter_employee_id": "EMP-00456",
+            "hiring_manager_employee_id": "EMP-00789",
+            "escalation_flag": false,
+            "days_in_current_stage": 3
+          },
+          "explanation": "The retrieved item from specified table"
+        }
+      ],
+      "example_call": "avature_get_item(table='Candidates', id='CAND-00123')"
+    },
+    {
+      "function_name": "avature_get_items",
+      "summary": "Query records from a table using OData filters.",
+      "description": "Returns a list of records from the specified Avature table. Supports OData query syntax for filtering, sorting, and pagination. Use to find candidates by stage, recruiter, escalation status, or to query job requisitions by status, department, or hiring manager.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Candidates",
+          "explanation": "Target table name: Candidates, CandidatePersonalInfo, or JobRequisitions"
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "example": "currentStage eq 'Offer Extended' and escalationFlag eq true",
+          "explanation": "OData filter expression. Supports operators: eq, ne, gt, ge, lt, le, and, or. Field names use camelCase."
+        },
+        {
+          "name": "select",
+          "type": "string",
+          "required": false,
+          "example": "candidateId,firstName,lastName,currentStage",
+          "explanation": "Comma-separated list of fields to return. If omitted, all fields are returned."
+        },
+        {
+          "name": "orderby",
+          "type": "string",
+          "required": false,
+          "example": "stageUpdatedAt desc",
+          "explanation": "Field name to sort by, optionally followed by 'asc' or 'desc'. Default is ascending."
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return (default: 100)"
+        },
+        {
+          "name": "skip",
+          "type": "integer",
+          "required": false,
+          "example": 0,
+          "explanation": "Number of items to skip for pagination (default: 0)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "candidate_id": "CAND-00123",
+              "first_name": "Sarah",
+              "last_name": "Johnson",
+              "current_stage": "Offer Extended",
+              "assigned_recruiter_employee_id": "EMP-00456",
+              "escalation_flag": false
+            },
+            {
+              "candidate_id": "CAND-00456",
+              "first_name": "Michael",
+              "last_name": "Chen",
+              "current_stage": "Offer Extended",
+              "assigned_recruiter_employee_id": "EMP-00456",
+              "escalation_flag": true,
+              "escalation_reason": "Competitor offer"
+            }
+          ],
+          "explanation": "Array of matching items from specified table"
+        }
+      ],
+      "example_call": "avature_get_items(table='Candidates', filter=\"currentStage eq 'Offer Extended' and assignedRecruiterEmployeeId eq 'EMP-00456'\", top=50)"
+    },
+    {
+      "function_name": "avature_update_item",
+      "summary": "Update one or more fields in an existing record.",
+      "description": "Updates an existing item in the specified Avature table. Use to move candidates to new stages, update escalation flags, change assigned recruiters, or modify job requisition details. Cannot create new records.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Candidates",
+          "explanation": "Target table name: Candidates, CandidatePersonalInfo, or JobRequisitions"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "CAND-00123",
+          "explanation": "Unique identifier of the record to update"
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "current_stage": "Offer Accepted",
+            "confirmed_start_date": "2026-01-15",
+            "escalation_flag": false
+          },
+          "explanation": "Fields to update with new values. Only include fields that should be changed."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful"
+        }
+      ],
+      "example_call": "avature_update_item(table='Candidates', id='CAND-00123', item={'current_stage': 'Offer Accepted', 'confirmed_start_date': '2026-01-15'})"
+    },
+    {
+      "function_name": "avature_get_tables",
+      "summary": "List all available tables in the Avature connector.",
+      "description": "Returns a list of all available table names (Candidates, CandidatePersonalInfo, JobRequisitions) in the Avature ATS connector. Use to discover what data entities are available for querying.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["Candidates", "CandidatePersonalInfo", "JobRequisitions"],
+          "explanation": "Array of available table names"
+        }
+      ],
+      "example_call": "avature_get_tables()"
+    }
+  ]
+}
+

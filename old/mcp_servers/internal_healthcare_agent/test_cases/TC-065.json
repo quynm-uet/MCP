@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-065",
+  "metadata": {
+    "audience": "Provider Network Managers",
+    "category": "Provider Search & Authorization Details"
+  },
+  "user_prompt": "Find orthopedic surgeons accepting new patients within 20 miles of 10001 and get authorization details for auth ID AUTH7890.",
+  "expected_high_level_answer": "Orthopedic Surgeons: • Dr. Mark Lee (ID: LEE456) – 5.2 miles, Quality Score: 4.7  • Dr. Priya Patel (ID: PATEL789) – 12.8 miles, Quality Score: 4.9 Authorization Details:  • Status: Approved, Service: Knee Surgery, Valid Through: 2025-12-31,  Units Approved: 1",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProviderDirectory_Providers",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Search for orthopedic surgeons accepting new patients within 20 miles of zip code 10001 by invoking Search_ProviderDirectory_Providers(specialty='orthopedics', zip='10001', radius=20, accepting='new_patients').",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "orthopedics",
+            "zip": "10001",
+            "radius": 20,
+            "accepting": "new_patients"
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "LEE456",
+                "name": "Dr. Mark Lee",
+                "distance": 5.2,
+                "quality_score": 4.7
+              },
+              {
+                "provider_id": "PATEL789",
+                "name": "Dr. Priya Patel",
+                "distance": 12.8,
+                "quality_score": 4.9
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Retrieve authorization details for auth ID AUTH7890 by invoking Get_AuthHub_Authorization(auth_id='AUTH7890', include_clinical=False).",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "AUTH7890",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Knee Surgery",
+              "valid_through": "2025-12-31",
+              "units_approved": 1
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Present the list of available orthopedic surgeons and display the authorization details to the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "orthopedics",
+        "zip": "10001",
+        "radius": 20,
+        "accepting": "new_patients"
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "LEE456",
+            "name": "Dr. Mark Lee",
+            "distance": 5.2,
+            "quality_score": 4.7
+          },
+          {
+            "provider_id": "PATEL789",
+            "name": "Dr. Priya Patel",
+            "distance": 12.8,
+            "quality_score": 4.9
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "AUTH7890",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "Approved",
+          "service": "Knee Surgery",
+          "valid_through": "2025-12-31",
+          "units_approved": 1
+        }
+      }
+    }
+  ]
+}

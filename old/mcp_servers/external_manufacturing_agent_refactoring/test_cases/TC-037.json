@@ -1,0 +1,130 @@
+{
+  "test_case_id": "TC-037",
+  "user_prompt": "Set up EDI connection for automated ordering",
+  "expected_high_level_answer": "EDI setup complete: AS2 protocol configured, connection tested successfully. Document types: 850 (PO), 855 (Acknowledgement), 856 (ASN), 810 (Invoice). First test transaction scheduled 03/10. IT contact: edi-support@acme-mfg.com",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Setup EDI Connection",
+  "execution_flow": {
+    "tools_sequence": [
+      "Configure_EDI_AS2",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "distributor",
+          "protocol": "AS2",
+          "document_types": [
+            "850_PO",
+            "855_Ack",
+            "856_ASN",
+            "810_Invoice"
+          ],
+          "test_mode": true
+        },
+        "response": {
+          "connection_id": "acme-dist-AS2-001",
+          "status": "configured",
+          "certificates": {
+            "partner_cert_cn": "CN=distributor, OU=EDI, O=DistributorCorp, L=Chicago, ST=IL, C=US",
+            "acme_cert_cn": "CN=acme-mfg-edi, OU=IT, O=ACME Manufacturing, L=Detroit, ST=MI, C=US",
+            "valid_from": "2024-02-15",
+            "valid_to": "2026-02-15"
+          },
+          "test_results": {
+            "protocol": "AS2",
+            "last_test_date": "2024-03-01",
+            "result": "success",
+            "documents_tested": [
+              {
+                "type": "850_PO",
+                "status": "passed"
+              },
+              {
+                "type": "855_Ack",
+                "status": "passed"
+              },
+              {
+                "type": "856_ASN",
+                "status": "passed"
+              },
+              {
+                "type": "810_Invoice",
+                "status": "passed"
+              }
+            ]
+          },
+          "go_live_date": "2024-03-10"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "distributor",
+        "protocol": "AS2",
+        "document_types": [
+          "850_PO",
+          "855_Ack",
+          "856_ASN",
+          "810_Invoice"
+        ],
+        "test_mode": true
+      },
+      "response": {
+        "connection_id": "acme-dist-AS2-001",
+        "status": "configured",
+        "certificates": {
+          "partner_cert_cn": "CN=distributor, OU=EDI, O=DistributorCorp, L=Chicago, ST=IL, C=US",
+          "acme_cert_cn": "CN=acme-mfg-edi, OU=IT, O=ACME Manufacturing, L=Detroit, ST=MI, C=US",
+          "valid_from": "2024-02-15",
+          "valid_to": "2026-02-15"
+        },
+        "test_results": {
+          "protocol": "AS2",
+          "last_test_date": "2024-03-01",
+          "result": "success",
+          "documents_tested": [
+            {
+              "type": "850_PO",
+              "status": "passed"
+            },
+            {
+              "type": "855_Ack",
+              "status": "passed"
+            },
+            {
+              "type": "856_ASN",
+              "status": "passed"
+            },
+            {
+              "type": "810_Invoice",
+              "status": "passed"
+            }
+          ]
+        },
+        "go_live_date": "2024-03-10"
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

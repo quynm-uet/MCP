@@ -1,0 +1,327 @@
+{
+  "test_case_id": "TC-045",
+  "metadata": {
+    "audience": "Inventory Analyst",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Generate ABC-XYZ analysis for raw materials to optimize safety stock per DDMRP",
+  "expected_high_level_answer": "ABC-XYZ Matrix complete: AX (High value/stable): 42 SKUs - reduce safety stock 15% AY (High value/variable): 85 SKUs - vendor managed inventory CZ (Low value/sporadic): 892 SKUs - MOQ optimization. Total SKUs: 2397. Inventory turns improved from 8.2 to 9.7. Working capital reduction: $1.2M. DDMRP buffers adjusted",
+  "intent": "Inventory Optimization",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "generate_analytics_reports",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify ABC-XYZ analysis and DDMRP requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_wms_inventory to get raw material inventory data",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "get_inventory_analysis",
+            "material_type": "raw_materials",
+            "analysis_type": "abc_xyz"
+          },
+          "response": {
+            "total_skus": 2397,
+            "abc_classification": {
+              "A": {
+                "count": 127,
+                "value_percentage": 80,
+                "items": [
+                  "RM-1001",
+                  "RM-1002",
+                  "RM-1003"
+                ]
+              },
+              "B": {
+                "count": 358,
+                "value_percentage": 15
+              },
+              "C": {
+                "count": 1912,
+                "value_percentage": 5
+              }
+            },
+            "xyz_classification": {
+              "X": {
+                "count": 678,
+                "description": "Stable demand",
+                "cv_range": "0-0.3"
+              },
+              "Y": {
+                "count": 827,
+                "description": "Variable demand",
+                "cv_range": "0.3-0.6"
+              },
+              "Z": {
+                "count": 892,
+                "description": "Sporadic demand",
+                "cv_range": ">0.6"
+              }
+            },
+            "current_metrics": {
+              "inventory_turns": 8.2,
+              "working_capital": 15400000,
+              "service_level": 96.5
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports to create ABC-XYZ matrix analysis",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "abc_xyz_matrix",
+            "material_type": "raw_materials",
+            "include_ddmrp": true,
+            "optimization_target": "safety_stock"
+          },
+          "response": {
+            "matrix_analysis": {
+              "AX": {
+                "count": 42,
+                "current_safety_stock": 2100000,
+                "recommendation": "Reduce safety stock 15%",
+                "ddmrp_buffer": "Red zone reduction",
+                "projected_savings": 315000
+              },
+              "AY": {
+                "count": 85,
+                "current_safety_stock": 3500000,
+                "recommendation": "Vendor managed inventory",
+                "ddmrp_buffer": "Dynamic adjustment",
+                "projected_savings": 525000
+              },
+              "AZ": {
+                "count": 0,
+                "note": "No A-class items with sporadic demand"
+              },
+              "BX": {
+                "count": 156,
+                "recommendation": "Standard DDMRP buffers"
+              },
+              "BY": {
+                "count": 202,
+                "recommendation": "Increase review frequency"
+              },
+              "BZ": {
+                "count": 0,
+                "note": "Minimal B-class sporadic items"
+              },
+              "CX": {
+                "count": 480,
+                "recommendation": "Bulk ordering"
+              },
+              "CY": {
+                "count": 540,
+                "recommendation": "Economic order quantity"
+              },
+              "CZ": {
+                "count": 892,
+                "current_issues": "High carrying cost",
+                "recommendation": "MOQ optimization",
+                "projected_savings": 360000
+              }
+            },
+            "projected_improvements": {
+              "new_inventory_turns": 9.7,
+              "working_capital_reduction": 1200000,
+              "service_level": 97.2
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_sap_production to update safety stock parameters",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "update_planning_parameters",
+            "update_type": "safety_stock",
+            "source": "abc_xyz_analysis",
+            "apply_ddmrp": true
+          },
+          "response": {
+            "update_status": "completed",
+            "parameters_updated": 2397,
+            "ddmrp_buffers": {
+              "red_zones_adjusted": 127,
+              "yellow_zones_adjusted": 358,
+              "green_zones_adjusted": 1912
+            },
+            "implementation_timeline": {
+              "phase_1": "AX items - immediate",
+              "phase_2": "AY items - 2 weeks",
+              "phase_3": "CZ items - 4 weeks"
+            },
+            "expected_results": {
+              "monthly_savings": 100000,
+              "improved_availability": true,
+              "reduced_obsolescence": true
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize ABC-XYZ analysis results and DDMRP recommendations",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "get_inventory_analysis",
+        "material_type": "raw_materials",
+        "analysis_type": "abc_xyz"
+      },
+      "response": {
+        "total_skus": 2397,
+        "abc_classification": {
+          "A": {
+            "count": 127,
+            "value_percentage": 80,
+            "items": [
+              "RM-1001",
+              "RM-1002",
+              "RM-1003"
+            ]
+          },
+          "B": {
+            "count": 358,
+            "value_percentage": 15
+          },
+          "C": {
+            "count": 1912,
+            "value_percentage": 5
+          }
+        },
+        "xyz_classification": {
+          "X": {
+            "count": 678,
+            "description": "Stable demand",
+            "cv_range": "0-0.3"
+          },
+          "Y": {
+            "count": 827,
+            "description": "Variable demand",
+            "cv_range": "0.3-0.6"
+          },
+          "Z": {
+            "count": 892,
+            "description": "Sporadic demand",
+            "cv_range": ">0.6"
+          }
+        },
+        "current_metrics": {
+          "inventory_turns": 8.2,
+          "working_capital": 15400000,
+          "service_level": 96.5
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "abc_xyz_matrix",
+        "material_type": "raw_materials",
+        "include_ddmrp": true,
+        "optimization_target": "safety_stock"
+      },
+      "response": {
+        "matrix_analysis": {
+          "AX": {
+            "count": 42,
+            "current_safety_stock": 2100000,
+            "recommendation": "Reduce safety stock 15%",
+            "ddmrp_buffer": "Red zone reduction",
+            "projected_savings": 315000
+          },
+          "AY": {
+            "count": 85,
+            "current_safety_stock": 3500000,
+            "recommendation": "Vendor managed inventory",
+            "ddmrp_buffer": "Dynamic adjustment",
+            "projected_savings": 525000
+          },
+          "AZ": {
+            "count": 0,
+            "note": "No A-class items with sporadic demand"
+          },
+          "BX": {
+            "count": 156,
+            "recommendation": "Standard DDMRP buffers"
+          },
+          "BY": {
+            "count": 202,
+            "recommendation": "Increase review frequency"
+          },
+          "BZ": {
+            "count": 0,
+            "note": "Minimal B-class sporadic items"
+          },
+          "CX": {
+            "count": 480,
+            "recommendation": "Bulk ordering"
+          },
+          "CY": {
+            "count": 540,
+            "recommendation": "Economic order quantity"
+          },
+          "CZ": {
+            "count": 892,
+            "current_issues": "High carrying cost",
+            "recommendation": "MOQ optimization",
+            "projected_savings": 360000
+          }
+        },
+        "projected_improvements": {
+          "new_inventory_turns": 9.7,
+          "working_capital_reduction": 1200000,
+          "service_level": 97.2
+        }
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "update_planning_parameters",
+        "update_type": "safety_stock",
+        "source": "abc_xyz_analysis",
+        "apply_ddmrp": true
+      },
+      "response": {
+        "update_status": "completed",
+        "parameters_updated": 2397,
+        "ddmrp_buffers": {
+          "red_zones_adjusted": 127,
+          "yellow_zones_adjusted": 358,
+          "green_zones_adjusted": 1912
+        },
+        "implementation_timeline": {
+          "phase_1": "AX items - immediate",
+          "phase_2": "AY items - 2 weeks",
+          "phase_3": "CZ items - 4 weeks"
+        },
+        "expected_results": {
+          "monthly_savings": 100000,
+          "improved_availability": true,
+          "reduced_obsolescence": true
+        }
+      }
+    }
+  ]
+}

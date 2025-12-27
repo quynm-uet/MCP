@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-001",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "What's the current stock level for SKU 847295103847 in store #2145?",
+  "expected_high_level_answer": "Current stock: 47 units. Reorder point: 25 units. Last replenishment: 3 days ago. Next delivery scheduled for Tuesday.",
+  "intent": "Check Stock Level",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Query_WMS_StockLocation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse SKU (847295103847) and store ID (2145) from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='847295103847', store_id='2145', include_warehouse=True) to obtain current store and warehouse stock levels, reorder point, and last update.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "847295103847",
+            "store_id": "2145",
+            "include_warehouse": true
+          },
+          "response": {
+            "sku": "847295103847",
+            "store_stock": 47,
+            "warehouse_stock": 125,
+            "reorder_point": 25,
+            "last_updated": "2024-11-29T14:30:00Z",
+            "timestamp": "2025-06-23T17:22:50.242Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_WMS_StockLocation(sku='847295103847', department='electronics', location_type='store') to get precise in-store location and available quantity details.",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "sku": "847295103847",
+            "department": "electronics",
+            "location_type": "store"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "A-4",
+                "bin": "E23",
+                "quantity": 47,
+                "status": "available"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.243Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with current stock (47 units), reorder point (25 units), last replenishment date, and scheduled next delivery for store #2145.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "847295103847",
+        "store_id": "2145",
+        "include_warehouse": true
+      },
+      "response": {
+        "sku": "847295103847",
+        "store_stock": 47,
+        "warehouse_stock": 125,
+        "reorder_point": 25,
+        "last_updated": "2024-11-29T14:30:00Z",
+        "timestamp": "2025-06-23T17:22:50.243Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "sku": "847295103847",
+        "department": "electronics",
+        "location_type": "store"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "A-4",
+            "bin": "E23",
+            "quantity": 47,
+            "status": "available"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.243Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-042",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Download all claims from 2023 for taxes",
+  "expected_high_level_answer": "2023 claims summary (47 claims,  $34, 521 total) exported to PDF. HSA-eligible expenses highlighted. Document #TAX-2023-CLAIMS-7823.",
+  "intent": "Export claims for taxes",
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_Documents",
+      "Calculate_Costs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse member ID MEM-439284 and tax year 2023 from user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Generate_Documents(document_type='claims_summary', member_id='MEM-439284', parameters={'date_range': {'start': '2023-01-01', 'end': '2023-12-31'}, 'include_hsa_eligible_highlight': True, 'format': 'PDF', 'for_tax_purposes': True}).",
+        "tool_call": {
+          "tool": "Generate_Documents",
+          "parameters": {
+            "member_id": "MEM-439284",
+            "document_type": "claims_summary",
+            "parameters": {
+              "date_range": {
+                "start": "2023-01-01",
+                "end": "2023-12-31"
+              },
+              "include_hsa_eligible_highlight": true,
+              "format": "PDF",
+              "for_tax_purposes": true
+            }
+          },
+          "response": {
+            "document_id": "TAX-2023-CLAIMS-7823",
+            "download_url": "https://documents.healthfirst-claims.com/tax_exports/TAX-2023-CLAIMS-7823.pdf",
+            "expiration": "2024-08-01T23:59:59Z",
+            "format": "PDF"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Calculate_Costs(member_id='MEM-439284', service_code='CLAIM_SUMMARY_2023').",
+        "tool_call": {
+          "tool": "Calculate_Costs",
+          "parameters": {
+            "member_id": "MEM-439284",
+            "service_code": "CLAIM_SUMMARY_2023"
+          },
+          "response": {
+            "estimated_cost": {
+              "total_claims": 47,
+              "total_amount": 34521.0,
+              "hsa_eligible_expenses": 15620.5,
+              "non_hsa_expenses": 18900.5
+            },
+            "coverage_breakdown": {
+              "plan_paid": 29500.0,
+              "member_paid": 5021.0,
+              "deductible_met": true,
+              "co_insurance": 0.1,
+              "out_of_pocket_max_met": false,
+              "hsa_eligible_claim_ids": [
+                "CLM-1088239",
+                "CLM-1088240",
+                "CLM-1088245",
+                "CLM-1088253",
+                "CLM-1088259",
+                "CLM-1088266",
+                "CLM-1088272",
+                "CLM-1088277",
+                "CLM-1088290",
+                "CLM-1088301",
+                "CLM-1088312",
+                "CLM-1088333",
+                "CLM-1088350"
+              ]
+            },
+            "out_of_pocket": 5021.0,
+            "alternatives": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with number of claims, total amount, HSA-eligible expense summary, and secure download link to the PDF document (https://documents.healthfirst-claims.com/tax_exports/TAX-2023-CLAIMS-7823.pdf).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_Documents",
+      "parameters": {
+        "member_id": "MEM-439284",
+        "document_type": "claims_summary",
+        "parameters": {
+          "date_range": {
+            "start": "2023-01-01",
+            "end": "2023-12-31"
+          },
+          "include_hsa_eligible_highlight": true,
+          "format": "PDF",
+          "for_tax_purposes": true
+        }
+      },
+      "response": {
+        "document_id": "TAX-2023-CLAIMS-7823",
+        "download_url": "https://documents.healthfirst-claims.com/tax_exports/TAX-2023-CLAIMS-7823.pdf",
+        "expiration": "2024-08-01T23:59:59Z",
+        "format": "PDF"
+      }
+    },
+    {
+      "tool": "Calculate_Costs",
+      "parameters": {
+        "member_id": "MEM-439284",
+        "service_code": "CLAIM_SUMMARY_2023"
+      },
+      "response": {
+        "estimated_cost": {
+          "total_claims": 47,
+          "total_amount": 34521.0,
+          "hsa_eligible_expenses": 15620.5,
+          "non_hsa_expenses": 18900.5
+        },
+        "coverage_breakdown": {
+          "plan_paid": 29500.0,
+          "member_paid": 5021.0,
+          "deductible_met": true,
+          "co_insurance": 0.1,
+          "out_of_pocket_max_met": false,
+          "hsa_eligible_claim_ids": [
+            "CLM-1088239",
+            "CLM-1088240",
+            "CLM-1088245",
+            "CLM-1088253",
+            "CLM-1088259",
+            "CLM-1088266",
+            "CLM-1088272",
+            "CLM-1088277",
+            "CLM-1088290",
+            "CLM-1088301",
+            "CLM-1088312",
+            "CLM-1088333",
+            "CLM-1088350"
+          ]
+        },
+        "out_of_pocket": 5021.0,
+        "alternatives": []
+      }
+    }
+  ]
+}

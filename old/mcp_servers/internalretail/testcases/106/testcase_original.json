@@ -1,0 +1,181 @@
+{
+  "test_case_id": "TC-106",
+  "metadata": {
+    "audience": "Inventory Specialist",
+    "category": "Order Processing"
+  },
+  "user_prompt": "We need to identify all backordered SKUs in dry goods for store #1010 and see how long they've been waiting.",
+  "expected_high_level_answer": "Two dry goods items are currently backordered at store #1010: Organic Rice 1kg (SKU DG-2034) \u2013 backordered since May 29 (42 days), Pasta Wholegrain 500g (SKU DG-2078) \u2013 backordered since June 4 (36 days). Recommend reviewing vendor supply timelines or initiating substitutions.",
+  "intent": "Manage Backorders",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProductMaster_Catalog",
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse \"dry goods\" as the product category and \"1010\" as the store number from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductMaster_Catalog(search_term='dry goods', category='pantry', active_only=True) to retrieve all active dry goods SKUs.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "search_term": "dry goods",
+            "category": "pantry",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "DG-2034",
+                "name": "Organic Rice 1kg",
+                "category": "pantry",
+                "price": 3.49,
+                "status": "active"
+              },
+              {
+                "sku": "DG-2078",
+                "name": "Pasta Wholegrain 500g",
+                "category": "pantry",
+                "price": 2.89,
+                "status": "active"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_POS_Transactions(filters={'sku': ['DG-2034', 'DG-2078'], 'flags': ['backordered']}, date_range={'start': '2024-05-01', 'end': '2024-07-10'}, store_id='1010', include_voids=False) to identify dry goods SKUs on backorder at store #1010, along with their backorder timestamps.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "sku": [
+                "DG-2034",
+                "DG-2078"
+              ],
+              "flags": [
+                "backordered"
+              ]
+            },
+            "date_range": {
+              "start": "2024-05-01",
+              "end": "2024-07-10"
+            },
+            "store_id": "1010",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN-92734",
+                "sku": "DG-2034",
+                "amount": 3.49,
+                "payment_type": "credit_card",
+                "timestamp": "2024-05-29T11:05:00",
+                "flags": [
+                  "backordered"
+                ]
+              },
+              {
+                "trans_id": "TXN-92785",
+                "sku": "DG-2078",
+                "amount": 2.89,
+                "payment_type": "credit_card",
+                "timestamp": "2024-06-04T15:23:00",
+                "flags": [
+                  "backordered"
+                ]
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "search_term": "dry goods",
+        "category": "pantry",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "DG-2034",
+            "name": "Organic Rice 1kg",
+            "category": "pantry",
+            "price": 3.49,
+            "status": "active"
+          },
+          {
+            "sku": "DG-2078",
+            "name": "Pasta Wholegrain 500g",
+            "category": "pantry",
+            "price": 2.89,
+            "status": "active"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "sku": [
+            "DG-2034",
+            "DG-2078"
+          ],
+          "flags": [
+            "backordered"
+          ]
+        },
+        "date_range": {
+          "start": "2024-05-01",
+          "end": "2024-07-10"
+        },
+        "store_id": "1010",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN-92734",
+            "sku": "DG-2034",
+            "amount": 3.49,
+            "payment_type": "credit_card",
+            "timestamp": "2024-05-29T11:05:00",
+            "flags": [
+              "backordered"
+            ]
+          },
+          {
+            "trans_id": "TXN-92785",
+            "sku": "DG-2078",
+            "amount": 2.89,
+            "payment_type": "credit_card",
+            "timestamp": "2024-06-04T15:23:00",
+            "flags": [
+              "backordered"
+            ]
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

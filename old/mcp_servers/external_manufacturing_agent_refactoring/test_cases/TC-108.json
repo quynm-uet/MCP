@@ -1,0 +1,88 @@
+{
+  "test_case_id": "TC-108",
+  "user_prompt": "Why was I overcharged and is there any logistics disruption causing delays?",
+  "expected_high_level_answer": "Invoice reviewed: Pricing error on Line 3 ($120 instead of $100). Refund initiated. Logistics alert: Carrier delay in Zone 5 due to port congestion.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Financial and Disruption"
+  },
+  "intent": "Overcharge Review & Delivery Delay",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Finance_Payment",
+      "Analyze_Logistics_Disruption"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Fetches payment status, failure reasons, or transaction logs for an order",
+        "tool_call": {
+          "tool": "Query_Finance_Payment"
+        },
+        "parameters": {
+          "order_id": "ACME-PO-58492",
+          "customer_id": "CUST-1178"
+        },
+        "response": {
+          "payment_status": "paid",
+          "payment_method": "wire_transfer",
+          "failure_reason": "Pricing discrepancy detected on Line 3: B-234 widget billed at $120 instead of contracted $100. Finance initiated $20 refund (Ticket: ACME-FIN-4882).",
+          "last_attempt_date": "2024-06-12"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "Zone 5",
+          "shipping_mode": "ocean_freight",
+          "product_ids": [
+            "B-234"
+          ],
+          "urgency_level": "standard"
+        },
+        "response": {
+          "delay_reason": "Carrier delays in Zone 5 due to port congestion at Bayview Logistics Terminal impacting ACME Manufacturing shipments.",
+          "avg_delay_days": 3.5,
+          "mitigation_plan": "ACME is expediting alternate carrier arrangements and prioritizing critical shipments. Updates available at intranet.acme-mfg.com/logistics/zone5-update.",
+          "force_majeure": false
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Finance_Payment",
+      "parameters": {
+        "order_id": "ACME-PO-58492",
+        "customer_id": "CUST-1178"
+      },
+      "response": {
+        "payment_status": "paid",
+        "payment_method": "wire_transfer",
+        "failure_reason": "Pricing discrepancy detected on Line 3: B-234 widget billed at $120 instead of contracted $100. Finance initiated $20 refund (Ticket: ACME-FIN-4882).",
+        "last_attempt_date": "2024-06-12"
+      }
+    },
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "Zone 5",
+        "shipping_mode": "ocean_freight",
+        "product_ids": [
+          "B-234"
+        ],
+        "urgency_level": "standard"
+      },
+      "response": {
+        "delay_reason": "Carrier delays in Zone 5 due to port congestion at Bayview Logistics Terminal impacting ACME Manufacturing shipments.",
+        "avg_delay_days": 3.5,
+        "mitigation_plan": "ACME is expediting alternate carrier arrangements and prioritizing critical shipments. Updates available at intranet.acme-mfg.com/logistics/zone5-update.",
+        "force_majeure": false
+      }
+    }
+  ]
+}

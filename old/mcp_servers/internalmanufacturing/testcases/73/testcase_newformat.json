@@ -1,0 +1,181 @@
+{
+  "test_case_id": "TC-073",
+  "metadata": {
+    "audience": "Automation Engineer",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Simulate a 20% demand spike scenario for Cell-4 robots and evaluate if current utilization can sustain without breaching 90% threshold.",
+  "expected_high_level_answer": "Cell-4 utilization would reach 94.7% under demand spike scenario. Bottleneck: En-of-arm gripper cycle delay (1.2s avg). Optimization possible via motion reprogramming. Recommended pre-surge adjustments.",
+  "intent": "Capacity Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "calculate_operations_cost"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call get_mes_production_data (line_id='Cell-4', metrics='oee, production_count')",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-03",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance"
+            ],
+            "equipment_id": "ROBOT-001"
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call calculate_operations_cost (calculation_type='scenario', scenario='20% demand spike Cell-4') to simulate the demand spike",
+        "tool_call": {
+          "tool": "calculate_operations_cost",
+          "parameters": {
+            "line_id": "LINE-01",
+            "cost_elements": [
+              "labor",
+              "materials",
+              "overhead"
+            ]
+          },
+          "response": {
+            "status": "success",
+            "data": "Mock response for Calculate_Operations_Cost"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Evaluate if utilization breaches 90% threshold based on the simulation results",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "CELL-04",
+        "equipment_type": "robots",
+        "timeframe": "current_month",
+        "metrics": [
+          "utilization",
+          "cycle_time",
+          "efficiency",
+          "oee"
+        ],
+        "equipment_id": "ROBOT-CELL4"
+      },
+      "response": {
+        "line_id": "CELL-04",
+        "equipment": "Industrial Robots (3 units)",
+        "current_metrics": {
+          "average_utilization": 78.9,
+          "peak_utilization": 85.3,
+          "average_cycle_time": 2.3,
+          "efficiency": 87.5,
+          "oee": 82.1
+        },
+        "robot_details": {
+          "robot_1": {
+            "utilization": 79.2,
+            "gripper_cycle_delay": 1.1
+          },
+          "robot_2": {
+            "utilization": 75.7,
+            "gripper_cycle_delay": 1.3
+          },
+          "robot_3": {
+            "utilization": 81.8,
+            "gripper_cycle_delay": 1.2
+          }
+        },
+        "bottlenecks": [
+          {
+            "component": "End-of-arm gripper",
+            "avg_delay_seconds": 1.2,
+            "impact_percentage": 8.5
+          }
+        ],
+        "status": "success"
+      }
+    },
+    {
+      "tool": "calculate_operations_cost",
+      "parameters": {
+        "line_id": "CELL-04",
+        "equipment_type": "robots",
+        "cost_elements": [
+          "capacity_simulation"
+        ],
+        "scenario": "demand_spike_20_percent",
+        "analysis_type": "capacity_analysis"
+      },
+      "response": {
+        "scenario_analysis": {
+          "scenario": "20% demand spike",
+          "current_utilization": 78.9,
+          "projected_utilization": 94.7,
+          "utilization_threshold": 90,
+          "threshold_breach": true,
+          "breach_amount": 4.7
+        },
+        "capacity_details": {
+          "current_throughput": 1890,
+          "required_throughput": 2268,
+          "capacity_gap": 378,
+          "bottleneck_impact": {
+            "gripper_delays": {
+              "current_impact": 8.5,
+              "projected_impact": 12.3
+            }
+          }
+        },
+        "optimization_recommendations": [
+          {
+            "action": "Motion reprogramming",
+            "potential_gain": 5.2,
+            "implementation_time": "8 hours"
+          },
+          {
+            "action": "Gripper maintenance",
+            "potential_gain": 3.1,
+            "implementation_time": "4 hours"
+          }
+        ],
+        "pre_surge_adjustments": [
+          "Reprogram robot motion paths",
+          "Perform preventive maintenance on grippers",
+          "Optimize cycle sequences"
+        ],
+        "status": "success"
+      }
+    }
+  ]
+}

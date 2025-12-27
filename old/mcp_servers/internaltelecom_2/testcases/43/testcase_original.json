@@ -1,0 +1,45 @@
+{
+  "test_case_id": "TC-043",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Cell Tower Maintenance"
+  },
+  "user_prompt": "I'm at site GT-2B-105 and I've found an RRU with clear signs of water ingress. Log this damage, order a replacement, and temporarily reduce the capacity of its sector.",
+  "expected_high_level_answer": "Damage logged in ticket INC012345. RRU replacement available. Capacity reduced 25% on affected sector.",
+  "intent": "Cell Tower Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_ServiceNow_Ticket",
+      "Query_SAP_Inventory",
+      "Configure_Network_Element"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the site ID (GT-2B-105), the affected equipment (RRU), and the issue (water ingress) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_ServiceNow_Ticket with priority='P2', description='Water ingress detected on RRU at GT-2B-105. Immediate action required to prevent service disruption.', assignment_group='Field Maintenance - Radio Access Network', and affected_ci=['GT-2B-105-RRU'] to log the damage and generate a ticket number.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_SAP_Inventory with material_id='RRU-XModel', warehouse='Central Warehouse - TelecomHub North', and include_reserved=True to check availability of RRU replacements.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Configure_Network_Element with device_id='GT-2B-105', config_operation='apply', and config_payload={'format': 'json', 'data': '{\"sector_capacity_reduction\":25}'} to temporarily reduce the sector capacity by 25% on the affected site.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the ServiceNow ticket number, replacement RRU availability, and confirmation of capacity reduction on the sector.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": []
+}

@@ -1,0 +1,211 @@
+{
+  "test_case_id": "TC-112",
+  "metadata": {
+    "audience": "Safety Officer",
+    "category": "Incident Response"
+  },
+  "user_prompt": "Report oil spill near Tank-A2 and no action was taken by operator; escalate as HR case",
+  "expected_high_level_answer": "EHS Incident #2025-049 created. Severity: Medium. Operator failed to follow SOP-192. HR log shows prior behavioral warnings. Incident escalated to HRBP for disciplinary action.",
+  "intent": "Incident Response",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "manage_ehs_compliance",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find oil spill response procedures",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "oil spill response procedures",
+            "limit": 5
+          },
+          "response": {
+            "status": "success",
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "Oil Spill Response SOP-192",
+                "relevance": 0.98,
+                "summary": "Emergency response procedures for oil and chemical spills",
+                "url": "sharepoint/safety/sop-192-oil-spill.pdf"
+              },
+              {
+                "title": "Environmental Incident Reporting Guidelines",
+                "relevance": 0.92,
+                "summary": "Procedures for reporting and escalating environmental incidents",
+                "url": "sharepoint/ehs/environmental-incident-guide.pdf"
+              },
+              {
+                "title": "Operator Safety Responsibilities",
+                "relevance": 0.85,
+                "summary": "Mandatory actions for operators during safety incidents",
+                "url": "sharepoint/training/operator-responsibilities.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance to create safety incident report",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "create_incident",
+            "incident_type": "environmental",
+            "location": "Tank-A2",
+            "severity": "medium",
+            "description": "Oil spill near Tank-A2, operator failed to take action"
+          },
+          "response": {
+            "incident_id": "EHS-2025-049",
+            "status": "Created",
+            "severity": "Medium",
+            "notifications_sent": 3,
+            "follow_up_required": true,
+            "sop_violated": "SOP-192",
+            "immediate_actions": [
+              "Area cordoned off",
+              "Spill containment initiated",
+              "EHS team notified"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_ehs_compliance to escalate to HR for operator negligence",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "escalate_hr",
+            "incident_id": "EHS-2025-049",
+            "employee_id": "EMP-10234",
+            "reason": "Failed to follow SOP-192 - operator negligence"
+          },
+          "response": {
+            "hr_case_created": true,
+            "hr_case_id": "HR-2025-0892",
+            "assigned_to": "HRBP",
+            "employee_record": {
+              "prior_warnings": 2,
+              "prior_incidents": [
+                {
+                  "date": "2024-08-15",
+                  "type": "behavioral",
+                  "description": "Failed to report equipment malfunction"
+                },
+                {
+                  "date": "2024-11-20",
+                  "type": "behavioral",
+                  "description": "Did not follow lockout/tagout procedure"
+                }
+              ]
+            },
+            "disciplinary_action": "pending_review"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "oil spill response procedures",
+        "limit": 5
+      },
+      "response": {
+        "status": "success",
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "Oil Spill Response SOP-192",
+            "relevance": 0.98,
+            "summary": "Emergency response procedures for oil and chemical spills",
+            "url": "sharepoint/safety/sop-192-oil-spill.pdf"
+          },
+          {
+            "title": "Environmental Incident Reporting Guidelines",
+            "relevance": 0.92,
+            "summary": "Procedures for reporting and escalating environmental incidents",
+            "url": "sharepoint/ehs/environmental-incident-guide.pdf"
+          },
+          {
+            "title": "Operator Safety Responsibilities",
+            "relevance": 0.85,
+            "summary": "Mandatory actions for operators during safety incidents",
+            "url": "sharepoint/training/operator-responsibilities.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "create_incident",
+        "incident_type": "environmental",
+        "location": "Tank-A2",
+        "severity": "medium",
+        "description": "Oil spill near Tank-A2, operator failed to take action"
+      },
+      "response": {
+        "incident_id": "EHS-2025-049",
+        "status": "Created",
+        "severity": "Medium",
+        "notifications_sent": 3,
+        "follow_up_required": true,
+        "sop_violated": "SOP-192",
+        "immediate_actions": [
+          "Area cordoned off",
+          "Spill containment initiated",
+          "EHS team notified"
+        ]
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "escalate_hr",
+        "incident_id": "EHS-2025-049",
+        "employee_id": "EMP-10234",
+        "reason": "Failed to follow SOP-192 - operator negligence"
+      },
+      "response": {
+        "hr_case_created": true,
+        "hr_case_id": "HR-2025-0892",
+        "assigned_to": "HRBP",
+        "employee_record": {
+          "prior_warnings": 2,
+          "prior_incidents": [
+            {
+              "date": "2024-08-15",
+              "type": "behavioral",
+              "description": "Failed to report equipment malfunction"
+            },
+            {
+              "date": "2024-11-20",
+              "type": "behavioral",
+              "description": "Did not follow lockout/tagout procedure"
+            }
+          ]
+        },
+        "disciplinary_action": "pending_review"
+      }
+    }
+  ]
+}

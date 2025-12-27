@@ -1,0 +1,120 @@
+{
+  "test_case_id": "TC-073",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "Can I set a spending limit of $120 for my monthly bill? My account is ACME-2024-001.",
+  "expected_high_level_answer": "Spending cap of $120/month set. Notifications will be sent at 80% and 100%.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID 'ACME-2024-001' and requested spending cap ($120/month) from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME-2024-001', action='add', service_id='spending_cap-120-usd-monthly', effective_date='2024-06-05') to set the monthly spending limit.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-2024-001",
+            "action": "add",
+            "service_id": "spending_cap-120-usd-monthly",
+            "effective_date": "2024-06-05"
+          },
+          "response": {
+            "confirmation_id": "ACME-202406-BILLING-4820",
+            "status": "success",
+            "effective_date": "2024-06-05",
+            "billing_impact": 120.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Billing_CurrentInvoice(account_id='ACME-2024-001', billing_cycle='current') to retrieve current month's billing details and check progress towards the cap.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-2024-001",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-ACME-20240601",
+            "amount_due": 73.45,
+            "due_date": "2024-07-01",
+            "balance": 73.45,
+            "charges": [
+              {
+                "description": "Machinery maintenance - Assembly Line 3",
+                "amount": 45.0,
+                "service_period": "2024-06-01 to 2024-06-30",
+                "reference": "https://intranet.acme-mfg.com/maintenance/AL3-JUN24"
+              },
+              {
+                "description": "Spare parts - Packaging unit",
+                "amount": 28.45,
+                "service_period": "2024-06-01 to 2024-06-15",
+                "reference": "https://intranet.acme-mfg.com/parts/PKG-0624"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming that the $120/month spending cap is active for ACME Manufacturing, with notifications set at 80% and 100%, and include current invoice status with relevant charge breakdown and links."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-2024-001",
+        "action": "add",
+        "service_id": "spending_cap-120-usd-monthly",
+        "effective_date": "2024-06-05"
+      },
+      "response": {
+        "confirmation_id": "ACME-202406-BILLING-4820",
+        "status": "success",
+        "effective_date": "2024-06-05",
+        "billing_impact": 120.0
+      }
+    },
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-2024-001",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-ACME-20240601",
+        "amount_due": 73.45,
+        "due_date": "2024-07-01",
+        "balance": 73.45,
+        "charges": [
+          {
+            "description": "Machinery maintenance - Assembly Line 3",
+            "amount": 45.0,
+            "service_period": "2024-06-01 to 2024-06-30",
+            "reference": "https://intranet.acme-mfg.com/maintenance/AL3-JUN24"
+          },
+          {
+            "description": "Spare parts - Packaging unit",
+            "amount": 28.45,
+            "service_period": "2024-06-01 to 2024-06-15",
+            "reference": "https://intranet.acme-mfg.com/parts/PKG-0624"
+          }
+        ]
+      }
+    }
+  ]
+}

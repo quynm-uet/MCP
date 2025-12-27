@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-051",
+  "user_prompt": "Can I get my invoice for order PO-2024-78432?",
+  "expected_high_level_answer": "Sure! Invoice #INV-2024-03-1120 for that order is on its way to your email: customer@email.com. You can also grab it from your portal.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Request specific invoice",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-73932",
+          "include_history": false,
+          "include_holds": false
+        },
+        "response": {
+          "order_id": "PO-2024-73932",
+          "status": "shipped",
+          "creation_date": "2024-03-05T14:32:00Z",
+          "items": [
+            {
+              "sku": "SKU-10524",
+              "quantity": 200,
+              "unit_price": 47.5,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-17890",
+              "quantity": 50,
+              "unit_price": 195.0,
+              "uom": "EA"
+            }
+          ],
+          "holds": [],
+          "invoice": {
+            "invoice_number": "INV-2024-03-1120",
+            "document_url": "https://portal.acme-mfg.com/docs/invoices/INV-2024-03-1120.pdf"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-73932",
+        "include_history": false,
+        "include_holds": false
+      },
+      "response": {
+        "order_id": "PO-2024-73932",
+        "status": "shipped",
+        "creation_date": "2024-03-05T14:32:00Z",
+        "items": [
+          {
+            "sku": "SKU-10524",
+            "quantity": 200,
+            "unit_price": 47.5,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-17890",
+            "quantity": 50,
+            "unit_price": 195.0,
+            "uom": "EA"
+          }
+        ],
+        "holds": [],
+        "invoice": {
+          "invoice_number": "INV-2024-03-1120",
+          "document_url": "https://portal.acme-mfg.com/docs/invoices/INV-2024-03-1120.pdf"
+        }
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

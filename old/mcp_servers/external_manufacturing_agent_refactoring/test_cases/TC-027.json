@@ -1,0 +1,146 @@
+{
+  "test_case_id": "TC-027",
+  "user_prompt": "Apply our contracted 15% volume discount to order",
+  "expected_high_level_answer": "15% volume discount applied to order PO-2024-77234. Original: $45,600. Discount: $6,840. New total: $38,760. Contract pricing tier 3 confirmed for 2024 commitment of 10,000+ units.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Account Management"
+  },
+  "intent": "Apply Contract Pricing",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Send_Exchange_Notification",
+      "Get_SAP_OrderStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing",
+          "parameters": {
+            "customer_id": "ACME-00644",
+            "currency": "USD",
+            "discount_rate": 15,
+            "effective_date": "2024-06-23",
+            "product_id": "PO-2024-77234"
+          },
+          "response": {
+            "status": "success",
+            "updated_fields": [
+              "discount_rate"
+            ],
+            "message": "15% volume discount applied to order PO-2024-77234. Original: $45,600. Discount: $6,840. New total: $38,760. Contract pricing tier 3 confirmed for 2024 commitment of 10,000+ units.",
+            "timestamp": "2024-06-23T14:22:41Z"
+          }
+        },
+        "parameters": {
+          "customer_id": "ACME-00644",
+          "currency": "USD",
+          "discount_rate": 15,
+          "effective_date": "2024-06-23",
+          "product_id": "PO-2024-77234"
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "discount_rate"
+          ],
+          "message": "15% volume discount applied to order PO-2024-77234. Original: $45,600. Discount: $6,840. New total: $38,760. Contract pricing tier 3 confirmed for 2024 commitment of 10,000+ units.",
+          "timestamp": "2024-06-23T14:22:41Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-77234",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2024-77234",
+          "status": "confirmed",
+          "creation_date": "2024-05-30T14:22:41Z",
+          "items": [
+            {
+              "sku": "SKU-14720",
+              "quantity": 10500,
+              "unit_price": 4.0,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-22731",
+              "quantity": 1800,
+              "unit_price": 5.5,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "customer_id": "ACME-00644",
+        "currency": "USD",
+        "discount_rate": 15,
+        "effective_date": "2024-06-23",
+        "product_id": "PO-2024-77234"
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "discount_rate"
+        ],
+        "message": "15% volume discount applied to order PO-2024-77234. Original: $45,600. Discount: $6,840. New total: $38,760. Contract pricing tier 3 confirmed for 2024 commitment of 10,000+ units.",
+        "timestamp": "2024-06-23T14:22:41Z"
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    },
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-77234",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2024-77234",
+        "status": "confirmed",
+        "creation_date": "2024-05-30T14:22:41Z",
+        "items": [
+          {
+            "sku": "SKU-14720",
+            "quantity": 10500,
+            "unit_price": 4.0,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-22731",
+            "quantity": 1800,
+            "unit_price": 5.5,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    }
+  ]
+}

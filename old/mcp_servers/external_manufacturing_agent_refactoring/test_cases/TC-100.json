@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-100",
+  "user_prompt": "Update on order ORD-12345?",
+  "expected_high_level_answer": "Order ORD-12345 is shipped via DHL, tracking #DHL998877. Estimated delivery: June 12, 2025. Payment of $1250 received on May 30, 2025. Invoice INV-7890 issued.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Status and Payment"
+  },
+  "intent": "Order Status and Payment Confirmation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Query_Finance_Payment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "ORD-12345",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "ORD-12345",
+          "status": "shipped",
+          "creation_date": "2025-05-25T10:14:00Z",
+          "items": [
+            {
+              "sku": "SKU-54321",
+              "quantity": 100,
+              "unit_price": 12.5,
+              "uom": "EA"
+            }
+          ],
+          "holds": [],
+          "shipment": {
+            "carrier": "DHL",
+            "tracking_number": "DHL998877",
+            "estimated_delivery": "2025-06-12"
+          },
+          "invoice_id": "INV-7890"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Fetches payment status, failure reasons, or transaction logs for an order",
+        "tool_call": {
+          "tool": "Query_Finance_Payment"
+        },
+        "parameters": {
+          "order_id": "ORD-12345"
+        },
+        "response": {
+          "payment_status": "received",
+          "payment_method": "wire_transfer",
+          "failure_reason": null,
+          "last_attempt_date": "2025-05-30"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "ORD-12345",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "ORD-12345",
+        "status": "shipped",
+        "creation_date": "2025-05-25T10:14:00Z",
+        "items": [
+          {
+            "sku": "SKU-54321",
+            "quantity": 100,
+            "unit_price": 12.5,
+            "uom": "EA"
+          }
+        ],
+        "holds": [],
+        "shipment": {
+          "carrier": "DHL",
+          "tracking_number": "DHL998877",
+          "estimated_delivery": "2025-06-12"
+        },
+        "invoice_id": "INV-7890"
+      }
+    },
+    {
+      "tool": "Query_Finance_Payment",
+      "parameters": {
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "payment_status": "received",
+        "payment_method": "wire_transfer",
+        "failure_reason": null,
+        "last_attempt_date": "2025-05-30"
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-107",
+  "user_prompt": "I want to raise a return request RMA49872 and check how many are in stock.",
+  "expected_high_level_answer": "RMA #RMA49872 created for 20 units. 96 units available in stock. Replacement can be initiated immediately.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "RMA and Inventory"
+  },
+  "intent": "RMA Initiation and Inventory Status",
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_ServiceNow_RMA",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "RMA49872",
+          "reason": "Return of part related to case RMA49872; requires RMA processing for defective or incorrect item."
+        },
+        "response": {
+          "rma_number": "RMA49872",
+          "sku": "ACM-IND-4568",
+          "quantity": 20,
+          "status": "Created",
+          "created_by": "user@acme-mfg.com",
+          "created_at": "2024-06-26T13:45:21Z",
+          "facility": "ACME Distribution Center - Dallas",
+          "instructions_url": "https://intranet.acme-mfg.com/rma/instructions/RMA49872"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "ACM-IND-4568"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "ACM-IND-4568",
+              "gtin": "00012345678903",
+              "description": "ACME Industrial Gearbox 4.5kW",
+              "available_qty": 96,
+              "reserved_qty": 8,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO33457",
+                  "qty": 60,
+                  "eta": "2024-07-02"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME Distribution Center - Dallas",
+                  "zone": "A1",
+                  "bin": "B23",
+                  "qty": 70,
+                  "lot_number": "L240601"
+                },
+                {
+                  "warehouse": "ACME Distribution Center - Dallas",
+                  "zone": "A2",
+                  "bin": "C10",
+                  "qty": 26,
+                  "lot_number": "L240613"
+                }
+              ],
+              "reorder_point": 30,
+              "safety_stock": 20,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "RMA49872",
+        "reason": "Return of part related to case RMA49872; requires RMA processing for defective or incorrect item."
+      },
+      "response": {
+        "rma_number": "RMA49872",
+        "sku": "ACM-IND-4568",
+        "quantity": 20,
+        "status": "Created",
+        "created_by": "user@acme-mfg.com",
+        "created_at": "2024-06-26T13:45:21Z",
+        "facility": "ACME Distribution Center - Dallas",
+        "instructions_url": "https://intranet.acme-mfg.com/rma/instructions/RMA49872"
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "ACM-IND-4568"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "ACM-IND-4568",
+            "gtin": "00012345678903",
+            "description": "ACME Industrial Gearbox 4.5kW",
+            "available_qty": 96,
+            "reserved_qty": 8,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO33457",
+                "qty": 60,
+                "eta": "2024-07-02"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME Distribution Center - Dallas",
+                "zone": "A1",
+                "bin": "B23",
+                "qty": 70,
+                "lot_number": "L240601"
+              },
+              {
+                "warehouse": "ACME Distribution Center - Dallas",
+                "zone": "A2",
+                "bin": "C10",
+                "qty": 26,
+                "lot_number": "L240613"
+              }
+            ],
+            "reorder_point": 30,
+            "safety_stock": 20,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

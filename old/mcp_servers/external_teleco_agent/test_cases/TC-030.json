@@ -1,0 +1,129 @@
+{
+  "test_case_id": "TC-030",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "Configure MMS settings for my unlocked phone with IMEI 358776092938471",
+  "expected_high_level_answer": "MMS settings: APN: greentel.mms MMSC: http://mms.greentel.com MMS proxy: 10.10.10.1",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify that the user request is to configure MMS settings for an unlocked ACME-PhoneX device."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(device_id='ACME-PhoneX-001', check_type='settings') to retrieve the current configuration and SIM lock status.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "358776092938471",
+            "check_type": "settings",
+            "device_id": "ACME-PhoneX-001"
+          },
+          "response": {
+            "connection_status": "connected",
+            "last_seen": "2024-06-15T09:22:31Z",
+            "configuration": {
+              "mms_settings": {
+                "apn": "greentel.mms",
+                "mmsc": "http://mms.greentel.com",
+                "mms_proxy": "10.10.10.1",
+                "port": "80"
+              },
+              "sim_status": "unlocked",
+              "network_provider": "GreenTel",
+              "device_model": "ACME-PhoneX",
+              "imei": "358776092938471"
+            },
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='ACME-PhoneX-001', test_type='apn_settings') to verify the APN and MMS settings applied on the device.",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "ACME-PhoneX-001",
+            "test_type": "apn_settings"
+          },
+          "response": {
+            "test_results": [
+              {
+                "apn_name": "greentel.mms",
+                "mmsc_url": "http://mms.greentel.com",
+                "proxy": "10.10.10.1",
+                "status": "configured"
+              }
+            ],
+            "issues_found": [],
+            "recommendations": [],
+            "test_id": "diag-acme-20240615-001"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Present the correct manual MMS configuration details (APN: greentel.mms, MMSC: http://mms.greentel.com, MMS proxy:"
+      },
+      {
+        "step_number": 5,
+        "description": "10.10.10.1, port: 80) to the user, confirming device is unlocked and settings are properly configured for GreenTel on the ACME-PhoneX."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "358776092938471",
+        "check_type": "settings",
+        "device_id": "ACME-PhoneX-001"
+      },
+      "response": {
+        "connection_status": "connected",
+        "last_seen": "2024-06-15T09:22:31Z",
+        "configuration": {
+          "mms_settings": {
+            "apn": "greentel.mms",
+            "mmsc": "http://mms.greentel.com",
+            "mms_proxy": "10.10.10.1",
+            "port": "80"
+          },
+          "sim_status": "unlocked",
+          "network_provider": "GreenTel",
+          "device_model": "ACME-PhoneX",
+          "imei": "358776092938471"
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "ACME-PhoneX-001",
+        "test_type": "apn_settings"
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "APN Configuration",
+            "status": "configured",
+            "details": "APN: greentel.mms, MMSC: http://mms.greentel.com, Proxy: 10.10.10.1"
+          }
+        ],
+        "issues_found": [],
+        "recommendations": [],
+        "test_id": "diag-acme-20240615-001"
+      }
+    }
+  ]
+}

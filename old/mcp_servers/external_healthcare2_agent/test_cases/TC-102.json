@@ -1,0 +1,156 @@
+{
+  "test_case_id": "TC-102",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "I want to view my June 2025 colonoscopy EOB and check claim status.",
+  "expected_high_level_answer": "EOB: $2,500 billed, $100 copay. Claim CLM-2025-67890 paid 06/15/2025, resolution in 48h.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_EOB",
+      "Get_Claims_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse June 2025 date range and member ID (U123456789) from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Claims_EOB(member_id='U123456789', date_range={'start': '2025-06-01', 'end': '2025-06-30'}).",
+        "tool_call": {
+          "tool": "Get_Claims_EOB",
+          "parameters": {
+            "member_id": "U123456789",
+            "date_range": {
+              "start": "2025-06-01",
+              "end": "2025-06-30"
+            },
+            "claim_id": ""
+          },
+          "response": {
+            "eob_id": "EOB-2025-CLM-67890",
+            "total_billed": 2500.0,
+            "member_responsibility": 100.0,
+            "plan_paid": 2400.0,
+            "service_details": [
+              {
+                "service_date": "2025-06-04",
+                "cpt_code": "45378",
+                "description": "Colonoscopy, diagnostic",
+                "provider": "Downtown Endoscopy Center",
+                "billed_amount": 2200.0,
+                "allowed_amount": 2100.0,
+                "plan_paid": 2000.0,
+                "member_copay": 80.0,
+                "member_coinsurance": 0.0,
+                "member_deductible": 20.0
+              },
+              {
+                "service_date": "2025-06-04",
+                "cpt_code": "99152",
+                "description": "Moderate sedation, colonoscopy",
+                "provider": "Downtown Endoscopy Center",
+                "billed_amount": 300.0,
+                "allowed_amount": 250.0,
+                "plan_paid": 240.0,
+                "member_copay": 20.0,
+                "member_coinsurance": 0.0,
+                "member_deductible": 0.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Extract claim ID (CLM-2025-67890) from EOB results."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Claims_Status(claim_id='CLM-2025-67890', member_id='U123456789').",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "CLM-2025-67890",
+            "member_id": "U123456789"
+          },
+          "response": {
+            "status": "Paid",
+            "last_updated": "2025-06-15T14:42:00Z",
+            "expected_completion": "2025-06-17",
+            "amount_billed": 2500.0,
+            "amount_approved": 2400.0,
+            "denial_reason": null
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response with EOB details, billed/copay amounts, and claim status, including payment and resolution dates."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_EOB",
+      "parameters": {
+        "member_id": "U123456789",
+        "date_range": {
+          "start": "2025-06-01",
+          "end": "2025-06-30"
+        },
+        "claim_id": ""
+      },
+      "response": {
+        "eob_id": "EOB-2025-CLM-67890",
+        "total_billed": 2500.0,
+        "member_responsibility": 100.0,
+        "plan_paid": 2400.0,
+        "service_details": [
+          {
+            "service_date": "2025-06-04",
+            "cpt_code": "45378",
+            "description": "Colonoscopy, diagnostic",
+            "provider": "Downtown Endoscopy Center",
+            "billed_amount": 2200.0,
+            "allowed_amount": 2100.0,
+            "plan_paid": 2000.0,
+            "member_copay": 80.0,
+            "member_coinsurance": 0.0,
+            "member_deductible": 20.0
+          },
+          {
+            "service_date": "2025-06-04",
+            "cpt_code": "99152",
+            "description": "Moderate sedation, colonoscopy",
+            "provider": "Downtown Endoscopy Center",
+            "billed_amount": 300.0,
+            "allowed_amount": 250.0,
+            "plan_paid": 240.0,
+            "member_copay": 20.0,
+            "member_coinsurance": 0.0,
+            "member_deductible": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "CLM-2025-67890",
+        "member_id": "U123456789"
+      },
+      "response": {
+        "status": "Paid",
+        "last_updated": "2025-06-15T14:42:00Z",
+        "expected_completion": "2025-06-17",
+        "amount_billed": 2500.0,
+        "amount_approved": 2400.0,
+        "denial_reason": null
+      }
+    }
+  ]
+}

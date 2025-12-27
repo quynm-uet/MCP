@@ -1,0 +1,158 @@
+{
+  "test_case_id": "TC-028",
+  "metadata": {
+    "audience": "Member",
+    "category": "Member Services"
+  },
+  "user_prompt": "Add my newborn Emma Smith to my insurance plan. She was born on June 15, 2024. My member ID is MBR-203948.",
+  "expected_high_level_answer": "Congratulations! Baby added effective birth date. New ID cards issued. Please provide SSN within 60 days to complete enrollment.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Manage_Dependents",
+      "Manage_ID_Cards"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse newborn information (first_name='Emma', last_name='Smith', date_of_birth='2024-06-15', relationship='child', gender='female') and member_id='MBR-203948' from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Manage_Dependents(member_id='MBR-203948', action='add', dependent_info={'first_name': 'Emma', 'last_name': 'Smith', 'date_of_birth': '2024-06-15', 'relationship': 'child', 'gender': 'female', 'ssn': None, 'birth_certificate_provided': False}, event_type='birth').",
+        "tool_call": {
+          "tool": "Manage_Dependents",
+          "parameters": {
+            "member_id": "MBR-203948",
+            "action": "add",
+            "dependent_info": {
+              "first_name": "Emma",
+              "last_name": "Smith",
+              "date_of_birth": "2024-06-15",
+              "relationship": "child",
+              "gender": "female",
+              "ssn": null,
+              "birth_certificate_provided": false
+            },
+            "event_type": "birth"
+          },
+          "response": {
+            "confirmation_id": "ENR-459732",
+            "effective_date": "2024-06-15",
+            "premium_change": 145.67,
+            "documents_needed": [
+              {
+                "document_type": "Social Security Number",
+                "description": "Please provide newborn's SSN within 60 days of enrollment."
+              },
+              {
+                "document_type": "Birth Certificate",
+                "description": "A copy of the official birth certificate may be required for verification purposes."
+              }
+            ],
+            "cobra_info": null
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Manage_ID_Cards(member_id='MBR-203948', card_type='dependent', delivery_info={'delivery_method': 'physical_and_digital', 'mailing_address': {'line1': '721 Willow Lane', 'line2': '', 'city': 'Rivertown', 'state': 'CA', 'zip': '90211'}, 'email': 'jane.smith@email.com'}).",
+        "tool_call": {
+          "tool": "Manage_ID_Cards",
+          "parameters": {
+            "member_id": "MBR-203948",
+            "card_type": "dependent",
+            "delivery_info": {
+              "delivery_method": "physical_and_digital",
+              "mailing_address": {
+                "line1": "721 Willow Lane",
+                "line2": "",
+                "city": "Rivertown",
+                "state": "CA",
+                "zip": "90211"
+              },
+              "email": "jane.smith@email.com"
+            }
+          },
+          "response": {
+            "order_id": "ID-9853142",
+            "digital_card_url": "https://members.healthplusinsure.com/idcards/ENR-459732-baby-smith",
+            "physical_delivery_date": "2024-06-20",
+            "tracking_info": {
+              "carrier": "USPS",
+              "tracking_number": "9400111202555559847265",
+              "tracking_url": "https://tools.usps.com/go/TrackConfirmAction?qtc_tLabels1=9400111202555559847265"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose confirmation message including dependent enrollment effective date, premium change, ID card delivery/tracking information, and reminder to provide the newborn's SSN within 60 days."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Manage_Dependents",
+      "parameters": {
+        "member_id": "MBR-203948",
+        "action": "add",
+        "dependent_info": {
+          "first_name": "Emma",
+          "last_name": "Smith",
+          "date_of_birth": "2024-06-15",
+          "relationship": "child",
+          "gender": "female",
+          "ssn": null,
+          "birth_certificate_provided": false
+        },
+        "event_type": "birth"
+      },
+      "response": {
+        "confirmation_id": "ENR-459732",
+        "effective_date": "2024-06-15",
+        "premium_change": 145.67,
+        "documents_needed": [
+          {
+            "document_type": "Social Security Number",
+            "description": "Please provide newborn's SSN within 60 days of enrollment."
+          },
+          {
+            "document_type": "Birth Certificate",
+            "description": "A copy of the official birth certificate may be required for verification purposes."
+          }
+        ],
+        "cobra_info": null
+      }
+    },
+    {
+      "tool": "Manage_ID_Cards",
+      "parameters": {
+        "member_id": "MBR-203948",
+        "card_type": "dependent",
+        "delivery_info": {
+          "delivery_method": "physical_and_digital",
+          "mailing_address": {
+            "line1": "721 Willow Lane",
+            "line2": "",
+            "city": "Rivertown",
+            "state": "CA",
+            "zip": "90211"
+          },
+          "email": "jane.smith@email.com"
+        }
+      },
+      "response": {
+        "order_id": "ID-9853142",
+        "digital_card_url": "https://members.healthplusinsure.com/idcards/ENR-459732-baby-smith",
+        "physical_delivery_date": "2024-06-20",
+        "tracking_info": {
+          "carrier": "USPS",
+          "tracking_number": "9400111202555559847265",
+          "tracking_url": "https://tools.usps.com/go/TrackConfirmAction?qtc_tLabels1=9400111202555559847265"
+        }
+      }
+    }
+  ]
+}

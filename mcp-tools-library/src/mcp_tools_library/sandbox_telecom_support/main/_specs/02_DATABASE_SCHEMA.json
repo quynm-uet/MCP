@@ -1,0 +1,575 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "Amdocs": [
+      "billing_accounts",
+      "billing_charges",
+      "device_installment_plans"
+    ],
+    "Salesforce": [
+      "customer_profiles"
+    ],
+    "OSS": [
+      "network_incidents",
+      "coverage_areas"
+    ],
+    "Device Management": [
+      "devices",
+      "device_inventory"
+    ],
+    "Payment Processing": [
+      "payment_methods",
+      "payment_transactions"
+    ],
+    "Service Activation": [
+      "service_activations"
+    ],
+    "Account Management": [
+      "service_lines",
+      "plans",
+      "account_modifications"
+    ]
+  },
+  "enums": {
+    "customer_type": [
+      "B2C Individual Subscriber",
+      "B2C Family Plan Account Holder",
+      "B2C Home Internet Customer",
+      "B2B Small Business Account Contact"
+    ],
+    "account_status": [
+      "Active",
+      "Suspended (non-payment)",
+      "Restricted (limited service due to account issues)",
+      "Cancelled",
+      "Pending Activation"
+    ],
+    "account_standing": [
+      "Good Standing",
+      "Past Due (1-30 days)",
+      "Past Due (31-60 days)",
+      "Past Due (61+ days)",
+      "Collections"
+    ],
+    "credit_status": [
+      "Approved (no deposit required)",
+      "Approved with Deposit",
+      "Limited Credit (restricted service options)",
+      "Declined"
+    ],
+    "mobile_plan_type": [
+      "Individual Plan",
+      "Family Plan (shared data)",
+      "Family Plan (individual line data)",
+      "Prepaid Plan",
+      "Business Plan"
+    ],
+    "mobile_plan_tier": [
+      "Basic (limited data, 2-5 GB)",
+      "Standard (moderate data, 10-25 GB)",
+      "Premium (unlimited data)",
+      "Business Standard",
+      "Business Premium"
+    ],
+    "home_internet_speed_tier": [
+      "Basic (25-50 Mbps)",
+      "Standard (100-200 Mbps)",
+      "Premium (500+ Mbps)",
+      "Gigabit (1000+ Mbps)"
+    ],
+    "contract_term": [
+      "Month-to-Month (no contract)",
+      "12-Month Contract",
+      "24-Month Contract",
+      "36-Month Contract"
+    ],
+    "device_category": [
+      "Smartphone",
+      "Tablet",
+      "Mobile Hotspot",
+      "Home Internet Equipment (Modem/Router)"
+    ],
+    "device_condition": [
+      "New",
+      "Like New",
+      "Good",
+      "Fair",
+      "Poor",
+      "Damaged"
+    ],
+    "warranty_status": [
+      "Under Manufacturer Warranty (0-12 months)",
+      "Under Carrier Warranty (0-12 months)",
+      "Extended Warranty Active",
+      "Warranty Expired",
+      "Warranty Voided (damage)"
+    ],
+    "device_protection_plan_status": [
+      "Active Protection Plan",
+      "No Protection Plan",
+      "Protection Plan Expired"
+    ],
+    "service_type_tag": [
+      "Mobile Service",
+      "Home Internet",
+      "Multi-Service",
+      "Device Only",
+      "Account Management"
+    ],
+    "charge_type": [
+      "Monthly Service Charge",
+      "Device Installment Payment",
+      "Activation Fee",
+      "Upgrade Fee",
+      "Early Termination Fee",
+      "Overage Charge",
+      "Roaming Charge",
+      "Equipment Rental Fee",
+      "Prorated Charge",
+      "Credit/Adjustment"
+    ],
+    "payment_method_type": [
+      "Credit Card",
+      "Debit Card",
+      "Bank Account (ACH)",
+      "Prepaid Card"
+    ],
+    "payment_status": [
+      "Paid",
+      "Pending",
+      "Failed",
+      "Refunded"
+    ],
+    "billing_cycle": [
+      "Monthly (standard)",
+      "Prepaid (pay in advance)"
+    ],
+    "service_region": [
+      "Midwest Region (Illinois, Indiana, Michigan, Ohio)",
+      "Southeast Region (Kentucky, Tennessee, Alabama, Georgia)"
+    ],
+    "coverage_area": [
+      "Urban",
+      "Suburban",
+      "Rural"
+    ],
+    "network_status": [
+      "Fully Operational",
+      "Degraded Service",
+      "Partial Outage",
+      "Complete Outage",
+      "Maintenance Scheduled"
+    ],
+    "service_availability": [
+      "Available",
+      "Limited Availability",
+      "Not Available",
+      "Coming Soon"
+    ],
+    "business_account_size": [
+      "Small Business (1-10 lines)",
+      "Medium Business (11-50 lines)"
+    ],
+    "business_account_type": [
+      "Standard Business Account",
+      "Enterprise Business Account (custom pricing)"
+    ],
+    "business_service_level": [
+      "Standard Support",
+      "Priority Support",
+      "Dedicated Account Manager"
+    ],
+    "line_status": [
+      "Active",
+      "Suspended",
+      "Cancelled",
+      "Pending Activation"
+    ],
+    "device_status": [
+      "Active",
+      "Inactive",
+      "Replaced",
+      "Returned",
+      "Lost/Stolen"
+    ],
+    "activation_status": [
+      "Pending",
+      "In Progress",
+      "Completed",
+      "Failed",
+      "Cancelled"
+    ],
+    "modification_status": [
+      "Pending",
+      "Approved",
+      "Completed",
+      "Rejected",
+      "Cancelled"
+    ]
+  },
+  "id_conventions": {
+    "billing_account_id": "BILL-########",
+    "charge_id": "CHRG-########",
+    "device_id": "DEV-########",
+    "line_id": "LINE-########",
+    "plan_id": "PLAN-########",
+    "payment_method_id": "PAYM-########",
+    "transaction_id": "TRAN-########",
+    "activation_id": "ACTV-########",
+    "modification_id": "MOD-########",
+    "incident_id": "INCD-########",
+    "article_id": "KB-########"
+  },
+  "tables": [
+    {
+      "name": "customer_profiles",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "customer_type", "type": "enum.customer_type", "required": true},
+        {"name": "account_status", "type": "enum.account_status", "required": true, "default": "Active"},
+        {"name": "account_standing", "type": "enum.account_standing", "required": true, "default": "Good Standing"},
+        {"name": "credit_status", "type": "enum.credit_status", "required": false},
+        {"name": "service_region", "type": "enum.service_region", "required": false},
+        {"name": "billing_address_line1", "type": "string", "required": false},
+        {"name": "billing_address_line2", "type": "string", "required": false},
+        {"name": "billing_city", "type": "string", "required": false},
+        {"name": "billing_state", "type": "string", "required": false},
+        {"name": "billing_zip", "type": "string", "required": false},
+        {"name": "preferences_paperless_billing", "type": "boolean", "required": false, "default": false},
+        {"name": "preferences_communication_email", "type": "boolean", "required": false, "default": true},
+        {"name": "preferences_communication_sms", "type": "boolean", "required": false, "default": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["customer_type"],
+        ["account_status"],
+        ["account_standing"]
+      ]
+    },
+    {
+      "name": "billing_accounts",
+      "sor": "Amdocs",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "customer_profile_id", "type": "string", "required": true},
+        {"name": "account_balance", "type": "decimal", "required": true, "default": 0},
+        {"name": "current_balance", "type": "decimal", "required": true, "default": 0},
+        {"name": "past_due_amount", "type": "decimal", "required": true, "default": 0},
+        {"name": "billing_cycle", "type": "enum.billing_cycle", "required": true, "default": "Monthly (standard)"},
+        {"name": "billing_day", "type": "integer", "required": false},
+        {"name": "primary_payment_method_id", "type": "string", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["customer_profile_id"],
+        ["account_balance"]
+      ]
+    },
+    {
+      "name": "billing_charges",
+      "sor": "Amdocs",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "billing_account_id", "type": "string", "required": true},
+        {"name": "line_id", "type": "string", "required": false},
+        {"name": "charge_type", "type": "enum.charge_type", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "description", "type": "string", "required": true},
+        {"name": "billing_period_start", "type": "datetime", "required": false},
+        {"name": "billing_period_end", "type": "datetime", "required": false},
+        {"name": "charged_at", "type": "datetime", "required": true},
+        {"name": "created_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["billing_account_id"],
+        ["line_id"],
+        ["charge_type"],
+        ["charged_at"]
+      ]
+    },
+    {
+      "name": "device_installment_plans",
+      "sor": "Amdocs",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "device_id", "type": "string", "required": true},
+        {"name": "line_id", "type": "string", "required": true},
+        {"name": "billing_account_id", "type": "string", "required": true},
+        {"name": "original_device_price", "type": "decimal", "required": true},
+        {"name": "down_payment", "type": "integer", "required": true, "default": 0},
+        {"name": "monthly_payment_amount", "type": "decimal", "required": true},
+        {"name": "total_paid", "type": "decimal", "required": true, "default": 0},
+        {"name": "remaining_balance", "type": "decimal", "required": true},
+        {"name": "installments_remaining", "type": "integer", "required": true},
+        {"name": "total_installments", "type": "integer", "required": true},
+        {"name": "started_at", "type": "datetime", "required": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["device_id"],
+        ["line_id"],
+        ["billing_account_id"]
+      ]
+    },
+    {
+      "name": "payment_methods",
+      "sor": "Payment Processing",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "billing_account_id", "type": "string", "required": true},
+        {"name": "payment_method_type", "type": "enum.payment_method_type", "required": true},
+        {"name": "is_primary", "type": "boolean", "required": true, "default": false},
+        {"name": "last_four_digits", "type": "string", "required": false},
+        {"name": "expiration_month", "type": "integer", "required": false},
+        {"name": "expiration_year", "type": "integer", "required": false},
+        {"name": "billing_name", "type": "string", "required": false},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["billing_account_id"],
+        ["is_primary"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "payment_transactions",
+      "sor": "Payment Processing",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "billing_account_id", "type": "string", "required": true},
+        {"name": "payment_method_id", "type": "string", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "payment_status", "type": "enum.payment_status", "required": true},
+        {"name": "transaction_type", "type": "string", "required": true},
+        {"name": "failure_reason", "type": "string", "required": false},
+        {"name": "processed_at", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["billing_account_id"],
+        ["payment_method_id"],
+        ["payment_status"],
+        ["processed_at"]
+      ]
+    },
+    {
+      "name": "service_lines",
+      "sor": "Account Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "billing_account_id", "type": "string", "required": true},
+        {"name": "customer_profile_id", "type": "string", "required": true},
+        {"name": "line_status", "type": "enum.line_status", "required": true, "default": "Active"},
+        {"name": "service_type", "type": "enum.service_type", "required": true},
+        {"name": "phone_number", "type": "string", "required": false},
+        {"name": "plan_id", "type": "string", "required": true},
+        {"name": "device_id", "type": "string", "required": false},
+        {"name": "contract_end_date", "type": "datetime", "required": false},
+        {"name": "service_address_line1", "type": "string", "required": false},
+        {"name": "service_address_line2", "type": "string", "required": false},
+        {"name": "service_city", "type": "string", "required": false},
+        {"name": "service_state", "type": "string", "required": false},
+        {"name": "service_zip", "type": "string", "required": false},
+        {"name": "activated_at", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["billing_account_id"],
+        ["customer_profile_id"],
+        ["phone_number"],
+        ["plan_id"],
+        ["line_status"]
+      ]
+    },
+    {
+      "name": "plans",
+      "sor": "Account Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "plan_name", "type": "string", "required": true},
+        {"name": "mobile_plan_type", "type": "enum.mobile_plan_type", "required": false},
+        {"name": "mobile_plan_tier", "type": "enum.mobile_plan_tier", "required": false},
+        {"name": "home_internet_speed_tier", "type": "enum.home_internet_speed_tier", "required": false},
+        {"name": "service_type", "type": "enum.service_type", "required": true},
+        {"name": "monthly_price", "type": "decimal", "required": true},
+        {"name": "data_limit_gb", "type": "integer", "required": false},
+        {"name": "is_unlimited_data", "type": "boolean", "required": false, "default": false},
+        {"name": "contract_term", "type": "enum.contract_term", "required": false},
+        {"name": "is_promotional", "type": "boolean", "required": false, "default": false},
+        {"name": "promotional_price", "type": "decimal", "required": false},
+        {"name": "promotion_end_date", "type": "datetime", "required": false},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["service_type"],
+        ["is_active"],
+        ["mobile_plan_type"]
+      ]
+    },
+    {
+      "name": "devices",
+      "sor": "Device Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "line_id", "type": "string", "required": false},
+        {"name": "device_model", "type": "string", "required": true},
+        {"name": "device_manufacturer", "type": "string", "required": true},
+        {"name": "device_category", "type": "enum.device_category", "required": true},
+        {"name": "imei", "type": "string", "required": false},
+        {"name": "serial_number", "type": "string", "required": false},
+        {"name": "device_status", "type": "enum.device_status", "required": true, "default": "Active"},
+        {"name": "purchase_date", "type": "datetime", "required": false},
+        {"name": "warranty_status", "type": "enum.warranty_status", "required": false},
+        {"name": "device_protection_plan_status", "type": "enum.device_protection_plan_status", "required": false},
+        {"name": "device_condition", "type": "enum.device_condition", "required": false},
+        {"name": "trade_in_value", "type": "decimal", "required": false},
+        {"name": "original_price", "type": "decimal", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["line_id"],
+        ["imei"],
+        ["serial_number"],
+        ["device_status"]
+      ]
+    },
+    {
+      "name": "device_inventory",
+      "sor": "Device Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "device_model", "type": "string", "required": true},
+        {"name": "device_manufacturer", "type": "string", "required": true},
+        {"name": "device_category", "type": "enum.device_category", "required": true},
+        {"name": "quantity_available", "type": "integer", "required": true, "default": 0},
+        {"name": "unit_price", "type": "decimal", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["device_model"],
+        ["device_category"],
+        ["is_active"]
+      ]
+    },
+    {
+      "name": "network_incidents",
+      "sor": "OSS",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "incident_type", "type": "string", "required": true},
+        {"name": "network_status", "type": "enum.network_status", "required": true},
+        {"name": "affected_region", "type": "enum.service_region", "required": false},
+        {"name": "affected_city", "type": "string", "required": false},
+        {"name": "affected_zip_codes", "type": "array<string>", "required": false},
+        {"name": "service_type", "type": "enum.service_type", "required": true},
+        {"name": "description", "type": "string", "required": true},
+        {"name": "started_at", "type": "datetime", "required": true},
+        {"name": "resolved_at", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["network_status"],
+        ["affected_region"],
+        ["service_type"],
+        ["started_at"]
+      ]
+    },
+    {
+      "name": "coverage_areas",
+      "sor": "OSS",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "address_line1", "type": "string", "required": false},
+        {"name": "city", "type": "string", "required": true},
+        {"name": "state", "type": "string", "required": true},
+        {"name": "zip_code", "type": "string", "required": true},
+        {"name": "service_type", "type": "enum.service_type", "required": true},
+        {"name": "service_availability", "type": "enum.service_availability", "required": true},
+        {"name": "coverage_area", "type": "enum.coverage_area", "required": false},
+        {"name": "service_region", "type": "enum.service_region", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["zip_code"],
+        ["city", "state"],
+        ["service_type"],
+        ["service_availability"]
+      ]
+    },
+    {
+      "name": "service_activations",
+      "sor": "Service Activation",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "billing_account_id", "type": "string", "required": false},
+        {"name": "customer_profile_id", "type": "string", "required": true},
+        {"name": "line_id", "type": "string", "required": false},
+        {"name": "service_type", "type": "enum.service_type", "required": true},
+        {"name": "plan_id", "type": "string", "required": true},
+        {"name": "device_id", "type": "string", "required": false},
+        {"name": "activation_status", "type": "enum.activation_status", "required": true, "default": "Pending"},
+        {"name": "activation_fee", "type": "decimal", "required": false},
+        {"name": "sim_card_number", "type": "string", "required": false},
+        {"name": "service_address_line1", "type": "string", "required": false},
+        {"name": "service_city", "type": "string", "required": false},
+        {"name": "service_state", "type": "string", "required": false},
+        {"name": "service_zip", "type": "string", "required": false},
+        {"name": "scheduled_activation_date", "type": "datetime", "required": false},
+        {"name": "activated_at", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["billing_account_id"],
+        ["customer_profile_id"],
+        ["line_id"],
+        ["activation_status"]
+      ]
+    },
+    {
+      "name": "account_modifications",
+      "sor": "Account Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "billing_account_id", "type": "string", "required": true},
+        {"name": "customer_profile_id", "type": "string", "required": true},
+        {"name": "line_id", "type": "string", "required": false},
+        {"name": "modification_type", "type": "string", "required": true},
+        {"name": "modification_status", "type": "enum.modification_status", "required": true, "default": "Pending"},
+        {"name": "old_plan_id", "type": "string", "required": false},
+        {"name": "new_plan_id", "type": "string", "required": false},
+        {"name": "effective_date", "type": "datetime", "required": false},
+        {"name": "prorated_amount", "type": "decimal", "required": false},
+        {"name": "early_termination_fee", "type": "decimal", "required": false},
+        {"name": "requires_approval", "type": "boolean", "required": false, "default": false},
+        {"name": "approved_by", "type": "string", "required": false},
+        {"name": "approved_at", "type": "datetime", "required": false},
+        {"name": "completed_at", "type": "datetime", "required": false},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true}
+      ],
+      "indexes": [
+        ["billing_account_id"],
+        ["customer_profile_id"],
+        ["line_id"],
+        ["modification_status"],
+        ["modification_type"]
+      ]
+    }
+  ]
+}

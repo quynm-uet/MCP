@@ -1,0 +1,145 @@
+{
+  "test_case_id": "TC-057",
+  "metadata": {
+    "audience": "Inventory Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "What's our inventory turnover looking like this year?",
+  "expected_high_level_answer": "Inventory turnover rate is 5.8x/year (target > 6.0x/year). Improved by 0.7 YOY. Days inventory on hand is 63.",
+  "intent": "Stock Level Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "generate_analytics_reports",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call query_wms_inventory(action='get_inventory_balance', time_range={'start': '2025-01-01', 'end': '2025-12-31'}) to retrieve average inventory levels for the year",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "item_type": "raw_materials",
+            "include_stock": true,
+            "action": "get_stock_levels",
+            "sku": "SKU-001"
+          },
+          "response": {
+            "status": "success",
+            "data": "Mock response for Query_WMS_Inventory"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call generate_analytics_reports(report_type='COGS', time_range={'start': '2025-01-01', 'end': '2025-12-31'}) to get Cost of Goods Sold",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "production",
+            "period": "current_year",
+            "analysis_type": "inventory"
+          },
+          "response": {
+            "report_type": "production",
+            "analysis_type": "inventory",
+            "period": "current_year",
+            "metrics": {
+              "inventory_turnover": 5.8,
+              "turnover_target": 6.0,
+              "YOY_change": "+0.7",
+              "COGS": 22620000,
+              "avg_inventory": 3900000,
+              "days_inventory": 63
+            },
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Calculate Inventory Turnover = COGS / Average Inventory",
+        "tool_call": {}
+      },
+      {
+        "step_number": 4,
+        "description": "Return the turnover ratio along with YOY comparison and threshold alert if below target",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "get_inventory_balance",
+        "item_type": "raw_materials",
+        "include_stock": true,
+        "time_range": {
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "sku": "SKU-001"
+      },
+      "response": {
+        "item_type": "raw_materials",
+        "total_items": 1847,
+        "total_value": 4250000,
+        "average_inventory_value": 3900000,
+        "inventory_levels": {
+          "raw_materials": {
+            "value": 2100000,
+            "units": 847
+          },
+          "work_in_progress": {
+            "value": 1200000,
+            "units": 423
+          },
+          "finished_goods": {
+            "value": 950000,
+            "units": 577
+          }
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "production",
+        "period": "current_year",
+        "analysis_type": "inventory"
+      },
+      "response": {
+        "report_type": "production",
+        "analysis_type": "inventory",
+        "period": "current_year",
+        "metrics": {
+          "inventory_turnover": 5.8,
+          "turnover_target": 6.0,
+          "YOY_change": "+0.7",
+          "COGS": 22620000,
+          "avg_inventory": 3900000,
+          "days_inventory": 63
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_inventory_data",
+        "material_id": "MAT-12345",
+        "include_stock": true,
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "material_id": "MAT-12345",
+        "stock_on_hand": 5000,
+        "reorder_point": 1000,
+        "available": 3000
+      }
+    }
+  ]
+}

@@ -1,0 +1,1982 @@
+{
+  "tool_name": "Get_Billing_Info",
+  "tool_metadata": {
+    "purpose": "Retrieve billing balance and payment history",
+    "connector_type": "SAP/Billing System",
+    "input_schema": {
+      "member_id": "string",
+      "include_history": "boolean",
+      "date_range": "object"
+    },
+    "output_schema": {
+      "current_balance": "decimal",
+      "due_date": "date",
+      "payment_history": "array",
+      "autopay_status": "object",
+      "premium_details": "object"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-020",
+      "input": {
+        "member_id": "HM4521967",
+        "include_history": true,
+        "date_range": {
+          "start": "2024-05-15",
+          "end": "2024-07-15"
+        }
+      },
+      "output": {
+        "current_balance": 487.32,
+        "due_date": "2024-07-15",
+        "payment_history": [
+          {
+            "payment_date": "2024-06-15",
+            "amount": 487.32,
+            "method": "bank_transfer",
+            "account_last4": "4521",
+            "status": "completed"
+          },
+          {
+            "payment_date": "2024-05-15",
+            "amount": 487.32,
+            "method": "bank_transfer",
+            "account_last4": "4521",
+            "status": "completed"
+          }
+        ],
+        "autopay_status": {
+          "enrolled": true,
+          "enrollment_date": "2024-06-15",
+          "next_payment_date": "2024-07-15",
+          "payment_method": {
+            "type": "checking_account",
+            "bank_name": "HealthFirst Credit Union",
+            "account_last4": "4521"
+          },
+          "amount": 487.32,
+          "frequency": "monthly",
+          "payment_day_of_month": 15
+        },
+        "premium_details": {
+          "plan_name": "CarePlus Gold",
+          "monthly_premium": 487.32,
+          "coverage_period": {
+            "start": "2024-07-01",
+            "end": "2024-07-31"
+          },
+          "member_id": "HM4521967"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-020",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Set up automatic monthly payments",
+        "expected_high_level_answer": "AutoPay enrolled successfully. $487.32 will be deducted from checking account ending in 4521 on the 15th monthly.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Update_Member_Info",
+            "Get_Billing_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Update_Member_Info(member_id='HM4521967', updates={'autopay_status': 'enrolled', 'autopay_bank_account_last4': '4521', 'autopay_enrollment_date': '2024-06-15'}, effective_date='2024-06-15') to enroll the member in AutoPay and update the billing method to the specified checking account.",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "HM4521967",
+                  "updates": {
+                    "autopay_status": "enrolled",
+                    "autopay_bank_account_last4": "4521",
+                    "autopay_enrollment_date": "2024-06-15"
+                  },
+                  "effective_date": "2024-06-15"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "autopay_status",
+                    "autopay_bank_account_last4",
+                    "autopay_enrollment_date"
+                  ],
+                  "confirmation_id": "ENR-AP-20240615-958271",
+                  "next_steps": [
+                    "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+                    "No further action required. You will be notified before each scheduled payment."
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='HM4521967', include_history=True, date_range={'start': '2024-05-15', 'end': '2024-07-15'}) to confirm successful enrollment and retrieve upcoming payment schedule and recent payment history.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "HM4521967",
+                  "include_history": true,
+                  "date_range": {
+                    "start": "2024-05-15",
+                    "end": "2024-07-15"
+                  }
+                },
+                "response": {
+                  "current_balance": 487.32,
+                  "due_date": "2024-07-15",
+                  "payment_history": [
+                    {
+                      "payment_date": "2024-06-15",
+                      "amount": 487.32,
+                      "method": "bank_transfer",
+                      "account_last4": "4521",
+                      "status": "completed"
+                    },
+                    {
+                      "payment_date": "2024-05-15",
+                      "amount": 487.32,
+                      "method": "bank_transfer",
+                      "account_last4": "4521",
+                      "status": "completed"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enrolled": true,
+                    "enrollment_date": "2024-06-15",
+                    "next_payment_date": "2024-07-15",
+                    "payment_method": {
+                      "type": "checking_account",
+                      "bank_name": "HealthFirst Credit Union",
+                      "account_last4": "4521"
+                    },
+                    "amount": 487.32,
+                    "frequency": "monthly",
+                    "payment_day_of_month": 15
+                  },
+                  "premium_details": {
+                    "plan_name": "CarePlus Gold",
+                    "monthly_premium": 487.32,
+                    "coverage_period": {
+                      "start": "2024-07-01",
+                      "end": "2024-07-31"
+                    },
+                    "member_id": "HM4521967"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response to confirm AutoPay enrollment, specify that $487.32 will be deducted monthly from the checking account ending in 4521 on the 15th, and note the plan (\"CarePlus Gold\") and the next scheduled payment date."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "HM4521967",
+              "updates": {
+                "autopay_status": "enrolled",
+                "autopay_bank_account_last4": "4521",
+                "autopay_enrollment_date": "2024-06-15"
+              },
+              "effective_date": "2024-06-15"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "autopay_status",
+                "autopay_bank_account_last4",
+                "autopay_enrollment_date"
+              ],
+              "confirmation_id": "ENR-AP-20240615-958271",
+              "next_steps": [
+                "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+                "No further action required. You will be notified before each scheduled payment."
+              ]
+            }
+          },
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "HM4521967",
+              "include_history": true,
+              "date_range": {
+                "start": "2024-05-15",
+                "end": "2024-07-15"
+              }
+            },
+            "response": {
+              "current_balance": 487.32,
+              "due_date": "2024-07-15",
+              "payment_history": [
+                {
+                  "payment_date": "2024-06-15",
+                  "amount": 487.32,
+                  "method": "bank_transfer",
+                  "account_last4": "4521",
+                  "status": "completed"
+                },
+                {
+                  "payment_date": "2024-05-15",
+                  "amount": 487.32,
+                  "method": "bank_transfer",
+                  "account_last4": "4521",
+                  "status": "completed"
+                }
+              ],
+              "autopay_status": {
+                "enrolled": true,
+                "enrollment_date": "2024-06-15",
+                "next_payment_date": "2024-07-15",
+                "payment_method": {
+                  "type": "checking_account",
+                  "bank_name": "HealthFirst Credit Union",
+                  "account_last4": "4521"
+                },
+                "amount": 487.32,
+                "frequency": "monthly",
+                "payment_day_of_month": 15
+              },
+              "premium_details": {
+                "plan_name": "CarePlus Gold",
+                "monthly_premium": 487.32,
+                "coverage_period": {
+                  "start": "2024-07-01",
+                  "end": "2024-07-31"
+                },
+                "member_id": "HM4521967"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-017",
+      "input": {
+        "member_id": "HC2143982",
+        "include_history": true,
+        "date_range": null
+      },
+      "output": {
+        "current_balance": "487.32",
+        "due_date": "2024-03-15",
+        "payment_history": [
+          {
+            "payment_date": "2024-02-15",
+            "amount": "487.32",
+            "method": "AutoPay",
+            "account_last4": "4521",
+            "status": "Paid",
+            "transaction_id": "PMT94218762"
+          },
+          {
+            "payment_date": "2024-01-15",
+            "amount": "487.32",
+            "method": "AutoPay",
+            "account_last4": "4521",
+            "status": "Paid",
+            "transaction_id": "PMT93511342"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "next_withdrawal_date": "2024-03-15",
+          "bank_account_last4": "4521"
+        },
+        "premium_details": {
+          "plan_type": "Gold HMO Plus",
+          "coverage_period": "2024-03-01 to 2024-03-31",
+          "member_id": "HC2143982",
+          "subscriber_name": "Maria Sanchez",
+          "covered_dependents": [
+            {
+              "name": "Lucas Sanchez",
+              "relationship": "Spouse",
+              "dob": "1981-07-22"
+            },
+            {
+              "name": "Elena Sanchez",
+              "relationship": "Child",
+              "dob": "2012-11-08"
+            }
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-017",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "What's my current premium balance?",
+        "expected_high_level_answer": "Current balance: $487.32 due March 15th. AutoPay scheduled from account ending in 4521. No past due amounts.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Billing_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Identify member ID HC2143982 from the user's account to retrieve billing details."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='HC2143982', include_history=True) to obtain the current premium balance, due date, payment history, and AutoPay status.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "HC2143982",
+                  "include_history": true,
+                  "date_range": null
+                },
+                "response": {
+                  "current_balance": "487.32",
+                  "due_date": "2024-03-15",
+                  "payment_history": [
+                    {
+                      "payment_date": "2024-02-15",
+                      "amount": "487.32",
+                      "method": "AutoPay",
+                      "account_last4": "4521",
+                      "status": "Paid",
+                      "transaction_id": "PMT94218762"
+                    },
+                    {
+                      "payment_date": "2024-01-15",
+                      "amount": "487.32",
+                      "method": "AutoPay",
+                      "account_last4": "4521",
+                      "status": "Paid",
+                      "transaction_id": "PMT93511342"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": true,
+                    "next_withdrawal_date": "2024-03-15",
+                    "bank_account_last4": "4521"
+                  },
+                  "premium_details": {
+                    "plan_type": "Gold HMO Plus",
+                    "coverage_period": "2024-03-01 to 2024-03-31",
+                    "member_id": "HC2143982",
+                    "subscriber_name": "Maria Sanchez",
+                    "covered_dependents": [
+                      {
+                        "name": "Lucas Sanchez",
+                        "relationship": "Spouse",
+                        "dob": "1981-07-22"
+                      },
+                      {
+                        "name": "Elena Sanchez",
+                        "relationship": "Child",
+                        "dob": "2012-11-08"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Parse response for current balance, due date, and AutoPay details."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with current premium balance, due date, AutoPay bank account ending, and confirmation of no past due amounts."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "HC2143982",
+              "include_history": true,
+              "date_range": null
+            },
+            "response": {
+              "current_balance": "487.32",
+              "due_date": "2024-03-15",
+              "payment_history": [
+                {
+                  "payment_date": "2024-02-15",
+                  "amount": "487.32",
+                  "method": "AutoPay",
+                  "account_last4": "4521",
+                  "status": "Paid",
+                  "transaction_id": "PMT94218762"
+                },
+                {
+                  "payment_date": "2024-01-15",
+                  "amount": "487.32",
+                  "method": "AutoPay",
+                  "account_last4": "4521",
+                  "status": "Paid",
+                  "transaction_id": "PMT93511342"
+                }
+              ],
+              "autopay_status": {
+                "enabled": true,
+                "next_withdrawal_date": "2024-03-15",
+                "bank_account_last4": "4521"
+              },
+              "premium_details": {
+                "plan_type": "Gold HMO Plus",
+                "coverage_period": "2024-03-01 to 2024-03-31",
+                "member_id": "HC2143982",
+                "subscriber_name": "Maria Sanchez",
+                "covered_dependents": [
+                  {
+                    "name": "Lucas Sanchez",
+                    "relationship": "Spouse",
+                    "dob": "1981-07-22"
+                  },
+                  {
+                    "name": "Elena Sanchez",
+                    "relationship": "Child",
+                    "dob": "2012-11-08"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-095",
+      "input": {
+        "member_id": "ACME12345",
+        "include_history": true,
+        "date_range": {
+          "from": "2024-06-01",
+          "to": "2024-06-30"
+        }
+      },
+      "output": {
+        "current_balance": "0.00",
+        "due_date": "2024-07-15",
+        "payment_history": [
+          {
+            "payment_id": "PMT1235698",
+            "date": "2024-06-18",
+            "amount": "875.00",
+            "method": "Visa ****4821",
+            "status": "Completed",
+            "type": "premium"
+          },
+          {
+            "payment_id": "PMT1235702",
+            "date": "2024-06-18",
+            "amount": "875.00",
+            "method": "Visa ****4821",
+            "status": "Completed",
+            "type": "premium"
+          },
+          {
+            "payment_id": "PMT1233202",
+            "date": "2024-05-18",
+            "amount": "875.00",
+            "method": "Visa ****4821",
+            "status": "Completed",
+            "type": "premium"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "bank_account": "Visa ****4821",
+          "next_withdrawal": "2024-07-15"
+        },
+        "premium_details": {
+          "plan_name": "Acme Healthcare Gold Plus",
+          "coverage_period": {
+            "from": "2024-06-01",
+            "to": "2024-06-30"
+          },
+          "monthly_premium": "875.00"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-095",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "I want refund for duplicate payment",
+        "expected_high_level_answer": "Duplicate payment identified, $ 875 refund processing",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Billing_Info",
+            "Process_Payment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID 'ACME12345' and identify the request for a refund due to duplicate payment from the user's message."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='ACME12345', include_history=True, date_range={'from': '2024-06-01', 'to': '2024-06-30'}) to retrieve payment history for the relevant period.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "ACME12345",
+                  "include_history": true,
+                  "date_range": {
+                    "from": "2024-06-01",
+                    "to": "2024-06-30"
+                  }
+                },
+                "response": {
+                  "current_balance": "0.00",
+                  "due_date": "2024-07-15",
+                  "payment_history": [
+                    {
+                      "payment_id": "PMT1235698",
+                      "date": "2024-06-18",
+                      "amount": "875.00",
+                      "method": "Visa ****4821",
+                      "status": "Completed",
+                      "type": "premium"
+                    },
+                    {
+                      "payment_id": "PMT1235702",
+                      "date": "2024-06-18",
+                      "amount": "875.00",
+                      "method": "Visa ****4821",
+                      "status": "Completed",
+                      "type": "premium"
+                    },
+                    {
+                      "payment_id": "PMT1233202",
+                      "date": "2024-05-18",
+                      "amount": "875.00",
+                      "method": "Visa ****4821",
+                      "status": "Completed",
+                      "type": "premium"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": true,
+                    "bank_account": "Visa ****4821",
+                    "next_withdrawal": "2024-07-15"
+                  },
+                  "premium_details": {
+                    "plan_name": "Acme Healthcare Gold Plus",
+                    "coverage_period": {
+                      "from": "2024-06-01",
+                      "to": "2024-06-30"
+                    },
+                    "monthly_premium": "875.00"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Review payment history and confirm that two premium payments of $875.00 were made on 2024-06-18 via Visa ****4821, indicating a duplicate transaction."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Process_Payment(member_id='ACME12345', payment_info={'payment_id': 'PMT1235702', 'amount': '875.00', 'method': 'Visa ****4821'}, payment_type='refund') to initiate a refund for the duplicate payment.",
+              "tool_call": {
+                "tool": "Process_Payment",
+                "parameters": {
+                  "member_id": "ACME12345",
+                  "payment_info": {
+                    "payment_id": "PMT1235702",
+                    "amount": "875.00",
+                    "method": "Visa ****4821"
+                  },
+                  "payment_type": "refund"
+                },
+                "response": {
+                  "transaction_id": "RFN4394851",
+                  "status": "Processed",
+                  "confirmation": "Refund of $875.00 issued to Visa ****4821 for duplicate premium payment. Reference: PMT1235702",
+                  "receipt_url": "https://billing.acmehealthcare.com/receipts/RFN4394851.pdf",
+                  "next_due": {
+                    "amount": "875.00",
+                    "date": "2024-07-15"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Parse the refund confirmation response, including transaction ID 'RFN4394851', refund amount, method, and receipt link (https://billing.acmehealthcare.com/receipts/RFN4394851.pdf)."
+            },
+            {
+              "step_number": 6,
+              "description": "6. Notify the member that a refund of $875.00 for the duplicate premium payment has been processed and provide the confirmation details and receipt link."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "ACME12345",
+              "include_history": true,
+              "date_range": {
+                "from": "2024-06-01",
+                "to": "2024-06-30"
+              }
+            },
+            "response": {
+              "current_balance": "0.00",
+              "due_date": "2024-07-15",
+              "payment_history": [
+                {
+                  "payment_id": "PMT1235698",
+                  "date": "2024-06-18",
+                  "amount": "875.00",
+                  "method": "Visa ****4821",
+                  "status": "Completed",
+                  "type": "premium"
+                },
+                {
+                  "payment_id": "PMT1235702",
+                  "date": "2024-06-18",
+                  "amount": "875.00",
+                  "method": "Visa ****4821",
+                  "status": "Completed",
+                  "type": "premium"
+                },
+                {
+                  "payment_id": "PMT1233202",
+                  "date": "2024-05-18",
+                  "amount": "875.00",
+                  "method": "Visa ****4821",
+                  "status": "Completed",
+                  "type": "premium"
+                }
+              ],
+              "autopay_status": {
+                "enabled": true,
+                "bank_account": "Visa ****4821",
+                "next_withdrawal": "2024-07-15"
+              },
+              "premium_details": {
+                "plan_name": "Acme Healthcare Gold Plus",
+                "coverage_period": {
+                  "from": "2024-06-01",
+                  "to": "2024-06-30"
+                },
+                "monthly_premium": "875.00"
+              }
+            }
+          },
+          {
+            "tool": "Process_Payment",
+            "parameters": {
+              "member_id": "ACME12345",
+              "payment_info": {
+                "payment_id": "PMT1235702",
+                "amount": "875.00",
+                "method": "Visa ****4821"
+              },
+              "payment_type": "refund"
+            },
+            "response": {
+              "transaction_id": "RFN4394851",
+              "status": "Processed",
+              "confirmation": "Refund of $875.00 issued to Visa ****4821 for duplicate premium payment. Reference: PMT1235702",
+              "receipt_url": "https://billing.acmehealthcare.com/receipts/RFN4394851.pdf",
+              "next_due": {
+                "amount": "875.00",
+                "date": "2024-07-15"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-019",
+      "input": {
+        "member_id": "SILVER73267129",
+        "include_history": true,
+        "date_range": {
+          "from": "2024-04-01",
+          "to": "2024-06-01"
+        }
+      },
+      "output": {
+        "current_balance": "0.00",
+        "due_date": "2024-07-01",
+        "payment_history": [
+          {
+            "date": "2024-04-01",
+            "amount": "312.00",
+            "status": "paid"
+          },
+          {
+            "date": "2024-05-01",
+            "amount": "312.00",
+            "status": "paid"
+          },
+          {
+            "date": "2024-06-01",
+            "amount": "335.00",
+            "status": "paid"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "method": "Bank Account",
+          "last_payment_date": "2024-06-01"
+        },
+        "premium_details": {
+          "previous_premium": {
+            "amount": "312.00",
+            "effective_period": {
+              "from": "2023-06-01",
+              "to": "2024-05-31"
+            },
+            "age_band": "35-39"
+          },
+          "current_premium": {
+            "amount": "335.00",
+            "effective_period": {
+              "from": "2024-06-01",
+              "to": "2025-05-31"
+            },
+            "age_band": "40-44"
+          },
+          "change_reason": "Age band changed from 35-39 to 40-44 effective June 1, 2024, resulting in a $23.00 monthly increase. See billing statement for full details."
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-019",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Why did my premium increase?",
+        "expected_high_level_answer": "Premium increased $23/month due to age band change (35-39 to 40-44). Full breakdown available in your billing statement.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Billing_Info",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID 'SILVER73267129' from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='SILVER73267129', include_history=True, date_range={'from': '2024-04-01', 'to': '2024-06-01'}) to retrieve recent premium payment history and details of premium changes.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "SILVER73267129",
+                  "include_history": true,
+                  "date_range": {
+                    "from": "2024-04-01",
+                    "to": "2024-06-01"
+                  }
+                },
+                "response": {
+                  "current_balance": "0.00",
+                  "due_date": "2024-07-01",
+                  "payment_history": [
+                    {
+                      "date": "2024-04-01",
+                      "amount": "312.00",
+                      "status": "paid"
+                    },
+                    {
+                      "date": "2024-05-01",
+                      "amount": "312.00",
+                      "status": "paid"
+                    },
+                    {
+                      "date": "2024-06-01",
+                      "amount": "335.00",
+                      "status": "paid"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": true,
+                    "method": "Bank Account",
+                    "last_payment_date": "2024-06-01"
+                  },
+                  "premium_details": {
+                    "previous_premium": {
+                      "amount": "312.00",
+                      "effective_period": {
+                        "from": "2023-06-01",
+                        "to": "2024-05-31"
+                      },
+                      "age_band": "35-39"
+                    },
+                    "current_premium": {
+                      "amount": "335.00",
+                      "effective_period": {
+                        "from": "2024-06-01",
+                        "to": "2025-05-31"
+                      },
+                      "age_band": "40-44"
+                    },
+                    "change_reason": "Age band changed from 35-39 to 40-44 effective June 1, 2024, resulting in a $23.00 monthly increase. See billing statement for full details."
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Coverage_Details(member_id='SILVER73267129', service_type='medical') to obtain the current age band, age band effective date, and policy coverage details.",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "SILVER73267129",
+                  "service_type": "medical",
+                  "provider_id": null
+                },
+                "response": {
+                  "covered": true,
+                  "coverage_details": {
+                    "plan_name": "HealthSecure Premier PPO",
+                    "member_id": "SILVER73267129",
+                    "coverage_start": "2021-05-15",
+                    "coverage_end": null,
+                    "primary_insured": {
+                      "name": "Jordan Mitchell",
+                      "dob": "1984-06-12",
+                      "age": 40
+                    },
+                    "age_band": "40-44",
+                    "age_band_effective_date": "2024-06-01",
+                    "dependent_coverage": [],
+                    "summary_of_benefits_url": "https://portal.healthsecure.com/members/SILVER73267129/summary-of-benefits"
+                  },
+                  "cost_estimate": {
+                    "monthly_premium": "335.00",
+                    "annual_deductible": "1500.00",
+                    "out_of_pocket_max": "6500.00"
+                  },
+                  "limitations": [],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response explaining the $23/month premium increase was due to the age band change from 35-39 to 40-44 effective June 1, 2024, and reference the billing statement for a full breakdown."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "SILVER73267129",
+              "include_history": true,
+              "date_range": {
+                "from": "2024-04-01",
+                "to": "2024-06-01"
+              }
+            },
+            "response": {
+              "current_balance": "0.00",
+              "due_date": "2024-07-01",
+              "payment_history": [
+                {
+                  "date": "2024-04-01",
+                  "amount": "312.00",
+                  "status": "paid"
+                },
+                {
+                  "date": "2024-05-01",
+                  "amount": "312.00",
+                  "status": "paid"
+                },
+                {
+                  "date": "2024-06-01",
+                  "amount": "335.00",
+                  "status": "paid"
+                }
+              ],
+              "autopay_status": {
+                "enabled": true,
+                "method": "Bank Account",
+                "last_payment_date": "2024-06-01"
+              },
+              "premium_details": {
+                "previous_premium": {
+                  "amount": "312.00",
+                  "effective_period": {
+                    "from": "2023-06-01",
+                    "to": "2024-05-31"
+                  },
+                  "age_band": "35-39"
+                },
+                "current_premium": {
+                  "amount": "335.00",
+                  "effective_period": {
+                    "from": "2024-06-01",
+                    "to": "2025-05-31"
+                  },
+                  "age_band": "40-44"
+                },
+                "change_reason": "Age band changed from 35-39 to 40-44 effective June 1, 2024, resulting in a $23.00 monthly increase. See billing statement for full details."
+              }
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "SILVER73267129",
+              "service_type": "medical",
+              "provider_id": null
+            },
+            "response": {
+              "covered": true,
+              "coverage_details": {
+                "plan_name": "HealthSecure Premier PPO",
+                "member_id": "SILVER73267129",
+                "coverage_start": "2021-05-15",
+                "coverage_end": null,
+                "primary_insured": {
+                  "name": "Jordan Mitchell",
+                  "dob": "1984-06-12",
+                  "age": 40
+                },
+                "age_band": "40-44",
+                "age_band_effective_date": "2024-06-01",
+                "dependent_coverage": [],
+                "summary_of_benefits_url": "https://portal.healthsecure.com/members/SILVER73267129/summary-of-benefits"
+              },
+              "cost_estimate": {
+                "monthly_premium": "335.00",
+                "annual_deductible": "1500.00",
+                "out_of_pocket_max": "6500.00"
+              },
+              "limitations": [],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-058",
+      "input": {
+        "member_id": "SMITH1980J",
+        "include_history": true,
+        "date_range": {
+          "start": "2025-04-01",
+          "end": "2025-06-30"
+        }
+      },
+      "output": {
+        "current_balance": "267.00",
+        "due_date": "2025-07-15",
+        "payment_history": [
+          {
+            "date": "2025-04-10",
+            "amount": "95.00",
+            "method": "Credit Card",
+            "status": "Completed"
+          },
+          {
+            "date": "2025-05-11",
+            "amount": "86.00",
+            "method": "Bank Transfer",
+            "status": "Completed"
+          },
+          {
+            "date": "2025-06-09",
+            "amount": "86.00",
+            "method": "Credit Card",
+            "status": "Completed"
+          }
+        ],
+        "autopay_status": {
+          "enrolled": true,
+          "last_payment_date": "2025-06-09",
+          "payment_method": "Visa **** 5432"
+        },
+        "premium_details": {
+          "plan": "Standard Healthcare Plus",
+          "coverage_period_start": "2025-04-01",
+          "coverage_period_end": "2025-06-30",
+          "dependents": [
+            {
+              "name": "John Smith",
+              "relationship": "Primary",
+              "dob": "1980-07-25"
+            },
+            {
+              "name": "Lisa Smith",
+              "relationship": "Spouse",
+              "dob": "1982-09-18"
+            }
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-058",
+        "metadata": {
+          "audience": "Customer",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Request a billing statement for the second quarter of 2025",
+        "expected_high_level_answer": "Q2 2025 statement generated. Total: $267. Download #DOC-2025-00105 available.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Billing_Info",
+            "Generate_Documents"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Set billing period date range to Q2 2025 (start: 2025-04-01, end: 2025-06-30) as requested by the user."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='SMITH1980J', include_history=True, date_range={'start': '2025-04-01', 'end': '2025-06-30'}) to retrieve the account billing details and payment history for the second quarter of",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "SMITH1980J",
+                  "include_history": true,
+                  "date_range": {
+                    "start": "2025-04-01",
+                    "end": "2025-06-30"
+                  }
+                },
+                "response": {
+                  "current_balance": "267.00",
+                  "due_date": "2025-07-15",
+                  "payment_history": [
+                    {
+                      "date": "2025-04-10",
+                      "amount": "95.00",
+                      "method": "Credit Card",
+                      "status": "Completed"
+                    },
+                    {
+                      "date": "2025-05-11",
+                      "amount": "86.00",
+                      "method": "Bank Transfer",
+                      "status": "Completed"
+                    },
+                    {
+                      "date": "2025-06-09",
+                      "amount": "86.00",
+                      "method": "Credit Card",
+                      "status": "Completed"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enrolled": true,
+                    "last_payment_date": "2025-06-09",
+                    "payment_method": "Visa **** 5432"
+                  },
+                  "premium_details": {
+                    "plan": "Standard Healthcare Plus",
+                    "coverage_period_start": "2025-04-01",
+                    "coverage_period_end": "2025-06-30",
+                    "dependents": [
+                      {
+                        "name": "John Smith",
+                        "relationship": "Primary",
+                        "dob": "1980-07-25"
+                      },
+                      {
+                        "name": "Lisa Smith",
+                        "relationship": "Spouse",
+                        "dob": "1982-09-18"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "2025."
+            },
+            {
+              "step_number": 4,
+              "description": "3. Invoke Generate_Documents(member_id='SMITH1980J', document_type='billing_statement', parameters={'period': 'Q2-2025', 'coverage_period_start': '2025-04-01', 'coverage_period_end': '2025-06-30', 'dependents': [{'name': 'John Smith', 'relationship': 'Primary', 'dob': '1980-07-25'}, {'name': 'Lisa Smith', 'relationship': 'Spouse', 'dob': '1982-09-18'}]}) to create the official billing statement.",
+              "tool_call": {
+                "tool": "Generate_Documents",
+                "parameters": {
+                  "member_id": "SMITH1980J",
+                  "document_type": "billing_statement",
+                  "parameters": {
+                    "period": "Q2-2025",
+                    "coverage_period_start": "2025-04-01",
+                    "coverage_period_end": "2025-06-30",
+                    "dependents": [
+                      {
+                        "name": "John Smith",
+                        "relationship": "Primary",
+                        "dob": "1980-07-25"
+                      },
+                      {
+                        "name": "Lisa Smith",
+                        "relationship": "Spouse",
+                        "dob": "1982-09-18"
+                      }
+                    ]
+                  }
+                },
+                "response": {
+                  "document_id": "DOC-2025-00105",
+                  "download_url": "https://billing.healthcareallied.com/statements/2025/Q2/DOC-2025-00105.pdf",
+                  "expiration": "2025-08-15T23:59:59Z",
+                  "format": "pdf"
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "4. Provide the user with the total due for Q2 2025 and the secure download link to the generated billing statement (https://billing.healthcareallied.com/statements/2025/Q2/DOC-2025-00105.pdf)."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "SMITH1980J",
+              "include_history": true,
+              "date_range": {
+                "start": "2025-04-01",
+                "end": "2025-06-30"
+              }
+            },
+            "response": {
+              "current_balance": "267.00",
+              "due_date": "2025-07-15",
+              "payment_history": [
+                {
+                  "date": "2025-04-10",
+                  "amount": "95.00",
+                  "method": "Credit Card",
+                  "status": "Completed"
+                },
+                {
+                  "date": "2025-05-11",
+                  "amount": "86.00",
+                  "method": "Bank Transfer",
+                  "status": "Completed"
+                },
+                {
+                  "date": "2025-06-09",
+                  "amount": "86.00",
+                  "method": "Credit Card",
+                  "status": "Completed"
+                }
+              ],
+              "autopay_status": {
+                "enrolled": true,
+                "last_payment_date": "2025-06-09",
+                "payment_method": "Visa **** 5432"
+              },
+              "premium_details": {
+                "plan": "Standard Healthcare Plus",
+                "coverage_period_start": "2025-04-01",
+                "coverage_period_end": "2025-06-30",
+                "dependents": [
+                  {
+                    "name": "John Smith",
+                    "relationship": "Primary",
+                    "dob": "1980-07-25"
+                  },
+                  {
+                    "name": "Lisa Smith",
+                    "relationship": "Spouse",
+                    "dob": "1982-09-18"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "SMITH1980J",
+              "document_type": "billing_statement",
+              "parameters": {
+                "period": "Q2-2025",
+                "coverage_period_start": "2025-04-01",
+                "coverage_period_end": "2025-06-30",
+                "dependents": [
+                  {
+                    "name": "John Smith",
+                    "relationship": "Primary",
+                    "dob": "1980-07-25"
+                  },
+                  {
+                    "name": "Lisa Smith",
+                    "relationship": "Spouse",
+                    "dob": "1982-09-18"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "document_id": "DOC-2025-00105",
+              "download_url": "https://billing.healthcareallied.com/statements/2025/Q2/DOC-2025-00105.pdf",
+              "expiration": "2025-08-15T23:59:59Z",
+              "format": "pdf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-100",
+      "input": {
+        "member_id": "7890",
+        "include_history": true,
+        "date_range": {
+          "from": "2025-05-01",
+          "to": "2025-06-12"
+        }
+      },
+      "output": {
+        "current_balance": 240.0,
+        "due_date": "2025-07-05",
+        "payment_history": [
+          {
+            "date": "2025-05-28",
+            "amount": 960.0,
+            "description": "Insurance payment applied for lab claim #7890-2025-LT"
+          }
+        ],
+        "autopay_status": {
+          "enabled": false,
+          "method": null,
+          "next_payment_date": null
+        },
+        "premium_details": {
+          "monthly_premium": 310.0,
+          "plan_name": "HealthFlex PPO 80/20"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-100",
+        "metadata": {
+          "audience": "Partner",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Dispute a $1,200 lab charge for client ID 7890 and check coverage details.",
+        "expected_high_level_answer": "Dispute #DSP-2025-00104 opened, credit issued. Lab test 80% covered, you owe $240. Resolution by June 26, 2025.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Get_Billing_Info",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract client ID 7890 and lab charge details from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal(member_id='7890', claim_id='7890-2025-LT', appeal_info={'reason': 'Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.', 'documents': [{'type': 'Lab Test Invoice', 'description': 'Official invoice from Precision Medical Labs for claim #7890-2025-LT'}, {'type': 'Coverage Denial Letter', 'description': 'Copy of initial coverage denial notice'}]}).",
+              "tool_call": {
+                "tool": "File_Appeal",
+                "parameters": {
+                  "member_id": "7890",
+                  "claim_id": "7890-2025-LT",
+                  "appeal_info": {
+                    "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+                    "documents": [
+                      {
+                        "type": "Lab Test Invoice",
+                        "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                      },
+                      {
+                        "type": "Coverage Denial Letter",
+                        "description": "Copy of initial coverage denial notice"
+                      }
+                    ]
+                  }
+                },
+                "response": {
+                  "appeal_id": "DSP-2025-00104",
+                  "case_number": "LAB-APPL-2025-9182",
+                  "timeline": {
+                    "opened": "2025-06-12",
+                    "resolution_expected": "2025-06-26",
+                    "last_updated": "2025-06-12"
+                  },
+                  "required_documents": [
+                    {
+                      "type": "Lab Test Invoice",
+                      "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                    },
+                    {
+                      "type": "Coverage Denial Letter",
+                      "description": "Copy of initial coverage denial notice"
+                    }
+                  ],
+                  "status": "Credit issued"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Billing_Info(member_id='7890', include_history=True, date_range={'from': '2025-05-01', 'to': '2025-06-12'}).",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "7890",
+                  "include_history": true,
+                  "date_range": {
+                    "from": "2025-05-01",
+                    "to": "2025-06-12"
+                  }
+                },
+                "response": {
+                  "current_balance": 240.0,
+                  "due_date": "2025-07-05",
+                  "payment_history": [
+                    {
+                      "date": "2025-05-28",
+                      "amount": 960.0,
+                      "description": "Insurance payment applied for lab claim #7890-2025-LT"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": false,
+                    "method": null,
+                    "next_payment_date": null
+                  },
+                  "premium_details": {
+                    "monthly_premium": 310.0,
+                    "plan_name": "HealthFlex PPO 80/20"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Coverage_Details(member_id='7890', service_type='lab_test', provider_id='PRC-MED-LABS').",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "7890",
+                  "service_type": "lab_test",
+                  "provider_id": "PRC-MED-LABS"
+                },
+                "response": {
+                  "covered": true,
+                  "coverage_details": {
+                    "plan_coverage_percent": 80,
+                    "plan_limit_per_year": 5000,
+                    "lab_test_network_status": "In-Network",
+                    "lab_provider": "Precision Medical Labs",
+                    "deductible_remaining": 0.0
+                  },
+                  "cost_estimate": {
+                    "total_cost": 1200.0,
+                    "covered_amount": 960.0,
+                    "patient_responsibility": 240.0
+                  },
+                  "limitations": [
+                    "Maximum of four lab panels per calendar year",
+                    "Coverage only for medically necessary tests ordered by an in-network provider"
+                  ],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose response including dispute ID, appeal status, coverage percentage, patient responsibility, and expected resolution date."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "7890",
+              "claim_id": "7890-2025-LT",
+              "appeal_info": {
+                "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+                "documents": [
+                  {
+                    "type": "Lab Test Invoice",
+                    "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                  },
+                  {
+                    "type": "Coverage Denial Letter",
+                    "description": "Copy of initial coverage denial notice"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "appeal_id": "DSP-2025-00104",
+              "case_number": "LAB-APPL-2025-9182",
+              "timeline": {
+                "opened": "2025-06-12",
+                "resolution_expected": "2025-06-26",
+                "last_updated": "2025-06-12"
+              },
+              "required_documents": [
+                {
+                  "type": "Lab Test Invoice",
+                  "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                },
+                {
+                  "type": "Coverage Denial Letter",
+                  "description": "Copy of initial coverage denial notice"
+                }
+              ],
+              "status": "Credit issued"
+            }
+          },
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "7890",
+              "include_history": true,
+              "date_range": {
+                "from": "2025-05-01",
+                "to": "2025-06-12"
+              }
+            },
+            "response": {
+              "current_balance": 240.0,
+              "due_date": "2025-07-05",
+              "payment_history": [
+                {
+                  "date": "2025-05-28",
+                  "amount": 960.0,
+                  "description": "Insurance payment applied for lab claim #7890-2025-LT"
+                }
+              ],
+              "autopay_status": {
+                "enabled": false,
+                "method": null,
+                "next_payment_date": null
+              },
+              "premium_details": {
+                "monthly_premium": 310.0,
+                "plan_name": "HealthFlex PPO 80/20"
+              }
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "7890",
+              "service_type": "lab_test",
+              "provider_id": "PRC-MED-LABS"
+            },
+            "response": {
+              "covered": true,
+              "coverage_details": {
+                "plan_coverage_percent": 80,
+                "plan_limit_per_year": 5000,
+                "lab_test_network_status": "In-Network",
+                "lab_provider": "Precision Medical Labs",
+                "deductible_remaining": 0.0
+              },
+              "cost_estimate": {
+                "total_cost": 1200.0,
+                "covered_amount": 960.0,
+                "patient_responsibility": 240.0
+              },
+              "limitations": [
+                "Maximum of four lab panels per calendar year",
+                "Coverage only for medically necessary tests ordered by an in-network provider"
+              ],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-090",
+      "input": {
+        "member_id": "REC-HC-24511",
+        "include_history": true,
+        "date_range": {
+          "from": "2024-04-01",
+          "to": "2024-06-13"
+        }
+      },
+      "output": {
+        "current_balance": "850.75",
+        "due_date": "2024-07-10",
+        "payment_history": [
+          {
+            "payment_id": "PAY5678",
+            "amount": "1500.00",
+            "date": "2024-04-10",
+            "method": "ACH Transfer",
+            "status": "Completed",
+            "reference": "INV-2024-341"
+          },
+          {
+            "payment_id": "PAY5742",
+            "amount": "1300.00",
+            "date": "2024-05-10",
+            "method": "Credit Card",
+            "status": "Completed",
+            "reference": "INV-2024-403"
+          },
+          {
+            "payment_id": "PAY5789",
+            "amount": "1250.00",
+            "date": "2024-06-10",
+            "method": "ACH Transfer",
+            "status": "Completed",
+            "reference": "INV-2024-463"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "method": "ACH Transfer",
+          "last_attempt": "2024-06-10",
+          "next_scheduled": "2024-07-10"
+        },
+        "premium_details": {
+          "plan": "Healthcare Recruiter Pro",
+          "monthly_fee": "1250.00",
+          "coverage": [
+            "Nurse Staffing",
+            "Physician Placement",
+            "Locum Tenens Support"
+          ],
+          "support_level": "Priority"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-090",
+        "metadata": {
+          "audience": "Partner",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Create payment history for recruiter billing",
+        "expected_high_level_answer": "Payment history prepared, download link available",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Billing_Info",
+            "Generate_Documents"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Retrieve recruiter billing information by invoking Get_Billing_Info(member_id='REC-HC-24511', include_history=True, date_range={'from': '2024-04-01', 'to': '2024-06-13'})."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Generate a payment history document by invoking Generate_Documents(member_id='REC-HC-24511', document_type='payment_history', parameters={'format': 'PDF', 'date_range': {'from': '2024-04-01', 'to': '2024-06-13'}, 'include_balance': True, 'company_name': 'CareStaff Solutions', 'division': 'Healthcare Staffing', 'billing_contact': 'accounts.payable@carestaffsolutions.com'})."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response confirming the payment history is prepared, including the download link: https://portal.carestaffsolutions.com/billing/docs/REC-PAYHIST-20240613-8132.pdf."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "REC-HC-24511",
+              "include_history": true,
+              "date_range": {
+                "from": "2024-04-01",
+                "to": "2024-06-13"
+              }
+            },
+            "response": {
+              "current_balance": "850.75",
+              "due_date": "2024-07-10",
+              "payment_history": [
+                {
+                  "payment_id": "PAY5678",
+                  "amount": "1500.00",
+                  "date": "2024-04-10",
+                  "method": "ACH Transfer",
+                  "status": "Completed",
+                  "reference": "INV-2024-341"
+                },
+                {
+                  "payment_id": "PAY5742",
+                  "amount": "1300.00",
+                  "date": "2024-05-10",
+                  "method": "Credit Card",
+                  "status": "Completed",
+                  "reference": "INV-2024-403"
+                },
+                {
+                  "payment_id": "PAY5789",
+                  "amount": "1250.00",
+                  "date": "2024-06-10",
+                  "method": "ACH Transfer",
+                  "status": "Completed",
+                  "reference": "INV-2024-463"
+                }
+              ],
+              "autopay_status": {
+                "enabled": true,
+                "method": "ACH Transfer",
+                "last_attempt": "2024-06-10",
+                "next_scheduled": "2024-07-10"
+              },
+              "premium_details": {
+                "plan": "Healthcare Recruiter Pro",
+                "monthly_fee": "1250.00",
+                "coverage": [
+                  "Nurse Staffing",
+                  "Physician Placement",
+                  "Locum Tenens Support"
+                ],
+                "support_level": "Priority"
+              }
+            }
+          },
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "REC-HC-24511",
+              "document_type": "payment_history",
+              "parameters": {
+                "format": "PDF",
+                "date_range": {
+                  "from": "2024-04-01",
+                  "to": "2024-06-13"
+                },
+                "include_balance": true,
+                "company_name": "CareStaff Solutions",
+                "division": "Healthcare Staffing",
+                "billing_contact": "accounts.payable@carestaffsolutions.com"
+              }
+            },
+            "response": {
+              "document_id": "REC-PAYHIST-20240613-8132",
+              "download_url": "https://portal.carestaffsolutions.com/billing/docs/REC-PAYHIST-20240613-8132.pdf",
+              "expiration": "2024-07-13T23:59:59Z",
+              "format": "PDF"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-072",
+      "input": {
+        "member_id": "M10247832",
+        "include_history": true,
+        "date_range": {
+          "from": "2023-07-01",
+          "to": "2024-06-30"
+        }
+      },
+      "output": {
+        "current_balance": 0,
+        "due_date": null,
+        "payment_history": [
+          {
+            "date": "2024-05-05",
+            "amount": 200,
+            "description": "Specialist office visit",
+            "status": "paid"
+          },
+          {
+            "date": "2024-03-12",
+            "amount": 300,
+            "description": "Lab tests",
+            "status": "paid"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "account": "Bank of America ***4217"
+        },
+        "premium_details": {
+          "monthly_premium": 350,
+          "paid_through": "2024-06-30",
+          "plan": "BlueShield Gold PPO"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-072",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "I want to find out the cost estimate and coverage details for my upcoming surgery",
+        "expected_high_level_answer": "Cost estimate for surgery: $5,000 total, $1,000 out-of-pocket. Coverage confirmed. #EST-2025-00115.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Calculate_Costs",
+            "Get_Coverage_Details",
+            "Get_Billing_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract member ID, provider ID, and requested surgery details from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Calculate_Costs(member_id='M10247832', service_code='SURG1234', provider_id='VALMEDCEN01') to obtain a detailed cost estimate for the upcoming surgery.",
+              "tool_call": {
+                "tool": "Calculate_Costs",
+                "parameters": {
+                  "member_id": "M10247832",
+                  "service_code": "SURG1234",
+                  "provider_id": "VALMEDCEN01"
+                },
+                "response": {
+                  "estimated_cost": {
+                    "procedure_code": "SURG1234",
+                    "description": "Laparoscopic Appendectomy",
+                    "facility_fee": 3200,
+                    "surgeon_fee": 1200,
+                    "anesthesia_fee": 600,
+                    "supplies": 0,
+                    "total": 5000
+                  },
+                  "coverage_breakdown": {
+                    "insurance_paid": 4000,
+                    "patient_responsibility": 1000,
+                    "plan": "BlueShield Gold PPO",
+                    "deductible_met": true,
+                    "copay": 0,
+                    "coinsurance": 20,
+                    "network_status": "in-network"
+                  },
+                  "out_of_pocket": 1000,
+                  "alternatives": [
+                    {
+                      "procedure_code": "SURG5678",
+                      "description": "Open Appendectomy",
+                      "estimated_total_cost": 4700,
+                      "out_of_pocket_estimate": 1100,
+                      "note": "Longer recovery, slightly lower facility fees"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Coverage_Details(member_id='M10247832', service_type='general_surgery', provider_id='VALMEDCEN01') to retrieve insurance coverage specifics for the surgery at the selected provider.",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "M10247832",
+                  "service_type": "general_surgery",
+                  "provider_id": "VALMEDCEN01"
+                },
+                "response": {
+                  "covered": true,
+                  "coverage_details": {
+                    "plan_name": "BlueShield Gold PPO",
+                    "coverage_percent": 80,
+                    "deductible": 1500,
+                    "deductible_remaining": 0,
+                    "coinsurance_after_deductible": 20,
+                    "maximum_out_of_pocket": 6000,
+                    "out_of_pocket_to_date": 500,
+                    "network_status": "in-network",
+                    "provider_name": "Valley Medical Center",
+                    "surgery_category": "General Surgery"
+                  },
+                  "cost_estimate": {
+                    "total_procedure_cost": 5000,
+                    "insurance_pay": 4000,
+                    "patient_pay": 1000
+                  },
+                  "limitations": [],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Billing_Info(member_id='M10247832', include_history=True, date_range={'from': '2023-07-01', 'to': '2024-06-30'}) to gather current billing balance and recent payment history.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "M10247832",
+                  "include_history": true,
+                  "date_range": {
+                    "from": "2023-07-01",
+                    "to": "2024-06-30"
+                  }
+                },
+                "response": {
+                  "current_balance": 0,
+                  "due_date": null,
+                  "payment_history": [
+                    {
+                      "date": "2024-05-05",
+                      "amount": 200,
+                      "description": "Specialist office visit",
+                      "status": "paid"
+                    },
+                    {
+                      "date": "2024-03-12",
+                      "amount": 300,
+                      "description": "Lab tests",
+                      "status": "paid"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": true,
+                    "account": "Bank of America ***4217"
+                  },
+                  "premium_details": {
+                    "monthly_premium": 350,
+                    "paid_through": "2024-06-30",
+                    "plan": "BlueShield Gold PPO"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Summarize the cost estimate, out-of-pocket responsibility, insurance coverage status, and relevant billing/account details for the user."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Calculate_Costs",
+            "parameters": {
+              "member_id": "M10247832",
+              "service_code": "SURG1234",
+              "provider_id": "VALMEDCEN01"
+            },
+            "response": {
+              "estimated_cost": {
+                "procedure_code": "SURG1234",
+                "description": "Laparoscopic Appendectomy",
+                "facility_fee": 3200,
+                "surgeon_fee": 1200,
+                "anesthesia_fee": 600,
+                "supplies": 0,
+                "total": 5000
+              },
+              "coverage_breakdown": {
+                "insurance_paid": 4000,
+                "patient_responsibility": 1000,
+                "plan": "BlueShield Gold PPO",
+                "deductible_met": true,
+                "copay": 0,
+                "coinsurance": 20,
+                "network_status": "in-network"
+              },
+              "out_of_pocket": 1000,
+              "alternatives": [
+                {
+                  "procedure_code": "SURG5678",
+                  "description": "Open Appendectomy",
+                  "estimated_total_cost": 4700,
+                  "out_of_pocket_estimate": 1100,
+                  "note": "Longer recovery, slightly lower facility fees"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "M10247832",
+              "service_type": "general_surgery",
+              "provider_id": "VALMEDCEN01"
+            },
+            "response": {
+              "covered": true,
+              "coverage_details": {
+                "plan_name": "BlueShield Gold PPO",
+                "coverage_percent": 80,
+                "deductible": 1500,
+                "deductible_remaining": 0,
+                "coinsurance_after_deductible": 20,
+                "maximum_out_of_pocket": 6000,
+                "out_of_pocket_to_date": 500,
+                "network_status": "in-network",
+                "provider_name": "Valley Medical Center",
+                "surgery_category": "General Surgery"
+              },
+              "cost_estimate": {
+                "total_procedure_cost": 5000,
+                "insurance_pay": 4000,
+                "patient_pay": 1000
+              },
+              "limitations": [],
+              "prior_auth_required": false
+            }
+          },
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "M10247832",
+              "include_history": true,
+              "date_range": {
+                "from": "2023-07-01",
+                "to": "2024-06-30"
+              }
+            },
+            "response": {
+              "current_balance": 0,
+              "due_date": null,
+              "payment_history": [
+                {
+                  "date": "2024-05-05",
+                  "amount": 200,
+                  "description": "Specialist office visit",
+                  "status": "paid"
+                },
+                {
+                  "date": "2024-03-12",
+                  "amount": 300,
+                  "description": "Lab tests",
+                  "status": "paid"
+                }
+              ],
+              "autopay_status": {
+                "enabled": true,
+                "account": "Bank of America ***4217"
+              },
+              "premium_details": {
+                "monthly_premium": 350,
+                "paid_through": "2024-06-30",
+                "plan": "BlueShield Gold PPO"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

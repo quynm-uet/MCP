@@ -1,0 +1,53 @@
+{
+  "Calendars": {
+    "description": "User calendars accessible via Microsoft Outlook/Graph API. Used for scheduling meetings, checking availability, and calendar management. Each user has a primary calendar and may have additional shared or group calendars.",
+    "primary_key": { "field": "calendar_id", "required": true },
+    "foreign_keys": [
+      { "field": "owner_email", "references": "Salesforce.Employees.email", "required": true }
+    ],
+    "fields": {
+      "calendar_id": { "required": true, "description": "Unique identifier for the calendar (Microsoft Graph calendar ID, e.g., 'AAMkAGI2...')." },
+      "name": { "required": true, "description": "Display name of the calendar (e.g., 'Calendar', 'Team Meetings')." },
+      "owner_email": { "required": true, "description": "Email address of the calendar owner. Must match Salesforce.Employees.email." },
+      "owner_name": { "required": false, "description": "Display name of the calendar owner (denormalized from Employees)." }
+    },
+    "constraints": [
+      "Each user typically has one primary calendar named 'Calendar'.",
+      "calendar_id is required to query events via outlook_get_events_v4.",
+      "Use outlook_get_calendars_v2 to retrieve calendar_id before creating or querying events.",
+      "owner_email must match Salesforce.Employees.email (master source)."
+    ]
+  },
+  "CalendarEvents": {
+    "description": "Calendar events and meetings in Outlook. Used for scheduling, availability checking, meeting coordination, and time management. Events are retrieved and created via Microsoft Graph API.",
+    "primary_key": { "field": "event_id", "required": true },
+    "foreign_keys": [
+      { "field": "calendar_id", "references": "Outlook.Calendars.calendar_id", "required": true }
+    ],
+    "fields": {
+      "event_id": { "required": true, "description": "Unique identifier for the event (Microsoft Graph event ID)." },
+      "calendar_id": { "required": true, "description": "Calendar this event belongs to (FK to Calendars)." },
+      "subject": { "required": true, "description": "Event subject/title." },
+      "start": { "required": true, "description": "Start time of the event (ISO-8601, e.g., '2025-01-15T14:00:00')." },
+      "end": { "required": true, "description": "End time of the event (ISO-8601, e.g., '2025-01-15T15:00:00')." },
+      "timeZone": { "required": false, "description": "Time zone for the event (e.g., 'Eastern Standard Time')." },
+      "location": { "required": false, "description": "Location of the event (room name, address, or virtual meeting link)." },
+      "body": { "required": false, "description": "Event description/body content (supports HTML)." },
+      "organizer": { "required": false, "description": "Email address of the event organizer." },
+      "requiredAttendees": { "required": false, "description": "Required attendees' email addresses (semicolon-separated)." },
+      "optionalAttendees": { "required": false, "description": "Optional attendees' email addresses (semicolon-separated)." },
+      "showAs": { "required": false, "description": "Status shown during the event.", "enum": ["free", "tentative", "busy", "oof", "workingElsewhere", "unknown"] },
+      "importance": { "required": false, "description": "Event importance level.", "enum": ["low", "normal", "high"] },
+      "isAllDay": { "required": false, "description": "True if the event lasts all day (true/false)." },
+      "recurrence": { "required": false, "description": "Recurrence pattern for the event.", "enum": ["none", "daily", "weekly", "monthly", "yearly"] },
+      "isReminderOn": { "required": false, "description": "True if reminder is enabled (true/false)." },
+      "reminderMinutesBeforeStart": { "required": false, "description": "Minutes before event start to trigger reminder." }
+    },
+    "constraints": [
+      "end must be after start.",
+      "When creating events, calendar_id must be obtained first via outlook_get_calendars_v2.",
+      "requiredAttendees and optionalAttendees use semicolon-separated email addresses.",
+      "Business hours scheduling typically 9am-7pm local time."
+    ]
+  }
+}

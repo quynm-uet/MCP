@@ -1,0 +1,202 @@
+{
+  "test_case_id": "TC-010",
+  "metadata": {
+    "audience": "Purchasing Manager",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "What's the on-time delivery rate for vendor VEN-8947 (Procter & Gamble)?",
+  "expected_high_level_answer": "P&G (VEN-8947) Performance: OTD Rate: 94.3% (last 90 days). Average lead time: 4.2 days. Fill rate: 97.8%. Quality issues: 0.2%.",
+  "intent": "Vendor Performance Metrics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_VendorMgmt_Analytics",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract vendor ID \"VEN-8947\" (Procter & Gamble) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='VEN-8947', metrics=['otd_rate', 'fill_rate', 'quality_score', 'avg_lead_time'], date_range={'days': 90}) to retrieve the vendor\u2019s on-time delivery, fill rate, quality score, and average lead time for the past 90 days.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "VEN-8947",
+            "metrics": [
+              "otd_rate",
+              "fill_rate",
+              "quality_score",
+              "avg_lead_time"
+            ],
+            "date_range": {
+              "days": 90
+            }
+          },
+          "response": {
+            "vendor_id": "VEN-8947",
+            "vendor_name": "Procter & Gamble",
+            "metrics": {
+              "otd_rate": 94.3,
+              "fill_rate": 97.8,
+              "quality_score": 99.8,
+              "avg_lead_time": 4.2,
+              "quality_issues": {
+                "damaged": 3,
+                "wrong_item": 2,
+                "total_orders": 2500,
+                "issue_rate": 0.2
+              }
+            },
+            "period": "last 90 days",
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['vendor_VEN-8947'], date_range={'days': 90}, metrics=['issues'], group_by='type') to obtain detailed quality issue statistics related to P&G deliveries in the last 90 days.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "vendor_VEN-8947"
+            ],
+            "date_range": {
+              "days": 90
+            },
+            "metrics": [
+              "issues"
+            ],
+            "group_by": "type"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "NYC-011",
+                "period": "2024-03-01/2024-05-30",
+                "revenue": 220000,
+                "transactions": 4500,
+                "yoy_change": 2.3
+              },
+              {
+                "store_id": "CHI-004",
+                "period": "2024-03-01/2024-05-30",
+                "revenue": 173000,
+                "transactions": 3700,
+                "yoy_change": 1.8
+              },
+              {
+                "store_id": "DAL-007",
+                "period": "2024-03-01/2024-05-30",
+                "revenue": 146000,
+                "transactions": 3100,
+                "yoy_change": 2.6
+              }
+            ],
+            "quality_issues": {
+              "damaged": 3,
+              "wrong_item": 2,
+              "total_orders": 2500,
+              "issue_rate": 0.2
+            },
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Summarize and compose a comprehensive vendor performance response including OTD rate, average lead time, fill rate, and quality issues for VEN-8947.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "VEN-8947",
+        "metrics": [
+          "otd_rate",
+          "fill_rate",
+          "quality_score",
+          "avg_lead_time"
+        ],
+        "date_range": {
+          "days": 90
+        }
+      },
+      "response": {
+        "vendor_id": "VEN-8947",
+        "vendor_name": "Procter & Gamble",
+        "metrics": {
+          "otd_rate": 94.3,
+          "fill_rate": 97.8,
+          "quality_score": 99.8,
+          "avg_lead_time": 4.2,
+          "quality_issues": {
+            "damaged": 3,
+            "wrong_item": 2,
+            "total_orders": 2500,
+            "issue_rate": 0.2
+          }
+        },
+        "period": "last 90 days",
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "vendor_VEN-8947"
+        ],
+        "date_range": {
+          "days": 90
+        },
+        "metrics": [
+          "issues"
+        ],
+        "group_by": "type"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "NYC-011",
+            "period": "2024-03-01/2024-05-30",
+            "revenue": 220000,
+            "transactions": 4500,
+            "yoy_change": 2.3
+          },
+          {
+            "store_id": "CHI-004",
+            "period": "2024-03-01/2024-05-30",
+            "revenue": 173000,
+            "transactions": 3700,
+            "yoy_change": 1.8
+          },
+          {
+            "store_id": "DAL-007",
+            "period": "2024-03-01/2024-05-30",
+            "revenue": 146000,
+            "transactions": 3100,
+            "yoy_change": 2.6
+          }
+        ],
+        "quality_issues": {
+          "damaged": 3,
+          "wrong_item": 2,
+          "total_orders": 2500,
+          "issue_rate": 0.2
+        },
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

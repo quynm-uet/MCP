@@ -1,0 +1,339 @@
+{
+  "tool_name": "Manage_Portal_Access",
+  "tool_metadata": {
+    "purpose": "Handle login issues and account access",
+    "connector_type": "Identity Management/Okta",
+    "input_schema": {
+      "member_id": "string",
+      "issue_type": "string",
+      "contact_info": "object"
+    },
+    "output_schema": {
+      "resolution_status": "string",
+      "access_restored": "boolean",
+      "temporary_access": "object",
+      "support_ticket": "string"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-011",
+      "input": {
+        "member_id": "U1234567",
+        "issue_type": "portal_access",
+        "contact_info": {
+          "email": "patient.jones@email.com",
+          "phone": "555-274-0987"
+        }
+      },
+      "output": {
+        "resolution_status": "No issues detected; portal access active",
+        "access_restored": true,
+        "temporary_access": null,
+        "support_ticket": null
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-011",
+        "metadata": {
+          "audience": "Member",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "When will my blood test results be ready?",
+        "expected_high_level_answer": "Lab results from Quest Diagnostics (Order #LAB-445621) will be available by 5 PM today in your health portal.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Lab_Results",
+            "Manage_Portal_Access"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse lab order number 'LAB-445621' and member ID 'U1234567' from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Lab_Results(member_id='U1234567', order_id='LAB-445621', provider_id='PROV-82459').",
+              "tool_call": {
+                "tool": "Get_Lab_Results",
+                "parameters": {
+                  "member_id": "U1234567",
+                  "order_id": "LAB-445621",
+                  "provider_id": "PROV-82459"
+                },
+                "response": {
+                  "results_status": "Processing completed; results pending release",
+                  "available_date": "2024-06-12T17:00:00-04:00",
+                  "critical_values": false,
+                  "access_url": "https://portal.questdiagnostics.com/patient/results/LAB-445621"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Manage_Portal_Access(member_id='U1234567', issue_type='portal_access', contact_info={'email': 'patient.jones@email.com', 'phone': '555-274-0987'}).",
+              "tool_call": {
+                "tool": "Manage_Portal_Access",
+                "parameters": {
+                  "member_id": "U1234567",
+                  "issue_type": "portal_access",
+                  "contact_info": {
+                    "email": "patient.jones@email.com",
+                    "phone": "555-274-0987"
+                  }
+                },
+                "response": {
+                  "resolution_status": "No issues detected; portal access active",
+                  "access_restored": true,
+                  "temporary_access": null,
+                  "support_ticket": null
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with exact availability time of results and provide access link to the Quest Diagnostics portal."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Lab_Results",
+            "parameters": {
+              "member_id": "U1234567",
+              "order_id": "LAB-445621",
+              "provider_id": "PROV-82459"
+            },
+            "response": {
+              "results_status": "Processing completed; results pending release",
+              "available_date": "2024-06-12T17:00:00-04:00",
+              "critical_values": false,
+              "access_url": "https://portal.questdiagnostics.com/patient/results/LAB-445621"
+            }
+          },
+          {
+            "tool": "Manage_Portal_Access",
+            "parameters": {
+              "member_id": "U1234567",
+              "issue_type": "portal_access",
+              "contact_info": {
+                "email": "patient.jones@email.com",
+                "phone": "555-274-0987"
+              }
+            },
+            "response": {
+              "resolution_status": "No issues detected; portal access active",
+              "access_restored": true,
+              "temporary_access": null,
+              "support_ticket": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-038",
+      "input": {
+        "member_id": "UHX234567",
+        "issue_type": "cannot_login",
+        "contact_info": {
+          "email": "jane.doe@emailhealth.com",
+          "phone": "+1-555-812-0456",
+          "preferred_contact_method": "email",
+          "mailing_address": {
+            "street": "123 Willow Creek Dr.",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02118"
+          }
+        }
+      },
+      "output": {
+        "resolution_status": "Portal access issue identified with user account; password reset initiated. Temporary login credentials sent to registered email.",
+        "access_restored": true,
+        "temporary_access": {
+          "username": "jane.doe",
+          "temporary_password": "QwErTy123!@#",
+          "expiration_utc": "2024-06-22T19:00:00Z",
+          "delivery_method": "Sent to email: jane.doe@emailhealth.com"
+        },
+        "support_ticket": "HEALTHPORT-457839"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-038",
+        "metadata": {
+          "audience": "Member",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "I can't access my test results online",
+        "expected_high_level_answer": "Portal access issue identified with your account. Temporary password sent to email. Results can be mailed within 3 days if needed.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Manage_Portal_Access"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse user details (member_id, issue_type, contact_info) from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Manage_Portal_Access(member_id='UHX234567', issue_type='cannot_login', contact_info={'email': 'jane.doe@emailhealth.com', 'phone': '+1-555-812-0456', 'preferred_contact_method': 'email', 'mailing_address': {'street': '123 Willow Creek Dr.', 'city': 'Boston', 'state': 'MA', 'zip': '02118'}}).",
+              "tool_call": {
+                "tool": "Manage_Portal_Access",
+                "parameters": {
+                  "member_id": "UHX234567",
+                  "issue_type": "cannot_login",
+                  "contact_info": {
+                    "email": "jane.doe@emailhealth.com",
+                    "phone": "+1-555-812-0456",
+                    "preferred_contact_method": "email",
+                    "mailing_address": {
+                      "street": "123 Willow Creek Dr.",
+                      "city": "Boston",
+                      "state": "MA",
+                      "zip": "02118"
+                    }
+                  }
+                },
+                "response": {
+                  "resolution_status": "Portal access issue identified with user account; password reset initiated. Temporary login credentials sent to registered email.",
+                  "access_restored": true,
+                  "temporary_access": {
+                    "username": "jane.doe",
+                    "temporary_password": "QwErTy123!@#",
+                    "expiration_utc": "2024-06-22T19:00:00Z",
+                    "delivery_method": "Sent to email: jane.doe@emailhealth.com"
+                  },
+                  "support_ticket": "HEALTHPORT-457839"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response confirming that portal access issues were found and a temporary password has been sent to the user's registered email, with an option to mail test results within 3 days if needed."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Manage_Portal_Access",
+            "parameters": {
+              "member_id": "UHX234567",
+              "issue_type": "cannot_login",
+              "contact_info": {
+                "email": "jane.doe@emailhealth.com",
+                "phone": "+1-555-812-0456",
+                "preferred_contact_method": "email",
+                "mailing_address": {
+                  "street": "123 Willow Creek Dr.",
+                  "city": "Boston",
+                  "state": "MA",
+                  "zip": "02118"
+                }
+              }
+            },
+            "response": {
+              "resolution_status": "Portal access issue identified with user account; password reset initiated. Temporary login credentials sent to registered email.",
+              "access_restored": true,
+              "temporary_access": {
+                "username": "jane.doe",
+                "temporary_password": "QwErTy123!@#",
+                "expiration_utc": "2024-06-22T19:00:00Z",
+                "delivery_method": "Sent to email: jane.doe@emailhealth.com"
+              },
+              "support_ticket": "HEALTHPORT-457839"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-039",
+      "input": {
+        "member_id": "UHC2451792",
+        "issue_type": "account_locked",
+        "contact_info": {
+          "email": "jane.doe@gmail.com",
+          "phone": "555-128-7864"
+        }
+      },
+      "output": {
+        "resolution_status": "Account locked after 5 failed login attempts. Password reset link sent to registered email address (j***@gmail.com).",
+        "access_restored": false,
+        "temporary_access": null,
+        "support_ticket": "UHCHLP-20240627-24517"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-039",
+        "metadata": {
+          "audience": "Member",
+          "category": "Member Services"
+        },
+        "user_prompt": "Why can't I log into my account?",
+        "expected_high_level_answer": "Account locked after 5 failed attempts. Reset link sent to j***@gmail.com. If not received,  call member services: 1-800-UHC-HELP.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Manage_Portal_Access"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID (UHC2451792), issue type (account_locked), and contact info (jane.doe@gmail.com, 555-128-7864) from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Manage_Portal_Access(member_id='UHC2451792', issue_type='account_locked', contact_info={'email': 'jane.doe@gmail.com', 'phone': '555-128-7864'}).",
+              "tool_call": {
+                "tool": "Manage_Portal_Access",
+                "parameters": {
+                  "member_id": "UHC2451792",
+                  "issue_type": "account_locked",
+                  "contact_info": {
+                    "email": "jane.doe@gmail.com",
+                    "phone": "555-128-7864"
+                  }
+                },
+                "response": {
+                  "resolution_status": "Account locked after 5 failed login attempts. Password reset link sent to registered email address (j***@gmail.com).",
+                  "access_restored": false,
+                  "temporary_access": null,
+                  "support_ticket": "UHCHLP-20240627-24517"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response notifying the user that the account is locked after 5 failed login attempts, a password reset link has been sent to their registered email (j***@gmail.com), and provide the member services support number (1-800-UHC-HELP) for further assistance if the reset email is not received."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Manage_Portal_Access",
+            "parameters": {
+              "member_id": "UHC2451792",
+              "issue_type": "account_locked",
+              "contact_info": {
+                "email": "jane.doe@gmail.com",
+                "phone": "555-128-7864"
+              }
+            },
+            "response": {
+              "resolution_status": "Account locked after 5 failed login attempts. Password reset link sent to registered email address (j***@gmail.com).",
+              "access_restored": false,
+              "temporary_access": null,
+              "support_ticket": "UHCHLP-20240627-24517"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

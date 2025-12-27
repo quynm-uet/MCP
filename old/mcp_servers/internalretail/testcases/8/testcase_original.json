@@ -1,0 +1,258 @@
+{
+  "test_case_id": "TC-008",
+  "metadata": {
+    "audience": "HR Representative",
+    "category": "Employee Support"
+  },
+  "user_prompt": "John Smith (EMP-4829) requested time off Dec 23-26 - check coverage",
+  "expected_high_level_answer": "John Smith PTO request conflicts with 3 other approved requests. Current coverage: 60%. Minimum required: 75%. Suggest alternate dates or partial approval.",
+  "intent": "PTO Coverage Check",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract employee ID (EMP-4829) and requested PTO dates (2024-12-23 to 2024-12-26) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule(date_range={'start': '2024-12-23', 'end': '2024-12-26'}, store_id='2145', department='all', shift='all') to retrieve scheduled employees and approved time-off within the given period for Store 2145.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {
+            "date_range": {
+              "start": "2024-12-23",
+              "end": "2024-12-26"
+            },
+            "store_id": "2145",
+            "department": "all",
+            "shift": "all"
+          },
+          "response": {
+            "schedules": [
+              {
+                "employee_id": "EMP-4829",
+                "name": "John Smith",
+                "shift": "Morning",
+                "hours": 32,
+                "confirmed": false
+              },
+              {
+                "employee_id": "EMP-1150",
+                "name": "Mary Johnson",
+                "shift": "Morning",
+                "hours": 16,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-2044",
+                "name": "Bob Wilson",
+                "shift": "Evening",
+                "hours": 16,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-3921",
+                "name": "Lisa Chen",
+                "shift": "Evening",
+                "hours": 24,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-5672",
+                "name": "Raul Gomez",
+                "shift": "Morning",
+                "hours": 24,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-3763",
+                "name": "Megan Brown",
+                "shift": "Morning",
+                "hours": 24,
+                "confirmed": true
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.250Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2145'], date_range={'start': '2024-12-23', 'end': '2024-12-26'}, metrics=['coverage'], group_by='day') to obtain staffing coverage data for each day of the requested PTO period.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2145"
+            ],
+            "date_range": {
+              "start": "2024-12-23",
+              "end": "2024-12-26"
+            },
+            "metrics": [
+              "coverage"
+            ],
+            "group_by": "day"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "STORE-002",
+                "period": "2024-12-23",
+                "revenue": 12200,
+                "transactions": 230,
+                "yoy_change": 4.1
+              },
+              {
+                "store_id": "STORE-002",
+                "period": "2024-12-24",
+                "revenue": 12850,
+                "transactions": 245,
+                "yoy_change": 3.8
+              },
+              {
+                "store_id": "STORE-002",
+                "period": "2024-12-25",
+                "revenue": 11940,
+                "transactions": 220,
+                "yoy_change": 2.7
+              },
+              {
+                "store_id": "STORE-002",
+                "period": "2024-12-26",
+                "revenue": 12410,
+                "transactions": 238,
+                "yoy_change": 4.4
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.250Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose the response summarizing the PTO conflict, coverage shortfall, and recommendations for the requestor or manager.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {
+        "date_range": {
+          "start": "2024-12-23",
+          "end": "2024-12-26"
+        },
+        "store_id": "2145",
+        "department": "all",
+        "shift": "all"
+      },
+      "response": {
+        "schedules": [
+          {
+            "employee_id": "EMP-4829",
+            "name": "John Smith",
+            "shift": "Morning",
+            "hours": 32,
+            "confirmed": false
+          },
+          {
+            "employee_id": "EMP-1150",
+            "name": "Mary Johnson",
+            "shift": "Morning",
+            "hours": 16,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-2044",
+            "name": "Bob Wilson",
+            "shift": "Evening",
+            "hours": 16,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-3921",
+            "name": "Lisa Chen",
+            "shift": "Evening",
+            "hours": 24,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-5672",
+            "name": "Raul Gomez",
+            "shift": "Morning",
+            "hours": 24,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-3763",
+            "name": "Megan Brown",
+            "shift": "Morning",
+            "hours": 24,
+            "confirmed": true
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.250Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2145"
+        ],
+        "date_range": {
+          "start": "2024-12-23",
+          "end": "2024-12-26"
+        },
+        "metrics": [
+          "coverage"
+        ],
+        "group_by": "day"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "STORE-002",
+            "period": "2024-12-23",
+            "revenue": 12200,
+            "transactions": 230,
+            "yoy_change": 4.1
+          },
+          {
+            "store_id": "STORE-002",
+            "period": "2024-12-24",
+            "revenue": 12850,
+            "transactions": 245,
+            "yoy_change": 3.8
+          },
+          {
+            "store_id": "STORE-002",
+            "period": "2024-12-25",
+            "revenue": 11940,
+            "transactions": 220,
+            "yoy_change": 2.7
+          },
+          {
+            "store_id": "STORE-002",
+            "period": "2024-12-26",
+            "revenue": 12410,
+            "transactions": 238,
+            "yoy_change": 4.4
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.250Z",
+        "success": true
+      }
+    }
+  ]
+}

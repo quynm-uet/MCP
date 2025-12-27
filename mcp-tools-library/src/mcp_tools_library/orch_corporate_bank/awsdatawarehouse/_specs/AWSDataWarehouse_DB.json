@@ -1,0 +1,52 @@
+{
+  "ClientPerformance": {
+    "description": "Client-level performance metrics and analytics calculated by Finance team. Used for client performance tracking, portfolio aggregation, benchmarking, and executive dashboards. Metrics can be aggregated by portfolio, industry, or time period.",
+    "primary_key": { "field": "performance_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true }
+    ],
+    "fields": {
+      "performance_id": { "required": true, "description": "Unique identifier for the performance record." },
+      "account_id": { "required": true, "description": "Foreign key to Salesforce Accounts.account_id - the client this metric belongs to." },
+      "legal_name": { "required": true, "description": "Client legal name (pulled from Salesforce Accounts for convenience/reporting). Must match Accounts.legal_name." },
+      "reporting_period": { "required": true, "description": "Reporting period for the metric.", "enum": ["FY 2024", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025", "FY 2025"] },
+      "product": { "required": true, "description": "Product category for which the metric is calculated.", "enum": ["Cash Management", "International Payments & Cross-Border Services", "Domestic Payments", "Receivables Management", "Capital Markets Products", "Credit", "Trade Finance", "Treasury & Liquidity Solutions", "Commercial Card Programs", "Total"] },
+      "metric": { "required": true, "description": "Name/type of the performance metric being recorded.", "enum": ["Total_Revenue", "Net_Income", "Net_Interest_Income", "Fee_Income", "Total_Exposure", "Total_Deposits", "Credit_Utilization_Rate", "Product_Count", "ROE", "RAROC", "Risk_Rating", "Covenant_Compliance_Status"] },
+      "metric_value": { "required": true, "description": "The numeric or text value of the metric (stored as string for flexibility; percentages as decimals e.g. '0.425' for 42.5%)." },
+      "metric_unit": { "required": false, "description": "Unit of measurement for the metric.", "enum": ["USD", "Percentage", "Count", "Rating", "Boolean"] },
+      "calculated_at": { "required": true, "description": "Timestamp when this metric was calculated by Finance (ISO-8601, system-generated)." },
+      "updated_at": { "required": true, "description": "Timestamp of the most recent update to this metric record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "Each combination of (account_id, reporting_period, product, metric) should be unique within the table.",
+      "legal_name should match the legal_name from Salesforce Accounts table for the corresponding account_id.",
+      "metric_value must be populated and non-null for all records."
+    ]
+  },
+  "ClientFinancials": {
+    "description": "Historical client financial statements data (income statement, balance sheet key metrics) sourced from annual reports and quarterly financials. Used for credit analysis, covenant monitoring, financial modeling, and client performance tracking.",
+    "primary_key": { "field": "financial_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true }
+    ],
+    "fields": {
+      "financial_id": { "required": true, "description": "Unique identifier for the financial record." },
+      "account_id": { "required": true, "description": "Foreign key to Salesforce Accounts.account_id - the client these financials belong to." },
+      "legal_name": { "required": true, "description": "Client legal name (pulled from Salesforce Accounts for convenience/reporting). Must match Accounts.legal_name." },
+      "fiscal_year": { "required": true, "description": "Fiscal year for the financial data (e.g., 2023, 2024)." },
+      "fiscal_period": { "required": true, "description": "Reporting period type.", "enum": ["Annual", "Q1", "Q2", "Q3", "Q4"] },
+      "line_item": { "required": true, "description": "Financial statement line item or metric name.", "enum": ["Revenue", "EBITDA", "Net_Income", "Total_Revenue", "Total_EBITDA", "Total_Net_Income", "Total_Assets", "Total_Debt"] },
+      "value": { "required": true, "description": "Numeric value for the line item (stored as string for flexibility)." },
+      "unit": { "required": true, "description": "Unit of measurement for the value.", "enum": ["USD_Millions", "USD_Thousands", "Ratio", "Percentage"] },
+      "source_document": { "required": false, "description": "Source document reference (e.g., '2023 Annual Report', 'Q2 2024 10-Q')." },
+      "notes": { "required": false, "description": "Notes on accounting changes, restatements, or methodology updates." },
+      "loaded_at": { "required": true, "description": "Timestamp when this financial data was loaded into the warehouse (ISO-8601, system-generated)." },
+      "updated_at": { "required": true, "description": "Timestamp of the most recent update to this financial record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "Each combination of (account_id, fiscal_year, fiscal_period, line_item) should be unique within the table.",
+      "value must be populated and non-null for all records.",
+      "legal_name should match the legal_name from Salesforce Accounts table for the corresponding account_id."
+    ]
+  }
+}

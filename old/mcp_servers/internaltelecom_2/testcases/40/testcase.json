@@ -1,0 +1,262 @@
+{
+  "test_case_id": "TC-040",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Network QoS Monitoring"
+  },
+  "user_prompt": "Benchmark our network latency against industry standards for gaming services",
+  "expected_high_level_answer": "GreenTel avg: 18ms. Industry best: 12ms. We rank 3rd of 7 major carriers. Action plan created",
+  "intent": "Network QoS Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_NetworkMetrics_KPI",
+      "Query_Splunk_Logs",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse gaming services and network latency benchmarking request from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='greentel-gaming-services', metrics=['latency', 'packet_loss', 'jitter', 'uptime'], period='last_30_days') to retrieve GreenTel's network performance data.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='search event IN (\"latency threshold exceeded\", \"packet loss spike\", \"latency normalized\", \"maintenance completed\") AND source LIKE \"%.greentel.net\"', index='network_performance_logs', timerange='last_30_days', limit=10) to review recent relevant network events and anomalies.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description='Action plan initiation: Network latency (avg 18ms) ranks 3rd of 7 major gaming service carriers. Industry best avg: 12ms. Request analysis and optimization steps for latency improvement.', assignment_group='network.optimization', affected_ci=['core-router1.greentel.net', 'core-router2.greentel.net', 'edge-node3.greentel.net', 'aggregation-switch7.greentel.net']) to initiate an action plan for latency improvement.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Summarize GreenTel's network latency performance versus industry benchmarks, current ranking, and action plan initiation in the response.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_NetworkMetrics_KPI with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_NetworkMetrics_KPI",
+          "parameters": {
+            "customer_id": "greentel-gaming-services",
+            "metrics": [
+              "latency",
+              "packet_loss",
+              "jitter",
+              "uptime"
+            ],
+            "period": "last_30_days"
+          },
+          "response": {
+            "metrics": [
+              {
+                "name": "latency",
+                "value": 18,
+                "unit": "ms",
+                "sla_target": 20,
+                "compliant": true
+              },
+              {
+                "name": "packet_loss",
+                "value": 0.2,
+                "unit": "%",
+                "sla_target": 0.5,
+                "compliant": true
+              },
+              {
+                "name": "jitter",
+                "value": 2.4,
+                "unit": "ms",
+                "sla_target": 3,
+                "compliant": true
+              },
+              {
+                "name": "uptime",
+                "value": 99.98,
+                "unit": "%",
+                "sla_target": 99.95,
+                "compliant": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "search event IN (\"latency threshold exceeded\", \"packet loss spike\", \"latency normalized\", \"maintenance completed\") AND source LIKE \"%.greentel.net\"",
+            "index": "network_performance_logs",
+            "timerange": "last_30_days",
+            "limit": 10
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-12T09:13:25Z",
+                "source": "core-router1.greentel.net",
+                "event": "Latency threshold exceeded: 22ms (spike)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-12T09:05:10Z",
+                "source": "edge-node3.greentel.net",
+                "event": "Packet loss spike: 0.8% sustained for 30s",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-12T08:51:33Z",
+                "source": "core-router2.greentel.net",
+                "event": "Latency normalized: 18ms",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-12T08:15:02Z",
+                "source": "aggregation-switch7.greentel.net",
+                "event": "Scheduled maintenance completed",
+                "severity": "info"
+              }
+            ],
+            "count": 4
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "Action plan initiation: Network latency (avg 18ms) ranks 3rd of 7 major gaming service carriers. Industry best avg: 12ms. Request analysis and optimization steps for latency improvement.",
+            "assignment_group": "network.optimization",
+            "affected_ci": [
+              "core-router1.greentel.net",
+              "core-router2.greentel.net",
+              "edge-node3.greentel.net",
+              "aggregation-switch7.greentel.net"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC1023947",
+            "status": "created",
+            "assigned_to": "network.optimization@greentel.net"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "greentel-gaming-services",
+        "metrics": [
+          "latency",
+          "packet_loss",
+          "jitter",
+          "uptime"
+        ],
+        "period": "last_30_days"
+      },
+      "response": {
+        "metrics": [
+          {
+            "name": "latency",
+            "value": 18,
+            "unit": "ms",
+            "sla_target": 20,
+            "compliant": true
+          },
+          {
+            "name": "packet_loss",
+            "value": 0.2,
+            "unit": "%",
+            "sla_target": 0.5,
+            "compliant": true
+          },
+          {
+            "name": "jitter",
+            "value": 2.4,
+            "unit": "ms",
+            "sla_target": 3,
+            "compliant": true
+          },
+          {
+            "name": "uptime",
+            "value": 99.98,
+            "unit": "%",
+            "sla_target": 99.95,
+            "compliant": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "search event IN (\"latency threshold exceeded\", \"packet loss spike\", \"latency normalized\", \"maintenance completed\") AND source LIKE \"%.greentel.net\"",
+        "index": "network_performance_logs",
+        "timerange": "last_30_days",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-12T09:13:25Z",
+            "source": "core-router1.greentel.net",
+            "event": "Latency threshold exceeded: 22ms (spike)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-12T09:05:10Z",
+            "source": "edge-node3.greentel.net",
+            "event": "Packet loss spike: 0.8% sustained for 30s",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-12T08:51:33Z",
+            "source": "core-router2.greentel.net",
+            "event": "Latency normalized: 18ms",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-12T08:15:02Z",
+            "source": "aggregation-switch7.greentel.net",
+            "event": "Scheduled maintenance completed",
+            "severity": "info"
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "Action plan initiation: Network latency (avg 18ms) ranks 3rd of 7 major gaming service carriers. Industry best avg: 12ms. Request analysis and optimization steps for latency improvement.",
+        "assignment_group": "network.optimization",
+        "affected_ci": [
+          "core-router1.greentel.net",
+          "core-router2.greentel.net",
+          "edge-node3.greentel.net",
+          "aggregation-switch7.greentel.net"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC1023947",
+        "status": "created",
+        "assigned_to": "network.optimization@greentel.net"
+      }
+    }
+  ]
+}

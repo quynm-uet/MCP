@@ -1,0 +1,238 @@
+{
+  "test_case_id": "TC-037",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Investigate unusual traffic spike on border router BR-EAST-01 at 3am",
+  "expected_high_level_answer": "DDoS attempt detected from botnet. 4.7Gbps peak. Mitigation activated but 15min service degradation occurred",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Query_NetworkMetrics_KPI"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse router ID \"BR-EAST-01\" and incident timeframe (\"2024-06-15T02:45:00Z to 2024-06-15T03:30:00Z\") from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=BR-EAST-01 OR source=IDS-BR-EAST-01 OR source=SOC-SECURITY-OPS (event=\"traffic spike\" OR event=\"DDoS\" OR event=\"SYN flood\" OR event=\"mitigation\" OR event=\"service degradation\")', index='network_security_logs', timerange='2024-06-15T02:45:00Z to 2024-06-15T03:30:00Z', limit=100).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='BR-EAST-01', metrics=['latency', 'packet_loss', 'jitter', 'uptime'], period='2024-06-15T03:00:00Z/2024-06-15T03:30:00Z').",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Analyze log and KPI data to confirm attack source, peak bandwidth, mitigation actions, and resulting service degradation for incident reporting.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=BR-EAST-01 OR source=IDS-BR-EAST-01 OR source=SOC-SECURITY-OPS (event=\"traffic spike\" OR event=\"DDoS\" OR event=\"SYN flood\" OR event=\"mitigation\" OR event=\"service degradation\")",
+            "index": "network_security_logs",
+            "timerange": "2024-06-15T02:45:00Z to 2024-06-15T03:30:00Z",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-15T03:01:07Z",
+                "source": "IDS-BR-EAST-01",
+                "event": "Alert: High volume of inbound connections detected; potential DDoS attack from multiple international IP addresses",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-15T03:02:23Z",
+                "source": "BR-EAST-01",
+                "event": "Traffic spike exceeding 4.7Gbps on WAN interface. Anomalous SYN flood patterns detected.",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-15T03:03:01Z",
+                "source": "SOC-SECURITY-OPS",
+                "event": "Automated mitigation policies engaged on BR-EAST-01 (Rate limiting, IP blocklists applied)",
+                "severity": "major"
+              },
+              {
+                "timestamp": "2024-06-15T03:03:45Z",
+                "source": "BR-EAST-01",
+                "event": "Partial service degradation: increased latency and packet loss observed in affected subnets",
+                "severity": "major"
+              },
+              {
+                "timestamp": "2024-06-15T03:16:18Z",
+                "source": "BR-EAST-01",
+                "event": "Inbound traffic normalized; mitigation actions deactivated",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-15T03:17:00Z",
+                "source": "SOC-SECURITY-OPS",
+                "event": "DDoS attack confirmed. Source: botnet (geo: RU, CN, IN, US). Incident ticket created: https://intranet.telecom-core.net/soc/incidents/INC0045278",
+                "severity": "critical"
+              }
+            ],
+            "count": 6
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_NetworkMetrics_KPI with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_NetworkMetrics_KPI",
+          "parameters": {
+            "customer_id": "BR-EAST-01",
+            "metrics": [
+              "latency",
+              "packet_loss",
+              "jitter",
+              "uptime"
+            ],
+            "period": "2024-06-15T03:00:00Z/2024-06-15T03:30:00Z"
+          },
+          "response": {
+            "metrics": [
+              {
+                "name": "latency",
+                "value": 215.7,
+                "unit": "ms",
+                "sla_target": 80,
+                "compliant": false
+              },
+              {
+                "name": "packet_loss",
+                "value": 4.3,
+                "unit": "%",
+                "sla_target": 0.1,
+                "compliant": false
+              },
+              {
+                "name": "jitter",
+                "value": 67.2,
+                "unit": "ms",
+                "sla_target": 10,
+                "compliant": false
+              },
+              {
+                "name": "uptime",
+                "value": 99.98,
+                "unit": "%",
+                "sla_target": 99.99,
+                "compliant": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=BR-EAST-01 OR source=IDS-BR-EAST-01 OR source=SOC-SECURITY-OPS (event=\"traffic spike\" OR event=\"DDoS\" OR event=\"SYN flood\" OR event=\"mitigation\" OR event=\"service degradation\")",
+        "index": "network_security_logs",
+        "timerange": "2024-06-15T02:45:00Z to 2024-06-15T03:30:00Z",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-15T03:01:07Z",
+            "source": "IDS-BR-EAST-01",
+            "event": "Alert: High volume of inbound connections detected; potential DDoS attack from multiple international IP addresses",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-15T03:02:23Z",
+            "source": "BR-EAST-01",
+            "event": "Traffic spike exceeding 4.7Gbps on WAN interface. Anomalous SYN flood patterns detected.",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-15T03:03:01Z",
+            "source": "SOC-SECURITY-OPS",
+            "event": "Automated mitigation policies engaged on BR-EAST-01 (Rate limiting, IP blocklists applied)",
+            "severity": "major"
+          },
+          {
+            "timestamp": "2024-06-15T03:03:45Z",
+            "source": "BR-EAST-01",
+            "event": "Partial service degradation: increased latency and packet loss observed in affected subnets",
+            "severity": "major"
+          },
+          {
+            "timestamp": "2024-06-15T03:16:18Z",
+            "source": "BR-EAST-01",
+            "event": "Inbound traffic normalized; mitigation actions deactivated",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-15T03:17:00Z",
+            "source": "SOC-SECURITY-OPS",
+            "event": "DDoS attack confirmed. Source: botnet (geo: RU, CN, IN, US). Incident ticket created: https://intranet.telecom-core.net/soc/incidents/INC0045278",
+            "severity": "critical"
+          }
+        ],
+        "count": 6
+      }
+    },
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "BR-EAST-01",
+        "metrics": [
+          "latency",
+          "packet_loss",
+          "jitter",
+          "uptime"
+        ],
+        "period": "2024-06-15T03:00:00Z/2024-06-15T03:30:00Z"
+      },
+      "response": {
+        "metrics": [
+          {
+            "name": "latency",
+            "value": 215.7,
+            "unit": "ms",
+            "sla_target": 80,
+            "compliant": false
+          },
+          {
+            "name": "packet_loss",
+            "value": 4.3,
+            "unit": "%",
+            "sla_target": 0.1,
+            "compliant": false
+          },
+          {
+            "name": "jitter",
+            "value": 67.2,
+            "unit": "ms",
+            "sla_target": 10,
+            "compliant": false
+          },
+          {
+            "name": "uptime",
+            "value": 99.98,
+            "unit": "%",
+            "sla_target": 99.99,
+            "compliant": false
+          }
+        ]
+      }
+    }
+  ]
+}

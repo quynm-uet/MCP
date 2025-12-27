@@ -1,0 +1,45 @@
+{
+  "ProjectCodes": {
+    "description": "Project codes for time tracking, expense allocation, and billing. Core reference table used across Workday time entries, expense system, and staffing assignments. Tracks project lifecycle and access control.",
+    "primary_key": { "field": "project_code", "required": true },
+    "foreign_keys": [
+      { "field": "project_partner_id", "references": "Workday.Employees.employee_id", "required": false, "note": "Must reference an employee with job_title='Partner' in Workday" },
+      { "field": "azure_ad_group", "references": "AzureAD.GroupMemberships.group_id", "required": false }
+    ],
+    "fields": {
+      "project_code": { "required": true, "description": "Unique project code identifier (e.g., PRJ-2025-001)." },
+      "project_name": { "required": true, "description": "Descriptive project name (e.g., 'TechCorp Digital Transformation')." },
+      "project_status": { "required": true, "description": "Current project lifecycle status.", "enum": ["Proposal", "Active", "On Hold", "Completed", "Cancelled"] },
+      "project_partner_id": { "required": false, "description": "Employee ID of the Partner who leads/owns this project. This Partner has ULTIMATE AUTHORITY over all project decisions including PTO approvals, expense approvals, access grants, and staffing for ALL employees on this project (Analysts, Consultants, Managers). Can override decisions made by Project Managers or other supervisors." },
+      "project_end_date": { "required": false, "description": "Expected or actual project end date (ISO-8601)." },
+      "azure_ad_group": { "required": false, "description": "Associated Azure AD security group ID for project folder/resource access control. Members of this group have access to project files, SharePoint sites, and other project resources." }
+    },
+    "constraints": [
+      "project_code is used as foreign key in Workday.TimeEntry, Workday.ProjectStaffing, Custom_Expense_System.ExpenseReports, and Custom_Expense_System.ExpenseItems.",
+      "project_partner_id must reference an employee with job_title='Partner' in Workday.Employees.",
+      "When project_status='Completed' or 'Cancelled', project_end_date should be populated.",
+      "azure_ad_group links project access control - employees must be members of this group to access project resources.",
+      "Project Partner (project_partner_id) has ultimate authority: can approve/decline PTO that Project Managers approved, override expense decisions, grant emergency access, and make final staffing calls."
+    ]
+  },
+  "ClientContracts": {
+    "description": "Client contracts and master service agreements. Links clients to their associated projects and tracks contract-level information for billing and relationship management.",
+    "primary_key": { "field": "contract_id", "required": true },
+    "foreign_keys": [
+      { "field": "project_codes", "references": "ProjectCodes.project_code", "required": false, "note": "Array of project codes associated with this contract" }
+    ],
+    "fields": {
+      "contract_id": { "required": true, "description": "Unique contract identifier (e.g., CONT-2025-001)." },
+      "client_id": { "required": true, "description": "Unique client identifier." },
+      "client_name": { "required": true, "description": "Client organization name (e.g., 'TechCorp Industries', 'FinanceGlobal LLC')." },
+      "project_codes": { "required": false, "description": "Array of project codes associated with this client contract. Used to link multiple projects under a single master agreement." }
+    },
+    "constraints": [
+      "A client can have multiple contracts over time (new contract_id for renewals or new engagements).",
+      "project_codes array should only contain valid project_code values that exist in ProjectCodes table.",
+      "Used for client conflict checks - if employee leaves project, they may need access removed from all projects under same client contract.",
+      "Client relationship management - all projects under same contract share client stakeholders and access restrictions."
+    ]
+  }
+}
+

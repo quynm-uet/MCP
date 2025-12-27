@@ -1,0 +1,516 @@
+{
+  "data_models": [
+    {
+      "model_name": "Ticket",
+      "description": "Generic ticket record (incident or case) with all fields.",
+      "fields": {
+        "sys_id": {
+          "type": "string",
+          "description": "Unique system identifier (32-char hex).",
+          "required": true
+        },
+        "number": {
+          "type": "string",
+          "description": "Human-readable ticket number (e.g., INC0001001, CS0001001).",
+          "required": true
+        },
+        "short_description": {
+          "type": "string",
+          "description": "Brief summary of the ticket.",
+          "required": true
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the issue.",
+          "required": false
+        },
+        "state": {
+          "type": "integer",
+          "description": "Numeric state code (varies by ticket type).",
+          "required": true
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Priority level: 1 (Critical), 2 (High), 3 (Moderate), 4 (Low).",
+          "required": true
+        },
+        "opened_at": {
+          "type": "string",
+          "description": "Creation timestamp (ISO8601).",
+          "required": true
+        },
+        "opened_by": {
+          "type": "string",
+          "description": "Reference to sys_user who opened the ticket.",
+          "required": true
+        },
+        "assignment_group": {
+          "type": "string",
+          "description": "Reference to sys_user_group for ticket routing.",
+          "required": false
+        },
+        "assigned_to": {
+          "type": "string",
+          "description": "Reference to sys_user assigned to work the ticket.",
+          "required": false
+        },
+        "close_notes": {
+          "type": "string",
+          "description": "Resolution notes (required when state is Resolved or Closed).",
+          "required": false
+        },
+        "close_code": {
+          "type": "string",
+          "description": "Resolution classification code.",
+          "required": false
+        },
+        "resolved_at": {
+          "type": "string",
+          "description": "Timestamp when ticket was resolved (ISO8601).",
+          "required": false
+        },
+        "closed_at": {
+          "type": "string",
+          "description": "Timestamp when ticket was closed (ISO8601).",
+          "required": false
+        },
+        "comments": {
+          "type": "array",
+          "item_type": "object",
+          "description": "Public comments journal.",
+          "required": false
+        },
+        "work_notes": {
+          "type": "array",
+          "item_type": "object",
+          "description": "Internal work notes journal.",
+          "required": false
+        },
+        "dynamicCustomFields": {
+          "type": "object",
+          "description": "Any custom u_* fields as key/value pairs.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "create_ticket",
+        "update_ticket",
+        "get_tickets"
+      ]
+    },
+    {
+      "model_name": "User",
+      "description": "User record (employee or customer contact).",
+      "fields": {
+        "sys_id": {
+          "type": "string",
+          "description": "Unique system identifier.",
+          "required": true
+        },
+        "user_name": {
+          "type": "string",
+          "description": "Login username.",
+          "required": true
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address.",
+          "required": true
+        },
+        "first_name": {
+          "type": "string",
+          "description": "First name.",
+          "required": true
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Last name.",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "description": "Full display name.",
+          "required": true
+        },
+        "company": {
+          "type": "string",
+          "description": "Reference to core_company.",
+          "required": false
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number.",
+          "required": false
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether user is active.",
+          "required": true
+        },
+        "dynamicCustomFields": {
+          "type": "object",
+          "description": "Any custom u_* fields.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "find_user"
+      ]
+    },
+    {
+      "model_name": "Article",
+      "description": "Knowledge base article.",
+      "fields": {
+        "sys_id": {
+          "type": "string",
+          "description": "Unique system identifier.",
+          "required": true
+        },
+        "number": {
+          "type": "string",
+          "description": "Article number (e.g., KB0012345).",
+          "required": true
+        },
+        "short_description": {
+          "type": "string",
+          "description": "Article title.",
+          "required": true
+        },
+        "snippet": {
+          "type": "string",
+          "description": "Brief excerpt or search snippet.",
+          "required": false
+        },
+        "text": {
+          "type": "string",
+          "description": "Full article body.",
+          "required": false
+        },
+        "knowledge_base": {
+          "type": "string",
+          "description": "Reference to knowledge base.",
+          "required": false
+        },
+        "kb_category": {
+          "type": "string",
+          "description": "Knowledge base category (e.g., network/vpn).",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "search_kb"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "create_ticket",
+      "summary": "Create a new incident (internal IT) or case (external CSM) record.",
+      "description": "Creates a new ticket in ServiceNow. For incidents, you must provide caller_id and optionally impact/urgency (priority will be auto-derived). For cases, you must provide contact and preferably account. The system automatically generates sys_id, number, timestamps, and applies default states. Custom u_* fields are supported.",
+      "input_schema": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "example": "incident",
+          "explanation": "Ticket type: 'incident' or 'case'."
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": true,
+          "example": {
+            "caller_id": "a8f98bb0eb32010045e1a5115206fecb",
+            "short_description": "VPN connection failure",
+            "description": "Cannot connect to VPN from home office",
+            "impact": 2,
+            "urgency": 2,
+            "category": "network",
+            "assignment_group": "287ebd7da9fe198100f92cc8d1d2154e"
+          },
+          "explanation": "Field values for the new ticket. Required fields vary by type: incidents need caller_id, cases need contact and account. Optional: description, priority, impact, urgency, category, assignment_group, assigned_to, and any custom u_* fields."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "ticket",
+          "type": "Ticket",
+          "required": true,
+          "example": {
+            "sys_id": "46f09e8a2ff72110dcbcf13c2799b694",
+            "number": "INC0001001",
+            "short_description": "VPN connection failure",
+            "caller_id": "a8f98bb0eb32010045e1a5115206fecb",
+            "state": 1,
+            "priority": 3,
+            "impact": 2,
+            "urgency": 2,
+            "opened_at": "2025-11-25T10:30:00Z",
+            "opened_by": "agent_sys_id"
+          },
+          "explanation": "Complete ticket record after creation, including auto-generated fields."
+        }
+      ],
+      "example_call": "create_ticket(type='incident', fields={'caller_id':'a8f98bb0eb32010045e1a5115206fecb','short_description':'VPN connection failure','impact':2,'urgency':2,'category':'network'})"
+    },
+    {
+      "function_name": "update_ticket",
+      "summary": "Update an existing incident or case record.",
+      "description": "Updates fields on an existing ticket, including state transitions, assignments, priority changes, and journal entries. When resolving or closing (state 6 or 7), close_notes must be provided. For incidents, changing impact or urgency will recalculate priority automatically. Supports both public comments and internal work notes.",
+      "input_schema": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "example": "incident",
+          "explanation": "Ticket type: 'incident' or 'case'."
+        },
+        {
+          "name": "id",
+          "type": "object",
+          "required": true,
+          "example": {
+            "number": "INC0001001"
+          },
+          "explanation": "Ticket identifier. Provide either {'number': 'INC0001001'} or {'sys_id': '...'}."
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": false,
+          "example": {
+            "state": 6,
+            "close_notes": "VPN credentials reset, connection working",
+            "close_code": "Solved (Permanently)",
+            "assignment_group": "287ebd7da9fe198100f92cc8d1d2154e"
+          },
+          "explanation": "Fields to update. Common fields: state, priority, impact, urgency, assignment_group, assigned_to, close_notes, close_code, and any custom u_* fields."
+        },
+        {
+          "name": "journal",
+          "type": "object",
+          "required": false,
+          "example": {
+            "comment": "Please try connecting again",
+            "work_note": "Reset credentials in AD"
+          },
+          "explanation": "Journal entries. Use 'comment' for public customer-visible comments, 'work_note' for internal notes."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "ticket",
+          "type": "Ticket",
+          "required": true,
+          "example": {
+            "sys_id": "46f09e8a2ff72110dcbcf13c2799b694",
+            "number": "INC0001001",
+            "state": 6,
+            "close_notes": "VPN credentials reset, connection working",
+            "resolved_at": "2025-11-25T14:20:00Z"
+          },
+          "explanation": "Complete updated ticket record."
+        }
+      ],
+      "example_call": "update_ticket(type='incident', id={'number':'INC0001001'}, fields={'state':6,'close_notes':'Issue resolved','close_code':'Solved (Permanently)'}, journal={'comment':'Your issue has been resolved'})"
+    },
+    {
+      "function_name": "get_tickets",
+      "summary": "Retrieve tickets by ID or search with criteria.",
+      "description": "Fetches one or more tickets. If 'id' is provided, returns that specific ticket. Otherwise, applies criteria filters to search for matching tickets. Supports filtering by caller/contact, account, state, assignment, and date ranges. Returns all standard and custom fields.",
+      "input_schema": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "example": "incident",
+          "explanation": "Ticket type: 'incident' or 'case'."
+        },
+        {
+          "name": "id",
+          "type": "object",
+          "required": false,
+          "example": {
+            "number": "INC0001001"
+          },
+          "explanation": "Specific ticket identifier. Provide either {'number': 'INC0001001'} or {'sys_id': '...'}. If provided, criteria is ignored."
+        },
+        {
+          "name": "criteria",
+          "type": "object",
+          "required": false,
+          "example": {
+            "caller_id": "a8f98bb0eb32010045e1a5115206fecb",
+            "state": [1, 2, 6],
+            "exclude_state": [7, 8],
+            "limit": 20
+          },
+          "explanation": "Search filters. For incidents: caller_id. For cases: contact, account. Common: state (array), exclude_state (array), assignment_group, assigned_to, opened_at_from, opened_at_to, limit (default 20)."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "tickets",
+          "type": "array",
+          "item_type": "Ticket",
+          "required": true,
+          "example": [
+            {
+              "sys_id": "46f09e8a2ff72110dcbcf13c2799b694",
+              "number": "INC0001001",
+              "short_description": "VPN connection failure",
+              "state": 2,
+              "priority": 3
+            }
+          ],
+          "explanation": "Array of matching tickets (even for single ID lookup, returns array)."
+        }
+      ],
+      "example_call": "get_tickets(type='incident', criteria={'caller_id':'a8f98bb0eb32010045e1a5115206fecb','exclude_state':[7,8],'limit':10})"
+    },
+    {
+      "function_name": "find_user",
+      "summary": "Find user or contact records in sys_user table.",
+      "description": "Searches for users (both internal employees and external customers) by sys_id, email, username, or name pattern. Returns user details including company reference. Use this to lookup caller_id for incidents or contact for cases.",
+      "input_schema": [
+        {
+          "name": "by",
+          "type": "object",
+          "required": true,
+          "example": {
+            "email": "john.doe@example.com"
+          },
+          "explanation": "Search criteria. Provide ONE of: {'sys_id': '...'}, {'email': '...'}, {'user_name': '...'}, or {'name_contains': '...'} for partial name matching."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "users",
+          "type": "array",
+          "item_type": "User",
+          "required": true,
+          "example": [
+            {
+              "sys_id": "a8f98bb0eb32010045e1a5115206fecb",
+              "user_name": "john.doe",
+              "email": "john.doe@example.com",
+              "first_name": "John",
+              "last_name": "Doe",
+              "name": "John Doe",
+              "company": "81ffd7d70a0a0b6400a0c1e8272dcb80",
+              "active": true
+            }
+          ],
+          "explanation": "Array of matching users (sys_id, email, user_name lookups return 0-1 results; name_contains may return multiple)."
+        }
+      ],
+      "example_call": "find_user(by={'email':'john.doe@example.com'})"
+    },
+    {
+      "function_name": "search_kb",
+      "summary": "Search published knowledge base articles.",
+      "description": "Performs full-text search across published knowledge articles. Returns relevant articles with titles, numbers, and snippets. Optionally filter by knowledge_base ID, category, or locale. Only returns articles in 'published' workflow_state.",
+      "input_schema": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "example": "VPN connection issues wifi",
+          "explanation": "Free-text search query."
+        },
+        {
+          "name": "knowledge_base",
+          "type": "string",
+          "required": false,
+          "example": "kb_base_001",
+          "explanation": "Optional: filter by specific knowledge base sys_id."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": false,
+          "example": "network/vpn",
+          "explanation": "Optional: filter by kb_category."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "example": 5,
+          "explanation": "Maximum number of articles to return. Default: 5."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "articles",
+          "type": "array",
+          "item_type": "Article",
+          "required": true,
+          "example": [
+            {
+              "sys_id": "kb_001",
+              "number": "KB0012345",
+              "short_description": "Troubleshooting VPN connection issues",
+              "snippet": "If your VPN fails to connect, first verify your Wi-Fi...",
+              "knowledge_base": "kb_base_001",
+              "kb_category": "network/vpn"
+            }
+          ],
+          "explanation": "Array of matching published articles, sorted by relevance."
+        }
+      ],
+      "example_call": "search_kb(query='VPN not working wifi', category='network/vpn', limit=5)"
+    },
+    {
+      "function_name": "update_tags",
+      "summary": "Attach or detach tags to/from tickets.",
+      "description": "Manages tags (labels) for tickets using the label and label_entry tables. Can add new tags, remove existing tags, or both in a single call. Returns the final list of tag names attached to the record.",
+      "input_schema": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "example": "incident",
+          "explanation": "Ticket type: 'incident' or 'case'."
+        },
+        {
+          "name": "id",
+          "type": "object",
+          "required": true,
+          "example": {
+            "number": "INC0001001"
+          },
+          "explanation": "Ticket identifier. Provide either {'number': 'INC0001001'} or {'sys_id': '...'}."
+        },
+        {
+          "name": "add",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["vip", "urgent"],
+          "explanation": "Array of tag names to add to the ticket."
+        },
+        {
+          "name": "remove",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["obsolete"],
+          "explanation": "Array of tag names to remove from the ticket."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "tags",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["vip", "urgent", "network"],
+          "explanation": "Final list of all tag names currently attached to the ticket."
+        }
+      ],
+      "example_call": "update_tags(type='incident', id={'number':'INC0001001'}, add=['vip','urgent'], remove=['low-priority'])"
+    }
+  ]
+}
+

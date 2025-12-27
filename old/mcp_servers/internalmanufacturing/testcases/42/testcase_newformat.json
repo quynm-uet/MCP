@@ -1,0 +1,285 @@
+{
+  "test_case_id": "TC-042",
+  "metadata": {
+    "audience": "Production Controller",
+    "category": "Order Management"
+  },
+  "user_prompt": "Customer requesting 6000 units of SKU-8834 - check ATP and CTP dates",
+  "expected_high_level_answer": "SKU-8834 availability: ATP: 5780 units through 06/30 CTP: 6000 units by 06/14 (requires expedite). Current FG: 2100 WIP: 1200 (complete 06/07). Next run: 06/12 (3000 units). Lead time: 7 days. Capable-to-promise requires overtime approval. No material constraints. Customer allocation rules apply",
+  "intent": "Order Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "manage_sap_production",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify SKU-8834 and 6000 units requirement",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_wms_inventory to check current finished goods stock",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "get_stock_levels",
+            "sku": "SKU-8834",
+            "location": "finished_goods"
+          },
+          "response": {
+            "sku": "SKU-8834",
+            "current_stock": {
+              "finished_goods": 2100,
+              "work_in_process": 1200,
+              "wip_completion_date": "2025-06-07",
+              "reserved": 320,
+              "available": 1780
+            },
+            "locations": [
+              {
+                "warehouse": "FG-01",
+                "quantity": 1500,
+                "lot_numbers": [
+                  "LOT-2025-451",
+                  "LOT-2025-452"
+                ]
+              },
+              {
+                "warehouse": "FG-02",
+                "quantity": 600,
+                "lot_numbers": [
+                  "LOT-2025-450"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to check production schedule and ATP/CTP",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_atp_ctp",
+            "sku": "SKU-8834",
+            "quantity_requested": 6000,
+            "check_future_supply": true
+          },
+          "response": {
+            "sku": "SKU-8834",
+            "quantity_requested": 6000,
+            "atp_analysis": {
+              "current_atp": 5780,
+              "atp_date": "2025-06-30",
+              "breakdown": {
+                "on_hand": 2100,
+                "wip": 1200,
+                "scheduled_production": [
+                  {
+                    "date": "2025-06-12",
+                    "quantity": 3000,
+                    "order": "PO-8834-061"
+                  }
+                ],
+                "reserved": 520
+              }
+            },
+            "ctp_analysis": {
+              "ctp_date": "2025-06-14",
+              "ctp_quantity": 6000,
+              "requirements": {
+                "expedite_required": true,
+                "overtime_hours": 16,
+                "approval_needed": "production_manager"
+              },
+              "lead_time": 7,
+              "material_constraints": "none",
+              "capacity_available": true
+            },
+            "allocation_rules": {
+              "customer_tier": "standard",
+              "allocation_percentage": 100,
+              "priority_customers": []
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports to get demand forecast context",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "demand_forecast",
+            "sku": "SKU-8834",
+            "period": "next_30_days"
+          },
+          "response": {
+            "sku": "SKU-8834",
+            "forecast_period": "2025-06-06 to 2025-07-06",
+            "total_forecasted_demand": 12500,
+            "weekly_breakdown": [
+              {
+                "week": "W1",
+                "demand": 3200,
+                "confidence": 0.92
+              },
+              {
+                "week": "W2",
+                "demand": 3100,
+                "confidence": 0.89
+              },
+              {
+                "week": "W3",
+                "demand": 3150,
+                "confidence": 0.87
+              },
+              {
+                "week": "W4",
+                "demand": 3050,
+                "confidence": 0.85
+              }
+            ],
+            "recommendations": [
+              "Current request aligns with forecast",
+              "Consider increasing safety stock",
+              "Material availability confirmed"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize ATP/CTP analysis with inventory and production data",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "get_stock_levels",
+        "sku": "SKU-8834",
+        "location": "finished_goods"
+      },
+      "response": {
+        "sku": "SKU-8834",
+        "current_stock": {
+          "finished_goods": 2100,
+          "work_in_process": 1200,
+          "wip_completion_date": "2025-06-07",
+          "reserved": 320,
+          "available": 1780
+        },
+        "locations": [
+          {
+            "warehouse": "FG-01",
+            "quantity": 1500,
+            "lot_numbers": [
+              "LOT-2025-451",
+              "LOT-2025-452"
+            ]
+          },
+          {
+            "warehouse": "FG-02",
+            "quantity": 600,
+            "lot_numbers": [
+              "LOT-2025-450"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_atp_ctp",
+        "sku": "SKU-8834",
+        "quantity_requested": 6000,
+        "check_future_supply": true
+      },
+      "response": {
+        "sku": "SKU-8834",
+        "quantity_requested": 6000,
+        "atp_analysis": {
+          "current_atp": 5780,
+          "atp_date": "2025-06-30",
+          "breakdown": {
+            "on_hand": 2100,
+            "wip": 1200,
+            "scheduled_production": [
+              {
+                "date": "2025-06-12",
+                "quantity": 3000,
+                "order": "PO-8834-061"
+              }
+            ],
+            "reserved": 520
+          }
+        },
+        "ctp_analysis": {
+          "ctp_date": "2025-06-14",
+          "ctp_quantity": 6000,
+          "requirements": {
+            "expedite_required": true,
+            "overtime_hours": 16,
+            "approval_needed": "production_manager"
+          },
+          "lead_time": 7,
+          "material_constraints": "none",
+          "capacity_available": true
+        },
+        "allocation_rules": {
+          "customer_tier": "standard",
+          "allocation_percentage": 100,
+          "priority_customers": []
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "demand_forecast",
+        "sku": "SKU-8834",
+        "period": "next_30_days"
+      },
+      "response": {
+        "sku": "SKU-8834",
+        "forecast_period": "2025-06-06 to 2025-07-06",
+        "total_forecasted_demand": 12500,
+        "weekly_breakdown": [
+          {
+            "week": "W1",
+            "demand": 3200,
+            "confidence": 0.92
+          },
+          {
+            "week": "W2",
+            "demand": 3100,
+            "confidence": 0.89
+          },
+          {
+            "week": "W3",
+            "demand": 3150,
+            "confidence": 0.87
+          },
+          {
+            "week": "W4",
+            "demand": 3050,
+            "confidence": 0.85
+          }
+        ],
+        "recommendations": [
+          "Current request aligns with forecast",
+          "Consider increasing safety stock",
+          "Material availability confirmed"
+        ]
+      }
+    }
+  ]
+}

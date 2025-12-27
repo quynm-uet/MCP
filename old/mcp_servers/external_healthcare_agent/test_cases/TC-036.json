@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-036",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Why is my claim taking so long?",
+  "expected_high_level_answer": "Claim #CLM-2024-65234 delayed due to missing provider documentation. We've contacted your provider. Expected resolution: 5-7 business days.",
+  "intent": "Check claim delay",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_Status",
+      "Send_Secure_Message"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse claim ID CLM-2024-65234 and member ID MEM-198325 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Claims_Status(claim_id='CLM-2024-65234', member_id='MEM-198325').",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "CLM-2024-65231",
+            "member_id": "MEM-198325"
+          },
+          "response": {
+            "status": "Pending provider documentation",
+            "last_updated": "2024-06-10T14:27:35Z",
+            "expected_completion": "2024-06-17",
+            "amount_billed": 1450.0,
+            "amount_approved": null,
+            "denial_reason": "Missing provider documentation: Dr. Karen Patel (NPI 1865427890) has not submitted the operative notes for procedure performed on 2024-05-28."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Send_Secure_Message(member_id='MEM-198325', provider_id='NPI1865427890', message={'subject': 'Request for Missing Operative Notes', 'body': 'Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you.'}).",
+        "tool_call": {
+          "tool": "Send_Secure_Message",
+          "parameters": {
+            "member_id": "MEM-198325",
+            "provider_id": "NPI1865427890",
+            "message": {
+              "subject": "Request for Missing Operative Notes",
+              "body": "Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you."
+            }
+          },
+          "response": {
+            "message_id": "MSG-2394781",
+            "sent_timestamp": "2024-06-10T15:12:04Z",
+            "expected_response": "2024-06-13",
+            "delivery_status": "Delivered"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response to user with claim delay reason and expected resolution timeline.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "CLM-2024-65231",
+        "member_id": "MEM-198325"
+      },
+      "response": {
+        "status": "Pending provider documentation",
+        "last_updated": "2024-06-10T14:27:35Z",
+        "expected_completion": "2024-06-17",
+        "amount_billed": 1450.0,
+        "amount_approved": null,
+        "denial_reason": "Missing provider documentation: Dr. Karen Patel (NPI 1865427890) has not submitted the operative notes for procedure performed on 2024-05-28."
+      }
+    },
+    {
+      "tool": "Send_Secure_Message",
+      "parameters": {
+        "member_id": "MEM-198325",
+        "provider_id": "NPI1865427890",
+        "message": {
+          "subject": "Request for Missing Operative Notes",
+          "body": "Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you."
+        }
+      },
+      "response": {
+        "message_id": "MSG-2394781",
+        "sent_timestamp": "2024-06-10T15:12:04Z",
+        "expected_response": "2024-06-13",
+        "delivery_status": "Delivered"
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-077",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "I need to reset all my network settings on device ACME-PLANT4-NET-00923 (IMEI: 860251102847632)—how do I do it?",
+  "expected_high_level_answer": "Network settings reset initiated. Please restart your device and test.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device ID ACME-PLANT4-NET-00923 and IMEI 860251102847632 from the user request to reset network settings."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='860251102847632', check_type='settings', device_id='ACME-PLANT4-NET-00923') to verify current device network settings and initiate reset to factory defaults.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "860251102847632",
+            "check_type": "settings",
+            "device_id": "ACME-PLANT4-NET-00923"
+          },
+          "response": {
+            "connection_status": "disconnected",
+            "last_seen": "2024-06-11T13:02:15Z",
+            "configuration": {
+              "device_id": "ACME-PLANT4-NET-00923",
+              "network_mode": "factory_default",
+              "ssid": "ACME-WIFI-4A",
+              "ip_address": null,
+              "dns": null,
+              "apn": null
+            },
+            "diagnostics": [
+              {
+                "timestamp": "2024-06-11T13:01:54Z",
+                "check": "settings",
+                "result": "reset_initiated"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='ACME-PLANT4-NET-00923', test_type='apn_settings') to run diagnostics and confirm that the network settings reset is in progress and identify if a device restart is required.",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "ACME-PLANT4-NET-00923",
+            "test_type": "apn_settings"
+          },
+          "response": {
+            "test_results": [
+              {
+                "test_name": "APN Settings Reset",
+                "status": "pending",
+                "details": "Awaiting device restart to complete network settings reset."
+              }
+            ],
+            "issues_found": [],
+            "recommendations": [
+              {
+                "action": "Please restart device ACME-PLANT4-NET-00923 to finalize the reset and reconnect to the ACME Manufacturing network."
+              }
+            ],
+            "test_id": "NET-RESET-20240611-4A"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response to the user indicating that the network settings reset has been initiated for ACME-PLANT4-NET-00923, and instruct to restart the device to finalize the reset and reconnect to the ACME Manufacturing network."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "860251102847632",
+        "check_type": "settings",
+        "device_id": "ACME-PLANT4-NET-00923"
+      },
+      "response": {
+        "connection_status": "disconnected",
+        "last_seen": "2024-06-11T13:02:15Z",
+        "configuration": {
+          "device_id": "ACME-PLANT4-NET-00923",
+          "network_mode": "factory_default",
+          "ssid": "ACME-WIFI-4A",
+          "ip_address": null,
+          "dns": null,
+          "apn": null
+        },
+        "diagnostics": [
+          {
+            "timestamp": "2024-06-11T13:01:54Z",
+            "check": "settings",
+            "result": "reset_initiated"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "ACME-PLANT4-NET-00923",
+        "test_type": "apn_settings"
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_type": "apn_settings",
+            "status": "pending",
+            "details": "Awaiting device restart to complete network settings reset."
+          }
+        ],
+        "issues_found": [],
+        "recommendations": [
+          "Please restart device ACME-PLANT4-NET-00923 to finalize the reset and reconnect to the ACME Manufacturing network."
+        ],
+        "test_id": "NET-RESET-20240611-4A"
+      }
+    }
+  ]
+}

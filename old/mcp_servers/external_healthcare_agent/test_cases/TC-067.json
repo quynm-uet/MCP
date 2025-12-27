@@ -1,0 +1,164 @@
+{
+  "test_case_id": "TC-067",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "I'd like a detailed breakdown of my physical therapy claim.",
+  "expected_high_level_answer": "Claim #CLM-2025-00106 breakdown: $200 billed, $50 copay. Full details are available in your member portal. Reference #BRK-2025-00107.",
+  "intent": "Request claim breakdown",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_EOB",
+      "Get_Coverage_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the claim type (Physical Therapy) and claim ID (CLM-2025-00106) from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Claims_EOB(member_id='M2024-10012', date_range={'start': '2025-05-01', 'end': '2025-05-31'}, claim_id='CLM-2025-00106') to retrieve the Explanation of Benefits details for the specified claim.",
+        "tool_call": {
+          "tool": "Get_Claims_EOB",
+          "parameters": {
+            "member_id": "M2024-10012",
+            "date_range": {
+              "from": "2025-05-01",
+              "to": "2025-05-31"
+            },
+            "claim_id": "CLM-2025-00106"
+          },
+          "response": {
+            "eob_id": "BRK-2025-00107",
+            "total_billed": 200.0,
+            "member_responsibility": 50.0,
+            "plan_paid": 150.0,
+            "service_details": [
+              {
+                "service_date": "2025-05-20",
+                "service_type": "Physical Therapy",
+                "provider_name": "Health Motion Rehabilitation Clinic",
+                "procedure_code": "97110",
+                "procedure_description": "Therapeutic exercises to develop strength and endurance",
+                "billed_amount": 200.0,
+                "allowed_amount": 200.0,
+                "member_copay": 50.0,
+                "member_coinsurance": 0.0,
+                "member_deductible": 0.0,
+                "plan_paid": 150.0,
+                "denied_reason": null,
+                "reference_id": "BRK-2025-00107"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_Coverage_Details(member_id='M2024-10012', service_type='Physical Therapy', provider_id='PRV-88347') to obtain coverage specifics for physical therapy services under the user's plan.",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "M2024-10012",
+            "service_type": "Physical Therapy",
+            "provider_id": "PRV-88347"
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "plan_name": "Acme Health Plus PPO",
+              "coverage_percent": 75,
+              "copay_amount": 50.0,
+              "deductible_applicable": false,
+              "visit_limit_per_year": 20,
+              "remaining_visits": 16
+            },
+            "cost_estimate": {
+              "estimated_total": 200.0,
+              "member_responsibility": 50.0,
+              "plan_estimated_payment": 150.0
+            },
+            "limitations": [
+              "Maximum of 20 physical therapy visits per benefit year",
+              "Services must be medically necessary and provided by in-network licensed therapists"
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a detailed response including the billed amount, copay, plan payment, claim reference number, and note about accessing full details in the member portal.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_EOB",
+      "parameters": {
+        "member_id": "M2024-10012",
+        "date_range": {
+          "from": "2025-05-01",
+          "to": "2025-05-31"
+        },
+        "claim_id": "CLM-2025-00106"
+      },
+      "response": {
+        "eob_id": "BRK-2025-00107",
+        "total_billed": 200.0,
+        "member_responsibility": 50.0,
+        "plan_paid": 150.0,
+        "service_details": [
+          {
+            "service_date": "2025-05-20",
+            "service_type": "Physical Therapy",
+            "provider_name": "Health Motion Rehabilitation Clinic",
+            "procedure_code": "97110",
+            "procedure_description": "Therapeutic exercises to develop strength and endurance",
+            "billed_amount": 200.0,
+            "allowed_amount": 200.0,
+            "member_copay": 50.0,
+            "member_coinsurance": 0.0,
+            "member_deductible": 0.0,
+            "plan_paid": 150.0,
+            "denied_reason": null,
+            "reference_id": "BRK-2025-00107"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "M2024-10012",
+        "service_type": "Physical Therapy",
+        "provider_id": "PRV-88347"
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "plan_name": "Acme Health Plus PPO",
+          "coverage_percent": 75,
+          "copay_amount": 50.0,
+          "deductible_applicable": false,
+          "visit_limit_per_year": 20,
+          "remaining_visits": 16
+        },
+        "cost_estimate": {
+          "estimated_total": 200.0,
+          "member_responsibility": 50.0,
+          "plan_estimated_payment": 150.0
+        },
+        "limitations": [
+          "Maximum of 20 physical therapy visits per benefit year",
+          "Services must be medically necessary and provided by in-network licensed therapists"
+        ],
+        "prior_auth_required": false
+      }
+    }
+  ]
+}

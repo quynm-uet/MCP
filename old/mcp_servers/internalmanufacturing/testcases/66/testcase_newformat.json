@@ -1,0 +1,141 @@
+{
+  "test_case_id": "TC-066",
+  "metadata": {
+    "audience": "Compliance Manager",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Assess the VOC emissions trend over the past 3 months for Line 3 paint booth.",
+  "expected_high_level_answer": "VOC levels have stayed <45 mg/m³, with low variance (σ=3.4).",
+  "intent": "Environmental Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance to get environmental monitoring data",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "environmental_monitoring",
+            "location": "LINE-03",
+            "standard": "EPA_regulations"
+          },
+          "response": {
+            "status": "success",
+            "monitoring_data": {
+              "voc_levels": {
+                "current": 42.3,
+                "average_3_months": 43.8,
+                "variance": 3.4,
+                "unit": "mg/m³"
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data for paint booth quality metrics",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "environmental_compliance",
+            "line_id": "LINE-03",
+            "period": "last_3_months"
+          },
+          "response": {
+            "compliance_status": "compliant",
+            "trend": "stable",
+            "data_points": 90
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "environmental_monitoring",
+        "location": "LINE-03",
+        "standard": "EPA_regulations"
+      },
+      "response": {
+        "status": "success",
+        "monitoring_type": "VOC_emissions",
+        "location": "LINE-03_paint_booth",
+        "monitoring_period": "2025-03-17 to 2025-06-17",
+        "data": {
+          "voc_levels": {
+            "current": 42.3,
+            "average_3_months": 43.8,
+            "max_recorded": 44.9,
+            "min_recorded": 41.2,
+            "variance": 3.4,
+            "standard_deviation": 1.84,
+            "unit": "mg/m³",
+            "regulatory_limit": 50.0,
+            "compliance_status": "compliant"
+          },
+          "trend_analysis": {
+            "trend": "stable",
+            "monthly_averages": [
+              {
+                "month": "March",
+                "average": 44.2
+              },
+              {
+                "month": "April",
+                "average": 43.9
+              },
+              {
+                "month": "May",
+                "average": 43.3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "environmental_compliance",
+        "line_id": "LINE-03",
+        "period": "last_3_months"
+      },
+      "response": {
+        "status": "success",
+        "analysis_type": "environmental_compliance",
+        "line_id": "LINE-03",
+        "paint_booth_metrics": {
+          "compliance_rate": 100,
+          "exceedance_events": 0,
+          "data_points_analyzed": 90,
+          "quality_correlation": {
+            "paint_quality_score": 96.5,
+            "defect_rate": 2.1,
+            "emissions_impact": "minimal"
+          }
+        },
+        "recommendations": [
+          "Continue current paint booth ventilation settings",
+          "Maintain quarterly filter replacement schedule"
+        ]
+      }
+    }
+  ]
+}

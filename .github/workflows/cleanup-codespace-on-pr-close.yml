@@ -1,0 +1,114 @@
+name: Cleanup Codespace on PR Close
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  cleanup-codespace:
+    name: Delete Codespace
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    
+    steps:
+      - name: Get PR branch name
+        id: get-branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH_NAME="${{ github.event.pull_request.head.ref }}"
+          echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+          echo "📋 PR branch: $BRANCH_NAME"
+
+      - name: List codespaces for branch
+        id: list-codespaces
+        env:
+          GH_TOKEN: ${{ secrets.CODESPACE_PAT || github.token }}
+        run: |
+          BRANCH_NAME="${{ steps.get-branch.outputs.branch_name }}"
+          
+          echo "🔍 Searching for codespaces on branch: $BRANCH_NAME"
+          
+          # Get all codespaces for this repo
+          CODESPACES=$(gh codespace list \
+            --repo ${{ github.repository }} \
+            --json name,gitStatus \
+            --jq ".[] | select(.gitStatus.ref==\"$BRANCH_NAME\") | .name")
+          
+          if [ -z "$CODESPACES" ]; then
+            echo "ℹ️ No codespaces found for branch: $BRANCH_NAME"
+            echo "has_codespaces=false" >> $GITHUB_OUTPUT
+          else
+            echo "✅ Found codespaces:"
+            echo "$CODESPACES"
+            
+            # Convert to JSON array
+            CODESPACES_ARRAY=$(echo "$CODESPACES" | jq -R -s -c 'split("\n") | map(select(length > 0))')
+            echo "codespaces=$CODESPACES_ARRAY" >> $GITHUB_OUTPUT
+            echo "has_codespaces=true" >> $GITHUB_OUTPUT
+            
+            # Count
+            COUNT=$(echo "$CODESPACES" | wc -l | tr -d ' ')
+            echo "count=$COUNT" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Delete codespaces
+        if: steps.list-codespaces.outputs.has_codespaces == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.CODESPACE_PAT || github.token }}
+        run: |
+          CODESPACES='${{ steps.list-codespaces.outputs.codespaces }}'
+          COUNT=${{ steps.list-codespaces.outputs.count }}
+          
+          echo "🗑️ Deleting $COUNT codespace(s)..."
+          
+          echo "$CODESPACES" | jq -r '.[]' | while read -r CODESPACE_NAME; do
+            if [ -n "$CODESPACE_NAME" ]; then
+              echo "Deleting codespace: $CODESPACE_NAME"
+              
+              if gh codespace delete --codespace "$CODESPACE_NAME" --force; then
+                echo "✅ Deleted: $CODESPACE_NAME"
+              else
+                echo "⚠️ Failed to delete: $CODESPACE_NAME"
+              fi
+            fi
+          done
+          
+          echo "✅ Cleanup complete"
+
+      - name: Add comment to PR
+        if: steps.list-codespaces.outputs.has_codespaces == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COUNT=${{ steps.list-codespaces.outputs.count }}
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          BRANCH_NAME="${{ steps.get-branch.outputs.branch_name }}"
+          
+          COMMENT_BODY=$(cat <<EOF
+          ## 🗑️ Codespace Cleanup
+          
+          Automatically deleted **$COUNT** codespace(s) associated with branch \`$BRANCH_NAME\`.
+          
+          This PR has been closed and the associated codespace resources have been cleaned up.
+          EOF
+          )
+          
+          gh pr comment "$PR_NUMBER" --body "$COMMENT_BODY"
+          
+          echo "✅ Added cleanup comment to PR #$PR_NUMBER"
+
+      - name: Summary
+        run: |
+          if [ "${{ steps.list-codespaces.outputs.has_codespaces }}" == "true" ]; then
+            COUNT=${{ steps.list-codespaces.outputs.count }}
+            echo "## ✅ Cleanup Complete" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Deleted **$COUNT** codespace(s) for branch \`${{ steps.get-branch.outputs.branch_name }}\`" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "## ℹ️ No Cleanup Needed" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No codespaces found for branch \`${{ steps.get-branch.outputs.branch_name }}\`" >> $GITHUB_STEP_SUMMARY
+          fi
+

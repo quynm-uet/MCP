@@ -1,0 +1,1 @@
+- Tools should work with data in mcp-tools-library/src/mcp_tools_library/orch_corporate_bank/sharepoint. Do not create initial_data for this

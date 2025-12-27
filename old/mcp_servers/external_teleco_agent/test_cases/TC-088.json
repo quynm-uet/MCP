@@ -1,0 +1,118 @@
+{
+  "test_case_id": "TC-088",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "I returned my device for order ORD-4520197 but still got charged $699 on transaction TXN-98821057. Can you fix this? My customer ID is CUS-301122.",
+  "expected_high_level_answer": "Return confirmed on March 3. Erroneous charge of $699 has been reversed. Refund will appear within 3–5 days.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Order_Status",
+      "Process_Charge_Reversal"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse order ID ORD-4520197 and customer ID CUS-301122 from the user's query."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Order_Status(order_id='ORD-4520197', customer_id='CUS-301122', include_tracking=True) to verify that the device was returned and obtain return details from ACME Manufacturing records.",
+        "tool_call": {
+          "tool": "Query_Order_Status",
+          "parameters": {
+            "order_id": "ORD-4520197",
+            "customer_id": "CUS-301122",
+            "include_tracking": true
+          },
+          "response": {
+            "order_status": "Returned",
+            "items": [
+              {
+                "item_id": "DEV-45870",
+                "description": "ACME SmartFlow Controller v2",
+                "status": "Returned",
+                "return_date": "2024-03-03"
+              }
+            ],
+            "tracking_info": {
+              "carrier": "UPS",
+              "tracking_number": "1ZACME44130987217",
+              "return_confirmed": true,
+              "confirmation_url": "https://portal.acme-mfg.com/returns/track/1ZACME44130987217"
+            },
+            "estimated_delivery": null
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Process_Charge_Reversal(transaction_id='TXN-98821057', amount=699.0, reason='Device was returned on 2024-03-03; charge was applied in error.', charge_type='purchase') to reverse the erroneous $699 charge associated with the returned device.",
+        "tool_call": {
+          "tool": "Process_Charge_Reversal",
+          "parameters": {
+            "transaction_id": "TXN-98821057",
+            "amount": 699.0,
+            "reason": "Device was returned on 2024-03-03; charge was applied in error.",
+            "charge_type": "purchase"
+          },
+          "response": {
+            "reversal_id": "REV-998144",
+            "amount_reversed": 699.0,
+            "credit_date": "2024-03-05",
+            "notification_sent": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response for the user confirming the return, charge reversal, and expected refund timeline, including tracking confirmation from ACME's portal (https://portal.acme-mfg.com/returns/track/1ZACME44130987217)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Order_Status",
+      "parameters": {
+        "order_id": "ORD-4520197",
+        "customer_id": "CUS-301122",
+        "include_tracking": true
+      },
+      "response": {
+        "order_status": "Returned",
+        "items": [
+          {
+            "item_id": "DEV-45870",
+            "description": "ACME SmartFlow Controller v2",
+            "status": "Returned",
+            "return_date": "2024-03-03"
+          }
+        ],
+        "tracking_info": {
+          "carrier": "UPS",
+          "tracking_number": "1ZACME44130987217",
+          "return_confirmed": true,
+          "confirmation_url": "https://portal.acme-mfg.com/returns/track/1ZACME44130987217"
+        },
+        "estimated_delivery": null
+      }
+    },
+    {
+      "tool": "Process_Charge_Reversal",
+      "parameters": {
+        "transaction_id": "TXN-98821057",
+        "amount": 699.0,
+        "reason": "Device was returned on 2024-03-03; charge was applied in error.",
+        "charge_type": "purchase"
+      },
+      "response": {
+        "reversal_id": "REV-998144",
+        "amount_reversed": 699.0,
+        "credit_date": "2024-03-05",
+        "notification_sent": true
+      }
+    }
+  ]
+}

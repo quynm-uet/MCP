@@ -1,0 +1,337 @@
+{
+  "test_case_id": "TC-022",
+  "metadata": {
+    "audience": "Loss Prevention",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Show me all high-value transactions over $500 from today",
+  "expected_high_level_answer": "17 transactions >$500 today. Highest: $2847 (electronics). 3 flagged for review: split tender multiple gift cards. Video retention confirmed for all.",
+  "intent": "High-Value Transaction Review",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify filter for high-value transactions over $500 from today for store 2145.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'amount_min': 500}, date_range={'start': '2024-06-28T00:00:00-04:00', 'end': '2024-06-28T23:59:59-04:00'}, store_id='2145', include_voids=False).",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "amount_min": 500
+            },
+            "date_range": {
+              "start": "2024-06-28T00:00:00-04:00",
+              "end": "2024-06-28T23:59:59-04:00"
+            },
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN-8947",
+                "amount": 2847,
+                "payment_type": "split_tender",
+                "timestamp": "2024-06-28T10:24:56-04:00",
+                "flags": [
+                  "review",
+                  "split_tender",
+                  "electronics"
+                ]
+              },
+              {
+                "trans_id": "TXN-8948",
+                "amount": 1256,
+                "payment_type": "gift_cards_multiple",
+                "timestamp": "2024-06-28T11:07:22-04:00",
+                "flags": [
+                  "review",
+                  "multiple_gift_cards",
+                  "electronics"
+                ]
+              },
+              {
+                "trans_id": "TXN-8949",
+                "amount": 567,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T12:19:08-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8950",
+                "amount": 820,
+                "payment_type": "debit",
+                "timestamp": "2024-06-28T13:04:42-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8951",
+                "amount": 923,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T13:29:55-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8952",
+                "amount": 645,
+                "payment_type": "split_tender",
+                "timestamp": "2024-06-28T13:46:33-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8953",
+                "amount": 899,
+                "payment_type": "debit",
+                "timestamp": "2024-06-28T14:05:17-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8954",
+                "amount": 749,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T14:25:49-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8955",
+                "amount": 581,
+                "payment_type": "gift_card",
+                "timestamp": "2024-06-28T14:51:33-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8956",
+                "amount": 1189,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T15:19:57-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8957",
+                "amount": 1274,
+                "payment_type": "debit",
+                "timestamp": "2024-06-28T15:43:29-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8958",
+                "amount": 2106,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T15:59:18-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8959",
+                "amount": 697,
+                "payment_type": "gift_card",
+                "timestamp": "2024-06-28T16:08:22-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8960",
+                "amount": 1098,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T16:42:15-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8961",
+                "amount": 1382,
+                "payment_type": "debit",
+                "timestamp": "2024-06-28T17:16:05-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8962",
+                "amount": 855,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T17:32:41-04:00",
+                "flags": []
+              },
+              {
+                "trans_id": "TXN-8963",
+                "amount": 662,
+                "payment_type": "credit",
+                "timestamp": "2024-06-28T17:58:53-04:00",
+                "flags": [
+                  "review",
+                  "split_tender"
+                ]
+              }
+            ],
+            "total_count": 17,
+            "flagged_count": 3,
+            "timestamp": "2025-06-23T17:22:50.252Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response summarizing total transactions over $500, highest value and type, flagged transactions, and video retention confirmation.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "amount_min": 500
+        },
+        "date_range": {
+          "start": "2024-06-28T00:00:00-04:00",
+          "end": "2024-06-28T23:59:59-04:00"
+        },
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN-8947",
+            "amount": 2847,
+            "payment_type": "split_tender",
+            "timestamp": "2024-06-28T10:24:56-04:00",
+            "flags": [
+              "review",
+              "split_tender",
+              "electronics"
+            ]
+          },
+          {
+            "trans_id": "TXN-8948",
+            "amount": 1256,
+            "payment_type": "gift_cards_multiple",
+            "timestamp": "2024-06-28T11:07:22-04:00",
+            "flags": [
+              "review",
+              "multiple_gift_cards",
+              "electronics"
+            ]
+          },
+          {
+            "trans_id": "TXN-8949",
+            "amount": 567,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T12:19:08-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8950",
+            "amount": 820,
+            "payment_type": "debit",
+            "timestamp": "2024-06-28T13:04:42-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8951",
+            "amount": 923,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T13:29:55-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8952",
+            "amount": 645,
+            "payment_type": "split_tender",
+            "timestamp": "2024-06-28T13:46:33-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8953",
+            "amount": 899,
+            "payment_type": "debit",
+            "timestamp": "2024-06-28T14:05:17-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8954",
+            "amount": 749,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T14:25:49-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8955",
+            "amount": 581,
+            "payment_type": "gift_card",
+            "timestamp": "2024-06-28T14:51:33-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8956",
+            "amount": 1189,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T15:19:57-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8957",
+            "amount": 1274,
+            "payment_type": "debit",
+            "timestamp": "2024-06-28T15:43:29-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8958",
+            "amount": 2106,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T15:59:18-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8959",
+            "amount": 697,
+            "payment_type": "gift_card",
+            "timestamp": "2024-06-28T16:08:22-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8960",
+            "amount": 1098,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T16:42:15-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8961",
+            "amount": 1382,
+            "payment_type": "debit",
+            "timestamp": "2024-06-28T17:16:05-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8962",
+            "amount": 855,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T17:32:41-04:00",
+            "flags": []
+          },
+          {
+            "trans_id": "TXN-8963",
+            "amount": 662,
+            "payment_type": "credit",
+            "timestamp": "2024-06-28T17:58:53-04:00",
+            "flags": [
+              "review",
+              "split_tender"
+            ]
+          }
+        ],
+        "total_count": 17,
+        "flagged_count": 3,
+        "timestamp": "2025-06-23T17:22:50.252Z",
+        "success": true
+      }
+    }
+  ]
+}

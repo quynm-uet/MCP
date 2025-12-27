@@ -1,0 +1,246 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the AWS Data Warehouse connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., ClientPerformance, ClientFinancials).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "AWSDataWarehouse_get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from an AWS Data Warehouse table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "AWSDataWarehouse_get_item",
+        "AWSDataWarehouse_get_items",
+        "AWSDataWarehouse_update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "AWSDataWarehouse_get_tables",
+      "summary": "List all logical tables available in this AWS Data Warehouse connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., ClientPerformance, ClientFinancials). Use this to discover available data containers for analytics and reporting.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["ClientPerformance", "ClientFinancials"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "AWSDataWarehouse_get_tables()"
+    },
+    {
+      "function_name": "AWSDataWarehouse_get_item",
+      "summary": "Retrieve a single item from a table by unique identifier or filter.",
+      "description": "Reads one record from a specified table by its unique id or by a simple filter. Optionally limit returned columns using 'select'. Use this when you expect exactly one result (e.g., lookup by primary key).",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ClientPerformance",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "PERF-00123",
+          "explanation": "Unique identifier of the record (primary key). Use either id or filter, not both."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": { "account_id": "ACC-00123", "reporting_period": "FY 2025", "metric": "Total_Revenue", "product": "Total" },
+          "explanation": "Filter object for finding a single record. Use either id or filter, not both."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["performance_id", "account_id", "metric", "metric_value", "metric_unit"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "performance_id": "PERF-00123",
+            "account_id": "ACC-00123",
+            "legal_name": "TechCorp",
+            "metric": "Total_Revenue",
+            "metric_value": "5250000",
+            "metric_unit": "USD"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "AWSDataWarehouse_get_item(table='ClientPerformance', filter={\"account_id\": \"ACC-00123\", \"reporting_period\": \"FY 2025\", \"metric\": \"Total_Revenue\", \"product\": \"Total\"}, select=[\"performance_id\", \"metric_value\", \"metric_unit\"])"
+    },
+    {
+      "function_name": "AWSDataWarehouse_get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering by account, reporting period, metric type, and product. Commonly used for retrieving client performance metrics, financial data for YoY comparisons, and portfolio-level aggregations.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ClientPerformance",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "account_id": ["ACC-001", "ACC-002", "ACC-003"],
+            "reporting_period": "FY 2025",
+            "metric": ["Total_Revenue", "Net_Income"],
+            "product": "Total"
+          },
+          "explanation": "Filter object; supports equality, list of values for fields like account_id or metric, and comparison operators for numeric fields."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["account_id", "legal_name", "product", "metric", "metric_value", "metric_unit"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "$top",
+          "type": "integer",
+          "required": false,
+          "example": 100,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "$orderby",
+          "type": "string",
+          "required": false,
+          "example": "metric_value desc",
+          "explanation": "Ordering expression (field name and 'asc' or 'desc')."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "account_id": "ACC-00123",
+              "legal_name": "TechCorp",
+              "product": "Cash Management",
+              "metric": "Total_Revenue",
+              "metric_value": "2500000",
+              "metric_unit": "USD"
+            },
+            {
+              "account_id": "ACC-00123",
+              "legal_name": "TechCorp",
+              "product": "Credit",
+              "metric": "Total_Revenue",
+              "metric_value": "1750000",
+              "metric_unit": "USD"
+            },
+            {
+              "account_id": "ACC-00123",
+              "legal_name": "TechCorp",
+              "product": "Total",
+              "metric": "Total_Revenue",
+              "metric_value": "5250000",
+              "metric_unit": "USD"
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "AWSDataWarehouse_get_items(table='ClientPerformance', filter={\"account_id\": \"ACC-00123\", \"reporting_period\": \"Q4 2025\", \"metric\": [\"Total_Revenue\", \"Net_Income\"]}, select=[\"product\", \"metric\", \"metric_value\", \"metric_unit\"])"
+    },
+    {
+      "function_name": "AWSDataWarehouse_update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'id' (primary key) or 'filter'. Provide only the fields to update in 'item' object. Typically used for correcting metric values or updating notes on financial records (e.g., restatements).",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ClientFinancials",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "FIN-00123",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "account_id": "ACC-00123",
+            "fiscal_year": "2023",
+            "fiscal_period": "Annual",
+            "line_item": "Revenue"
+          },
+          "explanation": "Filter identifying the record to update (alternative to 'id')."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "value": "1100",
+            "notes": "Restated per 2024 AR - methodology change",
+            "source_document": "BurgerCo Annual Report 2024",
+            "updated_at": "2025-12-07T10:30:00Z"
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful."
+        }
+      ],
+      "example_call": "AWSDataWarehouse_update_item(table='ClientFinancials', filter={\"account_id\": \"ACC-00123\", \"fiscal_year\": \"2023\", \"fiscal_period\": \"Annual\", \"line_item\": \"Revenue\"}, item={\"value\": \"1100\", \"notes\": \"Restated per 2024 AR - methodology change\", \"source_document\": \"BurgerCo Annual Report 2024\", \"updated_at\": \"2025-12-07T10:30:00Z\"})"
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "test_case_id": "TC-101",
+  "user_prompt": "Send latest spec for CMP-3302 and track order PO-9931 delivery status.",
+  "expected_high_level_answer": "CMP-3302 spec (rev C) with datasheet & STEP file emailed. PO-9931 in transit: ETA 3 days, last scanned at Newark hub.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Documentation and Order Tracking"
+  },
+  "intent": "Spec Request and Order Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_PLM_Specifications",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "CMP-3302",
+          "revision": "latest",
+          "include_bom": false,
+          "cad_format": "STEP"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "CMP-3302",
+              "revision": "latest",
+              "description": "Ceramic Mechanical Pump - Inline, 24V, 1.6L/min",
+              "specifications": {
+                "dimensions": {
+                  "length": 134.2,
+                  "width": 56.8,
+                  "height": 78.4,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 2.15,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "Al2O3 Ceramic, 316L Stainless Steel",
+                  "finish": "Glass bead blasted, passivated",
+                  "hardness": "85 HRC"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "Rotor OD",
+                      "tolerance": "±0.003"
+                    },
+                    {
+                      "dimension": "Housing flatness",
+                      "tolerance": "±0.005"
+                    }
+                  ]
+                },
+                "mtbf": 22000,
+                "operating_temp": {
+                  "min": -20,
+                  "max": 90,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/specs/CMP-3302-datasheet-revC.pdf",
+                  "revision": "C",
+                  "release_date": "2024-04-05"
+                },
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/drawings/CMP-3302-dwg-revC.pdf",
+                  "revision": "C",
+                  "release_date": "2024-04-05"
+                },
+                {
+                  "type": "3d_model",
+                  "url": "https://intranet.acme-mfg.com/models/CMP-3302-revC.step",
+                  "revision": "C",
+                  "release_date": "2024-04-05"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/CMP-3302-RoHS.pdf"
+                },
+                {
+                  "standard": "REACH",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/CMP-3302-REACH.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "PO-9931"
+          },
+          "carrier_code": "FTAC",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "ACME-PO-9931-20240607",
+          "carrier": {
+            "name": "FastTrack Freight",
+            "scac": "FTAC",
+            "mode": "ltl"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "Newark Distribution Hub",
+            "city": "Newark",
+            "country": "USA",
+            "coordinates": {
+              "lat": 40.735657,
+              "lng": -74.172367
+            }
+          },
+          "eta": "2024-06-10T18:00:00-04:00",
+          "actual_delivery": null,
+          "service_level": "2-Day",
+          "dimensions": {
+            "weight": 230,
+            "pieces": 5,
+            "pallets": 1
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-07T08:30:00-04:00",
+              "location": "ACME Manufacturing Central Warehouse, Pittsburgh, USA",
+              "status": "picked_up",
+              "details": "Shipment picked up by FastTrack Freight"
+            },
+            {
+              "timestamp": "2024-06-08T03:16:00-04:00",
+              "location": "Newark Distribution Hub, Newark, USA",
+              "status": "in_transit",
+              "details": "Scanned at inbound dock"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "CMP-3302",
+        "revision": "latest",
+        "include_bom": false,
+        "cad_format": "STEP"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "CMP-3302",
+            "revision": "latest",
+            "description": "Ceramic Mechanical Pump - Inline, 24V, 1.6L/min",
+            "specifications": {
+              "dimensions": {
+                "length": 134.2,
+                "width": 56.8,
+                "height": 78.4,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 2.15,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "Al2O3 Ceramic, 316L Stainless Steel",
+                "finish": "Glass bead blasted, passivated",
+                "hardness": "85 HRC"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "Rotor OD",
+                    "tolerance": "±0.003"
+                  },
+                  {
+                    "dimension": "Housing flatness",
+                    "tolerance": "±0.005"
+                  }
+                ]
+              },
+              "mtbf": 22000,
+              "operating_temp": {
+                "min": -20,
+                "max": 90,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/specs/CMP-3302-datasheet-revC.pdf",
+                "revision": "C",
+                "release_date": "2024-04-05"
+              },
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/drawings/CMP-3302-dwg-revC.pdf",
+                "revision": "C",
+                "release_date": "2024-04-05"
+              },
+              {
+                "type": "3d_model",
+                "url": "https://intranet.acme-mfg.com/models/CMP-3302-revC.step",
+                "revision": "C",
+                "release_date": "2024-04-05"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/CMP-3302-RoHS.pdf"
+              },
+              {
+                "standard": "REACH",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/CMP-3302-REACH.pdf"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "PO-9931"
+        },
+        "carrier_code": "FTAC",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "ACME-PO-9931-20240607",
+        "carrier": {
+          "name": "FastTrack Freight",
+          "scac": "FTAC",
+          "mode": "ltl"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "Newark Distribution Hub",
+          "city": "Newark",
+          "country": "USA",
+          "coordinates": {
+            "lat": 40.735657,
+            "lng": -74.172367
+          }
+        },
+        "eta": "2024-06-10T18:00:00-04:00",
+        "actual_delivery": null,
+        "service_level": "2-Day",
+        "dimensions": {
+          "weight": 230,
+          "pieces": 5,
+          "pallets": 1
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-07T08:30:00-04:00",
+            "location": "ACME Manufacturing Central Warehouse, Pittsburgh, USA",
+            "status": "picked_up",
+            "details": "Shipment picked up by FastTrack Freight"
+          },
+          {
+            "timestamp": "2024-06-08T03:16:00-04:00",
+            "location": "Newark Distribution Hub, Newark, USA",
+            "status": "in_transit",
+            "details": "Scanned at inbound dock"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

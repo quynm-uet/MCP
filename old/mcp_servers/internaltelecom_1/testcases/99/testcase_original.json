@@ -1,0 +1,244 @@
+{
+  "test_case_id": "TC-099",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Spectrum Management/Investigate and Diagnose"
+  },
+  "user_prompt": "We're getting interference complaints from customers in downtown Denver. I suspect a rogue device on our spectrum. Investigate what's happening around towers CE-404 and CE-405.",
+  "expected_high_level_answer": "The investigation confirms the issue. Splunk logs show a persistent high-energy signal spike originating near tower CE-405. A live status check on CE-405 confirms its status is 'ACTIVE_WITH_WARNINGS' due to an unauthorized signal. A P2 ticket, INC0123465, is now open for Network Security to investigate the rogue device.",
+  "intent": "Spectrum Management/Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Get_NetworkOps_TowerStatus",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower IDs (CE-404, CE-405) and suspected RF interference issue from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='sourcetype=RF_SPECTRUM_MONITOR AND (tower_id=CE-404 OR tower_id=CE-405) AND (event=\"interference\" OR event=\"unauthorized\" OR event=\"high-energy\" OR event=\"anomalous transmission\")', index='telecom-spectrum-events', timerange='last 24 hours', limit=100) to retrieve spectrum interference events.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['CE-404', 'CE-405'], metrics=['packet_loss', 'latency', 'throughput'], timerange='2024-06-09T00:00:00Z/2024-06-09T23:59:59Z') to check live operational status and performance metrics for the affected towers.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description='Persistent unauthorized high-energy RF signal detected near CE-405 on 2.4GHz spectrum, causing interference complaints in downtown Denver. Immediate Network Security investigation required.', assignment_group='Network Security', affected_ci=['CE-405']) to initiate a Network Security incident.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the log findings, tower status, and the creation of ServiceNow ticket INC0123465 for escalation.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "sourcetype=RF_SPECTRUM_MONITOR AND (tower_id=CE-404 OR tower_id=CE-405) AND (event=\"interference\" OR event=\"unauthorized\" OR event=\"high-energy\" OR event=\"anomalous transmission\")",
+            "index": "telecom-spectrum-events",
+            "timerange": "last 24 hours",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-09T14:31:20Z",
+                "source": "RF_SPECTRUM_MONITOR_CE-405",
+                "event": "Detected persistent high-energy signal (unauthorized source) on 2.4GHz spectrum",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-09T14:30:01Z",
+                "source": "CUSTOMER_COMPLAINT_PORTAL",
+                "event": "Multiple interference reports from downtown Denver region",
+                "severity": "high"
+              },
+              {
+                "timestamp": "2024-06-09T14:29:55Z",
+                "source": "RF_SPECTRUM_MONITOR_CE-404",
+                "event": "Minor spectrum noise above baseline, likely crosstalk from adjacent tower",
+                "severity": "medium"
+              },
+              {
+                "timestamp": "2024-06-09T14:27:14Z",
+                "source": "RF_SPECTRUM_MONITOR_CE-405",
+                "event": "Anomalous transmission detected, strength -48 dBm, frequency 2.402GHz",
+                "severity": "critical"
+              }
+            ],
+            "count": 4
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "CE-404",
+              "CE-405"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "2024-06-09T00:00:00Z/2024-06-09T23:59:59Z"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "CE-404",
+                "status": "ACTIVE",
+                "metrics": {
+                  "packet_loss": 0.2,
+                  "latency": 12
+                }
+              },
+              {
+                "id": "CE-405",
+                "status": "ACTIVE_WITH_WARNINGS",
+                "metrics": {
+                  "packet_loss": 1.5,
+                  "latency": 42
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "Persistent unauthorized high-energy RF signal detected near CE-405 on 2.4GHz spectrum, causing interference complaints in downtown Denver. Immediate Network Security investigation required.",
+            "assignment_group": "Network Security",
+            "affected_ci": [
+              "CE-405"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123465",
+            "status": "created",
+            "assigned_to": "Network Security",
+            "assignment_group": "Network Security",
+            "affected_ci": [
+              "CE-405"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "sourcetype=RF_SPECTRUM_MONITOR AND (tower_id=CE-404 OR tower_id=CE-405) AND (event=\"interference\" OR event=\"unauthorized\" OR event=\"high-energy\" OR event=\"anomalous transmission\")",
+        "index": "telecom-spectrum-events",
+        "timerange": "last 24 hours",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-09T14:31:20Z",
+            "source": "RF_SPECTRUM_MONITOR_CE-405",
+            "event": "Detected persistent high-energy signal (unauthorized source) on 2.4GHz spectrum",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-09T14:30:01Z",
+            "source": "CUSTOMER_COMPLAINT_PORTAL",
+            "event": "Multiple interference reports from downtown Denver region",
+            "severity": "high"
+          },
+          {
+            "timestamp": "2024-06-09T14:29:55Z",
+            "source": "RF_SPECTRUM_MONITOR_CE-404",
+            "event": "Minor spectrum noise above baseline, likely crosstalk from adjacent tower",
+            "severity": "medium"
+          },
+          {
+            "timestamp": "2024-06-09T14:27:14Z",
+            "source": "RF_SPECTRUM_MONITOR_CE-405",
+            "event": "Anomalous transmission detected, strength -48 dBm, frequency 2.402GHz",
+            "severity": "critical"
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "CE-404",
+          "CE-405"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "2024-06-09T00:00:00Z/2024-06-09T23:59:59Z"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "CE-404",
+            "status": "ACTIVE",
+            "metrics": {
+              "packet_loss": 0.2,
+              "latency": 12
+            }
+          },
+          {
+            "id": "CE-405",
+            "status": "ACTIVE_WITH_WARNINGS",
+            "metrics": {
+              "packet_loss": 1.5,
+              "latency": 42
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "Persistent unauthorized high-energy RF signal detected near CE-405 on 2.4GHz spectrum, causing interference complaints in downtown Denver. Immediate Network Security investigation required.",
+        "assignment_group": "Network Security",
+        "affected_ci": [
+          "CE-405"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123465",
+        "status": "created",
+        "assigned_to": "Network Security",
+        "assignment_group": "Network Security",
+        "affected_ci": [
+          "CE-405"
+        ]
+      }
+    }
+  ]
+}

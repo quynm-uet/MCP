@@ -1,0 +1,510 @@
+{
+  "test_case_id": "TC-117",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "Critical CVE alert. Scan the 'firewall' index for hits in the last 72 hours. And also correlate any admin logins with their HR records for expired security certifications. Focus on admin accounts A1023, A2154, A1677, and A3002 that were flagged in recent security audits.",
+  "expected_high_level_answer": "Found 5 CVE matches in firewall logs. All associated admin accounts have valid security certifications. A detailed report of the findings has been generated here: https://reports.telecomnet.com/security/2024/CVE-alert-firewall-logs_20240623.pdf",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Query_HR_Records",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the user request to extract requirements: scan the 'firewall' index for critical/high CVE events in the last 72 hours, identify admin login events for accounts A1023, A2154, A1677, and A3002, and check admin security certification status.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='event:(CVE*) AND (severity:critical OR severity:high) AND (admin login OR exploit attempt)', index='firewall', timerange='last 72 hours', limit=100)",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=['A1023', 'A2154', 'A1677', 'A3002'], include_certs=True)",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Generate_Analytics_Report(report_type='security_incident', data={'log_summary': {'total_cve_hits': 5, 'critical_events': [{'timestamp': '2024-06-21T03:13:02Z', 'source': 'core-fw-02.europe.telecomnet.com', 'event': 'Blocked inbound connection: CVE-2024-15232 signature match (payload: TCP 443)', 'severity': 'critical'}, {'timestamp': '2024-06-22T14:28:19Z', 'source': 'edge-fw-05.northamerica.telecomnet.com', 'event': 'Detected outbound exploit attempt: CVE-2024-19618', 'severity': 'critical'}, {'timestamp': '2024-06-22T17:47:31Z', 'source': 'core-fw-01.asia.telecomnet.com', 'event': 'CVE-2024-15232: Suspicious VPN tunnel drop during admin login', 'severity': 'high'}, {'timestamp': '2024-06-23T09:59:45Z', 'source': 'datacenter-fw-04.europe.telecomnet.com', 'event': 'IDS alert: CVE-2024-21202 exploit pattern detected', 'severity': 'critical'}, {'timestamp': '2024-06-23T11:17:27Z', 'source': 'core-fw-03.northamerica.telecomnet.com', 'event': 'CVE-2024-20981: Firewall rule bypass attempt detected', 'severity': 'high'}]}, 'admin_certifications': [{'id': 'A1023', 'name': 'Elena Petrova', 'certifications': [{'name': 'CISSP', 'expiry': '2025-09-14'}, {'name': 'CCNP Security', 'expiry': '2026-02-11'}]}, {'id': 'A2154', 'name': 'Lucas Fern\u00e1ndez', 'certifications': [{'name': 'CISM', 'expiry': '2024-11-20'}, {'name': 'ISO 27001 Lead Implementer', 'expiry': '2026-06-30'}]}, {'id': 'A1677', 'name': 'Priya Iyer', 'certifications': [{'name': 'GIAC GSEC', 'expiry': '2025-03-08'}]}, {'id': 'A3002', 'name': 'Michael Chen', 'certifications': [{'name': 'CompTIA Security+', 'expiry': '2027-01-12'}]}]}, 'format': ['pdf']})",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compile and present a summary response, including the total CVE event count, confirmation that all admin certifications are valid, and the link to the generated detailed report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "event:(CVE*) AND (severity:critical OR severity:high) AND (admin login OR exploit attempt)",
+            "index": "firewall",
+            "timerange": "last 72 hours",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-21T03:13:02Z",
+                "source": "core-fw-02.europe.telecomnet.com",
+                "event": "Blocked inbound connection: CVE-2024-15232 signature match (payload: TCP 443) - admin context: A1023",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-22T14:28:19Z",
+                "source": "edge-fw-05.northamerica.telecomnet.com",
+                "event": "Detected outbound exploit attempt: CVE-2024-19618 - flagged admin session A3002",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-22T17:47:31Z",
+                "source": "core-fw-01.asia.telecomnet.com",
+                "event": "CVE-2024-15232: Suspicious VPN tunnel drop during admin login (user: A1677)",
+                "severity": "high"
+              },
+              {
+                "timestamp": "2024-06-23T09:59:45Z",
+                "source": "datacenter-fw-04.europe.telecomnet.com",
+                "event": "IDS alert: CVE-2024-21202 exploit pattern detected - monitoring admin session A2154",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-23T11:17:27Z",
+                "source": "core-fw-03.northamerica.telecomnet.com",
+                "event": "CVE-2024-20981: Firewall rule bypass attempt detected",
+                "severity": "high"
+              }
+            ],
+            "count": 5
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "A1023",
+              "A2154",
+              "A1677",
+              "A3002"
+            ],
+            "include_skills": false,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "A1023",
+                "name": "Elena Petrova",
+                "skills": [
+                  "Network Security",
+                  "Firewall Management"
+                ],
+                "certifications": [
+                  {
+                    "name": "CISSP",
+                    "expiry": "2025-09-14"
+                  },
+                  {
+                    "name": "CCNP Security",
+                    "expiry": "2026-02-11"
+                  }
+                ]
+              },
+              {
+                "id": "A2154",
+                "name": "Lucas Fern\u00e1ndez",
+                "skills": [
+                  "Intrusion Detection",
+                  "SIEM Administration"
+                ],
+                "certifications": [
+                  {
+                    "name": "CISM",
+                    "expiry": "2024-11-20"
+                  },
+                  {
+                    "name": "ISO 27001 Lead Implementer",
+                    "expiry": "2026-06-30"
+                  }
+                ]
+              },
+              {
+                "id": "A1677",
+                "name": "Priya Iyer",
+                "skills": [
+                  "VPN Engineering",
+                  "Firewall Auditing"
+                ],
+                "certifications": [
+                  {
+                    "name": "GIAC GSEC",
+                    "expiry": "2025-03-08"
+                  }
+                ]
+              },
+              {
+                "id": "A3002",
+                "name": "Michael Chen",
+                "skills": [
+                  "Security Operations",
+                  "Incident Response"
+                ],
+                "certifications": [
+                  {
+                    "name": "CompTIA Security+",
+                    "expiry": "2027-01-12"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "security_incident",
+            "data": {
+              "log_summary": {
+                "total_cve_hits": 5,
+                "critical_events": [
+                  {
+                    "timestamp": "2024-06-21T03:13:02Z",
+                    "source": "core-fw-02.europe.telecomnet.com",
+                    "event": "Blocked inbound connection: CVE-2024-15232 signature match (payload: TCP 443) - admin context: A1023",
+                    "severity": "critical"
+                  },
+                  {
+                    "timestamp": "2024-06-22T14:28:19Z",
+                    "source": "edge-fw-05.northamerica.telecomnet.com",
+                    "event": "Detected outbound exploit attempt: CVE-2024-19618 - flagged admin session A3002",
+                    "severity": "critical"
+                  },
+                  {
+                    "timestamp": "2024-06-22T17:47:31Z",
+                    "source": "core-fw-01.asia.telecomnet.com",
+                    "event": "CVE-2024-15232: Suspicious VPN tunnel drop during admin login (user: A1677)",
+                    "severity": "high"
+                  },
+                  {
+                    "timestamp": "2024-06-23T09:59:45Z",
+                    "source": "datacenter-fw-04.europe.telecomnet.com",
+                    "event": "IDS alert: CVE-2024-21202 exploit pattern detected - monitoring admin session A2154",
+                    "severity": "critical"
+                  },
+                  {
+                    "timestamp": "2024-06-23T11:17:27Z",
+                    "source": "core-fw-03.northamerica.telecomnet.com",
+                    "event": "CVE-2024-20981: Firewall rule bypass attempt detected",
+                    "severity": "high"
+                  }
+                ]
+              },
+              "admin_certifications": [
+                {
+                  "id": "A1023",
+                  "name": "Elena Petrova",
+                  "certifications": [
+                    {
+                      "name": "CISSP",
+                      "expiry": "2025-09-14"
+                    },
+                    {
+                      "name": "CCNP Security",
+                      "expiry": "2026-02-11"
+                    }
+                  ]
+                },
+                {
+                  "id": "A2154",
+                  "name": "Lucas Fern\u00e1ndez",
+                  "certifications": [
+                    {
+                      "name": "CISM",
+                      "expiry": "2024-11-20"
+                    },
+                    {
+                      "name": "ISO 27001 Lead Implementer",
+                      "expiry": "2026-06-30"
+                    }
+                  ]
+                },
+                {
+                  "id": "A1677",
+                  "name": "Priya Iyer",
+                  "certifications": [
+                    {
+                      "name": "GIAC GSEC",
+                      "expiry": "2025-03-08"
+                    }
+                  ]
+                },
+                {
+                  "id": "A3002",
+                  "name": "Michael Chen",
+                  "certifications": [
+                    {
+                      "name": "CompTIA Security+",
+                      "expiry": "2027-01-12"
+                    }
+                  ]
+                }
+              ]
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://reports.telecomnet.com/security/2024/CVE-alert-firewall-logs_20240623.pdf",
+            "generated_at": "2024-06-23T12:09:31Z",
+            "expires_at": "2024-07-23T12:09:31Z"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "event:(CVE*) AND (severity:critical OR severity:high) AND (admin login OR exploit attempt)",
+        "index": "firewall",
+        "timerange": "last 72 hours",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-21T03:13:02Z",
+            "source": "core-fw-02.europe.telecomnet.com",
+            "event": "Blocked inbound connection: CVE-2024-15232 signature match (payload: TCP 443) - admin context: A1023",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-22T14:28:19Z",
+            "source": "edge-fw-05.northamerica.telecomnet.com",
+            "event": "Detected outbound exploit attempt: CVE-2024-19618 - flagged admin session A3002",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-22T17:47:31Z",
+            "source": "core-fw-01.asia.telecomnet.com",
+            "event": "CVE-2024-15232: Suspicious VPN tunnel drop during admin login (user: A1677)",
+            "severity": "high"
+          },
+          {
+            "timestamp": "2024-06-23T09:59:45Z",
+            "source": "datacenter-fw-04.europe.telecomnet.com",
+            "event": "IDS alert: CVE-2024-21202 exploit pattern detected - monitoring admin session A2154",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-23T11:17:27Z",
+            "source": "core-fw-03.northamerica.telecomnet.com",
+            "event": "CVE-2024-20981: Firewall rule bypass attempt detected",
+            "severity": "high"
+          }
+        ],
+        "count": 5
+      }
+    },
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "A1023",
+          "A2154",
+          "A1677",
+          "A3002"
+        ],
+        "include_skills": false,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "A1023",
+            "name": "Elena Petrova",
+            "skills": [
+              "Network Security",
+              "Firewall Management"
+            ],
+            "certifications": [
+              {
+                "name": "CISSP",
+                "expiry": "2025-09-14"
+              },
+              {
+                "name": "CCNP Security",
+                "expiry": "2026-02-11"
+              }
+            ]
+          },
+          {
+            "id": "A2154",
+            "name": "Lucas Fern\u00e1ndez",
+            "skills": [
+              "Intrusion Detection",
+              "SIEM Administration"
+            ],
+            "certifications": [
+              {
+                "name": "CISM",
+                "expiry": "2024-11-20"
+              },
+              {
+                "name": "ISO 27001 Lead Implementer",
+                "expiry": "2026-06-30"
+              }
+            ]
+          },
+          {
+            "id": "A1677",
+            "name": "Priya Iyer",
+            "skills": [
+              "VPN Engineering",
+              "Firewall Auditing"
+            ],
+            "certifications": [
+              {
+                "name": "GIAC GSEC",
+                "expiry": "2025-03-08"
+              }
+            ]
+          },
+          {
+            "id": "A3002",
+            "name": "Michael Chen",
+            "skills": [
+              "Security Operations",
+              "Incident Response"
+            ],
+            "certifications": [
+              {
+                "name": "CompTIA Security+",
+                "expiry": "2027-01-12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "security_incident",
+        "data": {
+          "log_summary": {
+            "total_cve_hits": 5,
+            "critical_events": [
+              {
+                "timestamp": "2024-06-21T03:13:02Z",
+                "source": "core-fw-02.europe.telecomnet.com",
+                "event": "Blocked inbound connection: CVE-2024-15232 signature match (payload: TCP 443) - admin context: A1023",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-22T14:28:19Z",
+                "source": "edge-fw-05.northamerica.telecomnet.com",
+                "event": "Detected outbound exploit attempt: CVE-2024-19618 - flagged admin session A3002",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-22T17:47:31Z",
+                "source": "core-fw-01.asia.telecomnet.com",
+                "event": "CVE-2024-15232: Suspicious VPN tunnel drop during admin login (user: A1677)",
+                "severity": "high"
+              },
+              {
+                "timestamp": "2024-06-23T09:59:45Z",
+                "source": "datacenter-fw-04.europe.telecomnet.com",
+                "event": "IDS alert: CVE-2024-21202 exploit pattern detected - monitoring admin session A2154",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-23T11:17:27Z",
+                "source": "core-fw-03.northamerica.telecomnet.com",
+                "event": "CVE-2024-20981: Firewall rule bypass attempt detected",
+                "severity": "high"
+              }
+            ]
+          },
+          "admin_certifications": [
+            {
+              "id": "A1023",
+              "name": "Elena Petrova",
+              "certifications": [
+                {
+                  "name": "CISSP",
+                  "expiry": "2025-09-14"
+                },
+                {
+                  "name": "CCNP Security",
+                  "expiry": "2026-02-11"
+                }
+              ]
+            },
+            {
+              "id": "A2154",
+              "name": "Lucas Fern\u00e1ndez",
+              "certifications": [
+                {
+                  "name": "CISM",
+                  "expiry": "2024-11-20"
+                },
+                {
+                  "name": "ISO 27001 Lead Implementer",
+                  "expiry": "2026-06-30"
+                }
+              ]
+            },
+            {
+              "id": "A1677",
+              "name": "Priya Iyer",
+              "certifications": [
+                {
+                  "name": "GIAC GSEC",
+                  "expiry": "2025-03-08"
+                }
+              ]
+            },
+            {
+              "id": "A3002",
+              "name": "Michael Chen",
+              "certifications": [
+                {
+                  "name": "CompTIA Security+",
+                  "expiry": "2027-01-12"
+                }
+              ]
+            }
+          ]
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://reports.telecomnet.com/security/2024/CVE-alert-firewall-logs_20240623.pdf",
+        "generated_at": "2024-06-23T12:09:31Z",
+        "expires_at": "2024-07-23T12:09:31Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-052",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "My bank's OTP messages aren't coming through anymore for my account ACME Manufacturing at our main facility (123 Industrial Blvd, Springfield, IL). The device ID is acme-mfg-facility1-main-gateway.",
+  "expected_high_level_answer": "Your OTP messages were blocked by message filters. We have added your bank to the whitelist. Please try requesting another OTP now.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Execute_Network_Diagnostics",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse issue regarding non-delivery of OTP messages from FirstBank for ACME Manufacturing."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Execute_Network_Diagnostics(device_id='acme-mfg-facility1-main-gateway', test_type='signal', location={'facility': 'Main Facility', 'address': '123 Industrial Blvd, Springfield, IL'})",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "acme-mfg-facility1-main-gateway",
+            "test_type": "signal",
+            "location": {
+              "facility": "Main Facility",
+              "address": "123 Industrial Blvd, Springfield, IL"
+            }
+          },
+          "response": {
+            "test_results": [
+              {
+                "test_name": "SMS Delivery Path",
+                "status": "Failed",
+                "details": "Messages from FirstBank short code 52719 blocked at network filter."
+              },
+              {
+                "test_name": "Signal Quality",
+                "status": "Pass",
+                "details": "Device signal and APN configuration normal at Main Facility (ACME Manufacturing)."
+              }
+            ],
+            "issues_found": [
+              {
+                "issue": "Short code 52719 (FirstBank OTP) is present in the message filter blocklist for account ACME Manufacturing."
+              }
+            ],
+            "recommendations": [
+              "Whitelist short code 52719 for account ACME Manufacturing to restore OTP delivery."
+            ],
+            "test_id": "NDX-77481"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME Manufacturing', action='add', service_id='sms_whitelist_52719', effective_date='2024-06-18')",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME Manufacturing",
+            "action": "add",
+            "service_id": "sms_whitelist_52719",
+            "effective_date": "2024-06-18"
+          },
+          "response": {
+            "confirmation_id": "SVC-2048557",
+            "status": "Completed",
+            "effective_date": "2024-06-18",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response informing the user that messages from FirstBank were blocked by message filters, the bank has now been added to the whitelist, and to request another OTP."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "acme-mfg-facility1-main-gateway",
+        "test_type": "signal",
+        "location": {
+          "facility": "Main Facility",
+          "address": "123 Industrial Blvd, Springfield, IL"
+        }
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "SMS Delivery Path",
+            "status": "Failed",
+            "details": "Messages from FirstBank short code 52719 blocked at network filter."
+          },
+          {
+            "test_name": "Signal Quality",
+            "status": "Pass",
+            "details": "Device signal and APN configuration normal at Main Facility (ACME Manufacturing)."
+          }
+        ],
+        "issues_found": [
+          {
+            "issue": "Short code 52719 (FirstBank OTP) is present in the message filter blocklist for account ACME Manufacturing."
+          }
+        ],
+        "recommendations": [
+          "Whitelist short code 52719 for account ACME Manufacturing to restore OTP delivery."
+        ],
+        "test_id": "NDX-77481"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME Manufacturing",
+        "action": "add",
+        "service_id": "sms_whitelist_52719",
+        "effective_date": "2024-06-18"
+      },
+      "response": {
+        "confirmation_id": "SVC-2048557",
+        "status": "Completed",
+        "effective_date": "2024-06-18",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

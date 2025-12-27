@@ -1,0 +1,262 @@
+{
+  "test_case_id": "TC-094",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "I have a new customer on the line, C-9982, wanting to schedule their fiber installation at 100 Main St, zip 33132. I recall a maintenance freeze in that area. Verify any service blackouts, check if we have a 'FiberInstall-Kit-v3' in the Miami warehouse, and find a tech for the first available slot.",
+  "expected_high_level_answer": "There is a planned maintenance outage in zip 33132 ending on Friday, June 14th at 5 PM. The Miami warehouse has 25 'FiberInstall-Kit-v3' units available. Technician Maria Garcia is available on Saturday, June 15th. A dispatch ticket for this slot is added.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Service_Outage_By_Location",
+      "Query_SAP_Inventory",
+      "Get_WorkForce_Availability",
+      "Create_Dispatch_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID ('C-9982'), installation address ('100 Main St, zip 33132'), and required kit ('FiberInstall-Kit-v3') from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Service_Outage_By_Location with location={'address': '100 Main St', 'zip_code': '33132'}, service_type='Fiber Installation' to verify if there are any planned service outages or maintenance freezes affecting the installation address.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_SAP_Inventory with material_id='FiberInstall-Kit-v3', warehouse='Miami', include_reserved=False to check the available quantity of the required fiber installation kit in the Miami warehouse.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Get_WorkForce_Availability with location={'lat': 25.7765, 'lon': -80.1899}, skills_required=['Fiber Installation'], timeframe='2024-06-14T17:00:00-04:00/2024-06-15T23:59:59-04:00' to identify the first available technician for fiber installation after the maintenance window.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Create_Dispatch_Ticket with customer_id='C-9982', date='2024-06-15', technician='Maria Garcia', location='100 Main St, 33132' to schedule and assign the installation visit.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compose response for the customer summarizing the service blackout window, kit availability in Miami, scheduled technician, and confirmation of the dispatch ticket.",
+        "tool_call": null
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Check_Service_Outage_By_Location with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Service_Outage_By_Location",
+          "parameters": {
+            "location": {
+              "address": "100 Main St",
+              "zip_code": "33132"
+            },
+            "service_type": "Fiber Installation"
+          },
+          "response": {
+            "outages": [
+              {
+                "outage_id": "FL33132-MNT-20240612",
+                "status": "Planned",
+                "type": "Maintenance",
+                "start_time": "2024-06-12T00:00:00-04:00",
+                "estimated_end_time": "2024-06-14T17:00:00-04:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "FiberInstall-Kit-v3",
+            "warehouse": "Miami",
+            "include_reserved": false
+          },
+          "response": {
+            "inventory": {
+              "material_id": "FiberInstall-Kit-v3",
+              "available": 25,
+              "reserved": 5,
+              "location": "Miami",
+              "reorder_point": 10
+            }
+          }
+        }
+      },
+      {
+        "step_number": 9,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 25.7765,
+              "lon": -80.1899
+            },
+            "skills_required": [
+              "Fiber Installation"
+            ],
+            "timeframe": "2024-06-14T17:00:00-04:00/2024-06-15T23:59:59-04:00"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "tech-02341",
+                "name": "Maria Garcia",
+                "distance_km": 3.4,
+                "skills": [
+                  "Fiber Installation",
+                  "Splicing"
+                ],
+                "available": true
+              },
+              {
+                "id": "tech-01987",
+                "name": "Carlos Rivera",
+                "distance_km": 6.9,
+                "skills": [
+                  "Fiber Installation"
+                ],
+                "available": false
+              },
+              {
+                "id": "tech-01522",
+                "name": "Liam Patel",
+                "distance_km": 8.2,
+                "skills": [
+                  "Fiber Installation"
+                ],
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 10,
+        "description": "Invoke Create_Dispatch_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_Dispatch_Ticket",
+          "parameters": {
+            "customer_id": "C-9982",
+            "date": "2024-06-15",
+            "technician": "Maria Garcia",
+            "location": "100 Main St, 33132"
+          },
+          "response": {
+            "dispatch_id": "DISP-20240615-9982",
+            "status": "Scheduled",
+            "assigned_tech": "Maria Garcia"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": "100 Main St",
+          "zip_code": "33132"
+        },
+        "service_type": "Fiber Installation"
+      },
+      "response": {
+        "outages": [
+          {
+            "outage_id": "FL33132-MNT-20240612",
+            "status": "Planned",
+            "type": "Maintenance",
+            "start_time": "2024-06-12T00:00:00-04:00",
+            "estimated_end_time": "2024-06-14T17:00:00-04:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "FiberInstall-Kit-v3",
+        "warehouse": "Miami",
+        "include_reserved": false
+      },
+      "response": {
+        "inventory": {
+          "material_id": "FiberInstall-Kit-v3",
+          "available": 25,
+          "reserved": 5,
+          "location": "Miami",
+          "reorder_point": 10
+        }
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 25.7765,
+          "lon": -80.1899
+        },
+        "skills_required": [
+          "Fiber Installation"
+        ],
+        "timeframe": "2024-06-14T17:00:00-04:00/2024-06-15T23:59:59-04:00"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "tech-02341",
+            "name": "Maria Garcia",
+            "distance_km": 3.4,
+            "skills": [
+              "Fiber Installation",
+              "Splicing"
+            ],
+            "available": true
+          },
+          {
+            "id": "tech-01987",
+            "name": "Carlos Rivera",
+            "distance_km": 6.9,
+            "skills": [
+              "Fiber Installation"
+            ],
+            "available": false
+          },
+          {
+            "id": "tech-01522",
+            "name": "Liam Patel",
+            "distance_km": 8.2,
+            "skills": [
+              "Fiber Installation"
+            ],
+            "available": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Dispatch_Ticket",
+      "parameters": {
+        "customer_id": "C-9982",
+        "date": "2024-06-15",
+        "technician": "Maria Garcia",
+        "location": "100 Main St, 33132"
+      },
+      "response": {
+        "dispatch_id": "DISP-20240615-9982",
+        "status": "Scheduled",
+        "assigned_tech": "Maria Garcia"
+      }
+    }
+  ]
+}

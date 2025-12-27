@@ -1,0 +1,201 @@
+{
+  "test_case_id": "TC-034",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "Urgent: Prepare FCC compliance data for surprise audit tomorrow",
+  "expected_high_level_answer": "ERROR: RF exposure reports missing for 23 sites. Last calibration data incomplete. Critical compliance risk",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_TMF_Compliance",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse audit type (FCC compliance) and identify urgency based on user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_TMF_Compliance(standard='FCC Part 1, Section 1.1307(b) & FCC Section 2.948', scope=['service_catalog', 'processes']) to assess telecom compliance with FCC requirements.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='((event=\"RF exposure report upload failed\" OR event=\"No RF exposure report on file\" OR event=\"Bulk upload: RF exposure reports submitted for 57/80 sites\" OR event=\"calibration certificate for SPM-4002 failed\" OR event=\"calibration certificate for SPM-4007 expired\"))', index='telecom_compliance_logs', timerange='last 7d', limit=50) to identify recent RF exposure report and calibration issues.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Analyze tool outputs to identify missing RF exposure reports and incomplete equipment calibration data for telecom facilities and equipment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compile a response highlighting the critical compliance risks for the FCC audit, specifically the missing RF exposure reports for 23 telecom sites and incomplete calibration records.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Check_TMF_Compliance with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_TMF_Compliance",
+          "parameters": {
+            "standard": "FCC Part 1, Section 1.1307(b) & FCC Section 2.948",
+            "scope": [
+              "service_catalog",
+              "processes"
+            ]
+          },
+          "response": {
+            "compliance_score": 0.81,
+            "gaps": [
+              {
+                "area": "RF Exposure Documentation",
+                "requirement": "Complete RF exposure assessment and reporting for each operational site as per FCC Part 1 Section 1.1307(b)",
+                "status": "MISSING for 23 sites: Fremont Cell Tower, Oakland Main Hub, San Jose North Antenna, Santa Clara Microcell, Livermore West Site, Mountain View Station, Daly City Metro Node, Redwood City Uplink, Palo Alto Relay, Menlo Park 5G Mast, Cupertino West Relay, Sunnyvale North Site, Saratoga Substation, Milpitas Core Hub, Pleasanton Edge Node, Los Gatos East Site, Hayward Central Node, Union City Macrocell, Richmond Antenna Farm, Walnut Creek Main Relay, Concord Satellite Node, Emeryville Transmission, Berkeley Central Relay"
+              },
+              {
+                "area": "Equipment Calibration",
+                "requirement": "Annual calibration records for all RF measuring equipment used in FCC compliance tests (FCC Section 2.948)",
+                "status": "INCOMPLETE - Calibration data missing for field meters SPM-4002 (SN: A217392), SPM-4007 (SN: C893221), last recorded calibration: 2022-09-17"
+              },
+              {
+                "area": "Employee Training Records",
+                "requirement": "Current RF safety compliance training documentation for all field engineers as per FCC OET Bulletin 65",
+                "status": "COMPLIANT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "((event=\"RF exposure report upload failed\" OR event=\"No RF exposure report on file\" OR event=\"Bulk upload: RF exposure reports submitted for 57/80 sites\" OR event=\"calibration certificate for SPM-4002 failed\" OR event=\"calibration certificate for SPM-4007 expired\"))",
+            "index": "telecom_compliance_logs",
+            "timerange": "last 7d",
+            "limit": 50
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-11T14:32:01Z",
+                "source": "TelecomNMS01",
+                "event": "RF exposure report upload failed for site: San Jose North Antenna, error: Missing documentation",
+                "severity": "error"
+              },
+              {
+                "timestamp": "2024-06-11T13:58:46Z",
+                "source": "ComplianceApp03",
+                "event": "Attempted download of calibration certificate for SPM-4002 failed: record not found in LIMS",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-11T10:27:15Z",
+                "source": "RFDocManager02",
+                "event": "Bulk upload: RF exposure reports submitted for 57/80 sites. 23 sites missing.",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T22:01:42Z",
+                "source": "ComplianceApp03",
+                "event": "RF calibration certificate for SPM-4007 expired: last valid 2022-09-17",
+                "severity": "error"
+              },
+              {
+                "timestamp": "2024-06-10T17:25:38Z",
+                "source": "TelecomNMS01",
+                "event": "System alert: No RF exposure report on file for Fremont Cell Tower",
+                "severity": "error"
+              }
+            ],
+            "count": 5
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_TMF_Compliance",
+      "parameters": {
+        "standard": "FCC Part 1, Section 1.1307(b) & FCC Section 2.948",
+        "scope": [
+          "service_catalog",
+          "processes"
+        ]
+      },
+      "response": {
+        "compliance_score": 0.81,
+        "gaps": [
+          {
+            "area": "RF Exposure Documentation",
+            "requirement": "Complete RF exposure assessment and reporting for each operational site as per FCC Part 1 Section 1.1307(b)",
+            "status": "MISSING for 23 sites: Fremont Cell Tower, Oakland Main Hub, San Jose North Antenna, Santa Clara Microcell, Livermore West Site, Mountain View Station, Daly City Metro Node, Redwood City Uplink, Palo Alto Relay, Menlo Park 5G Mast, Cupertino West Relay, Sunnyvale North Site, Saratoga Substation, Milpitas Core Hub, Pleasanton Edge Node, Los Gatos East Site, Hayward Central Node, Union City Macrocell, Richmond Antenna Farm, Walnut Creek Main Relay, Concord Satellite Node, Emeryville Transmission, Berkeley Central Relay"
+          },
+          {
+            "area": "Equipment Calibration",
+            "requirement": "Annual calibration records for all RF measuring equipment used in FCC compliance tests (FCC Section 2.948)",
+            "status": "INCOMPLETE - Calibration data missing for field meters SPM-4002 (SN: A217392), SPM-4007 (SN: C893221), last recorded calibration: 2022-09-17"
+          },
+          {
+            "area": "Employee Training Records",
+            "requirement": "Current RF safety compliance training documentation for all field engineers as per FCC OET Bulletin 65",
+            "status": "COMPLIANT"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "((event=\"RF exposure report upload failed\" OR event=\"No RF exposure report on file\" OR event=\"Bulk upload: RF exposure reports submitted for 57/80 sites\" OR event=\"calibration certificate for SPM-4002 failed\" OR event=\"calibration certificate for SPM-4007 expired\"))",
+        "index": "telecom_compliance_logs",
+        "timerange": "last 7d",
+        "limit": 50
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-11T14:32:01Z",
+            "source": "TelecomNMS01",
+            "event": "RF exposure report upload failed for site: San Jose North Antenna, error: Missing documentation",
+            "severity": "error"
+          },
+          {
+            "timestamp": "2024-06-11T13:58:46Z",
+            "source": "ComplianceApp03",
+            "event": "Attempted download of calibration certificate for SPM-4002 failed: record not found in LIMS",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-11T10:27:15Z",
+            "source": "RFDocManager02",
+            "event": "Bulk upload: RF exposure reports submitted for 57/80 sites. 23 sites missing.",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T22:01:42Z",
+            "source": "ComplianceApp03",
+            "event": "RF calibration certificate for SPM-4007 expired: last valid 2022-09-17",
+            "severity": "error"
+          },
+          {
+            "timestamp": "2024-06-10T17:25:38Z",
+            "source": "TelecomNMS01",
+            "event": "System alert: No RF exposure report on file for Fremont Cell Tower",
+            "severity": "error"
+          }
+        ],
+        "count": 5
+      }
+    }
+  ]
+}

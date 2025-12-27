@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-052",
+  "metadata": {
+    "audience": "Care Manager",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Schedule 30-minute follow-up cardiology appointment at provider HEART-CLINIC-001 starting February 9, 2025 and authorize home health services for patient MRN 8765432 (Member ID: 8765432) being discharged after heart failure admission (diagnosis I50.9) - need 12 home health sessions",
+  "expected_high_level_answer": "Post-Discharge Care Coordination Results Patient: MRN 8765432 - Maria Santos Discharge Date: February 2, 2025 Diagnosis: Acute heart failure exacerbation   Available Cardiology Appointment Slots Found: - Slot 1: February 9, 2025 2:00 PM - 2:30 PM (Heart Center - Room 240) - Slot 2: February 10, 2025 10:00 AM - 10:30 AM (Heart Center - Room 240) - Slot 3: February 11, 2025 3:00 PM - 3:30 PM (Heart Center - Room 240)   Home Health Services Authorization Created: - Authorization Number: PA-2025-3456 - Approved Units: 12 - Expiration Date: March 15, 2025  Next Steps Required: - Select and book preferred appointment slot - Contact home health agency with authorization details - Coordinate care transition with patient",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_Epic_AppointmentSlots",
+      "Create_Facets_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient information (MRN 8765432, Member ID: 8765432), discharge details (after heart failure admission), diagnosis (I50.9), and requested actions (schedule cardiology follow-up, authorize 12 home health sessions) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Search_Epic_AppointmentSlots with provider_id='HEART-CLINIC-001', slot_type='outpatient', date='2025-02-09', duration=30 to find available cardiology appointment slots.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "HEART-CLINIC-001",
+            "slot_type": "outpatient",
+            "date": "2025-02-09",
+            "duration": 30
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-02-09T14:00:00",
+                "end_time": "2025-02-09T14:30:00",
+                "location": "Heart Center - Room 240"
+              },
+              {
+                "start_time": "2025-02-10T10:00:00",
+                "end_time": "2025-02-10T10:30:00",
+                "location": "Heart Center - Room 240"
+              },
+              {
+                "start_time": "2025-02-11T15:00:00",
+                "end_time": "2025-02-11T15:30:00",
+                "location": "Heart Center - Room 240"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Facets_Authorization with service='Home Health Services', sessions=12, diagnosis='I50.9', member_id='8765432' to authorize home health services for the patient.",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Home Health Services",
+            "cpt": null,
+            "sessions": 12,
+            "diagnosis": "I50.9",
+            "member_id": "8765432"
+          },
+          "response": {
+            "auth_number": "PA-2025-3456",
+            "approved_units": 12,
+            "expiration": "2025-03-15"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Review tool outputs and compose a care coordination response summarizing available cardiology appointment options, home health services authorization details, and outlining next steps for post-discharge care."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "HEART-CLINIC-001",
+        "slot_type": "outpatient",
+        "date": "2025-02-09",
+        "duration": 30
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-02-09T14:00:00",
+            "end_time": "2025-02-09T14:30:00",
+            "location": "Heart Center - Room 240"
+          },
+          {
+            "start_time": "2025-02-10T10:00:00",
+            "end_time": "2025-02-10T10:30:00",
+            "location": "Heart Center - Room 240"
+          },
+          {
+            "start_time": "2025-02-11T15:00:00",
+            "end_time": "2025-02-11T15:30:00",
+            "location": "Heart Center - Room 240"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "Home Health Services",
+        "cpt": null,
+        "sessions": 12,
+        "diagnosis": "I50.9",
+        "member_id": "8765432"
+      },
+      "response": {
+        "auth_number": "PA-2025-3456",
+        "approved_units": 12,
+        "expiration": "2025-03-15"
+      }
+    }
+  ]
+}

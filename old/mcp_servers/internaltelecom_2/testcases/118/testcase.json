@@ -1,0 +1,226 @@
+{
+  "test_case_id": "TC-118",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Technician Dispatch"
+  },
+  "user_prompt": "Tower SYD-04 is down, likely needs a new power supply, part #PSU-GEN2. Find the part in Sydney Warehouse and get a tech out there. Tower location: -33.86785, 151.20732.",
+  "expected_high_level_answer": "Part #PSU-GEN2 is in stock at the Sydney warehouse. The closest available tech is Chuck Norris (ID: T890), 18km away. Ticket INC0123476 has been created to dispatch him.",
+  "intent": "Technician Dispatch",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Get_WorkForce_Availability",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse part number (PSU-GEN2), affected location (Tower SYD-04), warehouse (Sydney Warehouse), and GPS coordinates (-33.86785, 151.20732) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='PSU-GEN2', warehouse='Sydney Warehouse', include_reserved=False) to check availability of the required power supply in the local warehouse.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': -33.86785, 'lon': 151.20732}, skills_required=['Tower Maintenance', 'Electrical Systems', 'PSU Replacement'], timeframe='next 4 hours') to identify qualified and available field technicians near the tower coordinates provided.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Tower SYD-04 is down, suspected power supply failure. Dispatch technician with PSU-GEN2 for urgent replacement.', assignment_group='Field Service - Sydney', affected_ci=['Tower SYD-04']) to generate a dispatch ticket for the incident.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing part availability, assigned technician, and ticket number for dispatch to Tower SYD-04.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "PSU-GEN2",
+            "warehouse": "Sydney Warehouse",
+            "include_reserved": false
+          },
+          "response": {
+            "inventory": {
+              "material_id": "PSU-GEN2",
+              "available": 6,
+              "reserved": 1,
+              "location": "Sydney Warehouse, 32 Carter St, Sydney Olympic Park, NSW 2127, AU",
+              "reorder_point": 2
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": -33.86785,
+              "lon": 151.20732
+            },
+            "skills_required": [
+              "Tower Maintenance",
+              "Electrical Systems",
+              "PSU Replacement"
+            ],
+            "timeframe": "next 4 hours"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "T890",
+                "name": "Chuck Norris",
+                "distance_km": 18,
+                "skills": [
+                  "Tower Maintenance",
+                  "Electrical Systems",
+                  "PSU Replacement",
+                  "Emergency Response"
+                ],
+                "available": true
+              },
+              {
+                "id": "T433",
+                "name": "Sara Teal",
+                "distance_km": 34.5,
+                "skills": [
+                  "Tower Maintenance",
+                  "PSU Replacement"
+                ],
+                "available": true
+              },
+              {
+                "id": "T776",
+                "name": "Nikhil Patel",
+                "distance_km": 41.2,
+                "skills": [
+                  "Tower Maintenance",
+                  "Electrical Systems"
+                ],
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Tower SYD-04 is down, suspected power supply failure. Dispatch technician with PSU-GEN2 for urgent replacement.",
+            "assignment_group": "Field Service - Sydney",
+            "affected_ci": [
+              "Tower SYD-04"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123476",
+            "status": "created",
+            "assigned_to": "T890"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "PSU-GEN2",
+        "warehouse": "Sydney Warehouse",
+        "include_reserved": false
+      },
+      "response": {
+        "inventory": {
+          "material_id": "PSU-GEN2",
+          "available": 6,
+          "reserved": 1,
+          "location": "Sydney Warehouse, 32 Carter St, Sydney Olympic Park, NSW 2127, AU",
+          "reorder_point": 2
+        }
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": -33.86785,
+          "lon": 151.20732
+        },
+        "skills_required": [
+          "Tower Maintenance",
+          "Electrical Systems",
+          "PSU Replacement"
+        ],
+        "timeframe": "next 4 hours"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "T890",
+            "name": "Chuck Norris",
+            "distance_km": 18,
+            "skills": [
+              "Tower Maintenance",
+              "Electrical Systems",
+              "PSU Replacement",
+              "Emergency Response"
+            ],
+            "available": true
+          },
+          {
+            "id": "T433",
+            "name": "Sara Teal",
+            "distance_km": 34.5,
+            "skills": [
+              "Tower Maintenance",
+              "PSU Replacement"
+            ],
+            "available": true
+          },
+          {
+            "id": "T776",
+            "name": "Nikhil Patel",
+            "distance_km": 41.2,
+            "skills": [
+              "Tower Maintenance",
+              "Electrical Systems"
+            ],
+            "available": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Tower SYD-04 is down, suspected power supply failure. Dispatch technician with PSU-GEN2 for urgent replacement.",
+        "assignment_group": "Field Service - Sydney",
+        "affected_ci": [
+          "Tower SYD-04"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123476",
+        "status": "created",
+        "assigned_to": "T890"
+      }
+    }
+  ]
+}

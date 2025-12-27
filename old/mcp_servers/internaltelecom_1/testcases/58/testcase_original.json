@@ -1,0 +1,154 @@
+{
+  "test_case_id": "TC-058",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Service Plan Lookup"
+  },
+  "user_prompt": "Find me all the available 5G business plans with unlimited data for a customer in the Chicago region. Then send them in a notification to the customer CUST-7788.",
+  "expected_high_level_answer": "I found two plans: 'Business Unlimited 5G' (89.99) and \u2032EnterprisePro5G\u2032 (129.99). I have sent a notification with these details to the primary contact for customer CUST-7788. The message ID is msg_id_123.",
+  "intent": "Service Plan Lookup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProductCatalog_Plans",
+      "Send_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer type (\"business\"), required feature (\"Unlimited 5G Data\"), and region (\"Chicago\") from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductCatalog_Plans with inputs: customer_type='business', features=['Unlimited 5G Data'], region='Chicago'.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Send_Notification with inputs: customer_id='CUST-7788', template='sla_report', data={'report_url': 'https://portal.telecomplus.com/customers/CUST-7788/business-5g-plans-notification-msg_id_123'}.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response listing the found unlimited 5G business plans and confirming that a notification has been sent to customer CUST-7788, including the message ID.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Search_ProductCatalog_Plans with the provided parameters.",
+        "tool_call": {
+          "tool": "Search_ProductCatalog_Plans",
+          "parameters": {
+            "customer_type": "business",
+            "features": [
+              "Unlimited 5G Data"
+            ],
+            "region": "Chicago"
+          },
+          "response": {
+            "plans": [
+              {
+                "id": "plan_biz5g_unltd_01",
+                "name": "Business Unlimited 5G",
+                "price": 89.99,
+                "features": [
+                  "Unlimited 5G Data",
+                  "Nationwide 5G Coverage",
+                  "Premium Data Speeds",
+                  "Mobile Hotspot Included",
+                  "Chicago Region Support"
+                ]
+              },
+              {
+                "id": "plan_entpro5g_unltd_07",
+                "name": "EnterprisePro5G",
+                "price": 129.99,
+                "features": [
+                  "Unlimited 5G Data",
+                  "Prioritized Business Traffic",
+                  "Dedicated Account Manager",
+                  "Premium 5G Network Access",
+                  "Mobile Hotspot Unlimited",
+                  "Chicago Regional SLA"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Send_Notification with the provided parameters.",
+        "tool_call": {
+          "tool": "Send_Notification",
+          "parameters": {
+            "customer_id": "CUST-7788",
+            "template": "sla_report",
+            "data": {
+              "report_url": "https://portal.telecomplus.com/customers/CUST-7788/business-5g-plans-notification-msg_id_123"
+            }
+          },
+          "response": {
+            "status": "sent",
+            "message_id": "msg_id_123"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "business",
+        "features": [
+          "Unlimited 5G Data"
+        ],
+        "region": "Chicago"
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "plan_biz5g_unltd_01",
+            "name": "Business Unlimited 5G",
+            "price": 89.99,
+            "features": [
+              "Unlimited 5G Data",
+              "Nationwide 5G Coverage",
+              "Premium Data Speeds",
+              "Mobile Hotspot Included",
+              "Chicago Region Support"
+            ]
+          },
+          {
+            "id": "plan_entpro5g_unltd_07",
+            "name": "EnterprisePro5G",
+            "price": 129.99,
+            "features": [
+              "Unlimited 5G Data",
+              "Prioritized Business Traffic",
+              "Dedicated Account Manager",
+              "Premium 5G Network Access",
+              "Mobile Hotspot Unlimited",
+              "Chicago Regional SLA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Send_Notification",
+      "parameters": {
+        "customer_id": "CUST-7788",
+        "template": "sla_report",
+        "data": {
+          "report_url": "https://portal.telecomplus.com/customers/CUST-7788/business-5g-plans-notification-msg_id_123"
+        }
+      },
+      "response": {
+        "status": "sent",
+        "message_id": "msg_id_123"
+      }
+    }
+  ]
+}

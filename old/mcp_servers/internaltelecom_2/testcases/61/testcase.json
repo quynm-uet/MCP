@@ -1,0 +1,71 @@
+{
+  "test_case_id": "TC-061",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "I'm at site CS-1138 for a repair and need a 'Fusion Splicer FS-200'. Check stock at the 'Springfield' depot. If it's not there, create a P4 ticket for procurement, assign it to 'Logistics Support', and note the shortage.",
+  "expected_high_level_answer": "The 'Springfield' depot has zero 'Fusion Splicer FS-200' units in stock. I have created a P4 ServiceNow ticket, INC0123462, for 'Logistics Support' to reorder the part, referencing the shortage at site CS-1138.",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse material ('Fusion Splicer FS-200'), depot ('Springfield'), and site (CS-1138) details from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='FS-200', warehouse='Springfield', include_reserved=True) to check current stock availability of the Fusion Splicer FS-200 at the Springfield depot.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P4', description=\"No 'Fusion Splicer FS-200' units available at Springfield depot for urgent repair at site CS-1138. Please procure and expedite delivery. Noted equipment shortage impacting CS-1138 operations.\", assignment_group='Logistics Support', affected_ci=['CS-1138']) to generate a procurement ticket due to stockout.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response confirming the part shortage and referencing the created ServiceNow ticket number for Logistics Support, including the relevant details for CS-1138.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "FS-200",
+        "warehouse": "Springfield",
+        "include_reserved": true
+      },
+      "response": {
+        "inventory": {
+          "material_id": "FS-200",
+          "available": 0,
+          "reserved": 0,
+          "location": "Springfield",
+          "reorder_point": 2
+        }
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P4",
+        "description": "No 'Fusion Splicer FS-200' units available at Springfield depot for urgent repair at site CS-1138. Please procure and expedite delivery. Noted equipment shortage impacting CS-1138 operations.",
+        "assignment_group": "Logistics Support",
+        "affected_ci": ["CS-1138"]
+      },
+      "response": {
+        "ticket_number": "INC0123462",
+        "status": "created",
+        "assigned_to": "Logistics Support"
+      }
+    }
+  ]
+}

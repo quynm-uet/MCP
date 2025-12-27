@@ -1,0 +1,413 @@
+{
+  "test_case_id": "TC-093",
+  "user_prompt": "Got the wrong items in shipment SH-12345! Need replacements now!",
+  "expected_high_level_answer": "Oh no, I'm so sorry! That's shipping error SE-2024-445. You'll get full credit. Correct items are shipping priority overnight for 10 AM tomorrow. Return label for the wrong ones is coming too. We're checking why this happened.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Received wrong items",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Update_Dynamics_Pricing",
+      "Check_WMS_Inventory",
+      "Get_TMS_ShipmentTracking",
+      "Process_ServiceNow_RMA"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "critical",
+          "source": "customer",
+          "reference": {
+            "type": "shipment",
+            "id": "SH-12345"
+          },
+          "defect_qty": 1,
+          "sample_size": 1,
+          "defect_description": "Customer received incorrect items in shipment SH-12345. Immediate replacement required.",
+          "spec_requirement": "Shipment must contain correct items per sales order SO-89421.",
+          "actual_result": "Wrong items shipped to customer.",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-01452",
+          "created_date": "2024-06-28T14:02:18Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Lisa Renner",
+            "department": "Quality Assurance",
+            "email": "lrenner@acme-mfg.com"
+          },
+          "response_due": "2024-07-01T17:00:00Z",
+          "containment_actions": [
+            {
+              "action": "Notified shipping and fulfillment teams to hold and inspect all open orders for similar mis-picks.",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 5120.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "product_id": "SO-89421",
+          "new_price": 0,
+          "currency": "USD",
+          "discount_rate": 100,
+          "effective_date": "2024-06-28",
+          "customer_id": "CUST-58110",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "credit_issued",
+            "order_status"
+          ],
+          "message": "Full credit has been applied to order SO-89421 due to shipping error SE-2024-445.",
+          "timestamp": "2024-06-28T14:03:02Z"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "ACME-10843"
+          ],
+          "warehouse": "DC-Central",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "ACME-10843",
+              "gtin": "00012345678945",
+              "description": "Stainless Steel Valve 2-inch, Series 700",
+              "available_qty": 36,
+              "reserved_qty": 4,
+              "quarantine_qty": 0,
+              "incoming": [],
+              "locations": [
+                {
+                  "warehouse": "Central Distribution Center",
+                  "zone": "A3",
+                  "bin": "B-204",
+                  "qty": 20,
+                  "lot_number": "LT20240621A"
+                },
+                {
+                  "warehouse": "Central Distribution Center",
+                  "zone": "A5",
+                  "bin": "D-015",
+                  "qty": 16,
+                  "lot_number": "LT20240618B"
+                }
+              ],
+              "reorder_point": 10,
+              "safety_stock": 8,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "SO-89421"
+          },
+          "carrier_code": "UPSN",
+          "include_pod": true,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z12345Y6893123456",
+          "carrier": {
+            "name": "UPS",
+            "scac": "UPSN",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "UPS Louisville Air Hub",
+            "city": "Louisville",
+            "country": "USA",
+            "coordinates": {
+              "lat": 38.1744,
+              "lng": -85.7362
+            }
+          },
+          "eta": "2024-06-29T10:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Next Day",
+          "dimensions": {
+            "weight": 12.5,
+            "pieces": 1,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-28T14:18:00Z",
+              "location": "ACME Manufacturing, Central Distribution Center",
+              "status": "picked_up",
+              "details": "Shipment picked up by UPS"
+            },
+            {
+              "timestamp": "2024-06-28T17:34:00Z",
+              "location": "Louisville, KY",
+              "status": "in_transit",
+              "details": "Arrived at UPS Louisville Air Hub"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "RMA-348712",
+          "reason": "Return of part related to case RMA-348712; requires RMA processing for defective or incorrect item.",
+          "priority": "urgent",
+          "case_type": "refund_request"
+        },
+        "response": {
+          "rma_id": "RMA-348712",
+          "status": "Created",
+          "requested_by": "partner_portal",
+          "approval_status": "Approved",
+          "creation_timestamp": "2024-06-13T09:22:13Z",
+          "documents": [
+            {
+              "type": "RMA Form",
+              "url": "https://intranet.acme-mfg.com/rma/forms/RMA-348712"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "critical",
+        "source": "customer",
+        "reference": {
+          "type": "shipment",
+          "id": "SH-12345"
+        },
+        "defect_qty": 1,
+        "sample_size": 1,
+        "defect_description": "Customer received incorrect items in shipment SH-12345. Immediate replacement required.",
+        "spec_requirement": "Shipment must contain correct items per sales order SO-89421.",
+        "actual_result": "Wrong items shipped to customer.",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-01452",
+        "created_date": "2024-06-28T14:02:18Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Lisa Renner",
+          "department": "Quality Assurance",
+          "email": "lrenner@acme-mfg.com"
+        },
+        "response_due": "2024-07-01T17:00:00Z",
+        "containment_actions": [
+          {
+            "action": "Notified shipping and fulfillment teams to hold and inspect all open orders for similar mis-picks.",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 5120.0
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "product_id": "SO-89421",
+        "new_price": 0,
+        "currency": "USD",
+        "discount_rate": 100,
+        "effective_date": "2024-06-28",
+        "customer_id": "CUST-58110",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "credit_issued",
+          "order_status"
+        ],
+        "message": "Full credit has been applied to order SO-89421 due to shipping error SE-2024-445.",
+        "timestamp": "2024-06-28T14:03:02Z"
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "ACME-10843"
+        ],
+        "warehouse": "DC-Central",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "ACME-10843",
+            "gtin": "00012345678945",
+            "description": "Stainless Steel Valve 2-inch, Series 700",
+            "available_qty": 36,
+            "reserved_qty": 4,
+            "quarantine_qty": 0,
+            "incoming": [],
+            "locations": [
+              {
+                "warehouse": "Central Distribution Center",
+                "zone": "A3",
+                "bin": "B-204",
+                "qty": 20,
+                "lot_number": "LT20240621A"
+              },
+              {
+                "warehouse": "Central Distribution Center",
+                "zone": "A5",
+                "bin": "D-015",
+                "qty": 16,
+                "lot_number": "LT20240618B"
+              }
+            ],
+            "reorder_point": 10,
+            "safety_stock": 8,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "SO-89421"
+        },
+        "carrier_code": "UPSN",
+        "include_pod": true,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z12345Y6893123456",
+        "carrier": {
+          "name": "UPS",
+          "scac": "UPSN",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "UPS Louisville Air Hub",
+          "city": "Louisville",
+          "country": "USA",
+          "coordinates": {
+            "lat": 38.1744,
+            "lng": -85.7362
+          }
+        },
+        "eta": "2024-06-29T10:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Next Day",
+        "dimensions": {
+          "weight": 12.5,
+          "pieces": 1,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-28T14:18:00Z",
+            "location": "ACME Manufacturing, Central Distribution Center",
+            "status": "picked_up",
+            "details": "Shipment picked up by UPS"
+          },
+          {
+            "timestamp": "2024-06-28T17:34:00Z",
+            "location": "Louisville, KY",
+            "status": "in_transit",
+            "details": "Arrived at UPS Louisville Air Hub"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "RMA-348712",
+        "reason": "Return of part related to case RMA-348712; requires RMA processing for defective or incorrect item.",
+        "priority": "urgent",
+        "case_type": "refund_request"
+      },
+      "response": {
+        "rma_id": "RMA-348712",
+        "status": "Created",
+        "requested_by": "partner_portal",
+        "approval_status": "Approved",
+        "creation_timestamp": "2024-06-13T09:22:13Z",
+        "documents": [
+          {
+            "type": "RMA Form",
+            "url": "https://intranet.acme-mfg.com/rma/forms/RMA-348712"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "tool_name": "Process_Payment",
+  "tool_metadata": {
+    "purpose": "Process premium and medical payments",
+    "connector_type": "Payment Gateway/Stripe",
+    "input_schema": {
+      "member_id": "string",
+      "payment_info": "object",
+      "payment_type": "string"
+    },
+    "output_schema": {
+      "transaction_id": "string",
+      "status": "string",
+      "confirmation": "string",
+      "receipt_url": "string",
+      "next_due": "object"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-095",
+      "input": {
+        "member_id": "ACME12345",
+        "payment_info": {
+          "payment_id": "PMT1235702",
+          "amount": "875.00",
+          "method": "Visa ****4821"
+        },
+        "payment_type": "refund"
+      },
+      "output": {
+        "transaction_id": "RFN4394851",
+        "status": "Processed",
+        "confirmation": "Refund of $875.00 issued to Visa ****4821 for duplicate premium payment. Reference: PMT1235702",
+        "receipt_url": "https://billing.acmehealthcare.com/receipts/RFN4394851.pdf",
+        "next_due": {
+          "amount": "875.00",
+          "date": "2024-07-15"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-095",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "I want refund for duplicate payment",
+        "expected_high_level_answer": "Duplicate payment identified, $ 875 refund processing",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Billing_Info",
+            "Process_Payment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID 'ACME12345' and identify the request for a refund due to duplicate payment from the user's message."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Billing_Info(member_id='ACME12345', include_history=True, date_range={'from': '2024-06-01', 'to': '2024-06-30'}) to retrieve payment history for the relevant period.",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "ACME12345",
+                  "include_history": true,
+                  "date_range": {
+                    "from": "2024-06-01",
+                    "to": "2024-06-30"
+                  }
+                },
+                "response": {
+                  "current_balance": "0.00",
+                  "due_date": "2024-07-15",
+                  "payment_history": [
+                    {
+                      "payment_id": "PMT1235698",
+                      "date": "2024-06-18",
+                      "amount": "875.00",
+                      "method": "Visa ****4821",
+                      "status": "Completed",
+                      "type": "premium"
+                    },
+                    {
+                      "payment_id": "PMT1235702",
+                      "date": "2024-06-18",
+                      "amount": "875.00",
+                      "method": "Visa ****4821",
+                      "status": "Completed",
+                      "type": "premium"
+                    },
+                    {
+                      "payment_id": "PMT1233202",
+                      "date": "2024-05-18",
+                      "amount": "875.00",
+                      "method": "Visa ****4821",
+                      "status": "Completed",
+                      "type": "premium"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": true,
+                    "bank_account": "Visa ****4821",
+                    "next_withdrawal": "2024-07-15"
+                  },
+                  "premium_details": {
+                    "plan_name": "Acme Healthcare Gold Plus",
+                    "coverage_period": {
+                      "from": "2024-06-01",
+                      "to": "2024-06-30"
+                    },
+                    "monthly_premium": "875.00"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Review payment history and confirm that two premium payments of $875.00 were made on 2024-06-18 via Visa ****4821, indicating a duplicate transaction."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Process_Payment(member_id='ACME12345', payment_info={'payment_id': 'PMT1235702', 'amount': '875.00', 'method': 'Visa ****4821'}, payment_type='refund') to initiate a refund for the duplicate payment.",
+              "tool_call": {
+                "tool": "Process_Payment",
+                "parameters": {
+                  "member_id": "ACME12345",
+                  "payment_info": {
+                    "payment_id": "PMT1235702",
+                    "amount": "875.00",
+                    "method": "Visa ****4821"
+                  },
+                  "payment_type": "refund"
+                },
+                "response": {
+                  "transaction_id": "RFN4394851",
+                  "status": "Processed",
+                  "confirmation": "Refund of $875.00 issued to Visa ****4821 for duplicate premium payment. Reference: PMT1235702",
+                  "receipt_url": "https://billing.acmehealthcare.com/receipts/RFN4394851.pdf",
+                  "next_due": {
+                    "amount": "875.00",
+                    "date": "2024-07-15"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Parse the refund confirmation response, including transaction ID 'RFN4394851', refund amount, method, and receipt link (https://billing.acmehealthcare.com/receipts/RFN4394851.pdf)."
+            },
+            {
+              "step_number": 6,
+              "description": "6. Notify the member that a refund of $875.00 for the duplicate premium payment has been processed and provide the confirmation details and receipt link."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "ACME12345",
+              "include_history": true,
+              "date_range": {
+                "from": "2024-06-01",
+                "to": "2024-06-30"
+              }
+            },
+            "response": {
+              "current_balance": "0.00",
+              "due_date": "2024-07-15",
+              "payment_history": [
+                {
+                  "payment_id": "PMT1235698",
+                  "date": "2024-06-18",
+                  "amount": "875.00",
+                  "method": "Visa ****4821",
+                  "status": "Completed",
+                  "type": "premium"
+                },
+                {
+                  "payment_id": "PMT1235702",
+                  "date": "2024-06-18",
+                  "amount": "875.00",
+                  "method": "Visa ****4821",
+                  "status": "Completed",
+                  "type": "premium"
+                },
+                {
+                  "payment_id": "PMT1233202",
+                  "date": "2024-05-18",
+                  "amount": "875.00",
+                  "method": "Visa ****4821",
+                  "status": "Completed",
+                  "type": "premium"
+                }
+              ],
+              "autopay_status": {
+                "enabled": true,
+                "bank_account": "Visa ****4821",
+                "next_withdrawal": "2024-07-15"
+              },
+              "premium_details": {
+                "plan_name": "Acme Healthcare Gold Plus",
+                "coverage_period": {
+                  "from": "2024-06-01",
+                  "to": "2024-06-30"
+                },
+                "monthly_premium": "875.00"
+              }
+            }
+          },
+          {
+            "tool": "Process_Payment",
+            "parameters": {
+              "member_id": "ACME12345",
+              "payment_info": {
+                "payment_id": "PMT1235702",
+                "amount": "875.00",
+                "method": "Visa ****4821"
+              },
+              "payment_type": "refund"
+            },
+            "response": {
+              "transaction_id": "RFN4394851",
+              "status": "Processed",
+              "confirmation": "Refund of $875.00 issued to Visa ****4821 for duplicate premium payment. Reference: PMT1235702",
+              "receipt_url": "https://billing.acmehealthcare.com/receipts/RFN4394851.pdf",
+              "next_due": {
+                "amount": "875.00",
+                "date": "2024-07-15"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-018",
+      "input": {
+        "member_id": "HP-2049381",
+        "payment_info": {
+          "card_type": "Visa",
+          "card_last4": "7890",
+          "expiry": "07/27",
+          "cardholder_name": "Maria L. Perez",
+          "billing_zip": "94016"
+        },
+        "payment_type": "premium"
+      },
+      "output": {
+        "transaction_id": "TXN-4738219",
+        "status": "success",
+        "confirmation": "PMT-2024-88234",
+        "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+        "next_due": {
+          "amount": 487.32,
+          "due_date": "2024-04-15",
+          "currency": "USD"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-018",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Pay my premium with a different card",
+        "expected_high_level_answer": "Payment of $487.32 processed successfully with card ending in 7890. Confirmation #PMT-2024-88234. Next due: April 15th.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Process_Payment",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID (HP-2049381) and new card details (Visa, ending in 7890, exp 07/27, cardholder Maria L. Perez, zip 94016) from user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Process_Payment(member_id='HP-2049381', payment_info={'card_type': 'Visa', 'card_last4': '7890', 'expiry': '07/27', 'cardholder_name': 'Maria L. Perez', 'billing_zip': '94016'}, payment_type='premium').",
+              "tool_call": {
+                "tool": "Process_Payment",
+                "parameters": {
+                  "member_id": "HP-2049381",
+                  "payment_info": {
+                    "card_type": "Visa",
+                    "card_last4": "7890",
+                    "expiry": "07/27",
+                    "cardholder_name": "Maria L. Perez",
+                    "billing_zip": "94016"
+                  },
+                  "payment_type": "premium"
+                },
+                "response": {
+                  "transaction_id": "TXN-4738219",
+                  "status": "success",
+                  "confirmation": "PMT-2024-88234",
+                  "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+                  "next_due": {
+                    "amount": 487.32,
+                    "due_date": "2024-04-15",
+                    "currency": "USD"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='HP-2049381', updates={'payment_method': {'card_type': 'Visa', 'card_last4': '7890', 'expiry': '07/27', 'cardholder_name': 'Maria L. Perez', 'billing_zip': '94016'}}, effective_date='2024-03-15').",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "HP-2049381",
+                  "updates": {
+                    "payment_method": {
+                      "card_type": "Visa",
+                      "card_last4": "7890",
+                      "expiry": "07/27",
+                      "cardholder_name": "Maria L. Perez",
+                      "billing_zip": "94016"
+                    }
+                  },
+                  "effective_date": "2024-03-15"
+                },
+                "response": {
+                  "update_status": "success",
+                  "updated_fields": [
+                    "payment_method"
+                  ],
+                  "confirmation_id": "UMI-443112",
+                  "next_steps": []
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose confirmation for user, including processed payment amount ($487.32), card ending, confirmation number (PMT-2024-88234), and next premium due date (April 15th), along with a link to the healthcare portal receipt (https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf)."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Process_Payment",
+            "parameters": {
+              "member_id": "HP-2049381",
+              "payment_info": {
+                "card_type": "Visa",
+                "card_last4": "7890",
+                "expiry": "07/27",
+                "cardholder_name": "Maria L. Perez",
+                "billing_zip": "94016"
+              },
+              "payment_type": "premium"
+            },
+            "response": {
+              "transaction_id": "TXN-4738219",
+              "status": "success",
+              "confirmation": "PMT-2024-88234",
+              "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+              "next_due": {
+                "amount": 487.32,
+                "due_date": "2024-04-15",
+                "currency": "USD"
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "HP-2049381",
+              "updates": {
+                "payment_method": {
+                  "card_type": "Visa",
+                  "card_last4": "7890",
+                  "expiry": "07/27",
+                  "cardholder_name": "Maria L. Perez",
+                  "billing_zip": "94016"
+                }
+              },
+              "effective_date": "2024-03-15"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "payment_method"
+              ],
+              "confirmation_id": "UMI-443112",
+              "next_steps": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

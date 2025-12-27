@@ -1,0 +1,757 @@
+{
+  "tool_name": "Get_Emergency_Care",
+  "tool_metadata": {
+    "purpose": "Find emergency and urgent care",
+    "connector_type": "Emergency Services Platform",
+    "input_schema": {
+      "location": "object",
+      "care_type": "string",
+      "urgency": "string"
+    },
+    "output_schema": {
+      "facilities": "array",
+      "coverage_info": "object",
+      "estimated_wait": "object",
+      "directions": "object"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-026",
+      "input": {
+        "location": {
+          "address": "Anytown, NY 10013",
+          "coordinates": {
+            "lat": 40.7218,
+            "lng": -74.0043
+          }
+        },
+        "care_type": "urgent",
+        "urgency": "immediate"
+      },
+      "output": {
+        "facilities": [
+          {
+            "name": "MedExpress Urgent Care",
+            "address": "1205 Pine St, Anytown, NY 10013",
+            "distance_miles": 0.8,
+            "hours": {
+              "Sunday": "8:00 AM - 8:00 PM"
+            },
+            "open_now": true,
+            "phone": "(555) 482-0912",
+            "website": "https://medexpress.com/locations/ny/anytown/pine",
+            "facility_type": "Urgent Care"
+          },
+          {
+            "name": "CityMD Urgent Care",
+            "address": "220 Market Ave, Anytown, NY 10013",
+            "distance_miles": 1.2,
+            "hours": {
+              "Sunday": "Open 24 hours"
+            },
+            "open_now": true,
+            "phone": "(555) 994-2048",
+            "website": "https://citymd.com/urgent-care-locations/anytown-market",
+            "facility_type": "Urgent Care"
+          }
+        ],
+        "coverage_info": {
+          "accepted_insurances": [
+            "Aetna",
+            "Blue Cross Blue Shield",
+            "Cigna",
+            "UnitedHealthcare",
+            "Medicare"
+          ],
+          "copay_estimate": {
+            "MedExpress Urgent Care": "$45",
+            "CityMD Urgent Care": "$50"
+          }
+        },
+        "estimated_wait": {
+          "MedExpress Urgent Care": 25,
+          "CityMD Urgent Care": 40
+        },
+        "directions": {
+          "MedExpress Urgent Care": {
+            "mode": "driving",
+            "distance_miles": 0.8,
+            "eta_minutes": 5,
+            "google_maps_url": "https://maps.google.com/?q=1205+Pine+St,+Anytown,+NY+10013"
+          },
+          "CityMD Urgent Care": {
+            "mode": "driving",
+            "distance_miles": 1.2,
+            "eta_minutes": 8,
+            "google_maps_url": "https://maps.google.com/?q=220+Market+Ave,+Anytown,+NY+10013"
+          }
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-026",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Find urgent care open now on Sunday",
+        "expected_high_level_answer": "MedExpress on Pine (0.8 mi) open until 8 PM. Current wait: 25 min. CityMD on Market (1.2 mi) open 24/7. Wait: 40 min.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Emergency_Care"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse user's request to find urgent care facilities open now on Sunday near \"Anytown, NY 10013\"."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Emergency_Care(location={'address': 'Anytown, NY 10013', 'coordinates': {'lat':"
+            },
+            {
+              "step_number": 3,
+              "description": "40.7218, 'lng': -74.0043}}, care_type='urgent', urgency='immediate')."
+            },
+            {
+              "step_number": 4,
+              "description": "3. Sort returned urgent care facilities by proximity and estimated wait time."
+            },
+            {
+              "step_number": 5,
+              "description": "4. Compose response listing top available urgent care options, including hours, current wait, distance, and links to facility websites."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Emergency_Care",
+            "parameters": {
+              "location": {
+                "address": "Anytown, NY 10013",
+                "coordinates": {
+                  "lat": 40.7218,
+                  "lng": -74.0043
+                }
+              },
+              "care_type": "urgent",
+              "urgency": "immediate"
+            },
+            "response": {
+              "facilities": [
+                {
+                  "name": "MedExpress Urgent Care",
+                  "address": "1205 Pine St, Anytown, NY 10013",
+                  "distance_miles": 0.8,
+                  "hours": {
+                    "Sunday": "8:00 AM - 8:00 PM"
+                  },
+                  "open_now": true,
+                  "phone": "(555) 482-0912",
+                  "website": "https://medexpress.com/locations/ny/anytown/pine",
+                  "facility_type": "Urgent Care"
+                },
+                {
+                  "name": "CityMD Urgent Care",
+                  "address": "220 Market Ave, Anytown, NY 10013",
+                  "distance_miles": 1.2,
+                  "hours": {
+                    "Sunday": "Open 24 hours"
+                  },
+                  "open_now": true,
+                  "phone": "(555) 994-2048",
+                  "website": "https://citymd.com/urgent-care-locations/anytown-market",
+                  "facility_type": "Urgent Care"
+                }
+              ],
+              "coverage_info": {
+                "accepted_insurances": [
+                  "Aetna",
+                  "Blue Cross Blue Shield",
+                  "Cigna",
+                  "UnitedHealthcare",
+                  "Medicare"
+                ],
+                "copay_estimate": {
+                  "MedExpress Urgent Care": "$45",
+                  "CityMD Urgent Care": "$50"
+                }
+              },
+              "estimated_wait": {
+                "MedExpress Urgent Care": 25,
+                "CityMD Urgent Care": 40
+              },
+              "directions": {
+                "MedExpress Urgent Care": {
+                  "mode": "driving",
+                  "distance_miles": 0.8,
+                  "eta_minutes": 5,
+                  "google_maps_url": "https://maps.google.com/?q=1205+Pine+St,+Anytown,+NY+10013"
+                },
+                "CityMD Urgent Care": {
+                  "mode": "driving",
+                  "distance_miles": 1.2,
+                  "eta_minutes": 8,
+                  "google_maps_url": "https://maps.google.com/?q=220+Market+Ave,+Anytown,+NY+10013"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-049",
+      "input": {
+        "location": {
+          "address": "Current Location",
+          "city": "Metro City",
+          "state": "State",
+          "zip": "12345",
+          "latitude": null,
+          "longitude": null
+        },
+        "care_type": "trauma",
+        "urgency": "emergency"
+      },
+      "output": {
+        "facilities": [
+          {
+            "facility_id": "RMC123",
+            "facility_name": "Regional Medical Center",
+            "address": "1500 Regional Dr, Metro City, State 12345",
+            "trauma_level": "Level 1",
+            "distance_miles": 2.3,
+            "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+            "phone": "(555) 123-4567",
+            "available_services": [
+              "Trauma Care",
+              "Emergency Room",
+              "Surgery",
+              "Critical Care"
+            ]
+          }
+        ],
+        "coverage_info": {
+          "insurance_accepted": [
+            "Aetna",
+            "Blue Cross Blue Shield",
+            "Cigna",
+            "Medicare",
+            "Medicaid"
+          ],
+          "service_area_zip_codes": [
+            "12345",
+            "12346",
+            "12347"
+          ]
+        },
+        "estimated_wait": {
+          "Regional Medical Center": {
+            "emergency_room": "15 minutes"
+          }
+        },
+        "directions": {
+          "from": "Current Location",
+          "to": "1500 Regional Dr, Metro City, State 12345",
+          "distance_miles": 2.3,
+          "estimated_drive_time_minutes": 8,
+          "recommended_route": [
+            "Head north on Main St.",
+            "Turn right onto Regional Dr.",
+            "Arrive at Regional Medical Center."
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-049",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Emergency - need hospital with trauma center",
+        "expected_high_level_answer": "Nearest Level 1 Trauma: Regional Medical Center (2.3 miles). Calling 911 recommended. ER wait time currently 15 minutes.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Emergency_Care",
+            "Get_Facility_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse user location and identify emergency type as trauma emergency from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Emergency_Care(location={'address': 'Current Location', 'city': 'Metro City', 'state': 'State', 'zip': '12345'}, care_type='trauma', urgency='emergency') to find the nearest trauma center.",
+              "tool_call": {
+                "tool": "Get_Emergency_Care",
+                "parameters": {
+                  "location": {
+                    "address": "Current Location",
+                    "city": "Metro City",
+                    "state": "State",
+                    "zip": "12345",
+                    "latitude": null,
+                    "longitude": null
+                  },
+                  "care_type": "trauma",
+                  "urgency": "emergency"
+                },
+                "response": {
+                  "facilities": [
+                    {
+                      "facility_id": "RMC123",
+                      "facility_name": "Regional Medical Center",
+                      "address": "1500 Regional Dr, Metro City, State 12345",
+                      "trauma_level": "Level 1",
+                      "distance_miles": 2.3,
+                      "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+                      "phone": "(555) 123-4567",
+                      "available_services": [
+                        "Trauma Care",
+                        "Emergency Room",
+                        "Surgery",
+                        "Critical Care"
+                      ]
+                    }
+                  ],
+                  "coverage_info": {
+                    "insurance_accepted": [
+                      "Aetna",
+                      "Blue Cross Blue Shield",
+                      "Cigna",
+                      "Medicare",
+                      "Medicaid"
+                    ],
+                    "service_area_zip_codes": [
+                      "12345",
+                      "12346",
+                      "12347"
+                    ]
+                  },
+                  "estimated_wait": {
+                    "Regional Medical Center": {
+                      "emergency_room": "15 minutes"
+                    }
+                  },
+                  "directions": {
+                    "from": "Current Location",
+                    "to": "1500 Regional Dr, Metro City, State 12345",
+                    "distance_miles": 2.3,
+                    "estimated_drive_time_minutes": 8,
+                    "recommended_route": [
+                      "Head north on Main St.",
+                      "Turn right onto Regional Dr.",
+                      "Arrive at Regional Medical Center."
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Facility_Info(facility_id='RMC123', facility_name='Regional Medical Center') to verify trauma level and get detailed facility information.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": "RMC123",
+                  "facility_name": "Regional Medical Center"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "RMC123",
+                    "facility_name": "Regional Medical Center",
+                    "address": "1500 Regional Dr, Metro City, State 12345",
+                    "trauma_level": "Level 1",
+                    "operating_hours": "24/7",
+                    "contact": {
+                      "main_phone": "(555) 123-4567",
+                      "er_phone": "(555) 123-4578"
+                    },
+                    "website": "https://rmc.metrohealth.org"
+                  },
+                  "ratings": {
+                    "overall": 4.7,
+                    "google": 4.5,
+                    "healthgrades": 4.8,
+                    "recent_patient_feedback": [
+                      {
+                        "date": "2024-05-29",
+                        "comment": "Fast ER response, excellent trauma care."
+                      },
+                      {
+                        "date": "2024-05-15",
+                        "comment": "Highly skilled trauma team, life-saving service."
+                      }
+                    ]
+                  },
+                  "wait_times": {
+                    "emergency_room": "15 minutes",
+                    "trauma_center": "Immediate upon arrival"
+                  },
+                  "services": [
+                    "Emergency Medicine",
+                    "Trauma Surgery",
+                    "Orthopedic Surgery",
+                    "Cardiac Care",
+                    "Radiology",
+                    "Critical Care"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response providing the nearest Level 1 Trauma Center details, estimated ER wait time, directions, and recommend calling"
+            },
+            {
+              "step_number": 5,
+              "description": "911."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Emergency_Care",
+            "parameters": {
+              "location": {
+                "address": "Current Location",
+                "city": "Metro City",
+                "state": "State",
+                "zip": "12345",
+                "latitude": null,
+                "longitude": null
+              },
+              "care_type": "trauma",
+              "urgency": "emergency"
+            },
+            "response": {
+              "facilities": [
+                {
+                  "facility_id": "RMC123",
+                  "facility_name": "Regional Medical Center",
+                  "address": "1500 Regional Dr, Metro City, State 12345",
+                  "trauma_level": "Level 1",
+                  "distance_miles": 2.3,
+                  "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+                  "phone": "(555) 123-4567",
+                  "available_services": [
+                    "Trauma Care",
+                    "Emergency Room",
+                    "Surgery",
+                    "Critical Care"
+                  ]
+                }
+              ],
+              "coverage_info": {
+                "insurance_accepted": [
+                  "Aetna",
+                  "Blue Cross Blue Shield",
+                  "Cigna",
+                  "Medicare",
+                  "Medicaid"
+                ],
+                "service_area_zip_codes": [
+                  "12345",
+                  "12346",
+                  "12347"
+                ]
+              },
+              "estimated_wait": {
+                "Regional Medical Center": {
+                  "emergency_room": "15 minutes"
+                }
+              },
+              "directions": {
+                "from": "Current Location",
+                "to": "1500 Regional Dr, Metro City, State 12345",
+                "distance_miles": 2.3,
+                "estimated_drive_time_minutes": 8,
+                "recommended_route": [
+                  "Head north on Main St.",
+                  "Turn right onto Regional Dr.",
+                  "Arrive at Regional Medical Center."
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": "RMC123",
+              "facility_name": "Regional Medical Center"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "RMC123",
+                "facility_name": "Regional Medical Center",
+                "address": "1500 Regional Dr, Metro City, State 12345",
+                "trauma_level": "Level 1",
+                "operating_hours": "24/7",
+                "contact": {
+                  "main_phone": "(555) 123-4567",
+                  "er_phone": "(555) 123-4578"
+                },
+                "website": "https://rmc.metrohealth.org"
+              },
+              "ratings": {
+                "overall": 4.7,
+                "google": 4.5,
+                "healthgrades": 4.8,
+                "recent_patient_feedback": [
+                  {
+                    "date": "2024-05-29",
+                    "comment": "Fast ER response, excellent trauma care."
+                  },
+                  {
+                    "date": "2024-05-15",
+                    "comment": "Highly skilled trauma team, life-saving service."
+                  }
+                ]
+              },
+              "wait_times": {
+                "emergency_room": "15 minutes",
+                "trauma_center": "Immediate upon arrival"
+              },
+              "services": [
+                "Emergency Medicine",
+                "Trauma Surgery",
+                "Orthopedic Surgery",
+                "Cardiac Care",
+                "Radiology",
+                "Critical Care"
+              ],
+              "emergency_services": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-032",
+      "input": {
+        "location": {
+          "address": "100 Main St, Cityville, ST 12345",
+          "latitude": 40.7128,
+          "longitude": -74.006
+        },
+        "care_type": "emergency",
+        "urgency": "immediate"
+      },
+      "output": {
+        "facilities": [
+          {
+            "name": "St. Mary's Hospital Emergency Department",
+            "address": "1234 Health Ave, Cityville, ST 12345",
+            "distance_miles": 1.3,
+            "phone": "555-123-4567",
+            "is_in_network": true,
+            "open_24_7": true,
+            "website": "https://stmaryshospital.org/emergency"
+          },
+          {
+            "name": "City General Hospital Emergency Center",
+            "address": "5678 Main St, Cityville, ST 12345",
+            "distance_miles": 3.2,
+            "phone": "555-987-6543",
+            "is_in_network": true,
+            "open_24_7": true,
+            "website": "https://citygeneral.org/er"
+          }
+        ],
+        "coverage_info": {
+          "covered": true,
+          "coverage_level": "in-network for all true emergencies",
+          "notes": [
+            "Members have access to any ER for emergencies at in-network rates, regardless of network status.",
+            "Stabilization must be provided by law (EMTALA)."
+          ]
+        },
+        "estimated_wait": {
+          "St. Mary's Hospital Emergency Department": {
+            "average_wait_minutes": 27
+          },
+          "City General Hospital Emergency Center": {
+            "average_wait_minutes": 42
+          }
+        },
+        "directions": {
+          "St. Mary's Hospital Emergency Department": "https://maps.healthroute.com/dir/current/1234+Health+Ave+Cityville+ST+12345",
+          "City General Hospital Emergency Center": "https://maps.healthroute.com/dir/current/5678+Main+St+Cityville+ST+12345"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-032",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Which ERs are covered at in-network rates?",
+        "expected_high_level_answer": "All emergency rooms are covered at in-network rates for true emergencies. Nearest ER: St. Mary's Hospital (1.3 miles).",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Coverage_Details",
+            "Get_Emergency_Care"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Coverage_Details(member_id='1234567890', service_type='emergency')",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "1234567890",
+                  "service_type": "emergency",
+                  "provider_id": null
+                },
+                "response": {
+                  "covered": true,
+                  "coverage_details": {
+                    "service_type": "emergency",
+                    "network_status": "All emergency rooms covered at in-network rates for true emergencies per federal law (ACA/EMTALA).",
+                    "in_network": true,
+                    "out_of_network": true,
+                    "notes": [
+                      "Emergencies are defined by symptoms that could result in serious jeopardy to health, impairment to bodily functions, or dysfunction of body organs.",
+                      "No prior authorization is required for emergency care.",
+                      "Cost-sharing (copay, deductible, coinsurance) is the same as for in-network ERs.",
+                      "Once stabilized, transfer to in-network facility may be requested, if medically appropriate."
+                    ],
+                    "effective_date": "2024-01-01",
+                    "plan_name": "Acme Health Silver PPO"
+                  },
+                  "cost_estimate": {
+                    "copay": 300,
+                    "deductible": "applies",
+                    "coinsurance": "20%",
+                    "maximum_out_of_pocket": 7000,
+                    "estimator_url": "https://members.acmehealth.com/costestimator/emergency"
+                  },
+                  "limitations": [
+                    "Coverage applies to services that meet emergency medical condition criteria.",
+                    "Non-emergency use of ER may result in lower benefit or denial of coverage."
+                  ],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Emergency_Care(location={'address': '100 Main St, Cityville, ST 12345', 'latitude':"
+            },
+            {
+              "step_number": 3,
+              "description": "40.7128, 'longitude': -74.006}, care_type='emergency', urgency='immediate')"
+            },
+            {
+              "step_number": 4,
+              "description": "3. Compose response to confirm that all emergency rooms are covered at in-network rates for true emergencies and present the nearest ER facility information."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "1234567890",
+              "service_type": "emergency",
+              "provider_id": null
+            },
+            "response": {
+              "covered": true,
+              "coverage_details": {
+                "service_type": "emergency",
+                "network_status": "All emergency rooms covered at in-network rates for true emergencies per federal law (ACA/EMTALA).",
+                "in_network": true,
+                "out_of_network": true,
+                "notes": [
+                  "Emergencies are defined by symptoms that could result in serious jeopardy to health, impairment to bodily functions, or dysfunction of body organs.",
+                  "No prior authorization is required for emergency care.",
+                  "Cost-sharing (copay, deductible, coinsurance) is the same as for in-network ERs.",
+                  "Once stabilized, transfer to in-network facility may be requested, if medically appropriate."
+                ],
+                "effective_date": "2024-01-01",
+                "plan_name": "Acme Health Silver PPO"
+              },
+              "cost_estimate": {
+                "copay": 300,
+                "deductible": "applies",
+                "coinsurance": "20%",
+                "maximum_out_of_pocket": 7000,
+                "estimator_url": "https://members.acmehealth.com/costestimator/emergency"
+              },
+              "limitations": [
+                "Coverage applies to services that meet emergency medical condition criteria.",
+                "Non-emergency use of ER may result in lower benefit or denial of coverage."
+              ],
+              "prior_auth_required": false
+            }
+          },
+          {
+            "tool": "Get_Emergency_Care",
+            "parameters": {
+              "location": {
+                "address": "100 Main St, Cityville, ST 12345",
+                "latitude": 40.7128,
+                "longitude": -74.006
+              },
+              "care_type": "emergency",
+              "urgency": "immediate"
+            },
+            "response": {
+              "facilities": [
+                {
+                  "name": "St. Mary's Hospital Emergency Department",
+                  "address": "1234 Health Ave, Cityville, ST 12345",
+                  "distance_miles": 1.3,
+                  "phone": "555-123-4567",
+                  "is_in_network": true,
+                  "open_24_7": true,
+                  "website": "https://stmaryshospital.org/emergency"
+                },
+                {
+                  "name": "City General Hospital Emergency Center",
+                  "address": "5678 Main St, Cityville, ST 12345",
+                  "distance_miles": 3.2,
+                  "phone": "555-987-6543",
+                  "is_in_network": true,
+                  "open_24_7": true,
+                  "website": "https://citygeneral.org/er"
+                }
+              ],
+              "coverage_info": {
+                "covered": true,
+                "coverage_level": "in-network for all true emergencies",
+                "notes": [
+                  "Members have access to any ER for emergencies at in-network rates, regardless of network status.",
+                  "Stabilization must be provided by law (EMTALA)."
+                ]
+              },
+              "estimated_wait": {
+                "St. Mary's Hospital Emergency Department": {
+                  "average_wait_minutes": 27
+                },
+                "City General Hospital Emergency Center": {
+                  "average_wait_minutes": 42
+                }
+              },
+              "directions": {
+                "St. Mary's Hospital Emergency Department": "https://maps.healthroute.com/dir/current/1234+Health+Ave+Cityville+ST+12345",
+                "City General Hospital Emergency Center": "https://maps.healthroute.com/dir/current/5678+Main+St+Cityville+ST+12345"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

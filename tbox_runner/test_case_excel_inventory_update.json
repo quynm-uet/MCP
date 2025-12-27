@@ -1,0 +1,68 @@
+{
+  "server_name": "excelonlinebusiness",
+  "config_path": "config/toloka_mlhub.yaml",
+  "output_path": "output_excel_inventory.jsonl",
+  "mcp_server_logs_path": "mcp_server_excel.logs",
+  "test_case_prompt": "Hello! I need to update the inventory for our Network Switch 24-Port. We just received a new shipment of 50 units.",
+  "test_case_user_context": "You are Alex Martinez, a warehouse manager responsible for maintaining accurate inventory records in Excel spreadsheets.\nYour intent is to update the inventory quantity for a specific product after receiving a new shipment.\n\nYou must strictly follow the following scenario:\n\n1. Main scenario:\nStep 1) Start the conversation with: \"Hello! I need to update the inventory for our Network Switch 24-Port. We just received a new shipment of 50 units.\"\nStep 2) If the AI Agent asks for the warehouse ID or file location, respond: \"It's in the warehouse-inventory.xlsx file in my Documents library, warehouse W001.\"\nStep 3) If the AI Agent asks for the product ID, respond: \"The product ID is P3001.\"\nStep 4) If the AI Agent asks for clarification on the new quantity, respond: \"Add 50 units to the current quantity on hand.\"\nStep 5) If the AI Agent confirms the update, acknowledge and end the conversation: \"Thank you, that's perfect!\"\n\n2. Handling repetitive refusals to give the expected outcome or its synonym, or repetitive questions:\n- If the AI Agent repeatedly asks for the same information, patiently provide the requested details each time.\n- If the AI Agent cannot find the product or table, politely confirm: \"It should be in the ProductInventory table in warehouse-inventory.xlsx.\"\n\n3. When to end the conversation:\n- End the conversation once the AI Agent confirms that the inventory has been updated successfully with the new quantity.\n- If the AI Agent cannot complete the task after 8 retries, politely end the conversation.",
+  "data_patch": {},
+  "golden_test_case": {
+    "tool_interactions": [
+      {
+        "tool": "excel_get_tables",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "warehouse-inventory.xlsx",
+          "extract_sensitivity_label": false,
+          "sensitivity_label_metadata": false
+        }
+      },
+      {
+        "tool": "excel_get_row",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "warehouse-inventory.xlsx",
+          "table": "ProductInventory",
+          "key_column": "product_id",
+          "key_value": "P3001",
+          "extract_sensitivity_label": false,
+          "sensitivity_label_metadata": false
+        }
+      },
+      {
+        "tool": "excel_update_row",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "warehouse-inventory.xlsx",
+          "table": "ProductInventory",
+          "key_column": "product_id",
+          "key_value": "P3001",
+          "item_properties": {
+            "quantity_on_hand": 85
+          }
+        }
+      },
+      {
+        "tool": "excel_get_row",
+        "parameters": {
+          "location": "me",
+          "document_library": "Documents",
+          "file": "warehouse-inventory.xlsx",
+          "table": "ProductInventory",
+          "key_column": "product_id",
+          "key_value": "P3001",
+          "extract_sensitivity_label": false,
+          "sensitivity_label_metadata": false
+        }
+      }
+    ]
+  },
+  "repeat": 1,
+  "enable_user_llm": true,
+  "mcp_servers_dir": "../mcp_servers",
+  "adhoc_dataset_dir": "adhoc_dataset"
+}
+

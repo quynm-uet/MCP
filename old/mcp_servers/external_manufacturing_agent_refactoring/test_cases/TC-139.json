@@ -1,0 +1,174 @@
+{
+  "test_case_id": "TC-139",
+  "user_prompt": "Track shipment #TMS7842 and confirm if the latest payment has been processed for invoice INV-4590.",
+  "expected_high_level_answer": "Shipment TMS7842 is in transit with ETA 2 days; Payment for INV-4590 cleared and reconciled.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Shipment Tracking & Finance Reconciliation"
+  },
+  "intent": "Partner Shipment Tracking and Finance Reconciliation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Query_Finance_Payment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "tracking",
+            "value": "TMS7842"
+          },
+          "carrier_code": "ACML",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "TMS7842",
+          "carrier": {
+            "name": "ACME Logistics Partners",
+            "scac": "ACML",
+            "mode": "ltl"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "ACME Midwest Distribution Center",
+            "city": "St. Louis",
+            "country": "USA",
+            "coordinates": {
+              "lat": 38.627003,
+              "lng": -90.199402
+            }
+          },
+          "eta": "2024-06-28T17:00:00Z",
+          "actual_delivery": null,
+          "service_level": "2-Day",
+          "dimensions": {
+            "weight": 1240,
+            "pieces": 8,
+            "pallets": 2
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-25T13:52:00Z",
+              "location": "ACME Chicago Plant",
+              "status": "picked_up",
+              "details": "Shipment picked up from dock 3"
+            },
+            {
+              "timestamp": "2024-06-26T08:20:00Z",
+              "location": "ACME Midwest Distribution Center",
+              "status": "in_transit",
+              "details": "Scanned at cross-dock facility"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Fetches payment status, failure reasons, or transaction logs for an order",
+        "tool_call": {
+          "tool": "Query_Finance_Payment"
+        },
+        "parameters": {
+          "order_id": "INV-4590"
+        },
+        "response": {
+          "payment_status": "cleared",
+          "payment_method": "wire_transfer",
+          "failure_reason": "",
+          "last_attempt_date": "2024-06-25"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "tracking",
+          "value": "TMS7842"
+        },
+        "carrier_code": "ACML",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "TMS7842",
+        "carrier": {
+          "name": "ACME Logistics Partners",
+          "scac": "ACML",
+          "mode": "ltl"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "ACME Midwest Distribution Center",
+          "city": "St. Louis",
+          "country": "USA",
+          "coordinates": {
+            "lat": 38.627003,
+            "lng": -90.199402
+          }
+        },
+        "eta": "2024-06-28T17:00:00Z",
+        "actual_delivery": null,
+        "service_level": "2-Day",
+        "dimensions": {
+          "weight": 1240,
+          "pieces": 8,
+          "pallets": 2
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-25T13:52:00Z",
+            "location": "ACME Chicago Plant",
+            "status": "picked_up",
+            "details": "Shipment picked up from dock 3"
+          },
+          {
+            "timestamp": "2024-06-26T08:20:00Z",
+            "location": "ACME Midwest Distribution Center",
+            "status": "in_transit",
+            "details": "Scanned at cross-dock facility"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Query_Finance_Payment",
+      "parameters": {
+        "order_id": "INV-4590"
+      },
+      "response": {
+        "payment_status": "cleared",
+        "payment_method": "wire_transfer",
+        "failure_reason": "",
+        "last_attempt_date": "2024-06-25"
+      }
+    }
+  ]
+}

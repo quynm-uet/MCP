@@ -1,0 +1,434 @@
+{
+  "test_case_id": "TC-110",
+  "metadata": {
+    "audience": "Operations Manager",
+    "category": "Visual Management"
+  },
+  "user_prompt": "Generate PowerBI dashboard for plant-level KPIs and send daily alert to shift leads",
+  "expected_high_level_answer": "PowerBI Plant-Level KPI Dashboard generated with OEE, Quality Pareto, and Downtime Analysis. Daily alert scheduled for 06:00 AM delivery to shift leads via Teams/Email. Dashboard URL: https://powerbi.internal/dashboard/plant-level-kpis",
+  "intent": "Dashboard Creation",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "analyze_quality_data",
+      "execute_maximo_maintenance",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify plant-level dashboard creation with KPIs and daily alert setup",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve plant-wide OEE and production metrics",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "ALL",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "quality",
+              "downtime"
+            ]
+          },
+          "response": {
+            "plant_metrics": {
+              "oee": 84.7,
+              "availability": 91.2,
+              "performance": 93.1,
+              "quality": 98.9,
+              "lines_reporting": 5
+            },
+            "line_details": [
+              {
+                "line_id": "LINE-01",
+                "oee": 85.5,
+                "status": "Running"
+              },
+              {
+                "line_id": "LINE-02",
+                "oee": 78.2,
+                "status": "Running"
+              },
+              {
+                "line_id": "LINE-03",
+                "oee": 0,
+                "status": "Maintenance"
+              },
+              {
+                "line_id": "LINE-05",
+                "oee": 82.3,
+                "status": "Changeover"
+              },
+              {
+                "line_id": "CELL-3",
+                "oee": 82.3,
+                "status": "Running"
+              }
+            ],
+            "downtime_pareto": [
+              {
+                "reason": "Equipment Failure",
+                "minutes": 180,
+                "percentage": 45
+              },
+              {
+                "reason": "Setup/Changeover",
+                "minutes": 96,
+                "percentage": 24
+              },
+              {
+                "reason": "Material Shortage",
+                "minutes": 68,
+                "percentage": 17
+              },
+              {
+                "reason": "Other",
+                "minutes": 56,
+                "percentage": 14
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to get quality metrics and defect Pareto",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "pareto",
+            "date_range": "last_7_days",
+            "metrics": [
+              "defects",
+              "fpy",
+              "cpk"
+            ],
+            "product_id": "ALL"
+          },
+          "response": {
+            "overall_fpy": 97.8,
+            "plant_cpk": 1.45,
+            "total_defects": 128,
+            "defect_pareto": [
+              {
+                "type": "Dimensional",
+                "count": 45,
+                "percentage": 35.2
+              },
+              {
+                "type": "Surface",
+                "count": 30,
+                "percentage": 23.4
+              },
+              {
+                "type": "Assembly",
+                "count": 25,
+                "percentage": 19.5
+              },
+              {
+                "type": "Material",
+                "count": 18,
+                "percentage": 14.1
+              },
+              {
+                "type": "Other",
+                "count": 10,
+                "percentage": 7.8
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call execute_maximo_maintenance to get equipment availability data",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "get_equipment_status",
+            "equipment_id": "ALL",
+            "include_availability": true
+          },
+          "response": {
+            "total_equipment": 45,
+            "operational": 38,
+            "in_maintenance": 5,
+            "breakdown": 2,
+            "overall_availability": 84.4,
+            "critical_equipment": {
+              "total": 12,
+              "operational": 11,
+              "availability": 91.7
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call generate_analytics_reports to create PowerBI dashboard with daily alert",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "powerbi_dashboard",
+            "dashboard_config": {
+              "name": "Plant-Level KPI Dashboard",
+              "refresh_schedule": "daily",
+              "alert_time": "06:00",
+              "recipients": [
+                "shift-leads",
+                "operations-management"
+              ]
+            },
+            "metrics": [
+              "oee",
+              "quality_pareto",
+              "downtime_pareto",
+              "equipment_availability"
+            ],
+            "visualizations": [
+              "gauge_charts",
+              "pareto_charts",
+              "trend_lines"
+            ]
+          },
+          "response": {
+            "dashboard_created": true,
+            "dashboard_id": "DASH-PLANT-KPI-2025",
+            "dashboard_url": "https://powerbi.internal/dashboard/plant-level-kpis",
+            "visualizations_created": [
+              "OEE Gauge Chart",
+              "Quality Defects Pareto",
+              "Downtime Reasons Pareto",
+              "Equipment Availability Heatmap",
+              "Production Trend Lines"
+            ],
+            "alert_configuration": {
+              "frequency": "daily",
+              "time": "06:00 AM",
+              "recipients": [
+                "shift-lead-day@company.com",
+                "shift-lead-evening@company.com",
+                "shift-lead-night@company.com",
+                "operations-manager@company.com"
+              ],
+              "delivery_methods": [
+                "teams",
+                "email"
+              ],
+              "teams_channel": "Production KPIs"
+            },
+            "next_refresh": "2025-06-17T06:00:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize dashboard creation and alert setup confirmation",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "ALL",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "quality",
+          "downtime"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "plant_metrics": {
+          "oee": 84.7,
+          "availability": 91.2,
+          "performance": 93.1,
+          "quality": 98.9,
+          "lines_reporting": 5
+        },
+        "line_details": [
+          {
+            "line_id": "LINE-01",
+            "oee": 85.5,
+            "status": "Running"
+          },
+          {
+            "line_id": "LINE-02",
+            "oee": 78.2,
+            "status": "Running"
+          },
+          {
+            "line_id": "LINE-03",
+            "oee": 0,
+            "status": "Maintenance"
+          },
+          {
+            "line_id": "LINE-05",
+            "oee": 82.3,
+            "status": "Changeover"
+          },
+          {
+            "line_id": "CELL-3",
+            "oee": 82.3,
+            "status": "Running"
+          }
+        ],
+        "downtime_pareto": [
+          {
+            "reason": "Equipment Failure",
+            "minutes": 180,
+            "percentage": 45
+          },
+          {
+            "reason": "Setup/Changeover",
+            "minutes": 96,
+            "percentage": 24
+          },
+          {
+            "reason": "Material Shortage",
+            "minutes": 68,
+            "percentage": 17
+          },
+          {
+            "reason": "Other",
+            "minutes": 56,
+            "percentage": 14
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "pareto",
+        "date_range": "last_7_days",
+        "metrics": [
+          "defects",
+          "fpy",
+          "cpk"
+        ],
+        "product_id": "ALL"
+      },
+      "response": {
+        "status": "success",
+        "overall_fpy": 97.8,
+        "plant_cpk": 1.45,
+        "total_defects": 128,
+        "defect_pareto": [
+          {
+            "type": "Dimensional",
+            "count": 45,
+            "percentage": 35.2
+          },
+          {
+            "type": "Surface",
+            "count": 30,
+            "percentage": 23.4
+          },
+          {
+            "type": "Assembly",
+            "count": 25,
+            "percentage": 19.5
+          },
+          {
+            "type": "Material",
+            "count": 18,
+            "percentage": 14.1
+          },
+          {
+            "type": "Other",
+            "count": 10,
+            "percentage": 7.8
+          }
+        ]
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "get_equipment_status",
+        "equipment_id": "ALL",
+        "include_availability": true
+      },
+      "response": {
+        "status": "success",
+        "total_equipment": 45,
+        "operational": 38,
+        "in_maintenance": 5,
+        "breakdown": 2,
+        "overall_availability": 84.4,
+        "critical_equipment": {
+          "total": 12,
+          "operational": 11,
+          "availability": 91.7
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "powerbi_dashboard",
+        "dashboard_config": {
+          "name": "Plant-Level KPI Dashboard",
+          "refresh_schedule": "daily",
+          "alert_time": "06:00",
+          "recipients": [
+            "shift-leads",
+            "operations-management"
+          ]
+        },
+        "metrics": [
+          "oee",
+          "quality_pareto",
+          "downtime_pareto",
+          "equipment_availability"
+        ],
+        "visualizations": [
+          "gauge_charts",
+          "pareto_charts",
+          "trend_lines"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "dashboard_created": true,
+        "dashboard_id": "DASH-PLANT-KPI-2025",
+        "dashboard_url": "https://powerbi.internal/dashboard/plant-level-kpis",
+        "visualizations_created": [
+          "OEE Gauge Chart",
+          "Quality Defects Pareto",
+          "Downtime Reasons Pareto",
+          "Equipment Availability Heatmap",
+          "Production Trend Lines"
+        ],
+        "alert_configuration": {
+          "frequency": "daily",
+          "time": "06:00 AM",
+          "recipients": [
+            "shift-lead-day@company.com",
+            "shift-lead-evening@company.com",
+            "shift-lead-night@company.com",
+            "operations-manager@company.com"
+          ],
+          "delivery_methods": [
+            "teams",
+            "email"
+          ],
+          "teams_channel": "Production KPIs"
+        },
+        "next_refresh": "2025-06-17T06:00:00Z"
+      }
+    }
+  ]
+}

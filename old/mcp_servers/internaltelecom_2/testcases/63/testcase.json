@@ -1,0 +1,77 @@
+{
+  "test_case_id": "TC-063",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "We have an alert for a potential fiber cut in Austin, zip code 78701. Confirm if there's a registered outage for our fiber service there. If so, create a P1 incident ticket and assign it to the 'Major Incident Management' group.",
+  "expected_high_level_answer": "I can confirm there is an active 'Major Outage' registered for fiber services in zip 78701. A P1 ticket, INC0123463, has been created and assigned to the 'Major Incident Management' group to track the resolution.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Service_Outage_By_Location",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract the zip code (78701) and service type (Fiber) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Service_Outage_By_Location(location={'zip_code': '78701'}, service_type='Fiber') to verify if there is a registered outage for fiber services in the specified area.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "If an active major outage is found, invoke Create_ServiceNow_Ticket(priority='P1', description='Active major fiber outage detected in Austin, TX 78701 (Outage ID: OUT2024061401). Immediate response required due to service impact.', assignment_group='Major Incident Management', affected_ci=['Fiber Service - Austin 78701']) to open a P1 incident ticket and assign it to the Major Incident Management group.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response confirming the active outage and provide details of the newly created P1 incident ticket, including the ticket number and assignment group.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": "",
+          "zip_code": "78701"
+        },
+        "service_type": "Fiber"
+      },
+      "response": {
+        "outages": [
+          {
+            "outage_id": "OUT2024061401",
+            "status": "Active",
+            "type": "Major Outage",
+            "start_time": "2024-06-14T08:37:00-05:00",
+            "estimated_end_time": "2024-06-14T15:30:00-05:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Active major fiber outage detected in Austin, TX 78701 (Outage ID: OUT2024061401). Immediate response required due to service impact.",
+        "assignment_group": "Major Incident Management",
+        "affected_ci": [
+          "Fiber Service - Austin 78701"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123463",
+        "status": "created",
+        "assigned_to": "Major Incident Management"
+      }
+    }
+  ]
+}

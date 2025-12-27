@@ -1,0 +1,172 @@
+{
+  "test_case_id": "TC-111",
+  "metadata": {
+    "audience": "Production Tech",
+    "category": "Scheduling"
+  },
+  "user_prompt": "Update MES schedule for Line 5 to reflect SAP change order #991002",
+  "expected_high_level_answer": "SAP Order 991002 revised for 10:30 AM start. MES schedule updated for LINE-05. Change log ID: MES-2025-199. Changeover scheduled for SKU-11223 production. Confirmed by Shift Supervisor R.Kumar.",
+  "intent": "Production Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "update_mes_operations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to retrieve and update SAP order #991002",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "update_order",
+            "order_id": "991002",
+            "line_id": "LINE-05"
+          },
+          "response": {
+            "order_id": "991002",
+            "line_assignment": "LINE-05",
+            "product": "SKU-11223",
+            "scheduled_start": "2025-01-15T10:30:00Z",
+            "scheduled_end": "2025-01-15T18:30:00Z",
+            "quantity": 480,
+            "status": "Updated",
+            "changeover_required": true,
+            "estimated_changeover_time": 150,
+            "change_log_id": "SAP-2025-991002"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call update_mes_operations to update Line 5 schedule in MES system",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "line_id": "LINE-05",
+            "order_id": "991002",
+            "scheduled_start": "2025-01-15T10:30:00Z",
+            "product": "SKU-11223",
+            "action": "update_schedule"
+          },
+          "response": {
+            "operation_updated": true,
+            "line_id": "LINE-05",
+            "order_id": "991002",
+            "new_schedule": {
+              "start": "2025-01-15T10:30:00Z",
+              "end": "2025-01-15T18:30:00Z",
+              "changeover_start": "2025-01-15T08:00:00Z"
+            },
+            "changeover_steps": [
+              {
+                "step": "Product line clearance",
+                "duration_min": 30,
+                "status": "scheduled"
+              },
+              {
+                "step": "Tool changeover",
+                "duration_min": 60,
+                "status": "scheduled"
+              },
+              {
+                "step": "Setup validation",
+                "duration_min": 45,
+                "status": "scheduled"
+              },
+              {
+                "step": "First piece inspection",
+                "duration_min": 15,
+                "status": "scheduled"
+              }
+            ],
+            "supervisor_confirmation": {
+              "confirmed_by": "R.Kumar",
+              "confirmation_time": "2025-01-14T16:30:00Z"
+            },
+            "change_log_id": "MES-2025-199"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "update_order",
+        "order_id": "991002",
+        "line_id": "LINE-05"
+      },
+      "response": {
+        "order_id": "991002",
+        "line_assignment": "LINE-05",
+        "product": "SKU-11223",
+        "scheduled_start": "2025-01-15T10:30:00Z",
+        "scheduled_end": "2025-01-15T18:30:00Z",
+        "quantity": 480,
+        "status": "Updated",
+        "changeover_required": true,
+        "estimated_changeover_time": 150,
+        "change_log_id": "SAP-2025-991002"
+      }
+    },
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "line_id": "LINE-05",
+        "order_id": "991002",
+        "scheduled_start": "2025-01-15T10:30:00Z",
+        "product": "SKU-11223",
+        "action": "update_schedule"
+      },
+      "response": {
+        "operation_updated": true,
+        "line_id": "LINE-05",
+        "order_id": "991002",
+        "new_schedule": {
+          "start": "2025-01-15T10:30:00Z",
+          "end": "2025-01-15T18:30:00Z",
+          "changeover_start": "2025-01-15T08:00:00Z"
+        },
+        "changeover_steps": [
+          {
+            "step": "Product line clearance",
+            "duration_min": 30,
+            "status": "scheduled"
+          },
+          {
+            "step": "Tool changeover",
+            "duration_min": 60,
+            "status": "scheduled"
+          },
+          {
+            "step": "Setup validation",
+            "duration_min": 45,
+            "status": "scheduled"
+          },
+          {
+            "step": "First piece inspection",
+            "duration_min": 15,
+            "status": "scheduled"
+          }
+        ],
+        "supervisor_confirmation": {
+          "confirmed_by": "R.Kumar",
+          "confirmation_time": "2025-01-14T16:30:00Z"
+        },
+        "change_log_id": "MES-2025-199"
+      }
+    }
+  ]
+}

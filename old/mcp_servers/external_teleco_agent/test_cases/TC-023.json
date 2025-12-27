@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-023",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "For account ACME_CORP_001, can you add international texting to my plan?",
+  "expected_high_level_answer": "Global Text add-on ($5/month) activated. Unlimited SMS to 200+ countries effective immediately.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Catalog_AddOns(service_type='international', name='global_text') to retrieve details of the Global Text add-on for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "international",
+            "name": "global_text",
+            "category": null
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "GLOBAL_TEXT_5",
+                "price": 5.0,
+                "description": "Global Text add-on: Unlimited outbound SMS from ACME Manufacturing corporate accounts to 200+ international destinations. See eligible country list on intranet.acme-mfg.com/services/global_text_countries.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME_CORP_001', action='add', service_id='GLOBAL_TEXT_5', effective_date='2024-06-11') to activate the Global Text add-on for the user's account.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME_CORP_001",
+            "action": "add",
+            "service_id": "GLOBAL_TEXT_5",
+            "effective_date": "2024-06-11"
+          },
+          "response": {
+            "confirmation_id": "ACT20240611-2151",
+            "status": "activated",
+            "effective_date": "2024-06-11",
+            "billing_impact": 5.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose response confirming activation of the Global Text add-on ($5/month), with unlimited SMS to 200+ countries effective immediately, and provide a link to the eligible country list at intranet.acme-mfg.com/services/global_text_countries."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "international",
+        "name": "global_text",
+        "category": null
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "GLOBAL_TEXT_5",
+            "price": 5.0,
+            "description": "Global Text add-on: Unlimited outbound SMS from ACME Manufacturing corporate accounts to 200+ international destinations. See eligible country list on intranet.acme-mfg.com/services/global_text_countries.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME_CORP_001",
+        "action": "add",
+        "service_id": "GLOBAL_TEXT_5",
+        "effective_date": "2024-06-11"
+      },
+      "response": {
+        "confirmation_id": "ACT20240611-2151",
+        "status": "activated",
+        "effective_date": "2024-06-11",
+        "billing_impact": 5.0
+      }
+    }
+  ]
+}

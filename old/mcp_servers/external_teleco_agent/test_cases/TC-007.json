@@ -1,0 +1,138 @@
+{
+  "test_case_id": "TC-007",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "Book me an appointment at the downtown store tomorrow",
+  "expected_high_level_answer": "Appointment confirmed for March 8th at 2:30 PM at GreenTel Downtown. Confirmation #GT-4521.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Store_Locations",
+      "Create_Appointment_Booking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify user request for an appointment at the downtown store for tomorrow."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Store_Locations(area='downtown', city='Springfield') to find the relevant ACME Manufacturing GreenTel store in the downtown area.",
+        "tool_call": {
+          "tool": "Query_Store_Locations",
+          "parameters": {
+            "area": "downtown",
+            "city": "Springfield",
+            "radius_miles": null,
+            "services": []
+          },
+          "response": {
+            "stores": [
+              {
+                "store_id": "GT-STORE-4521",
+                "address": "215 Main Street, Downtown District, Springfield, IL 62701",
+                "hours": {
+                  "monday": "09:00-18:00",
+                  "tuesday": "09:00-18:00",
+                  "wednesday": "09:00-18:00",
+                  "thursday": "09:00-18:00",
+                  "friday": "09:00-18:00",
+                  "saturday": "10:00-16:00",
+                  "sunday": "Closed"
+                },
+                "services": [
+                  "Device Service Appointments",
+                  "Order Pickups",
+                  "Parts Consultation"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Appointment_Booking(store_id='GT-STORE-4521', date='2024-03-08', time_preference='14:30', service_type='Device Service Appointments', customer_id='current_user') to book the appointment.",
+        "tool_call": {
+          "tool": "Create_Appointment_Booking",
+          "parameters": {
+            "store_id": "GT-STORE-4521",
+            "date": "2024-03-08",
+            "time_preference": "14:30",
+            "service_type": "Device Service Appointments",
+            "customer_id": "current_user"
+          },
+          "response": {
+            "confirmation_number": "GT-4521",
+            "appointment_time": "2024-03-08T14:30:00",
+            "store_details": {
+              "store_id": "GT-STORE-4521",
+              "name": "GreenTel Downtown",
+              "address": "215 Main Street, Downtown District, Springfield, IL 62701"
+            },
+            "qr_code": "https://intranet.acme-mfg.com/appointments/GT-4521/qr"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and return a response with the appointment confirmation, including the date, time, store name (\"GreenTel Downtown\"), address, confirmation number (GT-4521), and the check-in QR code link (https://intranet.acme-mfg.com/appointments/GT-4521/qr)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Store_Locations",
+      "parameters": {
+        "area": "downtown",
+        "city": "Springfield",
+        "radius_miles": null,
+        "services": []
+      },
+      "response": {
+        "stores": [
+          {
+            "store_id": "GT-STORE-4521",
+            "address": "215 Main Street, Downtown District, Springfield, IL 62701",
+            "hours": {
+              "monday": "09:00-18:00",
+              "tuesday": "09:00-18:00",
+              "wednesday": "09:00-18:00",
+              "thursday": "09:00-18:00",
+              "friday": "09:00-18:00",
+              "saturday": "10:00-16:00",
+              "sunday": "Closed"
+            },
+            "services": [
+              "Device Service Appointments",
+              "Order Pickups",
+              "Parts Consultation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Appointment_Booking",
+      "parameters": {
+        "store_id": "GT-STORE-4521",
+        "date": "2024-03-08",
+        "time_preference": "14:30",
+        "service_type": "Device Service Appointments",
+        "customer_id": "current_user"
+      },
+      "response": {
+        "confirmation_number": "GT-4521",
+        "appointment_time": "2024-03-08T14:30:00",
+        "store_details": {
+          "store_id": "GT-STORE-4521",
+          "name": "GreenTel Downtown",
+          "address": "215 Main Street, Downtown District, Springfield, IL 62701"
+        },
+        "qr_code": "https://intranet.acme-mfg.com/appointments/GT-4521/qr"
+      }
+    }
+  ]
+}

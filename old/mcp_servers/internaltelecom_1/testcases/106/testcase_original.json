@@ -1,0 +1,152 @@
+{
+  "test_case_id": "TC-106",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Shift Management"
+  },
+  "user_prompt": "Check next weekend's schedule for Level 3 NOC engineers. It feels light. If we're short, find me a certified engineer we can call in.",
+  "expected_high_level_answer": "You are short one Level 3 NOC engineer for Saturday's shift. Chuck Norris (ID: E5543) has the required 'NOC Tier 3' certification and is not scheduled. A ticket, INC0123466, has been created for you to contact him about covering the shift.",
+  "intent": "Shift Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_HR_Records",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse requirement for Level 3 NOC engineer coverage on next weekend's schedule from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule() to retrieve current staffing for the next weekend in the Telecom NOC Operations group.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=['E5543'], include_skills=True, include_certs=True) to confirm Chuck Norris's certifications and skillset for NOC Tier 3 coverage.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Coverage needed for Level 3 NOC engineer on Saturday shift next weekend. Contact Chuck Norris (ID: E5543), who holds a valid NOC Tier 3 certification, to cover critical network operations for the Telecom NOC during this period.', assignment_group='Telecom NOC Operations', affected_ci=['Telecom-NOC-Site1', 'Core-Router-Cluster-1']) to initiate action for shift coverage.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response detailing identified shortage, recommended engineer, and ticket information for management follow-up.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "E5543"
+            ],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "E5543",
+                "name": "Chuck Norris",
+                "skills": [
+                  "critical incident resolution",
+                  "root cause analysis"
+                ],
+                "certifications": [
+                  {
+                    "name": "NOC Tier 3",
+                    "expiry": "2027-04-22"
+                  },
+                  {
+                    "name": "Juniper JNCIP",
+                    "expiry": "2026-01-19"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Coverage needed for Level 3 NOC engineer on Saturday shift next weekend. Contact Chuck Norris (ID: E5543), who holds a valid NOC Tier 3 certification, to cover critical network operations for the Telecom NOC during this period.",
+            "assignment_group": "Telecom NOC Operations",
+            "affected_ci": [
+              "Telecom-NOC-Site1",
+              "Core-Router-Cluster-1"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123466",
+            "status": "created",
+            "assigned_to": "Chuck Norris"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "E5543"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "E5543",
+            "name": "Chuck Norris",
+            "skills": [
+              "critical incident resolution",
+              "root cause analysis"
+            ],
+            "certifications": [
+              {
+                "name": "NOC Tier 3",
+                "expiry": "2027-04-22"
+              },
+              {
+                "name": "Juniper JNCIP",
+                "expiry": "2026-01-19"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Coverage needed for Level 3 NOC engineer on Saturday shift next weekend. Contact Chuck Norris (ID: E5543), who holds a valid NOC Tier 3 certification, to cover critical network operations for the Telecom NOC during this period.",
+        "assignment_group": "Telecom NOC Operations",
+        "affected_ci": [
+          "Telecom-NOC-Site1",
+          "Core-Router-Cluster-1"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123466",
+        "status": "created",
+        "assigned_to": "Chuck Norris"
+      }
+    }
+  ]
+}

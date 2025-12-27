@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-060",
+  "metadata": {
+    "audience": "Provider Network Coordinator",
+    "category": "Provider Data Management"
+  },
+  "user_prompt": "Find a Spanish-speaking cardiologist within 10 miles of 90210 and update Dr. Rivera's (provider ID RIVERA123) physician license CAQH98765 to expire on 2027-01-01",
+  "expected_high_level_answer": "Spanish-Speaking Cardiologists (within 10 miles of 90210):  • Dr. Ana Rivera (ID: RIVERA123) – 2.5 miles away, Quality Score: 4.8 Credential Update for Dr. Rivera:  • Status: Success • CAQH Provider ID: CAQH98765  • Next Attestation: 2026-12-01",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProviderDirectory_Providers",
+      "Update_CAQH_Credentials"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse user request to identify search criteria: specialty = 'cardiology', zip = '90210', radius = 10 miles, language = 'spanish'."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Search_ProviderDirectory_Providers(specialty='cardiology', zip='90210', radius=10, language='spanish').",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "cardiology",
+            "zip": "90210",
+            "radius": 10,
+            "language": "spanish"
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "RIVERA123",
+                "name": "Dr. Ana Rivera",
+                "distance": 2.5,
+                "quality_score": 4.8
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Identify Dr. Ana Rivera (provider_id = 'RIVERA123') from the search results and extract license information from user prompt."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Update_CAQH_Credentials(provider='RIVERA123', license_type='Physician License', number='CAQH98765', expiry='2027-01-01').",
+        "tool_call": {
+          "tool": "Update_CAQH_Credentials",
+          "parameters": {
+            "provider": "RIVERA123",
+            "license_type": "Physician License",
+            "number": "CAQH98765",
+            "expiry": "2027-01-01"
+          },
+          "response": {
+            "update_status": "Success",
+            "caqh_provider_id": "CAQH98765",
+            "next_attestation": "2026-12-01"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response including the list of Spanish-speaking cardiologists within 10 miles of 90210 and the updated license status for Dr. Rivera."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "cardiology",
+        "zip": "90210",
+        "radius": 10,
+        "language": "spanish"
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "RIVERA123",
+            "name": "Dr. Ana Rivera",
+            "distance": 2.5,
+            "quality_score": 4.8
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_CAQH_Credentials",
+      "parameters": {
+        "provider": "RIVERA123",
+        "license_type": "Physician License",
+        "number": "CAQH98765",
+        "expiry": "2027-01-01"
+      },
+      "response": {
+        "update_status": "Success",
+        "caqh_provider_id": "CAQH98765",
+        "next_attestation": "2026-12-01"
+      }
+    }
+  ]
+}

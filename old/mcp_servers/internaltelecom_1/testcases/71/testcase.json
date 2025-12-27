@@ -1,0 +1,117 @@
+{
+  "test_case_id": "TC-071",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "TMF Compliance Check"
+  },
+  "user_prompt": "Run a compliance check on our service catalog against TMF633. If any gaps are found, open a P4 ticket for the 'Architecture' team to review the findings.",
+  "expected_high_level_answer": "Compliance check completed with a score of 88%. A gap was found in 'ServiceSpecification'. Created ticket INC0123458 and assigned it to the 'Architecture' team.",
+  "intent": "TMF Compliance Check",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_TMF_Compliance",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse compliance standard 'TMF633' and scope ['service_catalog'] from user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_TMF_Compliance(standard='TMF633', scope=['service_catalog']) to evaluate the service catalog against TMF633 requirements.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Identify compliance score and any gaps, specifically noting missing mandatory attributes in the 'ServiceSpecification' section.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P4', description=\"Compliance gap found in 'ServiceSpecification' section of the service catalog: several ServiceSpecification entries are missing the mandatory attribute 'specificationType' as required by TMF633. Please review and advise on remediation steps.\", assignment_group='Architecture') to open a ticket for the Architecture team.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the compliance score, the identified gap, and the ticket number assigned for Architecture team review.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Check_TMF_Compliance with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_TMF_Compliance",
+          "parameters": {
+            "standard": "TMF633",
+            "scope": [
+              "service_catalog"
+            ]
+          },
+          "response": {
+            "compliance_score": 88,
+            "gaps": [
+              {
+                "area": "ServiceSpecification",
+                "requirement": "TMF633: The service catalog must include comprehensive ServiceSpecification resources with mandatory attributes: specificationType, lifecycleStatus, and version. Our current catalog is missing specificationType in several ServiceSpecification entries.",
+                "status": "Not Compliant"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P4",
+            "description": "Compliance gap found in 'ServiceSpecification' section of the service catalog: several ServiceSpecification entries are missing the mandatory attribute 'specificationType' as required by TMF633. Please review and advise on remediation steps.",
+            "assignment_group": "Architecture"
+          },
+          "response": {
+            "ticket_number": "INC0123458",
+            "status": "created",
+            "assigned_to": "Architecture"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_TMF_Compliance",
+      "parameters": {
+        "standard": "TMF633",
+        "scope": [
+          "service_catalog"
+        ]
+      },
+      "response": {
+        "compliance_score": 88,
+        "gaps": [
+          {
+            "area": "ServiceSpecification",
+            "requirement": "TMF633: The service catalog must include comprehensive ServiceSpecification resources with mandatory attributes: specificationType, lifecycleStatus, and version. Our current catalog is missing specificationType in several ServiceSpecification entries.",
+            "status": "Not Compliant"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P4",
+        "description": "Compliance gap found in 'ServiceSpecification' section of the service catalog: several ServiceSpecification entries are missing the mandatory attribute 'specificationType' as required by TMF633. Please review and advise on remediation steps.",
+        "assignment_group": "Architecture"
+      },
+      "response": {
+        "ticket_number": "INC0123458",
+        "status": "created",
+        "assigned_to": "Architecture"
+      }
+    }
+  ]
+}

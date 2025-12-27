@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-053",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "I want to downgrade my account ACME-001 to a cheaper data plan next month",
+  "expected_high_level_answer": "Your plan will be changed to the Basic Data Plan ($30/month) starting April 1st. You'll receive a confirmation email shortly.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Get_Catalog_AddOns"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Update_Account_Services(account_id='ACME-001', action='modify', service_id='DAT-BASE-001', effective_date='2024-04-01') to schedule downgrade of ACME Manufacturing's data plan to the Basic Data Plan effective April 1st.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-001",
+            "action": "modify",
+            "service_id": "DAT-BASE-001",
+            "effective_date": "2024-04-01"
+          },
+          "response": {
+            "confirmation_id": "CNF-583217",
+            "status": "scheduled",
+            "effective_date": "2024-04-01",
+            "billing_impact": -20
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Catalog_AddOns(service_type='data') to retrieve current available data plan options relevant to ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "name": "Basic Data Plan",
+            "category": "downgrade"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "DAT-BASE-001",
+                "price": 30,
+                "description": "Basic Data Plan: 10GB/month, suitable for standard industrial reporting and MES integration. Includes secure 4G connectivity for ACME Manufacturing's facilities.",
+                "eligibility": true
+              },
+              {
+                "service_id": "DAT-PLUS-002",
+                "price": 50,
+                "description": "Plus Data Plan: 30GB/month, designed for high-volume telemetry from ACME Manufacturing's smart equipment.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose confirmation response with the scheduled plan change, new price ($30/month), and effective date, ensuring details align with ACME Manufacturing's account."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-001",
+        "action": "modify",
+        "service_id": "DAT-BASE-001",
+        "effective_date": "2024-04-01"
+      },
+      "response": {
+        "confirmation_id": "CNF-583217",
+        "status": "scheduled",
+        "effective_date": "2024-04-01",
+        "billing_impact": -20
+      }
+    },
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "name": "Basic Data Plan",
+        "category": "downgrade"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "DAT-BASE-001",
+            "price": 30,
+            "description": "Basic Data Plan: 10GB/month, suitable for standard industrial reporting and MES integration. Includes secure 4G connectivity for ACME Manufacturing's facilities.",
+            "eligibility": true
+          },
+          {
+            "service_id": "DAT-PLUS-002",
+            "price": 50,
+            "description": "Plus Data Plan: 30GB/month, designed for high-volume telemetry from ACME Manufacturing's smart equipment.",
+            "eligibility": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "test_case_id": "TC-055",
+  "metadata": {
+    "audience": "Operations Manager",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Did we meet schedule adherence across all shifts?",
+  "expected_high_level_answer": "Schedule adherence dropped to 91.5% (target >95%) due to late start on Shift B and a line stoppage on Line 5. Recovery actions initiated.",
+  "intent": "Shift-Wise Schedule Adherence",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify schedule adherence check across all shifts",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve schedule adherence metrics for all shifts",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "ALL",
+            "timeframe": "current_day",
+            "metrics": [
+              "schedule_adherence",
+              "shift_performance",
+              "downtime_events"
+            ]
+          },
+          "response": {
+            "overall_adherence": 91.5,
+            "target_adherence": 95.0,
+            "shift_breakdown": [
+              {
+                "shift": "A",
+                "schedule_adherence": 96.2,
+                "status": "on_target",
+                "issues": []
+              },
+              {
+                "shift": "B",
+                "schedule_adherence": 84.3,
+                "status": "below_target",
+                "issues": [
+                  {
+                    "issue": "Late start",
+                    "delay_minutes": 35,
+                    "impact_percent": 7.8,
+                    "reason": "Delayed shift handover"
+                  }
+                ]
+              },
+              {
+                "shift": "C",
+                "schedule_adherence": 93.9,
+                "status": "below_target",
+                "issues": [
+                  {
+                    "issue": "Line stoppage",
+                    "line_id": "LINE-05",
+                    "duration_minutes": 28,
+                    "impact_percent": 3.1,
+                    "reason": "Material jam at infeed"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to get recovery action recommendations",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "recovery_actions",
+            "metric": "schedule_adherence",
+            "current_performance": 91.5,
+            "target": 95.0,
+            "shift_issues": [
+              "late_start_shift_b",
+              "line_5_stoppage"
+            ]
+          },
+          "response": {
+            "recovery_actions": [
+              {
+                "action": "Implement structured shift handover protocol",
+                "target_shift": "B",
+                "expected_improvement": "5-7% adherence improvement",
+                "implementation": "immediate"
+              },
+              {
+                "action": "Install jam detection sensors at Line 5 infeed",
+                "expected_improvement": "2-3% adherence improvement",
+                "implementation": "within 48 hours"
+              },
+              {
+                "action": "Deploy floating operator for quick response",
+                "coverage": "All shifts",
+                "expected_improvement": "3-4% overall improvement"
+              }
+            ],
+            "recovery_status": "initiated",
+            "expected_recovery_time": "Next shift cycle"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize schedule adherence data and recovery actions",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "ALL",
+        "timeframe": "current_day",
+        "metrics": [
+          "schedule_adherence",
+          "shift_performance",
+          "downtime_events"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "overall_adherence": 91.5,
+        "target_adherence": 95.0,
+        "shift_breakdown": [
+          {
+            "shift": "A",
+            "schedule_adherence": 96.2,
+            "status": "on_target",
+            "issues": []
+          },
+          {
+            "shift": "B",
+            "schedule_adherence": 84.3,
+            "status": "below_target",
+            "issues": [
+              {
+                "issue": "Late start",
+                "delay_minutes": 35,
+                "impact_percent": 7.8,
+                "reason": "Delayed shift handover"
+              }
+            ]
+          },
+          {
+            "shift": "C",
+            "schedule_adherence": 93.9,
+            "status": "below_target",
+            "issues": [
+              {
+                "issue": "Line stoppage",
+                "line_id": "LINE-05",
+                "duration_minutes": 28,
+                "impact_percent": 3.1,
+                "reason": "Material jam at infeed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "recovery_actions",
+        "metric": "schedule_adherence",
+        "current_performance": 91.5,
+        "target": 95.0,
+        "shift_issues": [
+          "late_start_shift_b",
+          "line_5_stoppage"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "recovery_actions": [
+          {
+            "action": "Implement structured shift handover protocol",
+            "target_shift": "B",
+            "expected_improvement": "5-7% adherence improvement",
+            "implementation": "immediate"
+          },
+          {
+            "action": "Install jam detection sensors at Line 5 infeed",
+            "expected_improvement": "2-3% adherence improvement",
+            "implementation": "within 48 hours"
+          },
+          {
+            "action": "Deploy floating operator for quick response",
+            "coverage": "All shifts",
+            "expected_improvement": "3-4% overall improvement"
+          }
+        ],
+        "recovery_status": "initiated",
+        "expected_recovery_time": "Next shift cycle"
+      }
+    }
+  ]
+}

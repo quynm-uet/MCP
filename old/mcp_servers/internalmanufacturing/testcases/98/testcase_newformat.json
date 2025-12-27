@@ -1,0 +1,259 @@
+{
+  "test_case_id": "TC-098",
+  "metadata": {
+    "audience": "Quality Engineer",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Show production Cpk for Op-45 and also get SPC chart. Let me know if process needs review",
+  "expected_high_level_answer": "Cpk = 1.01 (below threshold). SPC shows trend toward upper spec limit since 3 shifts. Review needed. Root cause: speed drift.",
+  "intent": "Quality Control",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "generate_powerbi_dashboard",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify Op-45 quality analysis requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to retrieve Op-45 Cpk and process capability metrics",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "operation": "Op-45",
+            "analysis_type": "process_capability",
+            "metrics": [
+              "cpk",
+              "spc_trends"
+            ],
+            "product_id": "PROD-001",
+            "date_range": {
+              "start": "2025-01-01",
+              "end": "2025-01-31"
+            }
+          },
+          "response": {
+            "operation": "Op-45",
+            "part_number": "PART-8834",
+            "critical_characteristic": {
+              "bore_diameter": {
+                "specification": "12.700±0.015 mm",
+                "current_cpk": 1.01,
+                "current_cp": 1.18,
+                "status": "Below threshold",
+                "threshold": 1.33,
+                "alert_level": "High"
+              }
+            },
+            "spc_analysis": {
+              "trend_detected": true,
+              "trend_type": "Upward trend toward upper spec limit",
+              "trend_duration": "3 shifts",
+              "process_review_required": true,
+              "review_trigger": "Cpk below 1.33 and upward trend detected"
+            },
+            "root_cause_analysis": {
+              "primary_cause": "Speed drift",
+              "detailed_analysis": {
+                "spindle_speed_drift": {
+                  "nominal_speed": 1200,
+                  "current_speed": 1245,
+                  "drift_percentage": 3.75,
+                  "impact": "Higher cutting speed causing dimensional drift toward upper limit"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call create_powerbi_dashboard to generate SPC charts for Op-45",
+        "tool_call": {
+          "tool": "generate_powerbi_dashboard",
+          "parameters": {
+            "dashboard_type": "spc_charts",
+            "operation": "Op-45",
+            "chart_types": [
+              "x_bar_control_chart",
+              "process_capability"
+            ]
+          },
+          "response": {
+            "dashboard_id": "SPC-OP45-001",
+            "title": "Op-45 SPC Control Charts",
+            "charts": [
+              {
+                "chart_type": "X-bar Control Chart",
+                "title": "Op-45 Bore Diameter - X-bar Chart",
+                "specification": "12.700±0.015 mm",
+                "current_trend": "Upward trend toward upper spec limit",
+                "trend_duration": "3 shifts",
+                "alert_status": "High - Process review required"
+              },
+              {
+                "chart_type": "Process Capability",
+                "title": "Op-45 Process Capability Analysis",
+                "current_cpk": 1.01,
+                "threshold": 1.33,
+                "status": "Below threshold",
+                "recommendation": "Process improvement required"
+              }
+            ],
+            "last_updated": "2025-01-15T16:30:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports to provide process review recommendations",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "quality_analysis",
+            "operation": "Op-45",
+            "include_recommendations": true,
+            "period": "current_month"
+          },
+          "response": {
+            "analysis_complete": true,
+            "operation": "Op-45",
+            "quality_status": "Process review required",
+            "key_findings": [
+              "Cpk = 1.01 below threshold of 1.33",
+              "SPC trend toward upper spec limit for 3 shifts",
+              "Root cause identified as speed drift"
+            ],
+            "recommendations": [
+              "Recalibrate spindle encoder immediately",
+              "Verify drive system parameters",
+              "Implement 100% inspection until process stabilized",
+              "Schedule spindle maintenance"
+            ],
+            "priority": "High"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize quality data and provide process review assessment",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "operation": "Op-45",
+        "analysis_type": "process_capability",
+        "metrics": [
+          "cpk",
+          "spc_trends"
+        ],
+        "product_id": "PROD-001",
+        "date_range": {
+          "start": "2025-01-01",
+          "end": "2025-01-31"
+        }
+      },
+      "response": {
+        "operation": "Op-45",
+        "part_number": "PART-8834",
+        "critical_characteristic": {
+          "bore_diameter": {
+            "specification": "12.700±0.015 mm",
+            "current_cpk": 1.01,
+            "current_cp": 1.18,
+            "status": "Below threshold",
+            "threshold": 1.33,
+            "alert_level": "High"
+          }
+        },
+        "spc_analysis": {
+          "trend_detected": true,
+          "trend_type": "Upward trend toward upper spec limit",
+          "trend_duration": "3 shifts",
+          "process_review_required": true,
+          "review_trigger": "Cpk below 1.33 and upward trend detected"
+        },
+        "root_cause_analysis": {
+          "primary_cause": "Speed drift",
+          "detailed_analysis": {
+            "spindle_speed_drift": {
+              "nominal_speed": 1200,
+              "current_speed": 1245,
+              "drift_percentage": 3.75,
+              "impact": "Higher cutting speed causing dimensional drift toward upper limit"
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool": "generate_powerbi_dashboard",
+      "parameters": {
+        "dashboard_type": "spc_charts",
+        "operation": "Op-45",
+        "chart_types": [
+          "x_bar_control_chart",
+          "process_capability"
+        ]
+      },
+      "response": {
+        "dashboard_id": "SPC-OP45-001",
+        "title": "Op-45 SPC Control Charts",
+        "charts": [
+          {
+            "chart_type": "X-bar Control Chart",
+            "title": "Op-45 Bore Diameter - X-bar Chart",
+            "specification": "12.700±0.015 mm",
+            "current_trend": "Upward trend toward upper spec limit",
+            "trend_duration": "3 shifts",
+            "alert_status": "High - Process review required"
+          },
+          {
+            "chart_type": "Process Capability",
+            "title": "Op-45 Process Capability Analysis",
+            "current_cpk": 1.01,
+            "threshold": 1.33,
+            "status": "Below threshold",
+            "recommendation": "Process improvement required"
+          }
+        ],
+        "last_updated": "2025-01-15T16:30:00Z"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "quality_analysis",
+        "operation": "Op-45",
+        "include_recommendations": true,
+        "period": "current_month"
+      },
+      "response": {
+        "analysis_complete": true,
+        "operation": "Op-45",
+        "quality_status": "Process review required",
+        "key_findings": [
+          "Cpk = 1.01 below threshold of 1.33",
+          "SPC trend toward upper spec limit for 3 shifts",
+          "Root cause identified as speed drift"
+        ],
+        "recommendations": [
+          "Recalibrate spindle encoder immediately",
+          "Verify drive system parameters",
+          "Implement 100% inspection until process stabilized",
+          "Schedule spindle maintenance"
+        ],
+        "priority": "High"
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "test_case_id": "TC-059",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Appointments & Care"
+  },
+  "user_prompt": "Request a second opinion for my diagnosis",
+  "expected_high_level_answer": "Second opinion request #REQ-2025-00107 sent to Dr. Patel. Response within 48 hours.",
+  "intent": "Request second opinion",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Provider_Details",
+      "Send_Secure_Message"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Invoke Get_Provider_Details(provider_id='PROV-21035', include_quality_metrics=True) to retrieve Dr. Anjali Patel's credentials, network status, and quality metrics.",
+        "tool_call": {
+          "tool": "Get_Provider_Details",
+          "parameters": {
+            "provider_id": "PROV-21035",
+            "include_quality_metrics": true
+          },
+          "response": {
+            "provider_info": {
+              "provider_id": "PROV-21035",
+              "name": "Dr. Anjali Patel, MD",
+              "specialty": "Internal Medicine",
+              "organization": "Evergreen Health Group",
+              "contact": {
+                "email": "apatel@evergreenhealth.org",
+                "phone": "+1-415-555-0211",
+                "address": "1200 Wellness Way, Suite 210, San Francisco, CA 94103"
+              }
+            },
+            "network_status": {
+              "in_network": true,
+              "network_name": "Evergreen Preferred PPO"
+            },
+            "quality_metrics": {
+              "ncqa_rating": 4.5,
+              "patient_satisfaction_score": 92,
+              "recent_audit_year": 2023,
+              "clinical_outcomes_score": 90
+            },
+            "languages": [
+              "English",
+              "Hindi",
+              "Spanish"
+            ],
+            "accepting_new": true
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Send_Secure_Message(member_id='MEM-892047', provider_id='PROV-21035', message={'subject': 'Request for Second Opinion on Diagnosis', 'body': 'Dear Dr. Patel,\\n\\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\\n\\nThank you,\\nEvergreen Health Group Care Coordination Team'}) to formally request a second opinion.",
+        "tool_call": {
+          "tool": "Send_Secure_Message",
+          "parameters": {
+            "member_id": "MEM-892047",
+            "provider_id": "PROV-21035",
+            "message": {
+              "subject": "Request for Second Opinion on Diagnosis",
+              "body": "Dear Dr. Patel,\n\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\n\nThank you,\nEvergreen Health Group Care Coordination Team"
+            }
+          },
+          "response": {
+            "message_id": "REQ-2025-00107",
+            "sent_timestamp": "2025-04-17T09:35:42Z",
+            "expected_response": "within 48 hours",
+            "delivery_status": "sent"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response confirming that second opinion request #REQ-2025-00107 has been sent to Dr. Patel and indicate expected response within 48 hours.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "PROV-21035",
+        "include_quality_metrics": true
+      },
+      "response": {
+        "provider_info": {
+          "provider_id": "PROV-21035",
+          "name": "Dr. Anjali Patel, MD",
+          "specialty": "Internal Medicine",
+          "organization": "Evergreen Health Group",
+          "contact": {
+            "email": "apatel@evergreenhealth.org",
+            "phone": "+1-415-555-0211",
+            "address": "1200 Wellness Way, Suite 210, San Francisco, CA 94103"
+          }
+        },
+        "network_status": {
+          "in_network": true,
+          "network_name": "Evergreen Preferred PPO"
+        },
+        "quality_metrics": {
+          "ncqa_rating": 4.5,
+          "patient_satisfaction_score": 92,
+          "recent_audit_year": 2023,
+          "clinical_outcomes_score": 90
+        },
+        "languages": [
+          "English",
+          "Hindi",
+          "Spanish"
+        ],
+        "accepting_new": true
+      }
+    },
+    {
+      "tool": "Send_Secure_Message",
+      "parameters": {
+        "member_id": "MEM-892047",
+        "provider_id": "PROV-21035",
+        "message": {
+          "subject": "Request for Second Opinion on Diagnosis",
+          "body": "Dear Dr. Patel,\n\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\n\nThank you,\nEvergreen Health Group Care Coordination Team"
+        }
+      },
+      "response": {
+        "message_id": "REQ-2025-00107",
+        "sent_timestamp": "2025-04-17T09:35:42Z",
+        "expected_response": "within 48 hours",
+        "delivery_status": "sent"
+      }
+    }
+  ]
+}

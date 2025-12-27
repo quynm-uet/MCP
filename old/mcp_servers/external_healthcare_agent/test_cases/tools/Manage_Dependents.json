@@ -1,0 +1,92 @@
+{
+  "tool_name": "Manage_Dependents",
+  "input_json_schema": {
+    "member_id": "string",
+    "action": "string",
+    "dependent_info": {
+      "first_name": "string",
+      "last_name": "string",
+      "date_of_birth": "string",
+      "relationship": "string",
+      "ssn": "string",
+      "birth_certificate_provided": "boolean",
+      "dependent_id": "string"
+    },
+    "event_type": "string"
+  },
+  "output_json_schema": {
+    "confirmation_id": "string",
+    "effective_date": "date",
+    "premium_change": "decimal",
+    "documents_needed": "array",
+    "cobra_info": "object"
+  },
+  "test_cases": [
+    {
+      "tool_name": "Manage_Dependents",
+      "test_case_id": "TC-028",
+      "input": {
+        "member_id": "MBR-203948",
+        "action": "add",
+        "dependent_info": {
+          "first_name": "Emma",
+          "last_name": "Smith",
+          "date_of_birth": "2024-06-15",
+          "relationship": "child",
+          "gender": "female",
+          "ssn": null,
+          "birth_certificate_provided": false,
+          "dependent_id": "DEP-49222"
+        },
+        "event_type": "birth"
+      },
+      "output": {
+        "confirmation_id": "ENR-459732",
+        "effective_date": "2024-06-15",
+        "premium_change": 145.67,
+        "documents_needed": [
+          {
+            "document_type": "Social Security Number",
+            "description": "Please provide newborn's SSN within 60 days of enrollment."
+          },
+          {
+            "document_type": "Birth Certificate",
+            "description": "A copy of the official birth certificate may be required for verification purposes."
+          }
+        ],
+        "cobra_info": null
+      }
+    },
+    {
+      "tool_name": "Manage_Dependents",
+      "test_case_id": "TC-034",
+      "input": {
+        "member_id": "2348761",
+        "action": "remove",
+        "dependent_info": {
+          "first_name": "James",
+          "last_name": "Smith",
+          "relationship": "spouse",
+          "date_of_birth": "1982-11-05",
+          "dependent_id": "DEP-49217",
+          "ssn": "123-45-6789",
+          "birth_certificate_provided": false
+        },
+        "event_type": "divorce"
+      },
+      "output": {
+        "confirmation_id": "REM-9834521",
+        "effective_date": "2024-03-31",
+        "premium_change": 487.32,
+        "documents_needed": [],
+        "cobra_info": {
+          "notification_sent": true,
+          "cobra_coverage_start_date": "2024-04-01",
+          "cobra_administrator_contact": "cobra@acmehealthplans.com",
+          "cobra_info_url": "https://portal.acmehealthplans.com/cobra/coverage/9834521",
+          "dependent_name": "James Smith"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-058",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "What's the signal quality at ACME Manufacturing, 45 Unity Crescent, Ikeja? Our facility gateway device is acme-mfg-ikeja-gateway01.",
+  "expected_high_level_answer": "The 4G LTE signal strength at 45 Unity Crescent, Ikeja is strong, averaging -68 dBm. Note: indoor reception may vary depending on your device and building materials.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract the facility address \"ACME Manufacturing, 45 Unity Crescent, Ikeja\" and device ID \"acme-mfg-ikeja-gateway01\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Network_Coverage(lat=6.6075, lng=3.3501, network_type='4G', address='ACME Manufacturing, 45 Unity Crescent, Ikeja') to retrieve 4G LTE signal and coverage data for the location.",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 6.6075,
+            "lng": 3.3501,
+            "network_type": "4G",
+            "address": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+          },
+          "response": {
+            "coverage_available": true,
+            "signal_strength": "Good (-68 dBm)",
+            "network_types": [
+              "4G",
+              "LTE"
+            ],
+            "tower_distance": 0.42
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='acme-mfg-ikeja-gateway01', test_type='signal', location={'lat': 6.6075, 'lng': 3.3501, 'address': 'ACME Manufacturing, 45 Unity Crescent, Ikeja'}) to perform a real-time signal quality and network speed assessment for ACME Manufacturing's site.",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "acme-mfg-ikeja-gateway01",
+            "test_type": "signal",
+            "location": {
+              "lat": 6.6075,
+              "lng": 3.3501,
+              "address": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+            }
+          },
+          "response": {
+            "test_results": [
+              {
+                "test_name": "Signal Strength",
+                "status": "pass",
+                "value": -68,
+                "unit": "dBm",
+                "location": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+              },
+              {
+                "test_name": "Download Speed",
+                "status": "pass",
+                "value": 45,
+                "unit": "Mbps",
+                "location": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+              },
+              {
+                "test_name": "Upload Speed",
+                "status": "pass",
+                "value": 18,
+                "unit": "Mbps",
+                "location": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+              }
+            ],
+            "issues_found": [],
+            "recommendations": [
+              {
+                "action": "Signal strength is excellent for typical ACME Manufacturing IoT and MES systems. For optimal indoor performance, ensure network devices are not shielded by heavy machinery or metallic partitions."
+              }
+            ],
+            "test_id": "acme-mfg-ikeja-20240618"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose the final response summarizing the measured signal strength and network performance at ACME Manufacturing, 45 Unity Crescent, Ikeja, including any relevant indoor usage recommendations."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 6.6075,
+        "lng": 3.3501,
+        "network_type": "4G",
+        "address": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+      },
+      "response": {
+        "coverage_available": true,
+        "signal_strength": "Good (-68 dBm)",
+        "network_types": [
+          "4G",
+          "LTE"
+        ],
+        "tower_distance": 0.42
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "acme-mfg-ikeja-gateway01",
+        "test_type": "signal",
+        "location": {
+          "lat": 6.6075,
+          "lng": 3.3501,
+          "address": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+        }
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "Signal Strength",
+            "status": "pass",
+            "value": -68,
+            "unit": "dBm",
+            "location": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+          },
+          {
+            "test_name": "Download Speed",
+            "status": "pass",
+            "value": 45,
+            "unit": "Mbps",
+            "location": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+          },
+          {
+            "test_name": "Upload Speed",
+            "status": "pass",
+            "value": 18,
+            "unit": "Mbps",
+            "location": "ACME Manufacturing, 45 Unity Crescent, Ikeja"
+          }
+        ],
+        "issues_found": [],
+        "recommendations": [
+          {
+            "action": "Signal strength is excellent for typical ACME Manufacturing IoT and MES systems. For optimal indoor performance, ensure network devices are not shielded by heavy machinery or metallic partitions."
+          }
+        ],
+        "test_id": "acme-mfg-ikeja-20240618"
+      }
+    }
+  ]
+}

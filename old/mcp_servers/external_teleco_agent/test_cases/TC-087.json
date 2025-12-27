@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-087",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "Can I unlock my phone (IMEI 357196088765432) now that my contract is over?",
+  "expected_high_level_answer": "Device eligible for unlock. Instructions sent via SMS and email. May take 15 minutes to complete.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract device IMEI 357196088765432 from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='357196088765432', check_type='settings') to verify current device configuration and contract status.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "357196088765432",
+            "check_type": "settings"
+          },
+          "response": {
+            "connection_status": "active",
+            "last_seen": "2024-06-14T10:17:32Z",
+            "configuration": {
+              "imei": "357196088765432",
+              "model": "ACME-Phone Pro X",
+              "contract_status": "completed",
+              "unlock_eligibility": true
+            },
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Extract customer account ID ACME-CUST-0019238 from device/account association."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Update_Account_Services(account_id='ACME-CUST-0019238', action='remove', service_id='contract-lock', effective_date='2024-06-14') to remove the contract lock from the device, effective immediately.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-CUST-0019238",
+            "action": "remove",
+            "service_id": "contract-lock",
+            "effective_date": "2024-06-14"
+          },
+          "response": {
+            "confirmation_id": "UNLOCK20240614-ACME19283",
+            "status": "unlock_initiated",
+            "effective_date": "2024-06-14",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose and send response to the user confirming unlock eligibility and notify them that detailed instructions have been sent via SMS and email, with unlock completion expected within 15 minutes."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "357196088765432",
+        "check_type": "settings"
+      },
+      "response": {
+        "connection_status": "active",
+        "last_seen": "2024-06-14T10:17:32Z",
+        "configuration": {
+          "imei": "357196088765432",
+          "model": "ACME-Phone Pro X",
+          "contract_status": "completed",
+          "unlock_eligibility": true
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-CUST-0019238",
+        "action": "remove",
+        "service_id": "contract-lock",
+        "effective_date": "2024-06-14"
+      },
+      "response": {
+        "confirmation_id": "UNLOCK20240614-ACME19283",
+        "status": "unlock_initiated",
+        "effective_date": "2024-06-14",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

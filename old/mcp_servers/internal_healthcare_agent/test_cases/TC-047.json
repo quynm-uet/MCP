@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-047",
+  "metadata": {
+    "audience": "Claims Processor",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Override system edit for experimental treatment code X4521 on claim CLM-98765432 - I need to escalate this to Medical Director for approval",
+  "expected_high_level_answer": "Claim Edit Override Escalation Claim Analysis - CLM-98765432: • Status: denied • Edit Code: X4521 - Experimental/investigational service • Denial Reason: Treatment not covered under standard benefit structure • Amount: $2,500.00 • Submitted Date: 2024-06-13 Override Escalation Created: • Incident ID: OVR-2025-0234 • Type: Claim edit override request • Priority: Medical Director review required • Assigned To: Chief Medical Officer • Required Documentation: Clinical necessity, IRB approval, peer review ESCALATION REQUIRED: Experimental treatment override initiated - Medical Director approval needed",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Facets_ClaimStatus",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract claim ID \"CLM-98765432\" and experimental treatment code \"X4521\" from the user request for override escalation."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-98765432', include_history=True) to retrieve claim status, denial reason, submitted date, and denied treatment details.",
+        "tool_call": {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-98765432",
+            "include_history": true
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-06-13",
+            "adjudication_date": "2024-06-14",
+            "amount": 2500.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='Claim edit override request', description='Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence.', severity='high') to initiate an override escalation for Medical Director review.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "Claim edit override request",
+            "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence.",
+            "severity": "high"
+          },
+          "response": {
+            "incident_id": "OVR-2025-0234",
+            "created_date": "2024-06-14T14:15:00Z",
+            "assigned_to": "Dr. Lisa Monroe, Chief Medical Officer",
+            "type": "Claim edit override request",
+            "severity": "high",
+            "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence."
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile a summary of the escalation incident, including the claim analysis, override request status, assigned Medical Director, and required documentation for approval."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Facets_ClaimStatus",
+      "parameters": {
+        "claim_id": "CLM-98765432",
+        "include_history": true
+      },
+      "response": {
+        "status": "denied",
+        "submitted_date": "2024-06-13",
+        "adjudication_date": "2024-06-14",
+        "amount": 2500.0
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Claim edit override request",
+        "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence.",
+        "severity": "high"
+      },
+      "response": {
+        "incident_id": "OVR-2025-0234",
+        "created_date": "2024-06-14T14:15:00Z",
+        "assigned_to": "Dr. Lisa Monroe, Chief Medical Officer",
+        "type": "Claim edit override request",
+        "severity": "high",
+        "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence."
+      }
+    }
+  ]
+}

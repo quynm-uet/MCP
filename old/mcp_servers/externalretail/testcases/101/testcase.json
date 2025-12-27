@@ -1,0 +1,136 @@
+{
+  "test_case_id": "TC-101",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Returns & Refunds"
+  },
+  "user_prompt": "I want to return order SAH-2024-88001 but it’s from february",
+  "expected_high_level_answer": "Sorry, returns are only accepted within 30 days of delivery. This item is no longer eligible for return.",
+  "intent": "Initiate Return",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Search_Knowledge_Base",
+      "Fetch_Website_Content"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract order ID",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Get order date",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus",
+          "parameters": {
+            "order_id": "SAH-2024-88001"
+          },
+          "response": {
+            "order_id": "SAH-2024-88001",
+            "customer_id": "CUST-528474",
+            "order_date": "2024-02-10",
+            "status": "Delivered",
+            "total_amount": 159.99,
+            "shipment_address": "245 Market Street, Springfield, IL 62704, USA",
+            "shipment_method": "FedEx Ground",
+            "timestamp": "2025-06-19T18:00:15.681Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Search for return policy",
+        "tool_call": {
+          "tool": "Search_Knowledge_Base",
+          "parameters": {
+            "query": "return policy",
+            "category": "customer service",
+            "limit": 5,
+            "include_metadata": true
+          },
+          "response": {
+            "results": [
+              {
+                "title": "Returns & Exchanges Policy",
+                "content": "All items purchased from RetailWorld must be returned within 30 days of delivery for a refund or exchange. Items returned after the 30-day period are not eligible for return or refund, except in cases of manufacturer defect covered by warranty. Proof of purchase is required for all returns.",
+                "url": "https://www.retailworld.com/customer-service/returns-policy",
+                "relevance": 0.98
+              }
+            ],
+            "timestamp": "2025-06-19T18:00:15.681Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Calculate return eligibility window",
+        "tool_call": {
+          "tool": "Fetch_Website_Content",
+          "parameters": {
+            "url": "https://www.retailworld.com/customer-service/returns-policy",
+            "format": "html"
+          },
+          "response": {
+            "content": "RetailWorld Return Policy: Customers may return most new, unopened items within 30 days of delivery for a full refund. Items that are returned more than 30 days after delivery are not eligible for a refund or exchange. For complete terms and exceptions, visit https://www.retailworld.com/customer-service/returns-policy.",
+            "timestamp": "2025-06-19T18:00:15.681Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "SAH-2024-88001"
+      },
+      "response": {
+        "order_id": "SAH-2024-88001",
+        "customer_id": "CUST-528474",
+        "order_date": "2024-02-10",
+        "status": "Delivered",
+        "total_amount": 159.99,
+        "shipment_address": "245 Market Street, Springfield, IL 62704, USA",
+        "shipment_method": "FedEx Ground",
+        "timestamp": "2025-06-19T18:00:15.681Z"
+      }
+    },
+    {
+      "tool": "Search_Knowledge_Base",
+      "parameters": {
+        "query": "return policy",
+        "category": "customer service",
+        "limit": 5,
+        "include_metadata": true
+      },
+      "response": {
+        "results": [
+          {
+            "title": "Returns & Exchanges Policy",
+            "content": "All items purchased from RetailWorld must be returned within 30 days of delivery for a refund or exchange. Items returned after the 30-day period are not eligible for return or refund, except in cases of manufacturer defect covered by warranty. Proof of purchase is required for all returns.",
+            "url": "https://www.retailworld.com/customer-service/returns-policy",
+            "relevance": 0.98
+          }
+        ],
+        "timestamp": "2025-06-19T18:00:15.681Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Fetch_Website_Content",
+      "parameters": {
+        "url": "https://www.retailworld.com/customer-service/returns-policy",
+        "format": "html"
+      },
+      "response": {
+        "content": "RetailWorld Return Policy: Customers may return most new, unopened items within 30 days of delivery for a full refund. Items that are returned more than 30 days after delivery are not eligible for a refund or exchange. For complete terms and exceptions, visit https://www.retailworld.com/customer-service/returns-policy.",
+        "timestamp": "2025-06-19T18:00:15.681Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-027",
+  "metadata": {
+    "audience": "Maintenance",
+    "category": "Store Operations"
+  },
+  "user_prompt": "HVAC system error code E-47 in zone 3",
+  "expected_high_level_answer": "Error E-47: Filter replacement required. Last service: 90 days ago. Filters in maintenance room. Instructions in system. If persists after replacement, call tech support.",
+  "intent": "HVAC Error Diagnosis",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Check_Compliance_Regulations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse error code E-47 and affected area (zone 3) from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='HVAC-ZONE3', issue_description='Error code E-47: Filter replacement required. Last service was 90 days ago. Replacement filters are stored in maintenance supply room (1st floor, supply closet B). Follow procedure in company HVAC manual (see: intranet.retailmart.com/maintenance/hvac_manual.pdf, Section 5.2). Log filter change in digital maintenance record. If error persists, contact RetailMart technical support at x4571.', priority='normal', location='zone_3').",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "HVAC-ZONE3",
+            "issue_description": "Error code E-47: Filter replacement required. Last service was 90 days ago. Replacement filters are stored in maintenance supply room (1st floor, supply closet B). Follow procedure in company HVAC manual (see: intranet.retailmart.com/maintenance/hvac_manual.pdf, Section 5.2). Log filter change in digital maintenance record. If error persists, contact RetailMart technical support at x4571.",
+            "priority": "normal",
+            "location": "zone_3"
+          },
+          "response": {
+            "ticket_id": "RT-HVAC-2039",
+            "status": "diagnosed",
+            "technician_assigned": "M. Carter",
+            "eta": "2024-06-15T10:30:00-05:00",
+            "instructions": "Error E-47 (Zone 3): Filter replacement required. Last service was 90 days ago per system log. Replacement filters are stored in the maintenance supply room (1st floor, supply closet B). Detailed replacement procedure is in the company HVAC maintenance manual (see: intranet.retailmart.com/maintenance/hvac_manual.pdf, Section 5.2). Log the filter change in the facility's digital maintenance record. If the error persists after replacement, contact RetailMart technical support at x4571.",
+            "timestamp": "CURRENT_TIMESTAMP"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='maintenance', category='hvac_procedures', effective_date='2024-11-30').",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "maintenance",
+            "category": "hvac_procedures",
+            "effective_date": "2024-11-30"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "Retail Facility HVAC Maintenance",
+                "requirements": [
+                  "Replace HVAC air filters in all active retail zones every 90 days, or immediately upon filter error notification.",
+                  "Record all filter replacements and inspections in the RetailMart maintenance log system.",
+                  "After replacing filters, test system operation for proper airflow and clear error codes.",
+                  "Escalate unresolved system errors to certified HVAC vendor within 24 hours."
+                ],
+                "last_updated": "2024-03-10",
+                "document_url": "intranet.retailmart.com/maintenance/policies/hvac_maintenance_2024.pdf"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response including diagnosis (filter replacement required), detailed instructions (location of filters, manual section link, digital log reminder), regulatory requirements, and escalation info for unresolved errors.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "HVAC-ZONE3",
+        "issue_description": "Error code E-47: Filter replacement required. Last service was 90 days ago. Replacement filters are stored in maintenance supply room (1st floor, supply closet B). Follow procedure in company HVAC manual (see: intranet.retailmart.com/maintenance/hvac_manual.pdf, Section 5.2). Log filter change in digital maintenance record. If error persists, contact RetailMart technical support at x4571.",
+        "priority": "normal",
+        "location": "zone_3"
+      },
+      "response": {
+        "ticket_id": "RT-HVAC-2039",
+        "status": "diagnosed",
+        "technician_assigned": "M. Carter",
+        "eta": "2024-06-15T10:30:00-05:00",
+        "instructions": "Error E-47 (Zone 3): Filter replacement required. Last service was 90 days ago per system log. Replacement filters are stored in the maintenance supply room (1st floor, supply closet B). Detailed replacement procedure is in the company HVAC maintenance manual (see: intranet.retailmart.com/maintenance/hvac_manual.pdf, Section 5.2). Log the filter change in the facility's digital maintenance record. If the error persists after replacement, contact RetailMart technical support at x4571.",
+        "timestamp": "CURRENT_TIMESTAMP"
+      }
+    },
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "maintenance",
+        "category": "hvac_procedures",
+        "effective_date": "2024-11-30"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "Retail Facility HVAC Maintenance",
+            "requirements": [
+              "Replace HVAC air filters in all active retail zones every 90 days, or immediately upon filter error notification.",
+              "Record all filter replacements and inspections in the RetailMart maintenance log system.",
+              "After replacing filters, test system operation for proper airflow and clear error codes.",
+              "Escalate unresolved system errors to certified HVAC vendor within 24 hours."
+            ],
+            "last_updated": "2024-03-10",
+            "document_url": "intranet.retailmart.com/maintenance/policies/hvac_maintenance_2024.pdf"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "test_case_id": "TC-010",
+  "metadata": {
+    "audience": "Credentialing Specialist",
+    "category": "Provider Network"
+  },
+  "user_prompt": "Update Dr. Sarah Chen's DEA license number XC1234567 with new expiry date March 15, 2027 and report an not severe incident for updating the license",
+  "expected_high_level_answer": "Provider Credential Update Complete Provider: Dr. Sarah Chen License Type: DEA Number: XC1234567 Expiry: 03/15/2027 CAQH Provider ID: CAQH-8923 Next attestation: April 15, 2025 Incident created for tracking: CRED-2025-0145",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_CAQH_Credentials",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract Dr. Sarah Chen's DEA license details and expiration date from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_CAQH_Credentials(provider='Dr. Sarah Chen', license_type='DEA', number='XC1234567', expiry='2027-03-15') to update her credential record in CAQH.",
+        "tool_call": {
+          "tool": "Update_CAQH_Credentials",
+          "parameters": {
+            "provider": "Dr. Sarah Chen",
+            "license_type": "DEA",
+            "number": "XC1234567",
+            "expiry": "2027-03-15"
+          },
+          "response": {
+            "update_status": "completed",
+            "caqh_provider_id": "CAQH-8923",
+            "next_attestation": "2025-04-15"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='credential_update', description='DEA renewal for Dr. Sarah Chen', severity='low') to log and track the credential update incident for compliance purposes.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "credential_update",
+            "description": "DEA renewal for Dr. Sarah Chen",
+            "severity": "low"
+          },
+          "response": {
+            "incident_id": "CRED-2025-0145",
+            "created_date": "2024-06-17T10:15:00Z",
+            "assigned_to": "Credentialing Team"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Format and return a comprehensive response including the updated DEA license expiry, CAQH Provider ID, next attestation date, and incident tracking ID."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_CAQH_Credentials",
+      "parameters": {
+        "provider": "Dr. Sarah Chen",
+        "license_type": "DEA",
+        "number": "XC1234567",
+        "expiry": "2027-03-15"
+      },
+      "response": {
+        "update_status": "completed",
+        "caqh_provider_id": "CAQH-8923",
+        "next_attestation": "2025-04-15"
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "credential_update",
+        "description": "DEA renewal for Dr. Sarah Chen",
+        "severity": "low"
+      },
+      "response": {
+        "incident_id": "CRED-2025-0145",
+        "created_date": "2024-06-17T10:15:00Z",
+        "assigned_to": "Credentialing Team"
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "test_case_id": "TC-049",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Installation Scheduling"
+  },
+  "user_prompt": "Coordinate equipment delivery for 5 site upgrades next Tuesday",
+  "expected_high_level_answer": "ERROR: Truck capacity exceeded. Can deliver to 3 sites only. Suggest splitting delivery across 2 days",
+  "intent": "Installation Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Check_Logistics_Capacity"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse target delivery date (\"next Tuesday\", which is 2024-06-18) and list of 5 upgrade sites (Irving Cell Tower #0175, Plano Cell Site #0203, McKinney BTS Station #0452, Frisco Node #0119, Garland Microcell #0281) from user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='EQUIP-CELL-UPG2024', warehouse='Central Telecom Warehouse, Dallas, TX', include_reserved=False) to confirm available upgrade equipment stock.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Logistics_Capacity(sites=['Irving Cell Tower #0175', 'Plano Cell Site #0203', 'McKinney BTS Station #0452', 'Frisco Node #0119', 'Garland Microcell #0281'], date='2024-06-18', load_requirements={'Irving Cell Tower #0175': 13.0, 'Plano Cell Site #0203': 13.0, 'McKinney BTS Station #0452': 13.0, 'Frisco Node #0119': 13.0, 'Garland Microcell #0281': 13.0}) to verify if all deliveries can be completed in one trip.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Based on tool outputs, report truck capacity constraint: confirm only 3 sites can be serviced in one day and suggest splitting delivery across two days.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "EQUIP-CELL-UPG2024",
+            "warehouse": "Central Telecom Warehouse, Dallas, TX",
+            "include_reserved": false
+          },
+          "response": {
+            "inventory": {
+              "material_id": "EQUIP-CELL-UPG2024",
+              "available": 50,
+              "reserved": 25,
+              "location": "Central Telecom Warehouse, Dallas, TX",
+              "reorder_point": 10
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Check_Logistics_Capacity with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Logistics_Capacity",
+          "parameters": {
+            "sites": [
+              "Irving Cell Tower #0175",
+              "Plano Cell Site #0203",
+              "McKinney BTS Station #0452",
+              "Frisco Node #0119",
+              "Garland Microcell #0281"
+            ],
+            "date": "2024-06-18",
+            "load_requirements": {
+              "Irving Cell Tower #0175": 13,
+              "Plano Cell Site #0203": 13,
+              "McKinney BTS Station #0452": 13,
+              "Frisco Node #0119": 13,
+              "Garland Microcell #0281": 13
+            }
+          },
+          "response": {
+            "can_deliver_all": false,
+            "max_sites_deliverable": 3,
+            "conflict_reason": "Truck volume constraint: Load volume for 5 sites (65.0 m\u00b3) exceeds truck maximum (40.0 m\u00b3). Can deliver to maximum of 3 sites (39.0 m\u00b3) per trip. Suggest splitting delivery across two days."
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "EQUIP-CELL-UPG2024",
+        "warehouse": "Central Telecom Warehouse, Dallas, TX",
+        "include_reserved": false
+      },
+      "response": {
+        "inventory": {
+          "material_id": "EQUIP-CELL-UPG2024",
+          "available": 50,
+          "reserved": 25,
+          "location": "Central Telecom Warehouse, Dallas, TX",
+          "reorder_point": 10
+        }
+      }
+    },
+    {
+      "tool": "Check_Logistics_Capacity",
+      "parameters": {
+        "sites": [
+          "Irving Cell Tower #0175",
+          "Plano Cell Site #0203",
+          "McKinney BTS Station #0452",
+          "Frisco Node #0119",
+          "Garland Microcell #0281"
+        ],
+        "date": "2024-06-18",
+        "load_requirements": {
+          "Irving Cell Tower #0175": 13,
+          "Plano Cell Site #0203": 13,
+          "McKinney BTS Station #0452": 13,
+          "Frisco Node #0119": 13,
+          "Garland Microcell #0281": 13
+        }
+      },
+      "response": {
+        "can_deliver_all": false,
+        "max_sites_deliverable": 3,
+        "conflict_reason": "Truck volume constraint: Load volume for 5 sites (65.0 m\u00b3) exceeds truck maximum (40.0 m\u00b3). Can deliver to maximum of 3 sites (39.0 m\u00b3) per trip. Suggest splitting delivery across two days."
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "test_case_id": "TC-040",
+  "metadata": {
+    "audience": "Member",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Dispute this incorrect $450 duplicate charge on my account MBR-12203847 for claim CLM-8934201. I have the remittance advice RA-151777 and EOB showing the duplicate CPT 99214 charge.",
+  "expected_high_level_answer": "Dispute #DSP-2024-7234 opened for $450 duplicate charge. Investigation started. Provisional credit issued within 48 hours.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "File_Appeal",
+      "Setup_Payment_Plan"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract member ID MBR-12203847, claim ID CLM-8934201, and supporting documentation from the user request regarding the $450 duplicate charge."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke File_Appeal(member_id='MBR-12203847', claim_id='CLM-8934201', appeal_info={'reason': 'duplicate_charge', 'amount_disputed':"
+      },
+      {
+        "step_number": 3,
+        "description": "450.0, 'supporting_documents': ['Remittance Advice RA-151777 dated 2024-06-15', 'Copy of patient EOB showing duplicate charge for CPT 99214', 'Patient billing statement highlighting $450 charge'], 'requested_resolution': 'Reversal of duplicate charge and provisional credit until dispute resolved'})."
+      },
+      {
+        "step_number": 4,
+        "description": "3. Invoke Setup_Payment_Plan(member_id='MBR-12203847', balance=450.0, plan_options={'provisional_credit': True, 'provisional_credit_amount':"
+      },
+      {
+        "step_number": 5,
+        "description": "450.0, 'credit_issue_due_within_hours': 48, 'repayment_terms': 'Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed.'})."
+      },
+      {
+        "step_number": 6,
+        "description": "4. Compose response to the user confirming that dispute #DSP-2024-7234 has been opened for the $450 duplicate charge, investigation has started, and provisional credit will be issued within 48 hours. Include a link to the provisional credit agreement: https://billing.lakeshorehealth.org/credits/DSP-2024-7234/provisional-credit."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "File_Appeal",
+      "parameters": {
+        "member_id": "MBR-12203847",
+        "claim_id": "CLM-8934201",
+        "appeal_info": {
+          "reason": "duplicate_charge",
+          "amount_disputed": 450.0,
+          "supporting_documents": [
+            "Remittance Advice RA-151777 dated 2024-06-15",
+            "Copy of patient EOB showing duplicate charge for CPT 99214",
+            "Patient billing statement highlighting $450 charge"
+          ],
+          "requested_resolution": "Reversal of duplicate charge and provisional credit until dispute resolved"
+        }
+      },
+      "response": {
+        "appeal_id": "APPL-9483721",
+        "case_number": "DSP-2024-7234",
+        "timeline": {
+          "appeal_opened": "2024-06-22T09:45:00Z",
+          "investigation_started": "2024-06-22T10:15:00Z",
+          "expected_resolution": "2024-06-29T23:59:00Z",
+          "provisional_credit_issue_due": "2024-06-24T09:45:00Z"
+        },
+        "required_documents": [
+          "Remittance Advice RA-151777 dated 2024-06-15",
+          "Copy of patient EOB showing duplicate charge for CPT 99214",
+          "Patient billing statement highlighting $450 charge"
+        ],
+        "status": "Open"
+      }
+    },
+    {
+      "tool": "Setup_Payment_Plan",
+      "parameters": {
+        "member_id": "MBR-12203847",
+        "balance": 450.0,
+        "plan_options": {
+          "provisional_credit": true,
+          "provisional_credit_amount": 450.0,
+          "credit_issue_due_within_hours": 48,
+          "repayment_terms": "Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed."
+        }
+      },
+      "response": {
+        "plan_id": "PPLN-2005328",
+        "monthly_payment": 0.0,
+        "terms": {
+          "provisional_credit": 450.0,
+          "credit_issued_within_hours": 48,
+          "repayment_terms": "Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed."
+        },
+        "first_payment": null,
+        "agreement_url": "https://billing.lakeshorehealth.org/credits/DSP-2024-7234/provisional-credit"
+      }
+    }
+  ]
+}

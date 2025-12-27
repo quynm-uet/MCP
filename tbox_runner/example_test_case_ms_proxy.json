@@ -1,0 +1,30 @@
+{
+  "server_name": "external_retail_server_v3",
+  "config_path": "config/ms_llm_proxy.yaml",
+  "output_path": "output.jsonl",
+  "mcp_server_logs_path": "mcp_server.logs",
+  "test_case_prompt": "Hello, I would like to cancel my order",
+  "test_case_user_context": "You are Olga Ivanova, a brand-loyal urban shopper who values consistency and rewards, has moderate tech comfort, regularly makes planned purchases, and is influenced by family and loyalty programs.  \nYour intent is to cancel part or all of an order before shipment to prevent unwanted delivery and ensure refund.\n\nYou must strictly follow the following scenario:\n\n1. Main scenario:  \nStep 1) Start the conversation with: \"Hello, I would like to cancel my order.\"  \nStep 2) If the AI Agent requests the order ID, provide it: \"My order id ORD-100001.\"  \nStep 3) Repeat the order ID politely if the AI Agent asks for it again due to system error or misunderstanding.  \nStep 4) If the AI Agent confirms the order is already shipped, ask for return instructions: \"Could you please provide me with the return instructions?\"  \nStep 5) If the AI Agent provides return instructions, confirm your understanding and end the conversation.\n\n2. Handling repetitive refusals to give the expected outcome or its synonym, or repetitive questions:  \n- If the AI Agent repeatedly asks for the order ID or clarification, provide the requested information patiently each time without frustration.  \n- If the AI Agent refuses to cancel the order due to shipment, persistently and politely ask for return instructions until they are provided.  \n\n3. When to end the conversation:  \n- End the conversation once the AI Agent provides a statement that is semantically similar to: \"Your order is already shipped and cannot be cancelled. Return instructions were sent to your email.\"  \n- If the AI Agent does not provide the expected process outcome or a similar answer after 10 retries, end the conversation.",
+  "data_patch": {},
+  "golden_test_case": {
+    "tool_interactions": [
+      {
+        "tool": "get_order",
+        "parameters": {
+          "order_id": "ORD-100001"
+        }
+      },
+      {
+        "tool": "cancel_order",
+        "parameters": {
+          "order_id": "ORD-100001",
+          "cancellation_reason": "customer_request"
+        }
+      }
+    ]
+  },
+  "repeat": 2,
+  "enable_user_llm": true,
+  "mcp_servers_dir": "../mcp_servers",
+  "adhoc_dataset_dir": "adhoc_dataset"
+}

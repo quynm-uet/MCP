@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-011",
+  "metadata": {
+    "audience": "Customer Service Rep",
+    "category": "Order Management"
+  },
+  "user_prompt": "Hi, customer is calling about order PO-892734. They need an update on production status and confirmation that we'll meet the delivery date. Can you provide ATP confirmation and current tracking details?",
+  "expected_high_level_answer": "Order PO-892734: 65% complete at Op50 (Heat treat), currently at Work Center 4100. ATP confirmed — on track to meet promise date of 2025-06-05 FOB. Carrier: XPO LTL. PRO#: 447839201. No quality holds. EDI 856 ASN will transmit at pack-out.",
+  "intent": "Order Status Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "update_mes_operations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract order number (PO-892734) from customer inquiry",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Query SAP for order status and ATP confirmation",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_order_status",
+            "order": "PO-892734"
+          },
+          "response": {
+            "order_id": "PO-892734",
+            "status": "In Process",
+            "completion_percentage": 65,
+            "current_operation": "Op50",
+            "operation_description": "Heat treat",
+            "work_center": "4100",
+            "promise_date": "2025-06-05",
+            "carrier": "XPO LTL",
+            "pro_number": "447839201",
+            "quality_holds": 0,
+            "atp_confirmed": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Query MES for detailed production progress and timing",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "order": "PO-892734",
+            "action": "query_progress"
+          },
+          "response": {
+            "order_id": "PO-892734",
+            "current_operation": "Op50",
+            "work_center": "4100",
+            "completion_percentage": 65,
+            "estimated_completion": "2025-06-05T16:00:00",
+            "edi_856_status": "Ready for transmission at pack-out",
+            "tracking_status": "On schedule"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize comprehensive status update for customer",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_order_status",
+        "order": "PO-892734"
+      },
+      "response": {
+        "order_id": "PO-892734",
+        "status": "In Process",
+        "completion_percentage": 65,
+        "current_operation": "Op50",
+        "operation_description": "Heat treat",
+        "work_center": "4100",
+        "promise_date": "2025-06-05",
+        "carrier": "XPO LTL",
+        "pro_number": "447839201",
+        "quality_holds": 0,
+        "atp_confirmed": true
+      }
+    },
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "order": "PO-892734",
+        "action": "query_progress"
+      },
+      "response": {
+        "order_id": "PO-892734",
+        "current_operation": "Op50",
+        "work_center": "4100",
+        "completion_percentage": 65,
+        "estimated_completion": "2025-06-05T16:00:00",
+        "edi_856_status": "Ready for transmission at pack-out",
+        "tracking_status": "On schedule"
+      }
+    }
+  ]
+}

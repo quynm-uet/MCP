@@ -1,0 +1,176 @@
+{
+  "test_case_id": "TC-050",
+  "metadata": {
+    "audience": "Member",
+    "category": "Member Services"
+  },
+  "user_prompt": "How do I get prior authorization started? I need an MRI for my headaches (diagnosis code R51.9), my member ID is M10034209, and I'm with HealthShield Premier PPO. The procedure is scheduled for June 26th, 2024 at Downtown Radiology Group (provider NPI 9876543210).",
+  "expected_high_level_answer": "Prior auth #PA-2024-8234 initiated for MRI. Your provider must submit clinical notes within 48 hours. We'll notify you of decision.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Prior_Auth",
+      "Get_Provider_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID (M10034209) and service details (MRI, diagnosis code R51.9, requested date 2024-06-26, insurance plan HealthShield Premier PPO, facility Downtown Radiology Group, provider NPI 9876543210) from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Prior_Auth(member_id='M10034209', service_details={'procedure': 'MRI', 'diagnosis_code': 'R51.9', 'requested_date': '2024-06-26', 'referral_order_attached': True, 'insurance_plan': 'HealthShield Premier PPO', 'facility': 'Downtown Radiology Group'}, provider_info={'provider_id': 'NPI9876543210', 'name': 'Downtown Radiology Group', 'contact': {'phone': '(800) 555-1638', 'fax': '(800) 555-1640', 'address': '210 Medical Center Dr, Suite 400, Metropolis, NY 10010'}})",
+        "tool_call": {
+          "tool": "Create_Prior_Auth",
+          "parameters": {
+            "member_id": "M10034209",
+            "service_details": {
+              "procedure": "MRI",
+              "diagnosis_code": "R51.9",
+              "requested_date": "2024-06-26",
+              "referral_order_attached": true,
+              "insurance_plan": "HealthShield Premier PPO",
+              "facility": "Downtown Radiology Group"
+            },
+            "provider_info": {
+              "provider_id": "NPI9876543210",
+              "name": "Downtown Radiology Group",
+              "contact": {
+                "phone": "(800) 555-1638",
+                "fax": "(800) 555-1640",
+                "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+              }
+            }
+          },
+          "response": {
+            "auth_number": "PA-2024-8234",
+            "status": "initiated",
+            "requirements": [
+              "Clinical notes supporting medical necessity for MRI must be submitted by referring provider within 48 hours.",
+              "Provider NPI and referral order required.",
+              "Patient insurance information confirmation."
+            ],
+            "timeline": {
+              "submission_deadline": "2024-06-28T23:59:59Z",
+              "decision_expected_within_hours": 72
+            },
+            "tracking_url": "https://portal.healthshield.com/prior-auth/PA-2024-8234"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Provider_Details(provider_id='NPI9876543210', include_quality_metrics=True)",
+        "tool_call": {
+          "tool": "Get_Provider_Details",
+          "parameters": {
+            "provider_id": "NPI9876543210",
+            "include_quality_metrics": true
+          },
+          "response": {
+            "provider_info": {
+              "provider_id": "NPI9876543210",
+              "name": "Downtown Radiology Group",
+              "contact": {
+                "phone": "(800) 555-1638",
+                "fax": "(800) 555-1640",
+                "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+              },
+              "specialty": "Radiology",
+              "email": "referrals@downtownrad.com"
+            },
+            "network_status": {
+              "in_network": true,
+              "plan_name": "HealthShield Premier PPO"
+            },
+            "quality_metrics": {
+              "NCQA_certified": true,
+              "average_turnaround_days": 2.1
+            },
+            "languages": [
+              "English",
+              "Spanish"
+            ],
+            "accepting_new": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with the newly generated prior authorization number (PA-2024-8234), submission requirements for the provider (submit clinical notes within 48 hours), and a decision notification timeline."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Prior_Auth",
+      "parameters": {
+        "member_id": "M10034209",
+        "service_details": {
+          "procedure": "MRI",
+          "diagnosis_code": "R51.9",
+          "requested_date": "2024-06-26",
+          "referral_order_attached": true,
+          "insurance_plan": "HealthShield Premier PPO",
+          "facility": "Downtown Radiology Group"
+        },
+        "provider_info": {
+          "provider_id": "NPI9876543210",
+          "name": "Downtown Radiology Group",
+          "contact": {
+            "phone": "(800) 555-1638",
+            "fax": "(800) 555-1640",
+            "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+          }
+        }
+      },
+      "response": {
+        "auth_number": "PA-2024-8234",
+        "status": "initiated",
+        "requirements": [
+          "Clinical notes supporting medical necessity for MRI must be submitted by referring provider within 48 hours.",
+          "Provider NPI and referral order required.",
+          "Patient insurance information confirmation."
+        ],
+        "timeline": {
+          "submission_deadline": "2024-06-28T23:59:59Z",
+          "decision_expected_within_hours": 72
+        },
+        "tracking_url": "https://portal.healthshield.com/prior-auth/PA-2024-8234"
+      }
+    },
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "NPI9876543210",
+        "include_quality_metrics": true
+      },
+      "response": {
+        "provider_info": {
+          "provider_id": "NPI9876543210",
+          "name": "Downtown Radiology Group",
+          "contact": {
+            "phone": "(800) 555-1638",
+            "fax": "(800) 555-1640",
+            "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+          },
+          "specialty": "Radiology",
+          "email": "referrals@downtownrad.com"
+        },
+        "network_status": {
+          "in_network": true,
+          "plan_name": "HealthShield Premier PPO"
+        },
+        "quality_metrics": {
+          "NCQA_certified": true,
+          "average_turnaround_days": 2.1
+        },
+        "languages": [
+          "English",
+          "Spanish"
+        ],
+        "accepting_new": true
+      }
+    }
+  ]
+}

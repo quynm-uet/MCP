@@ -1,0 +1,381 @@
+{
+  "connector_name": "Custom_Expense_System",
+  "connector_description": "Custom expense management system connector for Northbridge Insight Partners. Supports expense report creation, line item management, project allocation/splitting, approval workflow, and reimbursement tracking.",
+  "data_models": [
+    {
+      "model_name": "ExpenseReport",
+      "description": "Expense report header record with approval workflow.",
+      "fields": {
+        "report_id": {
+          "type": "string",
+          "description": "Unique expense report identifier",
+          "required": true
+        },
+        "employee_id": {
+          "type": "string",
+          "description": "Employee ID who owns this report",
+          "required": true
+        },
+        "report_name": {
+          "type": "string",
+          "description": "Report name/description",
+          "required": true
+        },
+        "project_code": {
+          "type": "string",
+          "description": "Primary project code for billing",
+          "required": false
+        },
+        "status": {
+          "type": "string",
+          "description": "Report status (Draft, Submitted, Pending Approval, Approved, Rejected, Paid, Cancelled)",
+          "required": true
+        },
+        "approver_id": {
+          "type": "string",
+          "description": "Current approver employee ID",
+          "required": false
+        },
+        "submitted_date": {
+          "type": "string",
+          "description": "Submission date (ISO format)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "expense_report_create",
+        "expense_report_get",
+        "expense_report_submit"
+      ]
+    },
+    {
+      "model_name": "ExpenseItem",
+      "description": "Individual expense line item with transaction details.",
+      "fields": {
+        "item_id": {
+          "type": "string",
+          "description": "Unique expense item identifier",
+          "required": true
+        },
+        "report_id": {
+          "type": "string",
+          "description": "Parent expense report ID",
+          "required": true
+        },
+        "expense_date": {
+          "type": "string",
+          "description": "Expense date (ISO format)",
+          "required": true
+        },
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount",
+          "required": true
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code (e.g., USD, EUR, GBP)",
+          "required": true
+        },
+        "category": {
+          "type": "string",
+          "description": "Expense category",
+          "required": true
+        },
+        "receipt_link": {
+          "type": "string",
+          "description": "Link to receipt document",
+          "required": false
+        },
+        "project_code": {
+          "type": "string",
+          "description": "Project code for this item",
+          "required": false
+        },
+        "project_allocation_percent": {
+          "type": "number",
+          "description": "Allocation percentage (0-100)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "expense_item_add",
+        "expense_item_update"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "expense_report_create",
+      "summary": "Create a new expense report.",
+      "description": "Creates a new expense report in Draft status. Use this to start a new expense submission. After creation, add expense items using expense_item_add, then submit using expense_report_submit.",
+      "input_schema": [
+        {
+          "name": "user_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Employee ID who is creating the expense report"
+        },
+        {
+          "name": "report_name",
+          "type": "string",
+          "required": true,
+          "example": "Client Meeting Travel - November 2025",
+          "explanation": "Descriptive name for the expense report"
+        },
+        {
+          "name": "project_code",
+          "type": "string",
+          "required": true,
+          "example": "PRJ-2025-001",
+          "explanation": "Primary project code for billing allocation (individual items can have different allocations)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "report_id",
+          "type": "string",
+          "required": true,
+          "example": "EXP-2025-00456",
+          "explanation": "Unique identifier for the created expense report"
+        }
+      ],
+      "example_call": "expense_report_create(user_id='EMP-00123', report_name='Client Meeting Travel - November 2025', project_code='PRJ-2025-001')"
+    },
+    {
+      "function_name": "expense_reports_get_items",
+      "summary": "Query expense reports using OData filters.",
+      "description": "Returns a list of expense reports from the ExpenseReports table. Supports OData filtering, sorting, field selection, and pagination. Use to find reports by status, employee, project, or date ranges.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ExpenseReports",
+          "explanation": "Target table name (always ExpenseReports for this tool)"
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "example": "status eq 'Draft' and employee_id eq 'EMP-00123'",
+          "explanation": "OData filter query to restrict returned entries. Supports operators: eq, ne, gt, ge, lt, le, and, or"
+        },
+        {
+          "name": "select",
+          "type": "string",
+          "required": false,
+          "example": "report_id,report_name,status,submitted_date",
+          "explanation": "Comma-separated list of specific fields to retrieve (default = all fields)"
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return (max 1000)"
+        },
+        {
+          "name": "skip",
+          "type": "integer",
+          "required": false,
+          "example": 0,
+          "explanation": "Number of entries to skip for paging (default = 0)"
+        },
+        {
+          "name": "orderby",
+          "type": "string",
+          "required": false,
+          "example": "submitted_date desc",
+          "explanation": "OData orderBy query specifying sort order (e.g., 'submitted_date desc', 'report_id asc')"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "ExpenseReport",
+          "required": true,
+          "example": [
+            {
+              "report_id": "EXP-2025-00456",
+              "employee_id": "EMP-00123",
+              "report_name": "Client Meeting Travel - November 2025",
+              "project_code": "PRJ-2025-001",
+              "status": "Draft",
+              "approver_id": null,
+              "submitted_date": null
+            }
+          ],
+          "explanation": "Array of matching expense reports"
+        }
+      ],
+      "example_call": "expense_reports_get_items(table='ExpenseReports', filter=\"status eq 'Submitted'\", orderby='submitted_date desc', top=50)"
+    },
+    {
+      "function_name": "expense_report_get",
+      "summary": "Retrieve an expense report by ID.",
+      "description": "Returns expense report details including status, approver, and submission information. Use to check report status, review approval workflow, or verify report details before submission.",
+      "input_schema": [
+        {
+          "name": "report_id",
+          "type": "string",
+          "required": true,
+          "example": "EXP-2025-00456",
+          "explanation": "Unique expense report identifier"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "report",
+          "type": "ExpenseReport",
+          "required": true,
+          "example": {
+            "report_id": "EXP-2025-00456",
+            "employee_id": "EMP-00123",
+            "report_name": "Client Meeting Travel - November 2025",
+            "project_code": "PRJ-2025-001",
+            "status": "Draft",
+            "approver_id": null,
+            "submitted_date": null
+          },
+          "explanation": "Expense report record with current status and approval information"
+        }
+      ],
+      "example_call": "expense_report_get(report_id='EXP-2025-00456')"
+    },
+    {
+      "function_name": "expense_item_add",
+      "summary": "Add an expense item to an existing expense report.",
+      "description": "Creates a new line item in the specified expense report. Include receipt link for expenses over $75 (required by policy). For split expenses across multiple projects, add separate items with the same details but different project_code and project_allocation_percent.",
+      "input_schema": [
+        {
+          "name": "report_id",
+          "type": "string",
+          "required": true,
+          "example": "EXP-2025-00456",
+          "explanation": "Parent expense report ID"
+        },
+        {
+          "name": "expense_date",
+          "type": "string",
+          "required": true,
+          "example": "2025-11-20",
+          "explanation": "Date when expense was incurred (ISO format YYYY-MM-DD)"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": true,
+          "example": 145.50,
+          "explanation": "Transaction amount (decimal)"
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": true,
+          "example": "USD",
+          "explanation": "Currency code (ISO 4217: USD, EUR, GBP, etc.)"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "example": "Meals & Entertainment",
+          "explanation": "Expense category: Travel - Airfare, Travel - Hotel, Travel - Ground Transportation, Meals & Entertainment, Client Entertainment, Office Supplies, Technology, Training & Development, Other"
+        },
+        {
+          "name": "receipt_link",
+          "type": "string",
+          "required": false,
+          "example": "https://northbridge-onedrive.com/receipts/receipt_20251120_001.pdf",
+          "explanation": "Link to receipt document (required for expenses > $75)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item_id",
+          "type": "string",
+          "required": true,
+          "example": "EXPITEM-2025-00789",
+          "explanation": "Unique identifier for the created expense item"
+        }
+      ],
+      "example_call": "expense_item_add(report_id='EXP-2025-00456', expense_date='2025-11-20', amount=145.50, currency='USD', category='Meals & Entertainment', receipt_link='https://northbridge-onedrive.com/receipts/receipt_20251120_001.pdf')"
+    },
+    {
+      "function_name": "expense_item_update",
+      "summary": "Update an existing expense item.",
+      "description": "Modifies one or more fields in an existing expense item. Commonly used to correct project codes, split expenses across multiple projects (by updating allocation percentages), or update transaction details. Cannot update items in reports with status 'Approved' or 'Paid'.",
+      "input_schema": [
+        {
+          "name": "item_id",
+          "type": "string",
+          "required": true,
+          "example": "EXPITEM-2025-00789",
+          "explanation": "Unique expense item identifier"
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": true,
+          "example": {
+            "project_code": "PRJ-2025-002",
+            "project_allocation_percent": 60
+          },
+          "explanation": "Fields to update with new values. Can include: project_code, amount, category, receipt_link, project_allocation_percent"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful"
+        }
+      ],
+      "example_call": "expense_item_update(item_id='EXPITEM-2025-00789', fields={'project_code': 'PRJ-2025-002', 'project_allocation_percent': 60})"
+    },
+    {
+      "function_name": "expense_report_submit",
+      "summary": "Submit an expense report for approval.",
+      "description": "Submits a Draft expense report for approval. The system automatically determines the approver based on the employee's current project assignment (from Workday.ProjectStaffing). Report must contain at least one expense item and all items over $75 must have receipts attached. Once submitted, items cannot be added or modified without manager approval to reopen.",
+      "input_schema": [
+        {
+          "name": "report_id",
+          "type": "string",
+          "required": true,
+          "example": "EXP-2025-00456",
+          "explanation": "Unique expense report identifier"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the submission was successful"
+        },
+        {
+          "name": "approver_id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00789",
+          "explanation": "Employee ID of the assigned approver (determined from Workday staffing)"
+        },
+        {
+          "name": "submitted_date",
+          "type": "string",
+          "required": true,
+          "example": "2025-11-24",
+          "explanation": "Date the report was submitted (ISO format)"
+        }
+      ],
+      "example_call": "expense_report_submit(report_id='EXP-2025-00456')"
+    }
+  ]
+}
+

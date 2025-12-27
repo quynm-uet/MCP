@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-001",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Show me my current bill and data usage for this month",
+  "expected_high_level_answer": "Current bill is $89.45 with 12.3GB of 20GB data used. Payment due March 15th.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_CurrentInvoice",
+      "Query_Usage_DataMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACME001 from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME001', billing_cycle='current') to retrieve the current invoice and billing details for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME001",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-2024-0301-ACME001",
+            "amount_due": 89.45,
+            "due_date": "2024-03-15",
+            "balance": 89.45,
+            "charges": [
+              {
+                "description": "Mobile Data Plan (20GB)",
+                "amount": 75.0,
+                "cost_center": "Manufacturing Operations"
+              },
+              {
+                "description": "Equipment Connectivity Surcharge",
+                "amount": 10.0,
+                "cost_center": "Factory Network Services"
+              },
+              {
+                "description": "Taxes & Regulatory Fees",
+                "amount": 4.45,
+                "cost_center": "General"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Usage_DataMetrics(account_id='ACME001', metric_type='mobile_data', period='MTD') to obtain the mobile data usage for the current month for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "ACME001",
+            "metric_type": "mobile_data",
+            "period": "MTD"
+          },
+          "response": {
+            "usage_amount": 12.3,
+            "usage_unit": "GB",
+            "limit": 20.0,
+            "percentage_used": 61.5,
+            "trending": {
+              "trend": "increasing",
+              "projected_usage_end_of_cycle": 18.2,
+              "period": "MTD"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response including the current bill amount, due date, and month-to-date data usage details for ACME Manufacturing."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME001",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-2024-0301-ACME001",
+        "amount_due": 89.45,
+        "due_date": "2024-03-15",
+        "balance": 89.45,
+        "charges": [
+          {
+            "description": "Mobile Data Plan (20GB)",
+            "amount": 75.0,
+            "cost_center": "Manufacturing Operations"
+          },
+          {
+            "description": "Equipment Connectivity Surcharge",
+            "amount": 10.0,
+            "cost_center": "Factory Network Services"
+          },
+          {
+            "description": "Taxes & Regulatory Fees",
+            "amount": 4.45,
+            "cost_center": "General"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "ACME001",
+        "metric_type": "mobile_data",
+        "period": "MTD"
+      },
+      "response": {
+        "usage_amount": 12.3,
+        "usage_unit": "GB",
+        "limit": 20.0,
+        "percentage_used": 61.5,
+        "trending": {
+          "trend": "increasing",
+          "projected_usage_end_of_cycle": 18.2,
+          "period": "MTD"
+        }
+      }
+    }
+  ]
+}

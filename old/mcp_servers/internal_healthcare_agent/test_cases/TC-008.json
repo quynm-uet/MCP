@@ -1,0 +1,96 @@
+{
+  "test_case_id": "TC-008",
+  "metadata": {
+    "audience": "Auth Specialist",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Submit prior auth for lumbar spine surgery CPT 63047 for member Davis (Member ID: MEM-Davis) with lumbar stenosis with neurogenic claudication",
+  "expected_high_level_answer": "Prior Authorization Submitted Authorization #: PA-2025-1234 Member: Davis Procedure: Lumbar Spine Surgery (CPT 63047) Diagnosis: Lumbar stenosis with neurogenic claudication Status: Submitted to BCBS Expected Turnaround: 72 hours (by Feb 2, 2025 5:00 PM) Clinical criteria met: Yes Expedited review: No",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract key details from the user prompt, including member (Davis, Member ID: MEM-Davis), requested service (lumbar spine surgery), CPT code (63047), and diagnosis (lumbar stenosis with neurogenic claudication)."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Facets_Authorization(service='Lumbar Spine Surgery', cpt='63047', sessions=1, diagnosis='Lumbar stenosis with neurogenic claudication', member_id='MEM-Davis').",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Surgical Procedure",
+            "cpt": "63047",
+            "sessions": 1,
+            "diagnosis": "Lumbar stenosis with neurogenic claudication",
+            "member_id": "MEM-Davis"
+          },
+          "response": {
+            "auth_number": "PA-2025-1234",
+            "approved_units": 1,
+            "expiration": "2025-05-02"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2025-1234', include_clinical=False).",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2025-1234",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "pending",
+              "service": "Lumbar Spine Surgery (CPT 63047)",
+              "valid_through": "2025-05-02",
+              "units_approved": 1
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Format and present a comprehensive response to the user summarizing the prior authorization status, authorization number, member details, procedure, diagnosis, submission status, payer (BCBS), turnaround time, clinical criteria, and review urgency."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "Surgical Procedure",
+        "cpt": "63047",
+        "sessions": 1,
+        "diagnosis": "Lumbar stenosis with neurogenic claudication",
+        "member_id": "MEM-Davis"
+      },
+      "response": {
+        "auth_number": "PA-2025-1234",
+        "approved_units": 1,
+        "expiration": "2025-05-02"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "PA-2025-1234",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "pending",
+          "service": "Lumbar Spine Surgery (CPT 63047)",
+          "valid_through": "2025-05-02",
+          "units_approved": 1
+        }
+      }
+    }
+  ]
+}

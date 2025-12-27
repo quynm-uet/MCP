@@ -1,0 +1,274 @@
+{
+  "test_case_id": "TC-012",
+  "metadata": {
+    "audience": "Sales Manager",
+    "category": "Order Management"
+  },
+  "user_prompt": "Major customer needs SO-445821 expedited - what's the impact and can we commit?",
+  "expected_high_level_answer": "Expedite feasible via Theory of Constraints analysis. Drum buffer: 18hrs available. Impact: $4,750 overtime Line 3 setup loss 45min. New ATP: 2025-06-04 14:00. No impact to other orders. Updating customer portal and sending EDI 855 acknowledgment",
+  "intent": "Expedite Order Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "manage_sap_production",
+      "get_mes_production_data",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify order SO-445821 and expedite feasibility analysis",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to check current schedule and expedite feasibility",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_order_status",
+            "order": "SO-445821"
+          },
+          "response": {
+            "status": "success",
+            "order_number": "SO-445821",
+            "customer": "ABC Corporation",
+            "current_status": "Scheduled",
+            "current_completion": "2025-06-06T08:00",
+            "quantity": 5000,
+            "product": "SKU-78234",
+            "expedite_analysis": {
+              "feasible": true,
+              "theory_of_constraints": "Drum buffer available",
+              "drum_buffer_hours": 18,
+              "new_completion": "2025-06-04T14:00",
+              "days_saved": 2,
+              "production_line": "Line 3",
+              "capacity_available": true,
+              "impact_other_orders": "None"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to calculate expedite costs and impacts",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "cost_analysis",
+            "order": "SO-445821",
+            "line_id": "LINE-03",
+            "analysis_type": "expedite"
+          },
+          "response": {
+            "status": "success",
+            "order_number": "SO-445821",
+            "cost_breakdown": {
+              "overtime_labor": 4750,
+              "setup_changeover": 450,
+              "total_cost": 5200
+            },
+            "operational_impact": {
+              "setup_loss_minutes": 45,
+              "overtime_hours": 16,
+              "crews_affected": 2
+            },
+            "margin_impact": {
+              "original_margin": 18.5,
+              "expedite_margin": 16.2,
+              "margin_reduction": 2.3
+            },
+            "approval_status": "Approved - within threshold"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call get_mes_production_data to update production priority",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "line_id": "LINE-03",
+            "order": "SO-445821",
+            "action": "update_priority"
+          },
+          "response": {
+            "status": "success",
+            "update_status": "Success",
+            "line_id": "LINE-03",
+            "order_number": "SO-445821",
+            "new_sequence": [
+              "SO-445821",
+              "SO-445819",
+              "SO-445822"
+            ],
+            "schedule_updated": true,
+            "operators_notified": true,
+            "materials_confirmed": true,
+            "tooling_ready": true
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call manage_ehs_compliance to send notifications and update customer",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "expedite_notification",
+            "order": "SO-445821",
+            "analysis_period": "immediate"
+          },
+          "response": {
+            "status": "success",
+            "notifications_sent": [
+              {
+                "channel": "Teams",
+                "recipients": [
+                  "Production Lead - Line 3",
+                  "Customer Service Manager"
+                ],
+                "status": "Delivered"
+              },
+              {
+                "channel": "Email",
+                "recipient": "abc.corp@customer.com",
+                "status": "Sent"
+              }
+            ],
+            "customer_portal": {
+              "updated": true,
+              "new_promise_date": "2025-06-04",
+              "tracking_number": "TRK-445821"
+            },
+            "edi_transactions": {
+              "855_acknowledgment": "Sent",
+              "transaction_id": "EDI-2025-445821"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize feasibility analysis, cost impact, and confirmation details",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_order_status",
+        "order": "SO-445821"
+      },
+      "response": {
+        "status": "success",
+        "order_number": "SO-445821",
+        "customer": "ABC Corporation",
+        "current_status": "Scheduled",
+        "current_completion": "2025-06-06T08:00",
+        "quantity": 5000,
+        "product": "SKU-78234",
+        "expedite_analysis": {
+          "feasible": true,
+          "theory_of_constraints": "Drum buffer available",
+          "drum_buffer_hours": 18,
+          "new_completion": "2025-06-04T14:00",
+          "days_saved": 2,
+          "production_line": "Line 3",
+          "capacity_available": true,
+          "impact_other_orders": "None"
+        }
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "cost_analysis",
+        "order": "SO-445821",
+        "line_id": "LINE-03",
+        "analysis_type": "expedite"
+      },
+      "response": {
+        "status": "success",
+        "order_number": "SO-445821",
+        "cost_breakdown": {
+          "overtime_labor": 4750,
+          "setup_changeover": 450,
+          "total_cost": 5200
+        },
+        "operational_impact": {
+          "setup_loss_minutes": 45,
+          "overtime_hours": 16,
+          "crews_affected": 2
+        },
+        "margin_impact": {
+          "original_margin": 18.5,
+          "expedite_margin": 16.2,
+          "margin_reduction": 2.3
+        },
+        "approval_status": "Approved - within threshold"
+      }
+    },
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "line_id": "LINE-03",
+        "order": "SO-445821",
+        "action": "update_priority"
+      },
+      "response": {
+        "status": "success",
+        "update_status": "Success",
+        "line_id": "LINE-03",
+        "order_number": "SO-445821",
+        "new_sequence": [
+          "SO-445821",
+          "SO-445819",
+          "SO-445822"
+        ],
+        "schedule_updated": true,
+        "operators_notified": true,
+        "materials_confirmed": true,
+        "tooling_ready": true
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "expedite_notification",
+        "order": "SO-445821",
+        "analysis_period": "immediate"
+      },
+      "response": {
+        "status": "success",
+        "notifications_sent": [
+          {
+            "channel": "Teams",
+            "recipients": [
+              "Production Lead - Line 3",
+              "Customer Service Manager"
+            ],
+            "status": "Delivered"
+          },
+          {
+            "channel": "Email",
+            "recipient": "abc.corp@customer.com",
+            "status": "Sent"
+          }
+        ],
+        "customer_portal": {
+          "updated": true,
+          "new_promise_date": "2025-06-04",
+          "tracking_number": "TRK-445821"
+        },
+        "edi_transactions": {
+          "855_acknowledgment": "Sent",
+          "transaction_id": "EDI-2025-445821"
+        }
+      }
+    }
+  ]
+}

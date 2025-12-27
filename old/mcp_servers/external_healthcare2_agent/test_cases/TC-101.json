@@ -1,0 +1,156 @@
+{
+  "test_case_id": "TC-101",
+  "metadata": {
+    "audience": "Member",
+    "category": " Health & Wellness"
+  },
+  "user_prompt": "Start a 2025 Health Risk Assessment (HRA) and track my current fitness goals.",
+  "expected_high_level_answer": "Your 2025 HRA has been started — 5% complete (Question 1 of 20). Fitness progress: 7,500 steps/day, which is 75% of your 10,000 step goal. Current engagement level: 60%. Continue your assessment and wellness tracking in the Health Portal.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Wellness_Programs",
+      "Update_Member_Info",
+      "Get_Health_Records"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Wellness_Programs with member_id='USER123456', interests=['health risk assessment', 'fitness tracking'], and location={'city': 'Chicago', 'state': 'IL', 'country': 'USA'} to identify available wellness programs and start the 2025 Health Risk Assessment."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Member_Info with member_id='USER123456', updates={'hra_progress': '5%', 'hra_current_question': 1}, and effective_date='2025-06-13' to update the member’s HRA progress."
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Health_Records with member_id='USER123456', record_type='fitness_tracking', and date_range={'start': '2025-06-13', 'end': '2025-06-13'} to retrieve the user's current fitness data (steps)."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response summarizing the HRA progress (5% complete, Question 1 of 20), current step count (7,500 steps/day, 75% of goal), engagement level (60%), and provide a link to continue the assessment in the Health Portal."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Wellness_Programs",
+      "parameters": {
+        "member_id": "USER123456",
+        "interests": [
+          "health risk assessment",
+          "fitness tracking"
+        ],
+        "location": {
+          "city": "Chicago",
+          "state": "IL",
+          "country": "USA"
+        }
+      },
+      "response": {
+        "programs": [
+          {
+            "program_id": "HRA2025-START",
+            "name": "2025 Health Risk Assessment",
+            "description": "A comprehensive health risk assessment covering medical history, lifestyle, and biometric screening for 2025.",
+            "status": "in_progress",
+            "completion_percent": 5,
+            "current_question": 1,
+            "total_questions": 20,
+            "engagement_level": 60,
+            "program_url": "https://portal.healthsys.com/wellness/hra2025",
+            "next_action": "Continue to question 2"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_id": "FITNESS-GOALS",
+            "description": "You are at 75% of your daily step target.",
+            "recommendation": "Aim for 10,000 steps/day for optimal wellness."
+          }
+        ],
+        "recommendations": [
+          {
+            "type": "fitness",
+            "text": "Maintain or increase daily physical activity to reach your 10,000 step goal."
+          },
+          {
+            "type": "engagement",
+            "text": "Complete your HRA to receive personalized wellness recommendations."
+          }
+        ],
+        "enrollment_options": {
+          "available": [
+            {
+              "program_id": "WELLSTEP-TRACK",
+              "name": "Step Tracking Challenge",
+              "enroll_url": "https://portal.healthsys.com/wellness/enroll/step-track"
+            }
+          ],
+          "current_enrollment": [
+            "HRA2025-START"
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "USER123456",
+        "updates": {
+          "hra_progress": "5%",
+          "hra_current_question": 1
+        },
+        "effective_date": "2025-06-13"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          {
+            "field": "hra_progress",
+            "old_value": "0%",
+            "new_value": "5%"
+          },
+          {
+            "field": "hra_current_question",
+            "old_value": "none",
+            "new_value": 1
+          }
+        ],
+        "confirmation_id": "UPD-HRA-69832",
+        "next_steps": [
+          "Continue the HRA assessment at https://portal.healthsys.com/wellness/hra2025"
+        ]
+      }
+    },
+    {
+      "tool": "Get_Health_Records",
+      "parameters": {
+        "member_id": "USER123456",
+        "record_type": "fitness_tracking",
+        "date_range": {
+          "start": "2025-06-13",
+          "end": "2025-06-13"
+        }
+      },
+      "response": {
+        "records": [
+          {
+            "type": "fitness_tracking",
+            "metric": "steps",
+            "date": "2025-06-13",
+            "value": 7500,
+            "goal": 10000,
+            "goal_percent": 75
+          }
+        ],
+        "immunizations": [],
+        "medications": [],
+        "download_options": {
+          "pdf_url": "https://portal.healthsys.com/records/download?record=fitness_steps&date=2025-06-13",
+          "csv_url": "https://portal.healthsys.com/records/download-csv?record=fitness_steps&date=2025-06-13"
+        }
+      }
+    }
+  ]
+}

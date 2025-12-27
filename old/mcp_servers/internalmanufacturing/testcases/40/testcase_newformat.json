@@ -1,0 +1,159 @@
+{
+  "test_case_id": "TC-040",
+  "metadata": {
+    "audience": "Material Handler",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Find pallet LP-445789 - RFID not reading need manual locate for shipping",
+  "expected_high_level_answer": "Pallet LP-445789 located via WMS: Warehouse 2 Aisle 14 Rack C-3 (30ft height). RFID tag damaged - maintenance ticket #RF-8823. Contents: 48 cases PN-7745-A (2400 units). Weight: 1847lbs. Lot: L-20250528-B3. Pick ticket generated. Forklift required: 5000lb capacity. Last cycle count: 05/30 accurate",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "execute_maximo_maintenance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract pallet ID (LP-445789) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_wms_inventory(pallet_id='LP-445789', locate_method='manual')",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "pallet_id": "LP-445789",
+            "locate_method": "manual",
+            "rfid_issue": true,
+            "item_type": "finished_goods"
+          },
+          "response": {
+            "pallet_id": "LP-445789",
+            "location": {
+              "warehouse": "Warehouse 2",
+              "aisle": "14",
+              "rack": "C-3",
+              "height": "30ft"
+            },
+            "contents": {
+              "cases": 48,
+              "part_number": "PN-7745-A",
+              "units": 2400,
+              "weight_lbs": 1847,
+              "lot_number": "L-20250528-B3"
+            },
+            "rfid_status": {
+              "tag_damaged": true,
+              "maintenance_ticket": "RF-8823"
+            },
+            "pick_ticket_generated": true,
+            "forklift_requirements": {
+              "capacity_required_lbs": 5000,
+              "height_capability": "30ft"
+            },
+            "last_cycle_count": {
+              "date": "2025-05-30",
+              "status": "accurate"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance(action='create_rfid_repair', ticket='RF-8823')",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "create_rfid_repair",
+            "equipment_type": "rfid_tag",
+            "location": "Warehouse_2_Aisle_14_Rack_C3",
+            "ticket_number": "RF-8823",
+            "equipment_id": "EQ-001",
+            "maintenance_type": "preventive"
+          },
+          "response": {
+            "work_order_id": "WO-2025-RF-8823",
+            "status": "Created",
+            "priority": "Medium",
+            "assigned_team": "RFID Maintenance Team",
+            "estimated_completion": "2025-06-04T16:00:00",
+            "parts_required": [
+              {
+                "part_number": "RFID-TAG-UHF-900",
+                "description": "UHF RFID Tag 900MHz",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "pallet_id": "LP-445789",
+        "locate_method": "manual",
+        "rfid_issue": true,
+        "item_type": "finished_goods"
+      },
+      "response": {
+        "pallet_id": "LP-445789",
+        "location": {
+          "warehouse": "Warehouse 2",
+          "aisle": "14",
+          "rack": "C-3",
+          "height": "30ft"
+        },
+        "contents": {
+          "cases": 48,
+          "part_number": "PN-7745-A",
+          "units": 2400,
+          "weight_lbs": 1847,
+          "lot_number": "L-20250528-B3"
+        },
+        "rfid_status": {
+          "tag_damaged": true,
+          "maintenance_ticket": "RF-8823"
+        },
+        "pick_ticket_generated": true,
+        "forklift_requirements": {
+          "capacity_required_lbs": 5000,
+          "height_capability": "30ft"
+        },
+        "last_cycle_count": {
+          "date": "2025-05-30",
+          "status": "accurate"
+        }
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "create_rfid_repair",
+        "equipment_type": "rfid_tag",
+        "location": "Warehouse_2_Aisle_14_Rack_C3",
+        "ticket_number": "RF-8823",
+        "equipment_id": "EQ-001",
+        "maintenance_type": "preventive"
+      },
+      "response": {
+        "work_order_id": "WO-2025-RF-8823",
+        "status": "Created",
+        "priority": "Medium",
+        "assigned_team": "RFID Maintenance Team",
+        "estimated_completion": "2025-06-04T16:00:00",
+        "parts_required": [
+          {
+            "part_number": "RFID-TAG-UHF-900",
+            "description": "UHF RFID Tag 900MHz",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ]
+}

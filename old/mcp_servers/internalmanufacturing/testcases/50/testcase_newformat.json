@@ -1,0 +1,315 @@
+{
+  "test_case_id": "TC-050",
+  "metadata": {
+    "audience": "VP Operations",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Show me real-time operations dashboard for 7am staff meeting - focus on daily P&L impact, OEE metrics, and production variance",
+  "expected_high_level_answer": "Executive Dashboard 06/03 07:00 - Financial: Revenue pace $4.7M (+3% plan) Margin 34.2% (-0.8% unfavorable). Operations: OEE 84.7% (target 85%) FPY 99.2% OTIF 97.8%. Safety: 52 days LTI-free TRIR 0.8. Quality: 3 customer complaints (PPM: 12). Risks: Steel tariff impact -$127k/mo Line 4 bearing failure pending",
+  "intent": "Executive Dashboard",
+  "execution_flow": {
+    "tools_sequence": [
+      "generate_analytics_reports",
+      "get_mes_production_data",
+      "analyze_quality_data",
+      "manage_ehs_compliance",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify executive dashboard requirements - P&L, OEE, and production variance",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call generate_analytics_reports to get financial P&L metrics and revenue data",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "financial_dashboard",
+            "timeframe": "daily",
+            "include_variance": true,
+            "metrics": [
+              "revenue",
+              "margin",
+              "costs"
+            ]
+          },
+          "response": {
+            "revenue_pace": 4700000,
+            "revenue_variance_percent": 3,
+            "margin_percent": 34.2,
+            "margin_variance_percent": -0.8,
+            "daily_costs": {
+              "material": 2100000,
+              "labor": 850000,
+              "overhead": 450000
+            },
+            "financial_risks": [
+              {
+                "risk": "Steel tariff impact",
+                "monthly_impact": -127000,
+                "status": "active"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call get_mes_production_data to retrieve OEE metrics and production variance",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "ALL",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "quality",
+              "fpy",
+              "otif"
+            ]
+          },
+          "response": {
+            "oee": 84.7,
+            "availability": 91.2,
+            "performance": 95.8,
+            "quality": 97.1,
+            "fpy": 99.2,
+            "otif": 97.8,
+            "production_variance": {
+              "actual_vs_plan": -2.1,
+              "units": "percent"
+            },
+            "production_risks": [
+              {
+                "line": "Line 4",
+                "issue": "Bearing failure predicted",
+                "impact": "High",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_quality_data to get quality metrics and customer complaints",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "dashboard_summary",
+            "timeframe": "mtd",
+            "metrics": [
+              "customer_complaints",
+              "ppm",
+              "defect_trends"
+            ]
+          },
+          "response": {
+            "customer_complaints": 3,
+            "ppm": 12,
+            "quality_trend": "stable",
+            "top_quality_issues": [
+              {
+                "issue": "Dimensional variance",
+                "frequency": 8,
+                "impact": "medium"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call manage_ehs_compliance to get safety metrics",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "get_safety_metrics",
+            "metric_type": "dashboard",
+            "include_lti": true
+          },
+          "response": {
+            "days_since_lti": 52,
+            "trir": 0.8,
+            "safety_status": "green",
+            "active_safety_campaigns": 2,
+            "near_misses_mtd": 4
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Call manage_sap_production to check production schedule adherence",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_schedule_status",
+            "timeframe": "today",
+            "include_risks": true
+          },
+          "response": {
+            "schedule_adherence": 96.5,
+            "orders_on_track": 145,
+            "orders_at_risk": 5,
+            "capacity_utilization": 88.2,
+            "key_risks": [
+              {
+                "type": "material_shortage",
+                "item": "Steel coils",
+                "impact": "2 orders delayed"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Synthesize all dashboard data into executive summary format",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "financial_dashboard",
+        "timeframe": "daily",
+        "include_variance": true,
+        "metrics": [
+          "revenue",
+          "margin",
+          "costs"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "revenue_pace": 4700000,
+        "revenue_variance_percent": 3,
+        "margin_percent": 34.2,
+        "margin_variance_percent": -0.8,
+        "daily_costs": {
+          "material": 2100000,
+          "labor": 850000,
+          "overhead": 450000
+        },
+        "financial_risks": [
+          {
+            "risk": "Steel tariff impact",
+            "monthly_impact": -127000,
+            "status": "active"
+          }
+        ],
+        "report_timestamp": "2025-06-03T07:00:00Z"
+      }
+    },
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "ALL",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "quality",
+          "fpy",
+          "otif"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "oee": 84.7,
+        "availability": 91.2,
+        "performance": 95.8,
+        "quality": 97.1,
+        "fpy": 99.2,
+        "otif": 97.8,
+        "production_variance": {
+          "actual_vs_plan": -2.1,
+          "units": "percent"
+        },
+        "production_risks": [
+          {
+            "line": "Line 4",
+            "issue": "Bearing failure predicted",
+            "impact": "High",
+            "status": "pending"
+          }
+        ],
+        "timestamp": "2025-06-03T07:00:00Z"
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "dashboard_summary",
+        "timeframe": "mtd",
+        "metrics": [
+          "customer_complaints",
+          "ppm",
+          "defect_trends"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "customer_complaints": 3,
+        "ppm": 12,
+        "quality_trend": "stable",
+        "top_quality_issues": [
+          {
+            "issue": "Dimensional variance",
+            "frequency": 8,
+            "impact": "medium"
+          }
+        ],
+        "period": "MTD June 2025"
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "get_safety_metrics",
+        "metric_type": "dashboard",
+        "include_lti": true
+      },
+      "response": {
+        "status": "success",
+        "days_since_lti": 52,
+        "trir": 0.8,
+        "safety_status": "green",
+        "active_safety_campaigns": 2,
+        "near_misses_mtd": 4,
+        "last_lti_date": "2025-04-12"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_schedule_status",
+        "timeframe": "today",
+        "include_risks": true
+      },
+      "response": {
+        "status": "success",
+        "schedule_adherence": 96.5,
+        "orders_on_track": 145,
+        "orders_at_risk": 5,
+        "capacity_utilization": 88.2,
+        "key_risks": [
+          {
+            "type": "material_shortage",
+            "item": "Steel coils",
+            "impact": "2 orders delayed"
+          }
+        ],
+        "date": "2025-06-03"
+      }
+    }
+  ]
+}

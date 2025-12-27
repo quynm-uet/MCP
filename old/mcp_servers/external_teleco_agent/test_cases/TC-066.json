@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-066",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "Can I set up a shared data pool across all my business lines?",
+  "expected_high_level_answer": "Your shared data pool for 8 lines is now active, with 100GB available monthly. You can monitor and manage usage from the enterprise dashboard.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Catalog_AddOns(service_type='data', name='Shared Data Pool', category='enterprise') to retrieve available shared data pool options for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "name": "Shared Data Pool",
+            "category": "enterprise"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "data-pool-100GB-8lines",
+                "price": 480.0,
+                "description": "Shared enterprise data pool: 100GB/month across up to 8 manufacturing business lines. Includes centralized monitoring on the ACME Manufacturing enterprise dashboard.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME-ENT-001', action='add', service_id='data-pool-100GB-8lines', effective_date='2024-06-08') to activate the shared 100GB data pool for up to 8 business lines.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-ENT-001",
+            "action": "add",
+            "service_id": "data-pool-100GB-8lines",
+            "effective_date": "2024-06-08"
+          },
+          "response": {
+            "confirmation_id": "ACME20240608-SHDP1008",
+            "status": "active",
+            "effective_date": "2024-06-08",
+            "billing_impact": 480.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose response confirming activation of the shared data pool, including 100GB/month availability, active status, monthly cost, and instructions for monitoring usage via the ACME Manufacturing enterprise dashboard."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "name": "Shared Data Pool",
+        "category": "enterprise"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "data-pool-100GB-8lines",
+            "price": 480.0,
+            "description": "Shared enterprise data pool: 100GB/month across up to 8 manufacturing business lines. Includes centralized monitoring on the ACME Manufacturing enterprise dashboard.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-ENT-001",
+        "action": "add",
+        "service_id": "data-pool-100GB-8lines",
+        "effective_date": "2024-06-08"
+      },
+      "response": {
+        "confirmation_id": "ACME20240608-SHDP1008",
+        "status": "active",
+        "effective_date": "2024-06-08",
+        "billing_impact": 480.0
+      }
+    }
+  ]
+}

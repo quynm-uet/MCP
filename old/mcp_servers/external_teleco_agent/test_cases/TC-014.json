@@ -1,0 +1,100 @@
+{
+  "test_case_id": "TC-014",
+  "metadata": {
+    "audience": "External",
+    "category": "Oluwabori Adekunle"
+  },
+  "user_prompt": "How do I file a complaint about the poor service I received?",
+  "expected_high_level_answer": "Complaint #CS-2024-0847 logged. A specialist will contact you within 24 hours. Escalation available.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACME-CLIENT-002315 and complaint intent from user prompt"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME-CLIENT-002315', action='add', service_id='COMPLAINT_TICKET', effective_date='2024-06-15')",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-CLIENT-002315",
+            "action": "add",
+            "service_id": "COMPLAINT_TICKET",
+            "effective_date": "2024-06-15"
+          },
+          "response": {
+            "confirmation_id": "CS-2024-0847",
+            "status": "logged",
+            "effective_date": "2024-06-15",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='ACME-CLIENT-002315', change_type='follow_up', effective_date='2024-06-16', services=['COMPLAINT_TICKET'])",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME-CLIENT-002315",
+            "change_type": "follow_up",
+            "effective_date": "2024-06-16",
+            "services": [
+              "COMPLAINT_TICKET"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH-ACME-14851",
+            "confirmation": "Follow-up service scheduled. A customer care specialist from ACME Manufacturing will contact you within 24 hours regarding complaint #CS-2024-0847.",
+            "reminder_set": true,
+            "billing_preview": {}
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response including complaint ticket number (CS-2024-0847) and notification that a customer care specialist from ACME Manufacturing will contact the user within 24 hours, with escalation option provided"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-CLIENT-002315",
+        "action": "add",
+        "service_id": "COMPLAINT_TICKET",
+        "effective_date": "2024-06-15"
+      },
+      "response": {
+        "confirmation_id": "CS-2024-0847",
+        "status": "logged",
+        "effective_date": "2024-06-15",
+        "billing_impact": 0
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME-CLIENT-002315",
+        "change_type": "follow_up",
+        "effective_date": "2024-06-16",
+        "services": [
+          "COMPLAINT_TICKET"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH-ACME-14851",
+        "confirmation": "Follow-up service scheduled. A customer care specialist from ACME Manufacturing will contact you within 24 hours regarding complaint #CS-2024-0847.",
+        "reminder_set": true,
+        "billing_preview": {}
+      }
+    }
+  ]
+}

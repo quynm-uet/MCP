@@ -1,0 +1,256 @@
+{
+  "test_case_id": "TC-088",
+  "metadata": {
+    "audience": "Procurement Lead",
+    "category": "Supplier Management "
+  },
+  "user_prompt": "Automatically check delivery statuses for vendors supplying the Milan hub this week",
+  "expected_high_level_answer": "Delivery check complete. 5 vendors analyzed. 3 on-time, 1 delayed (Vendor Y: 2 days late), 1 unknown status. OTD Rate: 86%. Logged in vendor dashboard.",
+  "intent": "Check Delivery Status",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_VendorMgmt_Analytics",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Trigger autonomous process to check vendor delivery statuses for the Milan hub this week.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "all",
+            "metrics": [
+              "otd_rate",
+              "fill_rate",
+              "quality_score",
+              "avg_lead_time"
+            ],
+            "date_range": {
+              "start": "2025-06-10",
+              "end": "2025-06-15"
+            }
+          },
+          "response": {
+            "0": {
+              "vendor_name": "Vendor A",
+              "otd_rate": 100,
+              "fill_rate": 98.5,
+              "quality_score": 99.1,
+              "avg_lead_time": 2.8
+            },
+            "1": {
+              "vendor_name": "Vendor B",
+              "otd_rate": 100,
+              "fill_rate": 97.3,
+              "quality_score": 98.4,
+              "avg_lead_time": 3
+            },
+            "2": {
+              "vendor_name": "Vendor C",
+              "otd_rate": 0,
+              "fill_rate": 0,
+              "quality_score": null,
+              "avg_lead_time": null
+            },
+            "3": {
+              "vendor_name": "Vendor X",
+              "otd_rate": 100,
+              "fill_rate": 95.7,
+              "quality_score": 96.9,
+              "avg_lead_time": 2.5
+            },
+            "4": {
+              "vendor_name": "Vendor Y",
+              "otd_rate": 66.7,
+              "fill_rate": 91.2,
+              "quality_score": 94.5,
+              "avg_lead_time": 3.2
+            },
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='all', metrics=['otd_rate', 'fill_rate', 'quality_score', 'avg_lead_time'], date_range={'start': '2025-06-10', 'end': '2025-06-15'}) to retrieve on-time delivery and related vendor metrics.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "MIL-HUB-01"
+            ],
+            "date_range": {
+              "start": "2025-06-10",
+              "end": "2025-06-15"
+            },
+            "metrics": [
+              "delivery_timestamps",
+              "on_time",
+              "delay"
+            ],
+            "group_by": "vendor"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "MIL-HUB-01",
+                "vendor": "Vendor A",
+                "period": "2025-06-10",
+                "on_time": true,
+                "delay": null
+              },
+              {
+                "store_id": "MIL-HUB-01",
+                "vendor": "Vendor B",
+                "period": "2025-06-11",
+                "on_time": true,
+                "delay": null
+              },
+              {
+                "store_id": "MIL-HUB-01",
+                "vendor": "Vendor C",
+                "period": "2025-06-12",
+                "on_time": null,
+                "delay": null
+              },
+              {
+                "store_id": "MIL-HUB-01",
+                "vendor": "Vendor X",
+                "period": "2025-06-13",
+                "on_time": true,
+                "delay": null
+              },
+              {
+                "store_id": "MIL-HUB-01",
+                "vendor": "Vendor Y",
+                "period": "2025-06-14",
+                "on_time": false,
+                "delay": "2 days"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "all",
+        "metrics": [
+          "otd_rate",
+          "fill_rate",
+          "quality_score",
+          "avg_lead_time"
+        ],
+        "date_range": {
+          "start": "2025-06-10",
+          "end": "2025-06-15"
+        }
+      },
+      "response": {
+        "0": {
+          "vendor_name": "Vendor A",
+          "otd_rate": 100,
+          "fill_rate": 98.5,
+          "quality_score": 99.1,
+          "avg_lead_time": 2.8
+        },
+        "1": {
+          "vendor_name": "Vendor B",
+          "otd_rate": 100,
+          "fill_rate": 97.3,
+          "quality_score": 98.4,
+          "avg_lead_time": 3
+        },
+        "2": {
+          "vendor_name": "Vendor C",
+          "otd_rate": 0,
+          "fill_rate": 0,
+          "quality_score": null,
+          "avg_lead_time": null
+        },
+        "3": {
+          "vendor_name": "Vendor X",
+          "otd_rate": 100,
+          "fill_rate": 95.7,
+          "quality_score": 96.9,
+          "avg_lead_time": 2.5
+        },
+        "4": {
+          "vendor_name": "Vendor Y",
+          "otd_rate": 66.7,
+          "fill_rate": 91.2,
+          "quality_score": 94.5,
+          "avg_lead_time": 3.2
+        },
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "MIL-HUB-01"
+        ],
+        "date_range": {
+          "start": "2025-06-10",
+          "end": "2025-06-15"
+        },
+        "metrics": [
+          "delivery_timestamps",
+          "on_time",
+          "delay"
+        ],
+        "group_by": "vendor"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "MIL-HUB-01",
+            "vendor": "Vendor A",
+            "period": "2025-06-10",
+            "on_time": true,
+            "delay": null
+          },
+          {
+            "store_id": "MIL-HUB-01",
+            "vendor": "Vendor B",
+            "period": "2025-06-11",
+            "on_time": true,
+            "delay": null
+          },
+          {
+            "store_id": "MIL-HUB-01",
+            "vendor": "Vendor C",
+            "period": "2025-06-12",
+            "on_time": null,
+            "delay": null
+          },
+          {
+            "store_id": "MIL-HUB-01",
+            "vendor": "Vendor X",
+            "period": "2025-06-13",
+            "on_time": true,
+            "delay": null
+          },
+          {
+            "store_id": "MIL-HUB-01",
+            "vendor": "Vendor Y",
+            "period": "2025-06-14",
+            "on_time": false,
+            "delay": "2 days"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

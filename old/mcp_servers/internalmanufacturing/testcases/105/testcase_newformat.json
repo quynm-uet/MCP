@@ -1,0 +1,174 @@
+{
+  "test_case_id": "TC-105",
+  "metadata": {
+    "audience": "Maintenance Supervisor",
+    "category": "Predictive Maintenance"
+  },
+  "user_prompt": "Get IoT sensor data for motor #M47 and schedule Maximo PM if vibration exceeds ISO limit",
+  "expected_high_level_answer": "Sensor shows peak vibration: 7.4 mm/s RMS (ISO 10816-3 limit exceeded). Maximo PM WO-9334 scheduled for bearing inspection.",
+  "intent": "Production Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_azure_iot_analytics",
+      "execute_maximo_maintenance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_azure_iot_analytics to get IoT sensor data for motor M47 vibration analysis",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "vibration",
+            "device": "M47",
+            "sensor": "vibration",
+            "equipment_id": "M47",
+            "include_sensors": true
+          },
+          "response": {
+            "device": "M47",
+            "equipment_name": "Motor #M47 - Line 3 Assembly",
+            "sensor_type": "vibration",
+            "status": "critical",
+            "last_reading": {
+              "value": 7.4,
+              "unit": "mm/s RMS",
+              "timestamp": "2025-01-15T14:20:00Z",
+              "peak_value": 7.8
+            },
+            "iso_standards": {
+              "iso_10816_3": {
+                "class": "Class II",
+                "limit_zone_c": 7.1,
+                "current_zone": "D",
+                "status": "EXCEEDED - Machinery damage probable",
+                "recommendation": "Immediate bearing inspection required"
+              }
+            },
+            "maintenance_recommendation": {
+              "urgency": "immediate",
+              "action": "bearing_inspection",
+              "reason": "ISO 10816-3 Zone D exceeded"
+            },
+            "trend_analysis": {
+              "direction": "increasing",
+              "rate": "rapid deterioration"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to schedule PM work order for motor M47 bearing inspection",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "equipment_id": "M47",
+            "maintenance_type": "predictive",
+            "priority": "urgent",
+            "trigger_condition": "vibration_limit_exceeded",
+            "action": "create_work_order"
+          },
+          "response": {
+            "work_order_id": "WO-9334",
+            "status": "Scheduled",
+            "scheduled_date": "2025-01-16T06:00:00Z",
+            "priority": "urgent",
+            "equipment_id": "M47",
+            "type": "Predictive Maintenance",
+            "description": "Motor M47 bearing inspection - ISO 10816-3 vibration limit exceeded (7.4 mm/s RMS)",
+            "assigned_to": "Mike Johnson",
+            "team": "Mechanical Maintenance Team B",
+            "estimated_hours": 6.0,
+            "parts_required": [
+              "SKF-6313 bearings",
+              "High-temp bearing grease"
+            ],
+            "trigger": "IoT vibration sensor alert",
+            "urgency_reason": "Critical vibration levels - machinery damage probable"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize IoT sensor data and maintenance scheduling into predictive maintenance response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "vibration",
+        "device": "M47",
+        "sensor": "vibration",
+        "equipment_id": "M47",
+        "include_sensors": true
+      },
+      "response": {
+        "device": "M47",
+        "equipment_name": "Motor #M47 - Line 3 Assembly",
+        "sensor_type": "vibration",
+        "status": "critical",
+        "last_reading": {
+          "value": 7.4,
+          "unit": "mm/s RMS",
+          "timestamp": "2025-01-15T14:20:00Z",
+          "peak_value": 7.8
+        },
+        "iso_standards": {
+          "iso_10816_3": {
+            "class": "Class II",
+            "limit_zone_c": 7.1,
+            "current_zone": "D",
+            "status": "EXCEEDED - Machinery damage probable",
+            "recommendation": "Immediate bearing inspection required"
+          }
+        },
+        "maintenance_recommendation": {
+          "urgency": "immediate",
+          "action": "bearing_inspection",
+          "reason": "ISO 10816-3 Zone D exceeded"
+        },
+        "trend_analysis": {
+          "direction": "increasing",
+          "rate": "rapid deterioration"
+        }
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "equipment_id": "M47",
+        "maintenance_type": "predictive",
+        "priority": "urgent",
+        "trigger_condition": "vibration_limit_exceeded",
+        "action": "create_work_order"
+      },
+      "response": {
+        "work_order_id": "WO-9334",
+        "status": "Scheduled",
+        "scheduled_date": "2025-01-16T06:00:00Z",
+        "priority": "urgent",
+        "equipment_id": "M47",
+        "type": "Predictive Maintenance",
+        "description": "Motor M47 bearing inspection - ISO 10816-3 vibration limit exceeded (7.4 mm/s RMS)",
+        "assigned_to": "Mike Johnson",
+        "team": "Mechanical Maintenance Team B",
+        "estimated_hours": 6.0,
+        "parts_required": [
+          "SKF-6313 bearings",
+          "High-temp bearing grease"
+        ],
+        "trigger": "IoT vibration sensor alert",
+        "urgency_reason": "Critical vibration levels - machinery damage probable"
+      }
+    }
+  ]
+}

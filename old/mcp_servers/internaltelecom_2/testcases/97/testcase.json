@@ -1,0 +1,227 @@
+{
+  "test_case_id": "TC-097",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "Tesla Corp's (C-12345) contract is up for renewal and they're at risk of churning due to service complaints. Pull their network uptime and jitter stats for the last quarter and see what enterprise plans we could move them to that offer high SLA and proactive monitoring features. Create a P2 priority ServiceNow ticket for the Account Management team to track this, noting it affects Tesla Corp WAN Edge Device.",
+  "expected_high_level_answer": "Tesla Corp experienced 99.8% uptime and an average jitter of 5ms last quarter, which is slightly below their current SLA target. We can offer them the 'Platinum Fiber' plan, which includes a 99.99% uptime guarantee and proactive monitoring. I've logged this as an opportunity in ServiceNow under ticket INC0123464 for tracking.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_NetworkMetrics_KPI",
+      "Search_ProductCatalog_Plans",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID ('C-12345'), timeframe ('last quarter'), and determine the intent to review network performance and recommend higher-SLA plans due to risk of churn.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='C-12345', metrics=['uptime', 'jitter'], period='last_quarter') to retrieve Tesla Corp's network uptime and jitter statistics for the last quarter.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Search_ProductCatalog_Plans(customer_type='enterprise', features=['high SLA', 'proactive monitoring']) to identify enterprise-grade plans with enhanced service guarantees and monitoring, suitable for improving Tesla Corp's experience.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description='Potential churn risk for Tesla Corp (C-12345) due to service complaints. Please review and propose migration to plans offering higher uptime and jitter SLAs (e.g., Platinum Fiber). Logged after Q1 performance below current SLA (99.8% uptime, 5ms jitter).', assignment_group='Account Management', affected_ci=['Tesla Corp WAN Edge Device']) to formally log the retention opportunity and track action items.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing Tesla Corp\u2019s current network performance, the recommended upgrade to the 'Platinum Fiber' plan with higher SLAs, and provide the ServiceNow ticket reference for follow-up (e.g., INC0123464).",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_NetworkMetrics_KPI with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_NetworkMetrics_KPI",
+          "parameters": {
+            "customer_id": "C-12345",
+            "metrics": [
+              "uptime",
+              "jitter"
+            ],
+            "period": "last_quarter"
+          },
+          "response": {
+            "metrics": [
+              {
+                "name": "uptime",
+                "value": 99.8,
+                "unit": "percent",
+                "sla_target": 99.9,
+                "compliant": false
+              },
+              {
+                "name": "jitter",
+                "value": 5,
+                "unit": "ms",
+                "sla_target": 4,
+                "compliant": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Search_ProductCatalog_Plans with the provided parameters.",
+        "tool_call": {
+          "tool": "Search_ProductCatalog_Plans",
+          "parameters": {
+            "customer_type": "enterprise",
+            "features": [
+              "high SLA",
+              "proactive monitoring"
+            ],
+            "region": ""
+          },
+          "response": {
+            "plans": [
+              {
+                "id": "PF-1001",
+                "name": "Platinum Fiber",
+                "price": 3200,
+                "features": [
+                  "99.99% uptime SLA",
+                  "Proactive network monitoring",
+                  "24/7 NOC support",
+                  "Guaranteed jitter <2ms",
+                  "Priority restoration",
+                  "Dedicated account manager"
+                ]
+              },
+              {
+                "id": "EF-950",
+                "name": "Enterprise Fiber Max",
+                "price": 2500,
+                "features": [
+                  "99.95% uptime SLA",
+                  "Network health analytics dashboard",
+                  "Incident response within 30 minutes",
+                  "Jitter <3ms guarantee"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "Potential churn risk for Tesla Corp (C-12345) due to service complaints. Please review and propose migration to plans offering higher uptime and jitter SLAs (e.g., Platinum Fiber). Logged after Q1 performance below current SLA (99.8% uptime, 5ms jitter).",
+            "assignment_group": "Account Management",
+            "affected_ci": [
+              "Tesla Corp WAN Edge Device"
+            ],
+            "category": "Churn Prevention"
+          },
+          "response": {
+            "ticket_number": "INC0123464",
+            "status": "created",
+            "assigned_to": "Lisa Chen"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "C-12345",
+        "metrics": [
+          "uptime",
+          "jitter"
+        ],
+        "period": "last_quarter"
+      },
+      "response": {
+        "metrics": [
+          {
+            "name": "uptime",
+            "value": 99.8,
+            "unit": "percent",
+            "sla_target": 99.9,
+            "compliant": false
+          },
+          {
+            "name": "jitter",
+            "value": 5,
+            "unit": "ms",
+            "sla_target": 4,
+            "compliant": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "enterprise",
+        "features": [
+          "high SLA",
+          "proactive monitoring"
+        ],
+        "region": ""
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "PF-1001",
+            "name": "Platinum Fiber",
+            "price": 3200,
+            "features": [
+              "99.99% uptime SLA",
+              "Proactive network monitoring",
+              "24/7 NOC support",
+              "Guaranteed jitter <2ms",
+              "Priority restoration",
+              "Dedicated account manager"
+            ]
+          },
+          {
+            "id": "EF-950",
+            "name": "Enterprise Fiber Max",
+            "price": 2500,
+            "features": [
+              "99.95% uptime SLA",
+              "Network health analytics dashboard",
+              "Incident response within 30 minutes",
+              "Jitter <3ms guarantee"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "Potential churn risk for Tesla Corp (C-12345) due to service complaints. Please review and propose migration to plans offering higher uptime and jitter SLAs (e.g., Platinum Fiber). Logged after Q1 performance below current SLA (99.8% uptime, 5ms jitter).",
+        "assignment_group": "Account Management",
+        "affected_ci": [
+          "Tesla Corp WAN Edge Device"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123464",
+        "status": "created",
+        "assigned_to": "Lisa Chen"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "test_case_id": "TC-089",
+  "metadata": {
+    "audience": "Emergency Room Nurse",
+    "category": "Emergency Medicine"
+  },
+  "user_prompt": "Update trauma patient MRN-TRAUMA-12345's care plan to include surgical consultation and check Dr. Rodriguez's (provider: PROV-RODRIGUEZ-2468) availability for emergency surgery on January 30, 2025",
+  "expected_high_level_answer": "Emergency Trauma Coordination Care Plan Update - Trauma Patient: • Care Plan ID: CP-2025-ER04 • Status: updated • Effective Date: 2025-01-30 • Service: Surgical consultation Dr. Rodriguez Schedule - Today: • 15:30 - Patient MRN 77888 (Surgery, 120 min) • 18:00 - Available for emergency cases • 20:30 - Patient MRN 99000 (Consultation, 30 min) Emergency Surgery Window: 18:00-20:30 available for trauma case",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Epic_CarePlan",
+      "Get_Epic_ProviderSchedule"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Call Update_Epic_CarePlan(patient_id='MRN-TRAUMA-12345', service='Surgical consultation', frequency='STAT', provider='Dr. Rodriguez') to add a STAT surgical consultation to the trauma patient's care plan."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Call Get_Epic_ProviderSchedule(provider_id='PROV-RODRIGUEZ-2468', date='2025-01-30') to retrieve Dr. Rodriguez's availability for the day."
+      },
+      {
+        "step_number": 3,
+        "description": "3. Parse the care plan update confirmation and Dr. Rodriguez's schedule to identify the available window for emergency surgery."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response with the updated care plan details and Dr. Rodriguez's emergency surgery availability for coordinated trauma care."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "MRN-TRAUMA-12345",
+        "service": "Surgical consultation",
+        "frequency": "stat",
+        "provider": "Dr. Rodriguez"
+      },
+      "response": {
+        "care_plan_id": "CP-2025-ER04",
+        "status": "updated",
+        "effective_date": "2025-01-30"
+      }
+    },
+    {
+      "tool": "Get_Epic_ProviderSchedule",
+      "parameters": {
+        "provider_id": "PROV-RODRIGUEZ-2468",
+        "date": "2025-01-30",
+        "location_id": null
+      },
+      "response": {
+        "appointments": [
+          {
+            "time": "2025-01-30T15:30:00",
+            "patient_mrn": "77888",
+            "type": "Surgery",
+            "duration": 120
+          },
+          {
+            "time": "2025-01-30T18:00:00",
+            "patient_mrn": null,
+            "type": "Available",
+            "duration": 150
+          },
+          {
+            "time": "2025-01-30T20:30:00",
+            "patient_mrn": "99000",
+            "type": "Consultation",
+            "duration": 30
+          }
+        ]
+      }
+    }
+  ]
+}

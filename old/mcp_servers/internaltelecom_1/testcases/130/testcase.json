@@ -1,0 +1,127 @@
+{
+  "test_case_id": "TC-130",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "We had a risky login from employee E-9876 (Alexandra Gomez) last night around 3 AM from IP 203.0.113.72. They accessed the customer billing system. See what they did and if it's normal for their team.",
+  "expected_high_level_answer": "User E-9876 accessed the customer billing system at 3 AM. This is anomalous. Ticket INC0123489 created for security review.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_HR_Records",
+      "Query_Splunk_Logs",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse employee ID (E-9876), identify unusual access details (3 AM, IP 203.0.113.72, customer billing system), and set timeframe for investigation.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_HR_Records(employee_ids=['E-9876'], include_skills=True, include_certs=True) to retrieve employee role, skills, and certifications.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='user=E-9876 AND source=customer-billing-portal.telco-internal.net', index='security-events-prod', timerange='last 24 hours', limit=50) to review the user's activity logs in the customer billing system.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Anomalous after-hours access detected: User E-9876 accessed customer billing system from unusual IP at 3 AM and performed bulk data export. Activity is outside typical hours and profile. Recommend immediate security review.', assignment_group='Security Operations', affected_ci=['customer-billing-portal']) to initiate an immediate security review.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Summarize and report findings, including the anomalous login, actions performed, and ticket number (INC0123489) created for security review.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "E-9876"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "E-9876",
+            "name": "Alexandra Gomez",
+            "department": "Network Operations",
+            "role": "Network Technician",
+            "skills": [
+              "Network Monitoring",
+              "Router Configuration"
+            ],
+            "certifications": [
+              {
+                "name": "Cisco CCNA",
+                "expiry": "2025-03-15"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "user=E-9876 AND source=customer-billing-portal.telco-internal.net",
+        "index": "security-events-prod",
+        "timerange": "last 24 hours",
+        "limit": 50
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-10T03:04:00Z",
+            "source": "customer-billing-portal.telco-internal.net",
+            "user": "E-9876",
+            "action": "login",
+            "ip_address": "203.0.113.72",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T03:15:00Z",
+            "source": "customer-billing-portal.telco-internal.net",
+            "user": "E-9876",
+            "action": "data_export",
+            "report_name": "Outstanding Balance by Account",
+            "file_size": "48MB",
+            "severity": "high"
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Anomalous after-hours access detected: User E-9876 accessed customer billing system from unusual IP at 3 AM and performed bulk data export. Activity is outside typical hours and profile. Recommend immediate security review.",
+        "assignment_group": "Security Operations",
+        "affected_ci": [
+          "customer-billing-portal"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123489",
+        "status": "created",
+        "assigned_to": "Security Operations",
+        "assignment_group": "Security Operations",
+        "affected_ci": [
+          "customer-billing-portal"
+        ]
+      }
+    }
+  ]
+}

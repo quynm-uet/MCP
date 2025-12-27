@@ -1,0 +1,196 @@
+{
+  "test_case_id": "TC-134",
+  "user_prompt": "Verify if part 33419 is REACH-compliant and send the CoA for lot LT-2025-00215.",
+  "expected_high_level_answer": "QMS shows compliance expired for REACH. LIMS system returns a fail on tensile strength; certificate marked conditional.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Compliance Check and Certificate Query"
+  },
+  "intent": "Customer Compliance Check and Certificate Query",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_QMS_Compliance",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "33419"
+          ],
+          "standard": [
+            "REACH"
+          ],
+          "scope": "compliance status"
+        },
+        "response": {
+          "compliance_status": false,
+          "certificates": [
+            {
+              "standard": "REACH",
+              "certificate_number": "REACH-ACME-22014",
+              "valid_until": "2023-09-30",
+              "scope": "Part 33419, all production lots"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "LT-2025-00215",
+          "material_code": "33419",
+          "test_standards": [
+            "ASTM D638",
+            "ASTM D256"
+          ],
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-004812",
+          "lot_number": "LT-2025-00215",
+          "material": {
+            "code": "33419",
+            "description": "High-impact polypropylene resin",
+            "grade": "PP-HI-4"
+          },
+          "manufacture_date": "2025-02-10",
+          "expiry_date": "2027-02-10",
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM D638",
+              "specification": {
+                "min": 28,
+                "max": 36,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 26.4,
+                "unit": "MPa"
+              },
+              "pass": false
+            },
+            {
+              "test_name": "Impact Resistance",
+              "method": "ASTM D256",
+              "specification": {
+                "min": 50,
+                "max": 70,
+                "unit": "J/m"
+              },
+              "result": {
+                "value": 62,
+                "unit": "J/m"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "conditional",
+          "certified_by": {
+            "name": "Elena Marks",
+            "title": "Lead Quality Engineer",
+            "signature_date": "2025-02-11"
+          },
+          "pdf_url": "https://docs.acme-mfg.com/certificates/CoA-004812.pdf",
+          "blockchain_hash": "b8c7f50ecbf7763a88b3ee471e5da922bded4a3a8d4d5cfa0aee285c6e224d5c"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "33419"
+        ],
+        "standard": [
+          "REACH"
+        ],
+        "scope": "compliance status"
+      },
+      "response": {
+        "compliance_status": false,
+        "certificates": [
+          {
+            "standard": "REACH",
+            "certificate_number": "REACH-ACME-22014",
+            "valid_until": "2023-09-30",
+            "scope": "Part 33419, all production lots"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "LT-2025-00215",
+        "material_code": "33419",
+        "test_standards": [
+          "ASTM D638",
+          "ASTM D256"
+        ],
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-004812",
+        "lot_number": "LT-2025-00215",
+        "material": {
+          "code": "33419",
+          "description": "High-impact polypropylene resin",
+          "grade": "PP-HI-4"
+        },
+        "manufacture_date": "2025-02-10",
+        "expiry_date": "2027-02-10",
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM D638",
+            "specification": {
+              "min": 28,
+              "max": 36,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 26.4,
+              "unit": "MPa"
+            },
+            "pass": false
+          },
+          {
+            "test_name": "Impact Resistance",
+            "method": "ASTM D256",
+            "specification": {
+              "min": 50,
+              "max": 70,
+              "unit": "J/m"
+            },
+            "result": {
+              "value": 62,
+              "unit": "J/m"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "conditional",
+        "certified_by": {
+          "name": "Elena Marks",
+          "title": "Lead Quality Engineer",
+          "signature_date": "2025-02-11"
+        },
+        "pdf_url": "https://docs.acme-mfg.com/certificates/CoA-004812.pdf",
+        "blockchain_hash": "b8c7f50ecbf7763a88b3ee471e5da922bded4a3a8d4d5cfa0aee285c6e224d5c"
+      }
+    }
+  ]
+}

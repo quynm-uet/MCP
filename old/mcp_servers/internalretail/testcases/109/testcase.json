@@ -1,0 +1,107 @@
+{
+  "test_case_id": "TC-109",
+  "metadata": {
+    "audience": "Store Supervisor",
+    "category": "Analytics & Reporting"
+  },
+  "user_prompt": "I want sales growth per store compared to same week last year for stores 2145 and 2147",
+  "expected_high_level_answer": "Store 2145: +9.1%. Store 2147: -2.5%. District average: +4.7%.",
+  "intent": "Analyze Year-over-Year Sales",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract store IDs ('2145', '2147') and target date range (start: '2025-06-10', end: '2025-06-16') from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2145', '2147'], date_range={'start': '2025-06-10', 'end': '2025-06-16'}, metrics=['revenue'], group_by='store_id') to obtain year-over-year revenue changes for each store.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2145",
+              "2147"
+            ],
+            "date_range": {
+              "start": "2025-06-10",
+              "end": "2025-06-16"
+            },
+            "metrics": [
+              "revenue"
+            ],
+            "group_by": "store_id"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "2145",
+                "period": "2025-W24",
+                "revenue": 920000,
+                "transactions": 12850,
+                "yoy_change": 9.1
+              },
+              {
+                "store_id": "2147",
+                "period": "2025-W24",
+                "revenue": 755000,
+                "transactions": 10400,
+                "yoy_change": -2.5
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose the final response showing sales growth per store and district average compared to the same week last year.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2145",
+          "2147"
+        ],
+        "date_range": {
+          "start": "2025-06-10",
+          "end": "2025-06-16"
+        },
+        "metrics": [
+          "revenue"
+        ],
+        "group_by": "store_id"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "2145",
+            "period": "2025-W24",
+            "revenue": 920000,
+            "transactions": 12850,
+            "yoy_change": 9.1
+          },
+          {
+            "store_id": "2147",
+            "period": "2025-W24",
+            "revenue": 755000,
+            "transactions": 10400,
+            "yoy_change": -2.5
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

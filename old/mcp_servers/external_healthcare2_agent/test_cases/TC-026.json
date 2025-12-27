@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-026",
+  "metadata": {
+    "audience": "Member",
+    "category": "Provider Search"
+  },
+  "user_prompt": "Find urgent care open now on Sunday",
+  "expected_high_level_answer": "MedExpress on Pine (0.8 mi) open until 8 PM. Current wait: 25 min. CityMD on Market (1.2 mi) open 24/7. Wait: 40 min.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Emergency_Care"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse user's request to find urgent care facilities open now on Sunday near \"Anytown, NY 10013\"."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Emergency_Care(location={'address': 'Anytown, NY 10013', 'coordinates': {'lat':"
+      },
+      {
+        "step_number": 3,
+        "description": "40.7218, 'lng': -74.0043}}, care_type='urgent', urgency='immediate')."
+      },
+      {
+        "step_number": 4,
+        "description": "3. Sort returned urgent care facilities by proximity and estimated wait time."
+      },
+      {
+        "step_number": 5,
+        "description": "4. Compose response listing top available urgent care options, including hours, current wait, distance, and links to facility websites."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Emergency_Care",
+      "parameters": {
+        "location": {
+          "address": "Anytown, NY 10013",
+          "coordinates": {
+            "lat": 40.7218,
+            "lng": -74.0043
+          }
+        },
+        "care_type": "urgent",
+        "urgency": "immediate"
+      },
+      "response": {
+        "facilities": [
+          {
+            "name": "MedExpress Urgent Care",
+            "address": "1205 Pine St, Anytown, NY 10013",
+            "distance_miles": 0.8,
+            "hours": {
+              "Sunday": "8:00 AM - 8:00 PM"
+            },
+            "open_now": true,
+            "phone": "(555) 482-0912",
+            "website": "https://medexpress.com/locations/ny/anytown/pine",
+            "facility_type": "Urgent Care"
+          },
+          {
+            "name": "CityMD Urgent Care",
+            "address": "220 Market Ave, Anytown, NY 10013",
+            "distance_miles": 1.2,
+            "hours": {
+              "Sunday": "Open 24 hours"
+            },
+            "open_now": true,
+            "phone": "(555) 994-2048",
+            "website": "https://citymd.com/urgent-care-locations/anytown-market",
+            "facility_type": "Urgent Care"
+          }
+        ],
+        "coverage_info": {
+          "accepted_insurances": [
+            "Aetna",
+            "Blue Cross Blue Shield",
+            "Cigna",
+            "UnitedHealthcare",
+            "Medicare"
+          ],
+          "copay_estimate": {
+            "MedExpress Urgent Care": "$45",
+            "CityMD Urgent Care": "$50"
+          }
+        },
+        "estimated_wait": {
+          "MedExpress Urgent Care": 25,
+          "CityMD Urgent Care": 40
+        },
+        "directions": {
+          "MedExpress Urgent Care": {
+            "mode": "driving",
+            "distance_miles": 0.8,
+            "eta_minutes": 5,
+            "google_maps_url": "https://maps.google.com/?q=1205+Pine+St,+Anytown,+NY+10013"
+          },
+          "CityMD Urgent Care": {
+            "mode": "driving",
+            "distance_miles": 1.2,
+            "eta_minutes": 8,
+            "google_maps_url": "https://maps.google.com/?q=220+Market+Ave,+Anytown,+NY+10013"
+          }
+        }
+      }
+    }
+  ]
+}

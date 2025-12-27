@@ -1,0 +1,144 @@
+{
+  "test_case_id": "TC-128",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Billing Dispute Resolution"
+  },
+  "user_prompt": "CUST-9901 (North Metro Wireless LLC at 712 North Industrial Blvd, Aurora, CO 80011) is disputing a charge from last month (May 2024), insists their Fiber Internet service was down for a whole weekend.",
+  "expected_high_level_answer": "CUST-9901 had a service outage from Friday to Sunday last month. Their invoice was not automatically adjusted. I've opened ticket INC0123483 for the billing team to apply a service credit.",
+  "intent": "Billing Dispute Resolution",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Check_Service_Outage_By_Location",
+      "Query_Billing_System",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID CUST-9901 and extract the complaint regarding service outage and billing dispute from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-9901', include_services=True, include_billing=True) to retrieve North Metro Wireless LLC\u2019s service and billing details.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Service_Outage_By_Location(location={'address': '712 North Industrial Blvd, Aurora, CO', 'zip_code': '80011'}, service_type='Fiber Internet') to confirm any relevant service outages for the customer\u2019s address.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Query_Billing_System(customer_id='CUST-9901', query_type='invoice', date_range={'start': '2024-05-01', 'end': '2024-05-31'}) to review invoices issued during the disputed period.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description=\"Apply service credit to North Metro Wireless LLC (CUST-9901) for Fiber Internet outage from 2024-05-19 to 2024-05-21. Customer's invoice INV-20240530-7723 was not adjusted; please review and process credit.\", assignment_group='Billing Adjustment Team', affected_ci=['Fiber Internet - North Metro Wireless LLC - 712 North Industrial Blvd']) to initiate a billing credit review and adjustment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compose a response summarizing the outage verification, invoice review, and ticket creation for service credit, referencing ticket INC0123483.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-9901",
+        "include_services": true,
+        "include_billing": true
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-9901",
+          "name": "North Metro Wireless LLC",
+          "services": [
+            {
+              "type": "Fiber Internet",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": "712 North Industrial Blvd, Aurora, CO",
+          "zip_code": "80011"
+        },
+        "service_type": "Fiber Internet"
+      },
+      "response": {
+        "outages": [
+          {
+            "outage_id": "OUT-20240519-CO",
+            "status": "resolved",
+            "type": "fiber",
+            "start_time": "2024-05-19T18:30:00Z",
+            "estimated_end_time": "2024-05-21T08:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "CUST-9901",
+        "query_type": "invoice",
+        "date_range": {
+          "start": "2024-05-01",
+          "end": "2024-05-31"
+        }
+      },
+      "response": {
+        "customer_id": "CUST-9901",
+        "details": {
+          "invoices": [
+            {
+              "id": "INV-20240530-9901",
+              "date": "2024-05-30",
+              "amount": 299.99
+            }
+          ],
+          "payments": [
+            {
+              "id": "PAY-20240530-9901",
+              "date": "2024-05-30",
+              "amount": 299.99
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "Apply service credit to customer CUST-9901 for Fiber Internet outage confirmed for the disputed period. Invoice requires adjustment for service downtime. Please review and process credit.",
+        "assignment_group": "Billing Adjustment Team",
+        "affected_ci": [
+          "CUST-9901-FiberInternet"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123483",
+        "status": "created",
+        "assigned_to": "Billing Adjustment Team",
+        "assignment_group": "Billing Adjustment Team",
+        "affected_ci": [
+          "CUST-9901-FiberInternet"
+        ]
+      }
+    }
+  ]
+}

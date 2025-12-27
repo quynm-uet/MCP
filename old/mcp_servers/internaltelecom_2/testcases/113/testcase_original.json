@@ -1,0 +1,236 @@
+{
+  "test_case_id": "TC-113",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Billing Dispute Resolution"
+  },
+  "user_prompt": "CUST-1122 is questioning their latest bill. Pull the details from last month and also see what current fiber promotions are available in their area?",
+  "expected_high_level_answer": "The invoice shows a $50 overage charge due to data usage. As a business customer in the Chicago region, they are eligible for the 'Business Fiber 1G' plan, a promotional upgrade which includes unlimited data.",
+  "intent": "Billing Dispute Resolution",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Billing_System",
+      "Get_CRM_CustomerInfo",
+      "Search_ProductCatalog_Plans"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'CUST-1122' from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Billing_System(customer_id='CUST-1122', query_type='invoice_details', date_range={'start': '2024-05-01', 'end': '2024-05-31'}).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-1122', include_services=True, include_billing=False).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Search_ProductCatalog_Plans(customer_type='business', features=['fiber', 'promotion'], region='Chicago').",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response explaining the invoice overage, current active service, and available fiber promotions in the Chicago region.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "CUST-1122",
+            "query_type": "invoice_details",
+            "date_range": {
+              "start": "2024-05-01",
+              "end": "2024-05-31"
+            }
+          },
+          "response": {
+            "customer_id": "CUST-1122",
+            "details": {
+              "invoices": [
+                {
+                  "id": "INV-20240601-8901",
+                  "date": "2024-06-01",
+                  "amount": 350
+                }
+              ],
+              "payments": [
+                {
+                  "id": "PAY-20240603-2277",
+                  "date": "2024-06-03",
+                  "amount": 350
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "CUST-1122",
+            "include_services": true,
+            "include_billing": false
+          },
+          "response": {
+            "customer": {
+              "id": "CUST-1122",
+              "name": "Chicago Business Solutions LLC",
+              "services": [
+                {
+                  "type": "Business Fiber 500M",
+                  "status": "active"
+                }
+              ],
+              "balance": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Search_ProductCatalog_Plans with the provided parameters.",
+        "tool_call": {
+          "tool": "Search_ProductCatalog_Plans",
+          "parameters": {
+            "customer_type": "business",
+            "features": [
+              "fiber",
+              "promotion"
+            ],
+            "region": "Chicago"
+          },
+          "response": {
+            "plans": [
+              {
+                "id": "PLAN-BIZ-FIBER-1G-2024",
+                "name": "Business Fiber 1G",
+                "price": 400,
+                "features": [
+                  "1 Gbps symmetric speeds",
+                  "Unlimited data",
+                  "Priority business support",
+                  "Static IP available",
+                  "Includes managed router"
+                ]
+              },
+              {
+                "id": "PLAN-BIZ-FIBER-500M-2024",
+                "name": "Business Fiber 500M",
+                "price": 350,
+                "features": [
+                  "500 Mbps symmetric speeds",
+                  "2 TB monthly data cap",
+                  "Business support",
+                  "Static IP available"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "CUST-1122",
+        "query_type": "invoice_details",
+        "date_range": {
+          "start": "2024-05-01",
+          "end": "2024-05-31"
+        }
+      },
+      "response": {
+        "customer_id": "CUST-1122",
+        "details": {
+          "invoices": [
+            {
+              "id": "INV-20240601-8901",
+              "date": "2024-06-01",
+              "amount": 350
+            }
+          ],
+          "payments": [
+            {
+              "id": "PAY-20240603-2277",
+              "date": "2024-06-03",
+              "amount": 350
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-1122",
+        "include_services": true,
+        "include_billing": false
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-1122",
+          "name": "Chicago Business Solutions LLC",
+          "services": [
+            {
+              "type": "Business Fiber 500M",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "business",
+        "features": [
+          "fiber",
+          "promotion"
+        ],
+        "region": "Chicago"
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "PLAN-BIZ-FIBER-1G-2024",
+            "name": "Business Fiber 1G",
+            "price": 400,
+            "features": [
+              "1 Gbps symmetric speeds",
+              "Unlimited data",
+              "Priority business support",
+              "Static IP available",
+              "Includes managed router"
+            ]
+          },
+          {
+            "id": "PLAN-BIZ-FIBER-500M-2024",
+            "name": "Business Fiber 500M",
+            "price": 350,
+            "features": [
+              "500 Mbps symmetric speeds",
+              "2 TB monthly data cap",
+              "Business support",
+              "Static IP available"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

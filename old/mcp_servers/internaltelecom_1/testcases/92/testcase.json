@@ -1,0 +1,304 @@
+{
+  "test_case_id": "TC-092",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "5G Rollout Tracking"
+  },
+  "user_prompt": "Our new 5G site, 5G-CHI-12, which we turned up yesterday (June 11, 2024), is performing terribly. I need a full picture of what's wrong so we can get it fixed. If you need to create a ticket, assign it to the Chicago engineering team.",
+  "expected_high_level_answer": "I've investigated site 5G-CHI-12. KPIs show packet loss is at 45% since activation. Splunk logs for the deployment window show the final configuration push failed with a timeout error. I've confirmed the live device config is missing the 'QoS_Profile_Gold' parameter. A P2 ticket, INC0123462, is now open for engineering to correct this.",
+  "intent": "5G Rollout Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_NetworkMetrics_KPI",
+      "Query_Splunk_Logs",
+      "Configure_Network_Element",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse site ID '5G-CHI-12' and determine the activation window based on the user request (\"turned up yesterday\").",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_NetworkMetrics_KPI with customer_id='5G-CHI-12', metrics=['latency', 'packet_loss', 'jitter', 'uptime'], and period='since_activation' to assess current network performance against SLAs.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs with query='source=5G-CHI-12* (event=\"Configuration push\" OR event=\"Deployment result\" OR event=\"Error\")', index='network_deployments', timerange='2024-06-11T00:00:00Z to 2024-06-11T23:59:59Z', and limit=20 to review deployment and configuration events for errors or failures.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Configure_Network_Element with device_id='5G-CHI-12', config_operation='verify_config', and config_payload={'format': 'json', 'data': ''} to confirm live configuration settings and detect any mismatches (e.g., missing QoS_Profile_Gold parameter).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Create_ServiceNow_Ticket with priority='P2', description='New 5G site 5G-CHI-12 has exhibited 45% packet loss since activation. Deployment logs indicate configuration push failure with QoS_Profile_Gold missing from live config. Immediate engineering intervention required.', assignment_group='Engineering_Chicago', and affected_ci=['5G-CHI-12'] to formally escalate the issue for engineering resolution.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compose a summary response detailing findings (high packet loss, deployment/config errors, configuration mismatch) and reference ServiceNow ticket INC0123462 for tracking and follow-up.",
+        "tool_call": null
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_NetworkMetrics_KPI with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_NetworkMetrics_KPI",
+          "parameters": {
+            "customer_id": "5G-CHI-12",
+            "metrics": [
+              "latency",
+              "packet_loss",
+              "jitter",
+              "uptime"
+            ],
+            "period": "since_activation"
+          },
+          "response": {
+            "kpis": [
+              {
+                "metric": "packet_loss",
+                "value": 45,
+                "unit": "percent",
+                "threshold": 2,
+                "status": "critical"
+              },
+              {
+                "metric": "latency",
+                "value": 125,
+                "unit": "ms",
+                "threshold": 50,
+                "status": "warning"
+              },
+              {
+                "metric": "jitter",
+                "value": 35,
+                "unit": "ms",
+                "threshold": 20,
+                "status": "warning"
+              },
+              {
+                "metric": "uptime",
+                "value": 98.2,
+                "unit": "percent",
+                "threshold": 99.9,
+                "status": "warning"
+              }
+            ],
+            "evaluation_period": "2024-06-11T08:00:00Z to 2024-06-12T14:00:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=5G-CHI-12* (event=\"Configuration push\" OR event=\"Deployment result\" OR event=\"Error\")",
+            "index": "network_deployments",
+            "timerange": "2024-06-11T00:00:00Z to 2024-06-11T23:59:59Z",
+            "limit": 20
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-11T08:15:33Z",
+                "source": "deployment-controller",
+                "event": "Configuration push initiated for 5G-CHI-12",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-11T08:16:45Z",
+                "source": "deployment-controller",
+                "event": "Error: Configuration push timeout for 5G-CHI-12 - QoS profile application failed",
+                "severity": "error"
+              },
+              {
+                "timestamp": "2024-06-11T08:17:02Z",
+                "source": "deployment-controller",
+                "event": "Deployment result: Partial success - Basic config applied, QoS_Profile_Gold missing",
+                "severity": "warning"
+              }
+            ],
+            "count": 3
+          }
+        }
+      },
+      {
+        "step_number": 9,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "5G-CHI-12",
+            "config_operation": "verify_config",
+            "config_payload": {
+              "format": "json",
+              "data": ""
+            }
+          },
+          "response": {
+            "device_id": "5G-CHI-12",
+            "status": "success",
+            "config_verification": {
+              "missing_parameters": ["QoS_Profile_Gold"],
+              "current_config": {
+                "basic_profile": "applied",
+                "radio_config": "standard_5g",
+                "qos_profile": "default"
+              }
+            },
+            "transaction_id": "verify-cf-992"
+          }
+        }
+      },
+      {
+        "step_number": 10,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "New 5G site 5G-CHI-12 has exhibited 45% packet loss since activation. Deployment logs indicate configuration push failure with QoS_Profile_Gold missing from live config. Immediate engineering intervention required.",
+            "assignment_group": "Engineering_Chicago",
+            "affected_ci": [
+              "5G-CHI-12"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123462",
+            "status": "created",
+            "assigned_to": "Engineering_Chicago"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "5G-CHI-12",
+        "metrics": [
+          "latency",
+          "packet_loss",
+          "jitter",
+          "uptime"
+        ],
+        "period": "since_activation"
+      },
+      "response": {
+        "kpis": [
+          {
+            "metric": "packet_loss",
+            "value": 45,
+            "unit": "percent",
+            "threshold": 2,
+            "status": "critical"
+          },
+          {
+            "metric": "latency",
+            "value": 125,
+            "unit": "ms",
+            "threshold": 50,
+            "status": "warning"
+          },
+          {
+            "metric": "jitter",
+            "value": 35,
+            "unit": "ms",
+            "threshold": 20,
+            "status": "warning"
+          },
+          {
+            "metric": "uptime",
+            "value": 98.2,
+            "unit": "percent",
+            "threshold": 99.9,
+            "status": "warning"
+          }
+        ],
+        "evaluation_period": "2024-06-11T08:00:00Z to 2024-06-12T14:00:00Z"
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=5G-CHI-12* (event=\"Configuration push\" OR event=\"Deployment result\" OR event=\"Error\")",
+        "index": "network_deployments",
+        "timerange": "2024-06-11T00:00:00Z to 2024-06-11T23:59:59Z",
+        "limit": 20
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-11T08:15:33Z",
+            "source": "deployment-controller",
+            "event": "Configuration push initiated for 5G-CHI-12",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-11T08:16:45Z",
+            "source": "deployment-controller",
+            "event": "Error: Configuration push timeout for 5G-CHI-12 - QoS profile application failed",
+            "severity": "error"
+          },
+          {
+            "timestamp": "2024-06-11T08:17:02Z",
+            "source": "deployment-controller",
+            "event": "Deployment result: Partial success - Basic config applied, QoS_Profile_Gold missing",
+            "severity": "warning"
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "5G-CHI-12",
+        "config_operation": "verify_config",
+        "config_payload": {
+          "format": "json",
+          "data": ""
+        }
+      },
+      "response": {
+        "device_id": "5G-CHI-12",
+        "status": "success",
+        "config_verification": {
+          "missing_parameters": ["QoS_Profile_Gold"],
+          "current_config": {
+            "basic_profile": "applied",
+            "radio_config": "standard_5g",
+            "qos_profile": "default"
+          }
+        },
+        "transaction_id": "verify-cf-992"
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "New 5G site 5G-CHI-12 has exhibited 45% packet loss since activation. Deployment logs indicate configuration push failure with QoS_Profile_Gold missing from live config. Immediate engineering intervention required.",
+        "assignment_group": "Engineering_Chicago",
+        "affected_ci": [
+          "5G-CHI-12"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123462",
+        "status": "created",
+        "assigned_to": "Engineering_Chicago"
+      }
+    }
+  ]
+}

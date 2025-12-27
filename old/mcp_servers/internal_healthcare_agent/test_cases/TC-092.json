@@ -1,0 +1,104 @@
+{
+  "test_case_id": "TC-092",
+  "metadata": {
+    "audience": "Prior Auth Specialist",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Check authorization status for experimental therapy auth PA-2024-DENY and verify claim status for the same procedure",
+  "expected_high_level_answer": "Coverage Denial Management Authorization Status - PA-2024-DENY: • Status: denied • Service: Experimental stem cell therapy • Valid Through: N/A • Units Approved: 0 Related Claim Status - CLM-2024-999888: • Status: denied • Submitted Date: 2024-12-15 • Adjudication Date: 2024-12-18 • Amount: $25,000.00 Denial confirmed - experimental procedure not covered, appeal process available",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_AuthHub_Authorization",
+      "Get_Facets_ClaimStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse authorization ID 'PA-2024-DENY' for the experimental therapy from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-DENY', include_clinical=False) to check the authorization status for the requested experimental stem cell therapy.",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-DENY",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "denied",
+              "service": "Experimental stem cell therapy",
+              "valid_through": null,
+              "units_approved": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Parse authorization ID 'PA-2024-DENY' to find related claims."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Facets_ClaimStatus(auth_id='PA-2024-DENY', include_history=False) to verify the claim status for the experimental procedure.",
+        "tool_call": {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "auth_id": "PA-2024-DENY",
+            "include_history": false
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-12-15",
+            "adjudication_date": "2024-12-18",
+            "amount": 25000.0,
+            "claim_id": "CLM-2024-999888",
+            "related_auth_id": "PA-2024-DENY"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Correlate the denial from both the authorization and claim status."
+      },
+      {
+        "step_number": 6,
+        "description": "6. Summarize the findings for the user, confirming denial of coverage for the experimental procedure and mentioning the availability of an appeal process."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "PA-2024-DENY",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "denied",
+          "service": "Experimental stem cell therapy",
+          "valid_through": null,
+          "units_approved": 0
+        }
+      }
+    },
+    {
+      "tool": "Get_Facets_ClaimStatus",
+      "parameters": {
+        "auth_id": "PA-2024-DENY",
+        "include_history": false
+      },
+      "response": {
+        "status": "denied",
+        "submitted_date": "2024-12-15",
+        "adjudication_date": "2024-12-18",
+        "amount": 25000.0,
+        "claim_id": "CLM-2024-999888",
+        "related_auth_id": "PA-2024-DENY"
+      }
+    }
+  ]
+}

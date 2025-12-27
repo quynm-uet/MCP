@@ -1,0 +1,342 @@
+{
+  "connector_name": "Jira_Service_Management",
+  "connector_description": "Jira Service Management (ITSM) connector for Northbridge Insight Partners IT operations. Supports ticket management for hardware requests, technical incidents, facility requests, access provisioning, and IT service delivery.",
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Jira connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Tickets, HardwareAssets).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "jira_get_tables"
+      ]
+    },
+    {
+      "model_name": "Ticket",
+      "description": "IT service ticket record for incidents and requests.",
+      "fields": {
+        "ticket_id": {
+          "type": "string",
+          "description": "Unique ticket identifier",
+          "required": true
+        },
+        "ticket_type": {
+          "type": "string",
+          "description": "Ticket type (Incident, Service Request, Change Request, Problem)",
+          "required": true
+        },
+        "category": {
+          "type": "string",
+          "description": "Ticket category (Hardware, Software, Access, Facility, Network)",
+          "required": false
+        },
+        "project": {
+          "type": "string",
+          "description": "Jira project key",
+          "required": false
+        },
+        "summary": {
+          "type": "string",
+          "description": "Brief ticket summary/title",
+          "required": true
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed ticket description",
+          "required": false
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority level (Critical, High, Medium, Low)",
+          "required": false
+        },
+        "requester_employee_id": {
+          "type": "string",
+          "description": "Requester employee ID",
+          "required": false
+        },
+        "assigned_to": {
+          "type": "string",
+          "description": "Assigned IT staff employee ID",
+          "required": false
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status (Open, In Progress, Waiting for Customer, Waiting for Vendor, Resolved, Closed, Cancelled)",
+          "required": true
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Target resolution date (ISO format)",
+          "required": false
+        },
+        "labels": {
+          "type": "array",
+          "item_type": "string",
+          "description": "Array of labels/tags",
+          "required": false
+        },
+        "completed_date": {
+          "type": "string",
+          "description": "Resolution date (ISO format)",
+          "required": false
+        },
+        "depends_on": {
+          "type": "string",
+          "description": "Dependent ticket ID",
+          "required": false
+        },
+        "resolution_description": {
+          "type": "string",
+          "description": "Resolution description",
+          "required": false
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Last update timestamp (ISO format)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "jira_get_items",
+        "jira_create_item",
+        "jira_update_item"
+      ]
+    },
+    {
+      "model_name": "HardwareAsset",
+      "description": "Hardware asset inventory record.",
+      "fields": {
+        "asset_id": {
+          "type": "string",
+          "description": "Unique asset identifier",
+          "required": true
+        },
+        "serial_number": {
+          "type": "string",
+          "description": "Manufacturer serial number",
+          "required": false
+        },
+        "asset_tag": {
+          "type": "string",
+          "description": "Company asset tag/barcode",
+          "required": false
+        },
+        "model": {
+          "type": "string",
+          "description": "Hardware model name",
+          "required": false
+        },
+        "purchase_date": {
+          "type": "string",
+          "description": "Purchase date (ISO format)",
+          "required": false
+        },
+        "warranty_expiration": {
+          "type": "string",
+          "description": "Warranty expiration date (ISO format)",
+          "required": false
+        },
+        "assigned_to_employee_id": {
+          "type": "string",
+          "description": "Employee ID of person assigned this asset",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "jira_get_items",
+        "jira_create_item",
+        "jira_update_item"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from any Jira table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "jira_get_items",
+        "jira_create_item",
+        "jira_update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "jira_get_items",
+      "summary": "Query records from a table using filters.",
+      "description": "Returns a list of records from the specified Jira table. Supports flexible filtering on any field. Use to find tickets by status, priority, assignee, requester, or to query hardware assets by assignment or warranty status.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name: Tickets or HardwareAssets"
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "example": "status eq 'Open' and priority eq 'High'",
+          "explanation": "OData filter query to restrict returned entries (e.g., \"status eq 'Open'\"). Supports operators: eq, ne, gt, ge, lt, le, and, or"
+        },
+        {
+          "name": "select",
+          "type": "string",
+          "required": false,
+          "example": "ticket_id,summary,status",
+          "explanation": "Comma-separated list of specific fields to retrieve from entries (default = all fields). Primary key always included."
+        },
+        {
+          "name": "orderby",
+          "type": "string",
+          "required": false,
+          "example": "due_date desc",
+          "explanation": "OData orderBy query specifying entry sort order (e.g., 'created_date desc', 'priority asc')"
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return (default: 1000, max: 1000)"
+        },
+        {
+          "name": "skip",
+          "type": "integer",
+          "required": false,
+          "example": 0,
+          "explanation": "Number of entries to skip, for paging (default: 0)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "ticket_id": "ITSM-12345",
+              "ticket_type": "Service Request",
+              "category": "Hardware",
+              "summary": "New laptop request for Jane Doe",
+              "priority": "High",
+              "requester_employee_id": "EMP-00123",
+              "assigned_to": "EMP-IT-001",
+              "status": "Open",
+              "due_date": "2025-11-30"
+            },
+            {
+              "ticket_id": "ITSM-12346",
+              "ticket_type": "Incident",
+              "category": "Network",
+              "summary": "VPN connection issues",
+              "priority": "High",
+              "requester_employee_id": "EMP-00456",
+              "assigned_to": "EMP-IT-001",
+              "status": "In Progress",
+              "due_date": "2025-11-25"
+            }
+          ],
+          "explanation": "Array of matching items from specified table"
+        }
+      ],
+      "example_call": "jira_get_items(table='Tickets', filter=\"status eq 'Open' and priority eq 'High'\", select='ticket_id,summary,status,priority', orderby='due_date desc', top=50, skip=0)"
+    },
+    {
+      "function_name": "jira_create_item",
+      "summary": "Create a new record in a specified table.",
+      "description": "Creates a new item in the specified Jira table. Use to create new IT service tickets (hardware requests, incidents, access requests, facility issues) or register new hardware assets in inventory. Due dates are automatically calculated based on priority and SLA rules.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name: Tickets or HardwareAssets"
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "ticket_type": "Service Request",
+            "category": "Hardware",
+            "summary": "New MacBook Pro request for new hire",
+            "description": "Sarah Johnson starting 2025-12-01 needs MacBook Pro 16-inch for consulting work",
+            "priority": "High",
+            "requester_employee_id": "EMP-HR-001",
+            "labels": ["New Hire", "Hardware", "MacBook"]
+          },
+          "explanation": "Fields for the new record. Required fields depend on table: Tickets require ticket_type, summary, status; HardwareAssets require asset_id (auto-generated if not provided)."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "ITSM-12347",
+          "explanation": "Unique identifier of the created item"
+        }
+      ],
+      "example_call": "jira_create_item(table='Tickets', item={'ticket_type': 'Service Request', 'category': 'Hardware', 'summary': 'New MacBook Pro request', 'priority': 'High', 'requester_employee_id': 'EMP-HR-001'})"
+    },
+    {
+      "function_name": "jira_update_item",
+      "summary": "Update one or more fields in an existing record.",
+      "description": "Updates an existing item in the specified Jira table. Use to change ticket status, reassign tickets to different IT staff, update priorities, add resolution descriptions, or change hardware asset assignments. Common workflows: Open→In Progress→Resolved→Closed for tickets, assigning/unassigning hardware assets.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name: Tickets or HardwareAssets"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "ITSM-12345",
+          "explanation": "Unique identifier of the record to update (ticket_id or asset_id)"
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "status": "Resolved",
+            "resolution_description": "MacBook Pro delivered and configured. Employee confirmed receipt and setup complete.",
+            "completed_date": "2025-11-24"
+          },
+          "explanation": "Fields to update with new values. Only include fields that should be changed."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful"
+        }
+      ],
+      "example_call": "jira_update_item(table='Tickets', id='ITSM-12345', item={'status': 'Resolved', 'resolution_description': 'MacBook Pro delivered and configured', 'completed_date': '2025-11-24'})"
+    }
+  ]
+}
+

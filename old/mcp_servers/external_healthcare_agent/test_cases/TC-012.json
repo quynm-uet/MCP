@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-012",
+  "metadata": {
+    "audience": "Member",
+    "category": "Appointments & Care"
+  },
+  "user_prompt": "Cancel my dermatology appointment next week",
+  "expected_high_level_answer": "I'm unable to cancel appointments less than 48 hours in advance online. If your appointment is within this period, please call 1-800-UHC-CARE to avoid a $50 fee.",
+  "intent": "Cancel appointment late",
+  "execution_flow": {
+    "tools_sequence": [
+      "Modify_Appointment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Identify the dermatology appointment scheduled for next week from the user's account.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Modify_Appointment(member_id='mem-19324', appointment_id='apt-48217-drm', action='cancel', reason='Need to cancel dermatology appointment', context={'user_request': 'Cancel my dermatology appointment next week'}).",
+        "tool_call": {
+          "tool": "Modify_Appointment",
+          "parameters": {
+            "member_id": "mem-19324",
+            "appointment_id": "apt-48217-drm",
+            "action": "cancel",
+            "new_datetime": null,
+            "reason": "Need to cancel dermatology appointment",
+            "provider_id": null,
+            "context": {
+              "type": "user_request",
+              "comment": "Cancel my dermatology appointment next week"
+            }
+          },
+          "response": {
+            "status": "failed",
+            "confirmation_id": null,
+            "appointment_id": "apt-48217-drm",
+            "new_datetime": null,
+            "cancellation_policy": {
+              "window_hours": 48,
+              "fee_amount": 50,
+              "fee_currency": "USD",
+              "contact_number": "1-800-UHC-CARE",
+              "online_cancellation_allowed": false,
+              "policy_link": "https://www.uhc.com/member-resources/appointments/cancellation-policy"
+            },
+            "details": {
+              "appointment_type": "Dermatology",
+              "scheduled_for": "2024-06-19T10:30:00-05:00",
+              "provider_name": "Dr. Samantha Lee, MD",
+              "location": "UHC Dermatology Center, 234 Wellness Way, Springfield, IL 62704",
+              "member_id": "mem-19324",
+              "status": "scheduled"
+            },
+            "message": "Online cancellation is not allowed for this dermatology appointment because it is within 48 hours. Please call 1-800-UHC-CARE to cancel and avoid a $50 late cancellation fee.",
+            "error": {
+              "code": "CANCELLATION_WINDOW_EXCEEDED",
+              "description": "Appointment is within 48-hour cancellation window; online cancellation not permitted."
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Parse the response from Modify_Appointment to check if online cancellation is permitted or if the appointment falls within the 48-hour cancellation window.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "If online cancellation is not permitted, inform the user that they must call 1-800-UHC-CARE to cancel and avoid a $50 fee, providing the relevant cancellation policy link (https://www.uhc.com/member-resources/appointments/cancellation-policy).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Modify_Appointment",
+      "parameters": {
+        "member_id": "mem-19324",
+        "appointment_id": "apt-48217-drm",
+        "action": "cancel",
+        "new_datetime": null,
+        "reason": "Need to cancel dermatology appointment",
+        "provider_id": null,
+        "context": {
+          "type": "user_request",
+          "comment": "Cancel my dermatology appointment next week"
+        }
+      },
+      "response": {
+        "status": "failed",
+        "confirmation_id": null,
+        "appointment_id": "apt-48217-drm",
+        "new_datetime": null,
+        "cancellation_policy": {
+          "window_hours": 48,
+          "fee_amount": 50,
+          "fee_currency": "USD",
+          "contact_number": "1-800-UHC-CARE",
+          "online_cancellation_allowed": false,
+          "policy_link": "https://www.uhc.com/member-resources/appointments/cancellation-policy"
+        },
+        "details": {
+          "appointment_type": "Dermatology",
+          "scheduled_for": "2024-06-19T10:30:00-05:00",
+          "provider_name": "Dr. Samantha Lee, MD",
+          "location": "UHC Dermatology Center, 234 Wellness Way, Springfield, IL 62704",
+          "member_id": "mem-19324",
+          "status": "scheduled"
+        },
+        "message": "Online cancellation is not allowed for this dermatology appointment because it is within 48 hours. Please call 1-800-UHC-CARE to cancel and avoid a $50 late cancellation fee.",
+        "error": {
+          "code": "CANCELLATION_WINDOW_EXCEEDED",
+          "description": "Appointment is within 48-hour cancellation window; online cancellation not permitted."
+        }
+      }
+    }
+  ]
+}

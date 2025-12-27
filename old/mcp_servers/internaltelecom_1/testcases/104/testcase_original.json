@@ -1,0 +1,462 @@
+{
+  "test_case_id": "TC-104",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "High CPU on router RTR-MIA-C1. Check for BGP flap messages in the 'network' index for the last 30 mins. If found, push the 'bgp-dampening-v1' config payload.",
+  "expected_high_level_answer": "Found 25 'BGP flap' messages. The 'bgp-dampening-v1' configuration has been successfully applied, ticket INC0123464 is created to document this automated change.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Configure_Network_Element",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse device ID 'RTR-MIA-C1' from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=RTR-MIA-C1 AND \"BGP flap\"', index='network', timerange='last 30 minutes', limit=50) to search for BGP flap events.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "If BGP flap events are found, invoke Configure_Network_Element(device_id='RTR-MIA-C1', config_operation='push', config_payload={'format': 'text', 'data': 'bgp-dampening-v1'}) to apply the BGP dampening configuration.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description='BGP dampening configuration automatically applied to RTR-MIA-C1 (Miami Core Site) following detection of 25 BGP flap events in the last 30 minutes. Reference NetOps transaction NETOPS20240610-98345. See intranet.americatel.com/netops/tickets/INC0123464 for details.', assignment_group='Network Operations', affected_ci=['RTR-MIA-C1']) to document the automated change.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing the detection of 25 BGP flap messages, successful configuration application, and ServiceNow ticket creation (INC0123464) with relevant documentation link.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=RTR-MIA-C1 AND \"BGP flap\"",
+            "index": "network",
+            "timerange": "last 30 minutes",
+            "limit": 50
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-10T14:03:15-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:04:12-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:06:48-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:07:25-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:09:05-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:10:51-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:13:34-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:14:01-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:16:23-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:17:55-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:19:42-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:20:11-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:21:56-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:23:10-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:25:18-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:26:29-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:28:12-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:28:47-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:29:33-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:30:25-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:31:19-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:32:21-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:33:58-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:34:22-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Up -> Down)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T14:34:55-04:00",
+                "source": "RTR-MIA-C1",
+                "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+                "severity": "warning"
+              }
+            ],
+            "count": 25
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "RTR-MIA-C1",
+            "config_operation": "push",
+            "config_payload": {
+              "format": "text",
+              "data": "bgp-dampening-v1"
+            }
+          },
+          "response": {
+            "device_id": "RTR-MIA-C1",
+            "status": "success",
+            "message": "BGP dampening configuration (bgp-dampening-v1) successfully applied to RTR-MIA-C1 at 2024-06-10T14:35:15-04:00 via NetOps API.",
+            "transaction_id": "NETOPS20240610-98345"
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "BGP dampening configuration automatically applied to RTR-MIA-C1 (Miami Core Site) following detection of 25 BGP flap events in the last 30 minutes. Reference NetOps transaction NETOPS20240610-98345. See intranet.americatel.com/netops/tickets/INC0123464 for details.",
+            "assignment_group": "Network Operations",
+            "affected_ci": [
+              "RTR-MIA-C1"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123464",
+            "status": "created",
+            "assigned_to": "Network Automation Team",
+            "description": "BGP dampening configuration automatically applied to RTR-MIA-C1 (Miami Core Site) following detection of 25 BGP flap events in the last 30 minutes. Reference NetOps transaction NETOPS20240610-98345. See intranet.americatel.com/netops/tickets/INC0123464 for details.",
+            "assignment_group": "Network Operations",
+            "affected_ci": [
+              "RTR-MIA-C1"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=RTR-MIA-C1 AND \"BGP flap\"",
+        "index": "network",
+        "timerange": "last 30 minutes",
+        "limit": 50
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-10T14:03:15-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:04:12-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:06:48-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:07:25-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:09:05-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:10:51-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:13:34-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:14:01-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:16:23-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:17:55-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:19:42-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:20:11-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:21:56-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:23:10-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:25:18-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:26:29-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:28:12-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:28:47-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.2 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:29:33-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:30:25-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:31:19-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:32:21-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.3 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:33:58-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:34:22-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Up -> Down)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T14:34:55-04:00",
+            "source": "RTR-MIA-C1",
+            "event": "BGP flap detected on neighbor 10.55.31.4 (Down -> Up)",
+            "severity": "warning"
+          }
+        ],
+        "count": 25
+      }
+    },
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "RTR-MIA-C1",
+        "config_operation": "push",
+        "config_payload": {
+          "format": "text",
+          "data": "bgp-dampening-v1"
+        }
+      },
+      "response": {
+        "device_id": "RTR-MIA-C1",
+        "status": "success",
+        "message": "BGP dampening configuration (bgp-dampening-v1) successfully applied to RTR-MIA-C1 at 2024-06-10T14:35:15-04:00 via NetOps API.",
+        "transaction_id": "NETOPS20240610-98345"
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "BGP dampening configuration automatically applied to RTR-MIA-C1 (Miami Core Site) following detection of 25 BGP flap events in the last 30 minutes. Reference NetOps transaction NETOPS20240610-98345. See intranet.americatel.com/netops/tickets/INC0123464 for details.",
+        "assignment_group": "Network Operations",
+        "affected_ci": [
+          "RTR-MIA-C1"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123464",
+        "status": "created",
+        "assigned_to": "Network Automation Team",
+        "description": "BGP dampening configuration automatically applied to RTR-MIA-C1 (Miami Core Site) following detection of 25 BGP flap events in the last 30 minutes. Reference NetOps transaction NETOPS20240610-98345. See intranet.americatel.com/netops/tickets/INC0123464 for details.",
+        "assignment_group": "Network Operations",
+        "affected_ci": [
+          "RTR-MIA-C1"
+        ]
+      }
+    }
+  ]
+}

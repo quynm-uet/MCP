@@ -1,0 +1,242 @@
+{
+  "test_case_id": "TC-097",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Provider Search"
+  },
+  "user_prompt": "Verify Dr. Kim’s cardiology credentials and check her clinic hours.",
+  "expected_high_level_answer": "Dr. Kim is board-certified in cardiology, with a valid medical license through 2027.Her clinic is open Monday to Friday, 8:00 AM to 6:00 PM. Credentials verified in 4 seconds; last updated 10 hours ago.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Provider_Details",
+      "Get_Facility_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse Dr. Kim's provider ID (1649365872) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Provider_Details(provider_id='1649365872', include_quality_metrics=True) to verify Dr. Kim’s cardiology credentials.",
+        "tool_call": {
+          "tool": "Get_Provider_Details",
+          "parameters": {
+            "provider_id": "1649365872",
+            "include_quality_metrics": true
+          },
+          "response": {
+            "provider_info": {
+              "name": "Dr. Hyun J. Kim",
+              "specialty": "Cardiology",
+              "board_certifications": [
+                {
+                  "certification": "American Board of Internal Medicine - Cardiology",
+                  "certified_since": "2015-10-20",
+                  "valid_through": "2027-12-31"
+                }
+              ],
+              "medical_license": {
+                "license_number": "CA492837",
+                "state": "California",
+                "status": "Active",
+                "issue_date": "2014-06-15",
+                "expiration_date": "2027-12-31"
+              },
+              "npi": "1649365872",
+              "affiliated_facilities": [
+                {
+                  "facility_id": "KIMCLIN001",
+                  "facility_name": "Kim Cardiology Clinic"
+                }
+              ],
+              "last_credential_verification": {
+                "verified_on": "2024-06-14T05:43:12Z",
+                "verification_duration_seconds": 4
+              }
+            },
+            "network_status": {
+              "in_network": true,
+              "plans": [
+                "Blue Shield PPO",
+                "Aetna Managed Choice",
+                "UnitedHealthcare Gold"
+              ]
+            },
+            "quality_metrics": {
+              "patient_satisfaction_score": 94,
+              "average_rating": 4.8,
+              "readmission_rate": 2.1
+            },
+            "languages": [
+              "English",
+              "Korean",
+              "Spanish"
+            ],
+            "accepting_new": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Facility_Info(facility_id='KIMCLIN001', facility_name='Kim Cardiology Clinic') to retrieve the clinic’s operating hours.",
+        "tool_call": {
+          "tool": "Get_Facility_Info",
+          "parameters": {
+            "facility_id": "KIMCLIN001",
+            "facility_name": "Kim Cardiology Clinic"
+          },
+          "response": {
+            "facility_details": {
+              "facility_id": "KIMCLIN001",
+              "facility_name": "Kim Cardiology Clinic",
+              "address": {
+                "street": "5400 Wilshire Blvd",
+                "city": "Los Angeles",
+                "state": "CA",
+                "zip": "90036"
+              },
+              "phone": "(323) 555-7211",
+              "hours": {
+                "monday": "08:00-18:00",
+                "tuesday": "08:00-18:00",
+                "wednesday": "08:00-18:00",
+                "thursday": "08:00-18:00",
+                "friday": "08:00-18:00",
+                "saturday": null,
+                "sunday": null
+              },
+              "last_hours_update": "2024-06-14T09:13:00Z"
+            },
+            "ratings": {
+              "google": 4.7,
+              "yelp": 4.9,
+              "healthgrades": 4.8
+            },
+            "wait_times": {
+              "average_minutes": 17
+            },
+            "services": [
+              "Cardiac Consultation",
+              "Echocardiography",
+              "Stress Testing",
+              "Holter Monitoring",
+              "Electrocardiogram (ECG)"
+            ],
+            "emergency_services": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with Dr. Kim’s credentials and her clinic hours."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "1649365872",
+        "include_quality_metrics": true
+      },
+      "response": {
+        "provider_info": {
+          "name": "Dr. Hyun J. Kim",
+          "specialty": "Cardiology",
+          "board_certifications": [
+            {
+              "certification": "American Board of Internal Medicine - Cardiology",
+              "certified_since": "2015-10-20",
+              "valid_through": "2027-12-31"
+            }
+          ],
+          "medical_license": {
+            "license_number": "CA492837",
+            "state": "California",
+            "status": "Active",
+            "issue_date": "2014-06-15",
+            "expiration_date": "2027-12-31"
+          },
+          "npi": "1649365872",
+          "affiliated_facilities": [
+            {
+              "facility_id": "KIMCLIN001",
+              "facility_name": "Kim Cardiology Clinic"
+            }
+          ],
+          "last_credential_verification": {
+            "verified_on": "2024-06-14T05:43:12Z",
+            "verification_duration_seconds": 4
+          }
+        },
+        "network_status": {
+          "in_network": true,
+          "plans": [
+            "Blue Shield PPO",
+            "Aetna Managed Choice",
+            "UnitedHealthcare Gold"
+          ]
+        },
+        "quality_metrics": {
+          "patient_satisfaction_score": 94,
+          "average_rating": 4.8,
+          "readmission_rate": 2.1
+        },
+        "languages": [
+          "English",
+          "Korean",
+          "Spanish"
+        ],
+        "accepting_new": true
+      }
+    },
+    {
+      "tool": "Get_Facility_Info",
+      "parameters": {
+        "facility_id": "KIMCLIN001",
+        "facility_name": "Kim Cardiology Clinic"
+      },
+      "response": {
+        "facility_details": {
+          "facility_id": "KIMCLIN001",
+          "facility_name": "Kim Cardiology Clinic",
+          "address": {
+            "street": "5400 Wilshire Blvd",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip": "90036"
+          },
+          "phone": "(323) 555-7211",
+          "hours": {
+            "monday": "08:00-18:00",
+            "tuesday": "08:00-18:00",
+            "wednesday": "08:00-18:00",
+            "thursday": "08:00-18:00",
+            "friday": "08:00-18:00",
+            "saturday": null,
+            "sunday": null
+          },
+          "last_hours_update": "2024-06-14T09:13:00Z"
+        },
+        "ratings": {
+          "google": 4.7,
+          "yelp": 4.9,
+          "healthgrades": 4.8
+        },
+        "wait_times": {
+          "average_minutes": 17
+        },
+        "services": [
+          "Cardiac Consultation",
+          "Echocardiography",
+          "Stress Testing",
+          "Holter Monitoring",
+          "Electrocardiogram (ECG)"
+        ],
+        "emergency_services": false
+      }
+    }
+  ]
+}

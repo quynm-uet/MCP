@@ -1,0 +1,245 @@
+{
+  "test_case_id": "TC-079",
+  "metadata": {
+    "audience": "Planner",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Show today's SAP schedule for Cell A and resync MES timeline if there's any deviation.",
+  "expected_high_level_answer": "SAP schedule for Cell A retrieved. Found 2 orders requiring rescheduling (PO-4487, PO-4489) with new schedule: 2025-06-10T10:00 to 2025-06-11T18:00. MES sequence optimized to reduce changeover time by 70 minutes (38.9% improvement). New production sequence: SKU-123 → SKU-234 → SKU-456 → SKU-789. Current OEE: 82.3%.",
+  "intent": "Production Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "update_mes_operations",
+      "get_mes_production_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to get SAP production schedule for Cell A",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_production_schedule",
+            "line_id": "CELL-A",
+            "timeframe": "today",
+            "include_constraints": true
+          },
+          "response": {
+            "orders_affected": 2,
+            "rescheduled_orders": [
+              "PO-4487",
+              "PO-4489"
+            ],
+            "new_schedule": {
+              "start": "2025-06-10T10:00",
+              "end": "2025-06-11T18:00"
+            },
+            "capacity_available": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call update_mes_operations to synchronize MES with SAP schedule",
+        "tool_call": {
+          "tool": "update_mes_operations",
+          "parameters": {
+            "line_id": "CELL-A",
+            "action": "optimize_sequence",
+            "optimization_criteria": [
+              "minimize_changeover",
+              "priority_orders"
+            ],
+            "constraints": [
+              "tool_availability",
+              "material_availability"
+            ]
+          },
+          "response": {
+            "optimization_results": {
+              "original_sequence": [
+                "SKU-123",
+                "SKU-789",
+                "SKU-456",
+                "SKU-234"
+              ],
+              "optimized_sequence": [
+                "SKU-123",
+                "SKU-234",
+                "SKU-456",
+                "SKU-789"
+              ],
+              "changeover_reduction": {
+                "original_time": 180,
+                "optimized_time": 110,
+                "savings_minutes": 70,
+                "improvement_percentage": 38.9
+              }
+            },
+            "production_gain": {
+              "additional_units": 45,
+              "increased_capacity": "2.8%"
+            },
+            "constraints_applied": [
+              "Tool T-45 availability after 16:00",
+              "Material for SKU-789 arrives at 15:30"
+            ],
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call get_mes_production_data to get current production status",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "CELL-A",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "quality"
+            ]
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_production_schedule",
+        "line_id": "CELL-A",
+        "timeframe": "today",
+        "include_constraints": true
+      },
+      "response": {
+        "orders_affected": 2,
+        "rescheduled_orders": [
+          "PO-4487",
+          "PO-4489"
+        ],
+        "new_schedule": {
+          "start": "2025-06-10T10:00",
+          "end": "2025-06-11T18:00"
+        },
+        "capacity_available": true
+      }
+    },
+    {
+      "tool": "update_mes_operations",
+      "parameters": {
+        "line_id": "CELL-A",
+        "action": "optimize_sequence",
+        "optimization_criteria": [
+          "minimize_changeover",
+          "priority_orders"
+        ],
+        "constraints": [
+          "tool_availability",
+          "material_availability"
+        ]
+      },
+      "response": {
+        "optimization_results": {
+          "original_sequence": [
+            "SKU-123",
+            "SKU-789",
+            "SKU-456",
+            "SKU-234"
+          ],
+          "optimized_sequence": [
+            "SKU-123",
+            "SKU-234",
+            "SKU-456",
+            "SKU-789"
+          ],
+          "changeover_reduction": {
+            "original_time": 180,
+            "optimized_time": 110,
+            "savings_minutes": 70,
+            "improvement_percentage": 38.9
+          }
+        },
+        "production_gain": {
+          "additional_units": 45,
+          "increased_capacity": "2.8%"
+        },
+        "constraints_applied": [
+          "Tool T-45 availability after 16:00",
+          "Material for SKU-789 arrives at 15:30"
+        ],
+        "status": "success"
+      }
+    },
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "CELL-A",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "quality"
+        ],
+        "timeframe": "current"
+      },
+      "response": {
+        "oee": 82.3,
+        "availability": 89.1,
+        "performance": 94.2,
+        "quality": 97.8,
+        "production_count": 1542,
+        "downtime_events": [
+          {
+            "reason": "Setup/Adjustment",
+            "duration_min": 12,
+            "frequency": 3
+          },
+          {
+            "reason": "Minor Stops",
+            "duration_min": 8,
+            "frequency": 7
+          }
+        ],
+        "current_product": "SKU-12345",
+        "shift": "Day Shift"
+      }
+    }
+  ]
+}

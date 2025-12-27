@@ -1,0 +1,107 @@
+{
+  "test_case_id": "TC-035",
+  "metadata": {
+    "audience": "Logistics Coordinator",
+    "category": "Order Management"
+  },
+  "user_prompt": "Run TMS optimization for today's 18 outbound shipments - minimize freight spend",
+  "expected_high_level_answer": "TMS optimization complete: 18 orders consolidated to 4 trucks. Cube utilization: 94% Weight utilization: 87%. Mode shift: 2 orders to LTL saved $340. Multi-stop routing saved 47 miles (11%). Carrier selection per contract rates. All OTIF commitments maintained. EDI 204/990 transmitted",
+  "intent": "Order Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract shipment count (18 outbound) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production(action='tms_optimization', shipments=18)",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "tms_optimization",
+            "shipments": 18,
+            "optimization_goal": "minimize_freight_spend"
+          },
+          "response": {
+            "original_shipments": 18,
+            "consolidated_trucks": 4,
+            "cube_utilization_percent": 94,
+            "weight_utilization_percent": 87,
+            "mode_shift": {
+              "orders_to_ltl": 2,
+              "savings_usd": 340
+            },
+            "routing_optimization": {
+              "miles_saved": 47,
+              "efficiency_improvement_percent": 11
+            },
+            "carrier_selection": "contract_rates",
+            "otif_maintained": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports(report_type='shipping_summary')",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "shipping_summary",
+            "edi_transmission": true
+          },
+          "response": {
+            "edi_204_transmitted": true,
+            "edi_990_transmitted": true,
+            "documentation_complete": true,
+            "optimization_summary": "complete"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "tms_optimization",
+        "shipments": 18,
+        "optimization_goal": "minimize_freight_spend"
+      },
+      "response": {
+        "original_shipments": 18,
+        "consolidated_trucks": 4,
+        "cube_utilization_percent": 94,
+        "weight_utilization_percent": 87,
+        "mode_shift": {
+          "orders_to_ltl": 2,
+          "savings_usd": 340
+        },
+        "routing_optimization": {
+          "miles_saved": 47,
+          "efficiency_improvement_percent": 11
+        },
+        "carrier_selection": "contract_rates",
+        "otif_maintained": true
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "shipping_summary",
+        "edi_transmission": true
+      },
+      "response": {
+        "edi_204_transmitted": true,
+        "edi_990_transmitted": true,
+        "documentation_complete": true,
+        "optimization_summary": "complete"
+      }
+    }
+  ]
+}

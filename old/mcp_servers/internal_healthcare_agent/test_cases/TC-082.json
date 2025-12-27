@@ -1,0 +1,104 @@
+{
+  "test_case_id": "TC-082",
+  "metadata": {
+    "audience": "Prior Auth Coordinator",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Submit prior authorization for MRI lumbar spine for member M445566 and check existing authorization PA-2024-9912 status",
+  "expected_high_level_answer": "MRI Authorization Processing NEW MRI Authorization: • Auth Number: PA-2025-4455 • Approved Units: 1 • Expiration: 2025-04-15 • Service: MRI lumbar spine EXISTING Authorization PA-2024-9912: • Status: approved • Service: Physical therapy • Valid Through: 2025-04-15 • Units Approved: 12 Both authorizations approved and ready for service scheduling",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID \"M445566\", requested service \"MRI lumbar spine\", and existing authorization ID \"PA-2024-9912\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Facets_Authorization(service=\"MRI Scan\", sessions=1, member_id=\"M445566\") to submit a new prior authorization for the MRI lumbar spine.",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "MRI Scan",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": "",
+            "member_id": "M445566"
+          },
+          "response": {
+            "auth_number": "PA-2025-4455",
+            "approved_units": 1,
+            "expiration": "2025-04-15"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Extract the new authorization number, approved units, and expiration date from the Create_Facets_Authorization response."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_AuthHub_Authorization(auth_id=\"PA-2024-9912\", include_clinical=False) to check the status of the existing authorization.",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-9912",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Physical therapy",
+              "valid_through": "2025-04-15",
+              "units_approved": 12
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Extract the status, service, valid through date, and units approved from the Get_AuthHub_Authorization response."
+      },
+      {
+        "step_number": 6,
+        "description": "6. Compose a summary response with both authorization details (MRI and Physical therapy) and confirm readiness for service scheduling."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "MRI Scan",
+        "cpt": null,
+        "sessions": 1,
+        "diagnosis": "",
+        "member_id": "M445566"
+      },
+      "response": {
+        "auth_number": "PA-2025-4455",
+        "approved_units": 1,
+        "expiration": "2025-04-15"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "PA-2024-9912",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "approved",
+          "service": "Physical therapy",
+          "valid_through": "2025-04-15",
+          "units_approved": 12
+        }
+      }
+    }
+  ]
+}

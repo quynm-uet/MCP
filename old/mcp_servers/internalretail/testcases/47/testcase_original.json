@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-047",
+  "metadata": {
+    "audience": "Buyer Assistant",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Compare pricing proposals from 3 vendors for seasonal merchandise",
+  "expected_high_level_answer": "Seasonal pricing comparison: VEN-3847 lowest at $3847/unit min order 500. VEN-8472 at $4102/unit min 300. VEN-9384 at $3901/unit min 400. Recommend VEN-3847 for best value.",
+  "intent": "Vendor Pricing Comparison",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_VendorMgmt_Analytics",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the user prompt to identify seasonal merchandise and the list of vendors: VEN-3847, VEN-8472, VEN-9384.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='compare_seasonal', metrics=['quotes', 'min_order', 'lead_time'], date_range={'vendors': ['VEN-3847', 'VEN-8472', 'VEN-9384']}).",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "compare_seasonal",
+            "metrics": [
+              "quotes",
+              "min_order",
+              "lead_time"
+            ],
+            "date_range": {
+              "vendors": [
+                "VEN-3847",
+                "VEN-8472",
+                "VEN-9384"
+              ]
+            }
+          },
+          "response": {
+            "vendor_name": "VEN-3847",
+            "otd_rate": 98.6,
+            "fill_rate": 97.3,
+            "quality_score": 95.2,
+            "avg_lead_time": 16,
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['vendor_analysis'], date_range={'seasonal': True}, metrics=['total_cost'], group_by='vendor').",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "vendor_analysis"
+            ],
+            "date_range": {
+              "seasonal": true
+            },
+            "metrics": [
+              "total_cost"
+            ],
+            "group_by": "vendor"
+          },
+          "response": {
+            "vendor_name": "VEN-8472",
+            "otd_rate": 96.1,
+            "fill_rate": 98.9,
+            "quality_score": 94.8,
+            "avg_lead_time": 14,
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose and present a recommendation for the best vendor choice based on overall value for seasonal merchandise.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "compare_seasonal",
+        "metrics": [
+          "quotes",
+          "min_order",
+          "lead_time"
+        ],
+        "date_range": {
+          "vendors": [
+            "VEN-3847",
+            "VEN-8472",
+            "VEN-9384"
+          ]
+        }
+      },
+      "response": {
+        "vendor_name": "VEN-3847",
+        "otd_rate": 98.6,
+        "fill_rate": 97.3,
+        "quality_score": 95.2,
+        "avg_lead_time": 16,
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "vendor_analysis"
+        ],
+        "date_range": {
+          "seasonal": true
+        },
+        "metrics": [
+          "total_cost"
+        ],
+        "group_by": "vendor"
+      },
+      "response": {
+        "vendor_name": "VEN-8472",
+        "otd_rate": 96.1,
+        "fill_rate": 98.9,
+        "quality_score": 94.8,
+        "avg_lead_time": 14,
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    }
+  ]
+}

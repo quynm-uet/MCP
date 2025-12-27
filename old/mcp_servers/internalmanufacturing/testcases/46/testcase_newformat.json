@@ -1,0 +1,324 @@
+{
+  "test_case_id": "TC-046",
+  "metadata": {
+    "audience": "Controls Engineer",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "What is audit Line 2 PLC firmware vs cybersecurity baseline - ICS-CERT advisory last week",
+  "expected_high_level_answer": "Line 2 PLC audit: 4/5 current (v3.42 - patched). PLC-2C at v3.38 (vulnerable CVE-2025-1847). Update scheduled for maintenance window. All PLCs: Rockwell ControlLogix L83E. Network segmented per ISA-95. Backup configuration verified. Change control per MOC-2025-92. HMI versions compliant. Security baseline documented",
+  "intent": "Equipment Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scada_system_data",
+      "execute_maximo_maintenance",
+      "manage_ehs_compliance",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters - Line 2 PLCs and cybersecurity audit requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scada_system_data to get current PLC firmware versions and configuration for Line 2",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment_id": "LINE-02",
+            "include_sensors": false,
+            "system_type": "plc",
+            "include_firmware": true
+          },
+          "response": {
+            "equipment_id": "LINE-02",
+            "plc_controllers": [
+              {
+                "id": "PLC-2A",
+                "model": "Rockwell ControlLogix L83E",
+                "firmware_version": "v3.42",
+                "status": "patched",
+                "last_update": "2025-05-28"
+              },
+              {
+                "id": "PLC-2B",
+                "model": "Rockwell ControlLogix L83E",
+                "firmware_version": "v3.42",
+                "status": "patched",
+                "last_update": "2025-05-28"
+              },
+              {
+                "id": "PLC-2C",
+                "model": "Rockwell ControlLogix L83E",
+                "firmware_version": "v3.38",
+                "status": "vulnerable",
+                "vulnerability": "CVE-2025-1847",
+                "last_update": "2025-03-15"
+              },
+              {
+                "id": "PLC-2D",
+                "model": "Rockwell ControlLogix L83E",
+                "firmware_version": "v3.42",
+                "status": "patched",
+                "last_update": "2025-05-28"
+              },
+              {
+                "id": "PLC-2E",
+                "model": "Rockwell ControlLogix L83E",
+                "firmware_version": "v3.42",
+                "status": "patched",
+                "last_update": "2025-05-28"
+              }
+            ],
+            "network_config": {
+              "segmentation": "ISA-95 compliant",
+              "zones": [
+                "Level 0",
+                "Level 1",
+                "Level 2"
+              ],
+              "firewall_status": "active"
+            },
+            "hmi_versions": "compliant",
+            "backup_status": "verified",
+            "change_control": "MOC-2025-92"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to check scheduled maintenance for PLC firmware updates",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "equipment_id": "PLC-2C",
+            "action": "get_maintenance_schedule",
+            "maintenance_type": "firmware_update"
+          },
+          "response": {
+            "equipment_id": "PLC-2C",
+            "maintenance_schedule": {
+              "work_order": "WO-2025-6789",
+              "scheduled_date": "2025-06-15",
+              "maintenance_window": "02:00-06:00",
+              "type": "Firmware Update",
+              "target_version": "v3.42",
+              "status": "Scheduled",
+              "assigned_team": "Controls Team",
+              "downtime_required": true
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_ehs_compliance to verify cybersecurity compliance requirements",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "audit",
+            "audit_type": "cybersecurity",
+            "standard": "ICS-CERT",
+            "area": "PLC_systems"
+          },
+          "response": {
+            "audit_status": "In Progress",
+            "compliance_score": "80%",
+            "findings": {
+              "compliant_items": 4,
+              "non_compliant_items": 1,
+              "critical_findings": [
+                {
+                  "item": "PLC-2C firmware outdated",
+                  "risk": "High",
+                  "vulnerability": "CVE-2025-1847",
+                  "remediation": "Update to v3.42"
+                }
+              ],
+              "security_baseline": {
+                "documented": true,
+                "last_review": "2025-05-30",
+                "next_review": "2025-08-30"
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call search_sharepoint_knowledge to find recent ICS-CERT advisory information",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "ICS-CERT advisory CVE-2025-1847 Rockwell ControlLogix",
+            "doc_type": "security_advisory",
+            "limit": 3
+          },
+          "response": {
+            "results": [
+              {
+                "title": "ICS-CERT Advisory: Rockwell ControlLogix Vulnerability",
+                "document_id": "ADV-2025-047",
+                "date": "2025-05-25",
+                "summary": "Critical vulnerability in ControlLogix firmware versions below v3.42",
+                "url": "sharepoint/security/advisories/ADV-2025-047",
+                "key_points": [
+                  "Affects firmware versions v3.38 and below",
+                  "Remote code execution possible",
+                  "Patch available in v3.42",
+                  "Network segmentation recommended"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize audit findings and format comprehensive response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "LINE-02",
+        "include_sensors": false,
+        "system_type": "plc",
+        "include_firmware": true
+      },
+      "response": {
+        "equipment_id": "LINE-02",
+        "plc_controllers": [
+          {
+            "id": "PLC-2A",
+            "model": "Rockwell ControlLogix L83E",
+            "firmware_version": "v3.42",
+            "status": "patched",
+            "last_update": "2025-05-28"
+          },
+          {
+            "id": "PLC-2B",
+            "model": "Rockwell ControlLogix L83E",
+            "firmware_version": "v3.42",
+            "status": "patched",
+            "last_update": "2025-05-28"
+          },
+          {
+            "id": "PLC-2C",
+            "model": "Rockwell ControlLogix L83E",
+            "firmware_version": "v3.38",
+            "status": "vulnerable",
+            "vulnerability": "CVE-2025-1847",
+            "last_update": "2025-03-15"
+          },
+          {
+            "id": "PLC-2D",
+            "model": "Rockwell ControlLogix L83E",
+            "firmware_version": "v3.42",
+            "status": "patched",
+            "last_update": "2025-05-28"
+          },
+          {
+            "id": "PLC-2E",
+            "model": "Rockwell ControlLogix L83E",
+            "firmware_version": "v3.42",
+            "status": "patched",
+            "last_update": "2025-05-28"
+          }
+        ],
+        "network_config": {
+          "segmentation": "ISA-95 compliant",
+          "zones": [
+            "Level 0",
+            "Level 1",
+            "Level 2"
+          ],
+          "firewall_status": "active"
+        },
+        "hmi_versions": "compliant",
+        "backup_status": "verified",
+        "change_control": "MOC-2025-92"
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "equipment_id": "PLC-2C",
+        "action": "get_maintenance_schedule",
+        "maintenance_type": "firmware_update"
+      },
+      "response": {
+        "equipment_id": "PLC-2C",
+        "maintenance_schedule": {
+          "work_order": "WO-2025-6789",
+          "scheduled_date": "2025-06-15",
+          "maintenance_window": "02:00-06:00",
+          "type": "Firmware Update",
+          "target_version": "v3.42",
+          "status": "Scheduled",
+          "assigned_team": "Controls Team",
+          "downtime_required": true
+        }
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "audit",
+        "audit_type": "cybersecurity",
+        "standard": "ICS-CERT",
+        "area": "PLC_systems"
+      },
+      "response": {
+        "audit_status": "In Progress",
+        "compliance_score": "80%",
+        "findings": {
+          "compliant_items": 4,
+          "non_compliant_items": 1,
+          "critical_findings": [
+            {
+              "item": "PLC-2C firmware outdated",
+              "risk": "High",
+              "vulnerability": "CVE-2025-1847",
+              "remediation": "Update to v3.42"
+            }
+          ],
+          "security_baseline": {
+            "documented": true,
+            "last_review": "2025-05-30",
+            "next_review": "2025-08-30"
+          }
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "ICS-CERT advisory CVE-2025-1847 Rockwell ControlLogix",
+        "doc_type": "security_advisory",
+        "limit": 3
+      },
+      "response": {
+        "results": [
+          {
+            "title": "ICS-CERT Advisory: Rockwell ControlLogix Vulnerability",
+            "document_id": "ADV-2025-047",
+            "date": "2025-05-25",
+            "summary": "Critical vulnerability in ControlLogix firmware versions below v3.42",
+            "url": "sharepoint/security/advisories/ADV-2025-047",
+            "key_points": [
+              "Affects firmware versions v3.38 and below",
+              "Remote code execution possible",
+              "Patch available in v3.42",
+              "Network segmentation recommended"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "test_case_id": "TC-028",
+  "metadata": {
+    "audience": "Plant Engineer",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Pull efficiency metrics for Line 0 ASAP!",
+  "expected_high_level_answer": "Asset hierarchy error: 'Line 0' not found in CMMS. Valid work centers: LINE-01 through LINE-08, CELL-A1 through CELL-A6, ASSY-01 through ASSY-03. Verify asset tag from andon board or MES terminal. Use format: AREA-ASSET-NUMBER (e.g. FAB-LINE-03)",
+  "intent": "Error Handling - Invalid Asset",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify Line 0 efficiency metrics request",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve efficiency metrics for Line 0",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "Line 0",
+            "timeframe": "current",
+            "metrics": [
+              "efficiency",
+              "oee",
+              "performance"
+            ]
+          },
+          "response": {
+            "error": "Invalid line identifier",
+            "error_code": "ASSET_NOT_FOUND",
+            "requested_line": "Line 0",
+            "message": "Asset 'Line 0' not found in CMMS hierarchy",
+            "valid_assets": {
+              "production_lines": [
+                "LINE-01",
+                "LINE-02",
+                "LINE-03",
+                "LINE-04",
+                "LINE-05",
+                "LINE-06",
+                "LINE-07",
+                "LINE-08"
+              ],
+              "work_cells": [
+                "CELL-A1",
+                "CELL-A2",
+                "CELL-A3",
+                "CELL-A4",
+                "CELL-A5",
+                "CELL-A6"
+              ],
+              "assembly_lines": [
+                "ASSY-01",
+                "ASSY-02",
+                "ASSY-03"
+              ]
+            },
+            "naming_convention": {
+              "format": "AREA-ASSET-NUMBER",
+              "examples": [
+                "FAB-LINE-03",
+                "ASSY-LINE-01",
+                "PACK-CELL-A2"
+              ]
+            },
+            "suggestion": "Verify asset tag from andon board or MES terminal display"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Handle error response and provide valid asset information",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "Line 0",
+        "timeframe": "current",
+        "metrics": [
+          "efficiency",
+          "oee",
+          "performance"
+        ]
+      },
+      "response": {
+        "status": "error",
+        "error": "Invalid line identifier",
+        "error_code": "ASSET_NOT_FOUND",
+        "requested_line": "Line 0",
+        "message": "Asset 'Line 0' not found in CMMS hierarchy",
+        "valid_assets": {
+          "production_lines": [
+            "LINE-01",
+            "LINE-02",
+            "LINE-03",
+            "LINE-04",
+            "LINE-05",
+            "LINE-06",
+            "LINE-07",
+            "LINE-08"
+          ],
+          "work_cells": [
+            "CELL-A1",
+            "CELL-A2",
+            "CELL-A3",
+            "CELL-A4",
+            "CELL-A5",
+            "CELL-A6"
+          ],
+          "assembly_lines": [
+            "ASSY-01",
+            "ASSY-02",
+            "ASSY-03"
+          ]
+        },
+        "naming_convention": {
+          "format": "AREA-ASSET-NUMBER",
+          "examples": [
+            "FAB-LINE-03",
+            "ASSY-LINE-01",
+            "PACK-CELL-A2"
+          ]
+        },
+        "suggestion": "Verify asset tag from andon board or MES terminal display"
+      }
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "test_case_id": "TC-083",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Equipment Requisition"
+  },
+  "user_prompt": "I'm heading to a job in the downtown core, but my OTDR meter (model 'OTDR-5000') is out of calibration. Find the nearest available tech who has one I can borrow. Report back their name and current distance from me at lat/lon 40.7128, -74.0060.",
+  "expected_high_level_answer": "The closest available technician with a calibrated 'OTDR-5000' is Maria Garcia (ID 88422). Her current location is approximately 12.5 km away from you.",
+  "intent": "Equipment Requisition",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_HR_Records",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user location (lat: 40.7128, lon: -74.0060) and required equipment/model ('OTDR-5000') from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_HR_Records(include_skills=True, include_certs=True) to retrieve a list of technicians with relevant skills and certifications for the 'OTDR-5000' and its calibration.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 40.7128, 'lon': -74.0060}, skills_required=['OTDR-5000 operation', 'OTDR-5000 Calibration'], timeframe='current') to find the availability and distance of qualified technicians near the user\u2019s location.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Identify the closest available technician with the required equipment and certification.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response to the user with the technician\u2019s name and their current distance from the specified downtown location.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "88422",
+                "name": "Maria Garcia",
+                "skills": [
+                  "OTDR-5000 operation",
+                  "Fiber optic troubleshooting",
+                  "Telecom field maintenance"
+                ],
+                "certifications": [
+                  {
+                    "name": "OTDR-5000 Calibration",
+                    "expiry": "2025-11-30"
+                  },
+                  {
+                    "name": "Fiber Safety Training",
+                    "expiry": "2025-05-15"
+                  }
+                ]
+              },
+              {
+                "id": "84731",
+                "name": "James Reed",
+                "skills": [
+                  "Fiber splicing",
+                  "OTDR-5000 operation",
+                  "Network analysis"
+                ],
+                "certifications": [
+                  {
+                    "name": "OTDR-5000 Calibration",
+                    "expiry": "2024-09-21"
+                  }
+                ]
+              },
+              {
+                "id": "89377",
+                "name": "Nina Patel",
+                "skills": [
+                  "Telecom installation",
+                  "OTDR-5000 operation",
+                  "Signal testing"
+                ],
+                "certifications": [
+                  {
+                    "name": "OTDR-5000 Calibration",
+                    "expiry": "2026-01-10"
+                  },
+                  {
+                    "name": "High Voltage Safety",
+                    "expiry": "2025-02-20"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 40.7128,
+              "lon": -74.006
+            },
+            "skills_required": [
+              "OTDR-5000 operation",
+              "OTDR-5000 Calibration"
+            ],
+            "timeframe": "current"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "88422",
+                "name": "Maria Garcia",
+                "distance_km": 12.5,
+                "skills": [
+                  "OTDR-5000 operation",
+                  "Fiber optic troubleshooting",
+                  "Telecom field maintenance"
+                ],
+                "available": true
+              },
+              {
+                "id": "84731",
+                "name": "James Reed",
+                "distance_km": 19.3,
+                "skills": [
+                  "Fiber splicing",
+                  "OTDR-5000 operation",
+                  "Network analysis"
+                ],
+                "available": false
+              },
+              {
+                "id": "89377",
+                "name": "Nina Patel",
+                "distance_km": 27.6,
+                "skills": [
+                  "Telecom installation",
+                  "OTDR-5000 operation",
+                  "Signal testing"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "88422",
+            "name": "Maria Garcia",
+            "skills": [
+              "OTDR-5000 operation",
+              "Fiber optic troubleshooting",
+              "Telecom field maintenance"
+            ],
+            "certifications": [
+              {
+                "name": "OTDR-5000 Calibration",
+                "expiry": "2025-11-30"
+              },
+              {
+                "name": "Fiber Safety Training",
+                "expiry": "2025-05-15"
+              }
+            ]
+          },
+          {
+            "id": "84731",
+            "name": "James Reed",
+            "skills": [
+              "Fiber splicing",
+              "OTDR-5000 operation",
+              "Network analysis"
+            ],
+            "certifications": [
+              {
+                "name": "OTDR-5000 Calibration",
+                "expiry": "2024-09-21"
+              }
+            ]
+          },
+          {
+            "id": "89377",
+            "name": "Nina Patel",
+            "skills": [
+              "Telecom installation",
+              "OTDR-5000 operation",
+              "Signal testing"
+            ],
+            "certifications": [
+              {
+                "name": "OTDR-5000 Calibration",
+                "expiry": "2026-01-10"
+              },
+              {
+                "name": "High Voltage Safety",
+                "expiry": "2025-02-20"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 40.7128,
+          "lon": -74.006
+        },
+        "skills_required": [
+          "OTDR-5000 operation",
+          "OTDR-5000 Calibration"
+        ],
+        "timeframe": "current"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "88422",
+            "name": "Maria Garcia",
+            "distance_km": 12.5,
+            "skills": [
+              "OTDR-5000 operation",
+              "Fiber optic troubleshooting",
+              "Telecom field maintenance"
+            ],
+            "available": true
+          },
+          {
+            "id": "84731",
+            "name": "James Reed",
+            "distance_km": 19.3,
+            "skills": [
+              "Fiber splicing",
+              "OTDR-5000 operation",
+              "Network analysis"
+            ],
+            "available": false
+          },
+          {
+            "id": "89377",
+            "name": "Nina Patel",
+            "distance_km": 27.6,
+            "skills": [
+              "Telecom installation",
+              "OTDR-5000 operation",
+              "Signal testing"
+            ],
+            "available": true
+          }
+        ]
+      }
+    }
+  ]
+}

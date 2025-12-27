@@ -1,0 +1,177 @@
+{
+  "test_case_id": "TC-040",
+  "metadata": {
+    "audience": "Cashier Supervisor",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Override needed for price match - competitor showing $45 less",
+  "expected_high_level_answer": "Price match denied: Competitor price from unauthorized reseller (not approved list). Customer shown approved retailers for price match. Offer 10% discount as goodwill gesture.",
+  "intent": "Price Match Denial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions",
+      "Check_Compliance_Regulations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse competitor price match request and $45 price difference from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'price_match_request': True, 'competitor': 'unauthorized'}, date_range={'current': True}, store_id='2145', include_voids=False) to verify transaction details and competitor status.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "price_match_request": true,
+              "competitor": "unauthorized"
+            },
+            "date_range": {
+              "current": true
+            },
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN974123",
+                "amount": 299.99,
+                "payment_type": "credit_card",
+                "timestamp": "2024-06-10T14:23:18Z",
+                "flags": [
+                  "price_match_requested",
+                  "competitor_unauthorized_reseller"
+                ]
+              },
+              {
+                "trans_id": "TXN974124",
+                "amount": 254.99,
+                "payment_type": "competitor_online",
+                "timestamp": "2024-06-10T13:55:02Z",
+                "flags": [
+                  "competitor_price_verified",
+                  "unauthorized_reseller"
+                ]
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='pricing', category='price_match', effective_date='2024-06-10') to review the current price match policy and approved retailer list.",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "pricing",
+            "category": "price_match",
+            "effective_date": "2024-06-10"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "Price Match Policy",
+                "requirements": [
+                  "Price match applies only to purchases from approved authorized retailers.",
+                  "Product must be an identical model number and configuration.",
+                  "Item must be currently in stock both at our store and at the competitor.",
+                  "Excludes third-party marketplace sellers (e.g., eBay, Amazon Marketplace, unauthorized sellers)."
+                ],
+                "approved_retailers": [
+                  "BestBuy",
+                  "Target",
+                  "Walmart",
+                  "Amazon"
+                ],
+                "last_updated": "2024-05-02",
+                "document_url": "https://intranet.retailcorp.com/policies/price-match-2024.pdf",
+                "goodwill_allowed": "10% max"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "price_match_request": true,
+          "competitor": "unauthorized"
+        },
+        "date_range": {
+          "current": true
+        },
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN974123",
+            "amount": 299.99,
+            "payment_type": "credit_card",
+            "timestamp": "2024-06-10T14:23:18Z",
+            "flags": [
+              "price_match_requested",
+              "competitor_unauthorized_reseller"
+            ]
+          },
+          {
+            "trans_id": "TXN974124",
+            "amount": 254.99,
+            "payment_type": "competitor_online",
+            "timestamp": "2024-06-10T13:55:02Z",
+            "flags": [
+              "competitor_price_verified",
+              "unauthorized_reseller"
+            ]
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "pricing",
+        "category": "price_match",
+        "effective_date": "2024-06-10"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "Price Match Policy",
+            "requirements": [
+              "Price match applies only to purchases from approved authorized retailers.",
+              "Product must be an identical model number and configuration.",
+              "Item must be currently in stock both at our store and at the competitor.",
+              "Excludes third-party marketplace sellers (e.g., eBay, Amazon Marketplace, unauthorized sellers)."
+            ],
+            "approved_retailers": [
+              "BestBuy",
+              "Target",
+              "Walmart",
+              "Amazon"
+            ],
+            "last_updated": "2024-05-02",
+            "document_url": "https://intranet.retailcorp.com/policies/price-match-2024.pdf",
+            "goodwill_allowed": "10% max"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    }
+  ]
+}

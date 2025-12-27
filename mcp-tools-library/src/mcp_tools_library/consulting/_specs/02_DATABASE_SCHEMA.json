@@ -1,0 +1,424 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "Zendesk": ["tickets", "users", "kb_articles"],
+    "Workday": ["employees"],
+    "Salesforce": ["sf_engagements", "clients"],
+    "Mavenlink": ["mv_engagements", "employee_assignments"],
+    "Concur": ["expense_reports", "travel_requests"],
+    "Box": ["folders", "folder_access_logs"],
+    "Degreed": ["training_courses", "training_enrollments", "certifications"],
+    "Okta": ["application_access_logs"],
+    "IT_Asset_Management": ["devices", "device_assignments"],
+    "License_Management": ["software_catalog", "license_allocations", "license_pools"],
+    "Client_Access_Management": ["vpn_access", "client_system_access"],
+    "Approval_System": ["approval_requests"],
+    "Background_Check": ["clearance_records"],
+    "NDA_System": ["nda_records"]
+  },
+  "enums": {
+    "ticket_type": ["question", "incident", "request", "task"],
+    "ticket_priority": ["low", "normal", "high", "urgent"],
+    "ticket_status": ["new", "open", "hold", "pending", "solved", "closed"],
+    "request_category": ["software_access", "hardware_request", "expense_support", "travel_support", "training_enrollment", "client_access", "document_access", "onboarding", "other"],
+    "approval_required": ["yes", "no"],
+    "approval_status": ["not_required", "pending", "approved", "rejected"],
+    "resolution_category": ["provisioned", "approved", "denied", "information_provided", "escalated", "duplicate", "cancelled"],
+    "access_type": ["full_access", "read_only", "contributor", "admin"],
+    "license_pool": ["standard", "enterprise"],
+    "pool_type": ["standard", "enterprise"],
+    "user_role": ["agent", "end-user"],
+    "employee_level": ["Analyst", "Consultant", "Senior Consultant", "Manager", "Senior Manager", "Partner", "Administrative"],
+    "office_location": ["New York", "San Francisco", "Chicago", "Austin"],
+    "engagement_status": ["pipeline", "active", "completed", "cancelled"],
+    "assignment_status": ["active", "booked"],
+    "device_type": ["laptop", "phone", "monitor", "docking_station", "headset", "peripheral"],
+    "device_model": ["HP ZBook Fury 17 G9", "Lenovo ThinkPad P16s Gen 2", "ASUS ProArt Studiobook 16", "Framework Laptop 13 AMD", "MSI Prestige 14 Evo", "Razer Blade 14 (2024)", "Tuxedo InfinityBook Pro 14", "Google Pixel 7a", "Sony Xperia 1 V", "Fairphone 5", "BenQ SW321C PhotoVue", "CalDigit TS4 Thunderbolt 4"],
+    "inventory_status": ["available", "reserved", "assigned", "retired", "in_repair"],
+    "training_category": ["must_have", "nice_to_have", "conference"],
+    "request_type": ["software_access", "hardware_replacement", "client_access", "training_engagement_coordination", "training_cost", "expense_override", "travel", "document_access"],
+    "expense_category": ["meals", "hotel", "transport", "parking", "client_entertainment", "other"],
+    "receipt_status": ["attached", "missing", "itemized"],
+    "override_reason": ["justified_exception", "system_error", "receipt_exception"],
+    "travel_region": ["high_cost", "medium_cost", "low_cost"],
+    "flight_class": ["economy", "business", "first"],
+    "clearance_level": ["standard", "high_security"],
+    "clearance_status": ["not_initiated", "in_progress", "cleared", "failed", "expired"],
+    "nda_status": ["not_signed", "sent_for_signature", "signed", "expired"],
+    "confidentiality_level": ["public", "internal", "confidential", "client_confidential"],
+    "permission_level": ["viewer", "editor", "co_owner"],
+    "onboarding_phase": ["day_0_1_immediate", "day_1_3_initial", "day_3_7_provisioning", "day_7_30_engagement_ramp", "completed"],
+    "approver_availability": ["available", "on_leave"],
+    "approval_request_status": ["pending", "approved", "rejected"]
+  },
+  "id_conventions": {
+    "ticket_id": "TCK-########",
+    "user_id": "USR-#######",
+    "employee_id": "WD-#######",
+    "engagement_id": "ENG-#######",
+    "asset_id": "MSG########",
+    "expense_report_id": "EXP-#######",
+    "travel_request_id": "TRV-#######",
+    "course_id": "CRS-#######",
+    "folder_id": "FLD-#######",
+    "approval_id": "APR-#######",
+    "catalog_id": "CAT-#######",
+    "client_id": "CLT-#######",
+    "kb_article_id": "KB-#######",
+    "hardware_order_id": "HWO-#######"
+  },
+  "tables": [
+    {
+      "name": "tickets",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "type", "type": "enum.ticket_type", "required": true},
+        {"name": "priority", "type": "enum.ticket_priority", "required": true, "default": "normal"},
+        {"name": "status", "type": "enum.ticket_status", "required": true, "default": "new"},
+        {"name": "subject", "type": "string", "required": true},
+        {"name": "description", "type": "string", "required": false},
+        {"name": "requester_id", "type": "string", "required": true},
+        {"name": "assignee_id", "type": "string", "required": false},
+        {"name": "tags", "type": "array<string>", "required": false, "default": []},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true},
+        {"name": "request_category", "type": "enum.request_category", "required": false},
+        {"name": "engagement_code", "type": "string", "required": false},
+        {"name": "approval_required", "type": "enum.approval_required", "required": false, "default": "no"},
+        {"name": "approval_status", "type": "enum.approval_status", "required": false, "default": "not_required"},
+        {"name": "approver_id", "type": "string", "required": false},
+        {"name": "resolution_category", "type": "enum.resolution_category", "required": false},
+        {"name": "asset_id", "type": "string", "required": false},
+        {"name": "access_type", "type": "enum.access_type", "required": false},
+        {"name": "license_pool", "type": "enum.license_pool", "required": false},
+        {"name": "catalog_id", "type": "string", "required": false},
+        {"name": "client_id", "type": "string", "required": false},
+        {"name": "expense_report_id", "type": "string", "required": false},
+        {"name": "course_id", "type": "string", "required": false},
+        {"name": "folder_id", "type": "string", "required": false},
+        {"name": "device_type", "type": "enum.device_type", "required": false},
+        {"name": "hardware_order_id", "type": "string", "required": false}
+      ],
+      "indexes": [["requester_id"], ["status"], ["request_category"], ["engagement_code"], ["created_at"]]
+    },
+    {
+      "name": "employees",
+      "sor": "Workday",
+      "fields": [
+        {"name": "email", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "level", "type": "enum.employee_level", "required": true},
+        {"name": "office_location", "type": "enum.office_location", "required": true},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "manager_email", "type": "string", "required": false},
+        {"name": "partner_email", "type": "string", "required": false},
+        {"name": "onboarding_phase", "type": "enum.onboarding_phase", "required": false},
+        {"name": "availability_status", "type": "enum.approver_availability", "required": false, "default": "available"},
+        {"name": "backup_approver_email", "type": "string", "required": false}
+      ],
+      "indexes": [["email"], ["manager_email"], ["level"]]
+    },
+    {
+      "name": "sf_engagements",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "engagement_code", "type": "string", "pk": true, "required": true},
+        {"name": "client_id", "type": "string", "required": true},
+        {"name": "engagement_manager_email", "type": "string", "required": true},
+        {"name": "status", "type": "enum.engagement_status", "required": true},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "end_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["engagement_code"], ["client_id"], ["status"]]
+    },
+    {
+      "name": "clients",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "requires_nda", "type": "boolean", "required": true, "default": true},
+        {"name": "clearance_level", "type": "enum.clearance_level", "required": true, "default": "standard"},
+        {"name": "required_training_courses", "type": "array<string>", "required": false, "default": []}
+      ],
+      "indexes": [["id"], ["name"]]
+    },
+    {
+      "name": "mv_engagements",
+      "sor": "Mavenlink",
+      "fields": [
+        {"name": "engagement_code", "type": "string", "pk": true, "required": true},
+        {"name": "status", "type": "enum.engagement_status", "required": true},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "end_date", "type": "datetime", "required": false},
+        {"name": "senior_manager_email", "type": "string", "required": true}
+      ],
+      "indexes": [["engagement_code"], ["status"]]
+    },
+    {
+      "name": "employee_assignments",
+      "sor": "Mavenlink",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "engagement_code", "type": "string", "required": true},
+        {"name": "assignment_status", "type": "enum.assignment_status", "required": true},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "end_date", "type": "datetime", "required": false},
+        {"name": "senior_manager_email", "type": "string", "required": true}
+      ],
+      "indexes": [["employee_email"], ["engagement_code"], ["assignment_status"]]
+    },
+    {
+      "name": "expense_reports",
+      "sor": "Concur",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "amount", "type": "integer", "required": true},
+        {"name": "category", "type": "enum.expense_category", "required": true},
+        {"name": "trip_location_city", "type": "string", "required": false},
+        {"name": "trip_location_state", "type": "string", "required": false},
+        {"name": "expense_date", "type": "datetime", "required": true},
+        {"name": "receipt_status", "type": "enum.receipt_status", "required": true},
+        {"name": "rejection_reason", "type": "string", "required": false},
+        {"name": "override_approved", "type": "boolean", "required": false, "default": false},
+        {"name": "override_approved_by", "type": "string", "required": false},
+        {"name": "override_reason", "type": "enum.override_reason", "required": false}
+      ],
+      "indexes": [["employee_email"], ["expense_date"]]
+    },
+    {
+      "name": "travel_requests",
+      "sor": "Concur",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "destination", "type": "string", "required": true},
+        {"name": "departure_date", "type": "datetime", "required": true},
+        {"name": "return_date", "type": "datetime", "required": true},
+        {"name": "flight_class", "type": "enum.flight_class", "required": false, "default": "economy"},
+        {"name": "hotel_rate_per_night", "type": "integer", "required": false}
+      ],
+      "indexes": [["employee_email"], ["departure_date"]]
+    },
+    {
+      "name": "folders",
+      "sor": "Box",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "folder_name", "type": "string", "required": true},
+        {"name": "confidentiality_level", "type": "enum.confidentiality_level", "required": true},
+        {"name": "owner_email", "type": "string", "required": true},
+        {"name": "client_id", "type": "string", "required": false},
+        {"name": "engagement_code", "type": "string", "required": false}
+      ],
+      "indexes": [["id"], ["client_id"], ["confidentiality_level"]]
+    },
+    {
+      "name": "folder_access_logs",
+      "sor": "Box",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "folder_id", "type": "string", "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "permission_level", "type": "enum.permission_level", "required": true}
+      ],
+      "indexes": [["folder_id"], ["employee_email"]]
+    },
+    {
+      "name": "training_courses",
+      "sor": "Degreed",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "title", "type": "string", "required": true},
+        {"name": "cost", "type": "integer", "required": true, "default": 0},
+        {"name": "training_category", "type": "enum.training_category", "required": true},
+        {"name": "max_seats", "type": "integer", "required": false},
+        {"name": "start_date", "type": "datetime", "required": false},
+        {"name": "end_date", "type": "datetime", "required": false},
+        {"name": "prerequisites", "type": "array<string>", "required": false, "default": []}
+      ],
+      "indexes": [["id"], ["training_category"], ["start_date"]]
+    },
+    {
+      "name": "training_enrollments",
+      "sor": "Degreed",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "course_id", "type": "string", "required": true},
+        {"name": "completion_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["employee_email"], ["course_id"]]
+    },
+    {
+      "name": "certifications",
+      "sor": "Degreed",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "certification_name", "type": "string", "required": true},
+        {"name": "issued_date", "type": "datetime", "required": true},
+        {"name": "expiry_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["employee_email"], ["certification_name"]]
+    },
+    {
+      "name": "application_access_logs",
+      "sor": "Okta",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "app_name", "type": "string", "required": true},
+        {"name": "access_type", "type": "enum.access_type", "required": false}
+      ],
+      "indexes": [["employee_email"], ["app_name"]]
+    },
+    {
+      "name": "devices",
+      "sor": "IT_Asset_Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "device_type", "type": "enum.device_type", "required": true},
+        {"name": "model", "type": "enum.device_model", "required": true},
+        {"name": "age_months", "type": "integer", "required": true},
+        {"name": "battery_health_percent", "type": "integer", "required": false},
+        {"name": "inventory_status", "type": "enum.inventory_status", "required": true, "default": "available"},
+        {"name": "location", "type": "enum.office_location", "required": true}
+      ],
+      "indexes": [["device_type"], ["inventory_status"], ["location"]]
+    },
+    {
+      "name": "device_assignments",
+      "sor": "IT_Asset_Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "asset_id", "type": "string", "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "returned_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [["asset_id"], ["employee_email"]]
+    },
+    {
+      "name": "software_catalog",
+      "sor": "License_Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "annual_cost", "type": "integer", "required": true},
+        {"name": "pool_type", "type": "enum.pool_type", "required": true}
+      ],
+      "indexes": [["id"], ["name"]]
+    },
+    {
+      "name": "license_allocations",
+      "sor": "License_Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "catalog_id", "type": "string", "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "engagement_code", "type": "string", "required": false},
+        {"name": "pool_type", "type": "enum.license_pool", "required": true},
+        {"name": "deallocated_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [["catalog_id"], ["employee_email"], ["engagement_code"]]
+    },
+    {
+      "name": "vpn_access",
+      "sor": "Client_Access_Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "client_id", "type": "string", "required": false},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [["employee_email"], ["client_id"]]
+    },
+    {
+      "name": "client_system_access",
+      "sor": "Client_Access_Management",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_email", "type": "string", "required": true},
+        {"name": "client_id", "type": "string", "required": true},
+        {"name": "system_name", "type": "string", "required": true},
+        {"name": "access_type", "type": "enum.access_type", "required": true},
+        {"name": "revoked_at", "type": "datetime", "required": false}
+      ],
+      "indexes": [["employee_email"], ["client_id"]]
+    },
+    {
+      "name": "approval_requests",
+      "sor": "Approval_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "request_type", "type": "enum.request_type", "required": true},
+        {"name": "requester_email", "type": "string", "required": true},
+        {"name": "approver_email", "type": "string", "required": true},
+        {"name": "amount", "type": "integer", "required": false},
+        {"name": "engagement_code", "type": "string", "required": false},
+        {"name": "status", "type": "enum.approval_request_status", "required": true, "default": "pending"}
+      ],
+      "indexes": [["requester_email"], ["approver_email"], ["engagement_code"], ["status"]]
+    },
+    {
+      "name": "clearance_records",
+      "sor": "Background_Check",
+      "fields": [
+        {"name": "employee_email", "type": "string", "pk": true, "required": true},
+        {"name": "clearance_level", "type": "enum.clearance_level", "required": true},
+        {"name": "status", "type": "enum.clearance_status", "required": true, "default": "not_initiated"}
+      ],
+      "indexes": [["employee_email"], ["status"]]
+    },
+    {
+      "name": "nda_records",
+      "sor": "NDA_System",
+      "fields": [
+        {"name": "employee_email", "type": "string", "pk": true, "required": true},
+        {"name": "client_id", "type": "string", "required": true},
+        {"name": "status", "type": "enum.nda_status", "required": true, "default": "not_signed"}
+      ],
+      "indexes": [["employee_email", "client_id"], ["status"]]
+    },
+    {
+      "name": "license_pools",
+      "sor": "License_Management",
+      "fields": [
+        {"name": "catalog_id", "type": "string", "pk": true, "required": true},
+        {"name": "pool_type", "type": "enum.pool_type", "pk": true, "required": true},
+        {"name": "total_licenses", "type": "integer", "required": false}
+      ],
+      "indexes": [["catalog_id", "pool_type"]]
+    }
+  ],
+  "kb_articles_data": [
+    {
+      "id": "KB-0000001",
+      "title": "Expense Per Diem Rates by Travel Region",
+      "content": "Daily meal expense limits vary by travel destination:\n\nHIGH-COST REGIONS ($100/day):\n- California (San Francisco, Los Angeles, San Diego)\n- New York City and surrounding areas\n- Boston, MA\n- Seattle, WA\n- Washington, DC\n\nMEDIUM-COST REGIONS ($75/day):\n- Chicago, IL\n- Denver, CO\n- Atlanta, GA\n- Philadelphia, PA\n- Portland, OR\n\nLOW-COST REGIONS ($50/day):\n- Texas (Houston, Dallas, Austin)\n- Arizona (Phoenix, Tucson)\n- Most other US states and cities\n\nThese limits apply to total daily meal expenses including breakfast, lunch, dinner, and incidentals. Expenses exceeding these limits require manager approval.",
+      "tags": ["expense", "per_diem", "travel", "policy"]
+    },
+    {
+      "id": "KB-0000002",
+      "title": "Travel Policy Compliance Reference",
+      "content": "ADVANCE BOOKING REQUIREMENTS:\n- Analyst/Consultant: 14+ days advance booking required\n- Manager/Senior Manager: 7+ days advance booking required\n- Partner: No advance booking requirement\n- Exception: Travel within 48 hours is considered urgent\n\nFLIGHT CLASS ELIGIBILITY:\n- Analyst/Consultant: Economy class only\n- Manager/Senior Manager: Economy standard; Business class allowed for flights over 6 hours\n- Partner: Any class allowed\n\nHOTEL RATE CAPS:\n- Analyst/Consultant: $200/night maximum\n- Manager/Senior Manager: $300/night maximum\n- Partner: No limit\n\nTRIP DURATION:\n- Trips under 7 days: Standard approval\n- Trips 7-14 days: Manager approval required\n- Trips over 14 days: Manager approval required with justification\n\nAll exceptions to these policies require manager approval.",
+      "tags": ["travel", "policy", "flight", "hotel", "booking"]
+    },
+    {
+      "id": "KB-0000003",
+      "title": "Hardware Eligibility and Device Policies",
+      "content": "LAPTOP REFRESH POLICY:\n- Eligibility: Laptops 36+ months old qualify for standard replacement\n- Early replacement (under 36 months): Requires manager approval and valid reason (physical damage, lost/stolen, critical performance issues)\n- Standard devices: Windows laptops (Dell Latitude, ThinkPad)\n- Non-standard devices: MacBook requires engagement code justification and manager approval\n\nPHONE REPLACEMENT POLICY - BATTERY HEALTH:\n- 80% or below: Automatic replacement eligibility (no approval needed)\n- 81-90%: Borderline - manager approval required\n- 91% or above: Not eligible for battery-related replacement\n\nPHONE REPLACEMENT POLICY - PHYSICAL DAMAGE:\n- Broken screen, water damage, or device lost/stolen: Manager approval required\n- Devices under 24 months: Manager approval required\n- Devices 24+ months: Automatic approval for damage-related replacement\n\nPROCUREMENT LEAD TIMES:\n- Laptops: 18 days\n- Phones: 14 days\n- Other devices: 21 days\n\nINVENTORY:\n- If device in stock at employee's office location: Ships within 1-2 business days\n- If not in stock: Procurement from vendor (2-3 week lead time)",
+      "tags": ["hardware", "laptop", "phone", "replacement", "policy"]
+    },
+    {
+      "id": "KB-0000004",
+      "title": "Engagement Code Format and Lookup Guide",
+      "content": "ENGAGEMENT CODE FORMAT:\n- Format: ENG-####### (ENG- prefix followed by 7 digits)\n- Example: ENG-0012345\n\nHOW TO FIND YOUR ENGAGEMENT CODE:\n\n1. Via Salesforce:\n   - Log into Salesforce\n   - Navigate to 'My Engagements' tab\n   - Engagement code appears in the 'Code' column\n\n2. Via Mavenlink:\n   - Access Mavenlink time tracking\n   - View your assigned projects\n   - Engagement code is listed in project details\n\n3. Ask Your Engagement Manager:\n   - Your engagement manager or senior manager always has the engagement code\n   - Check your engagement welcome email\n\nWHEN ENGAGEMENT CODE IS REQUIRED:\n- Software access requests (all specialized software)\n- Client system access\n- Travel and expense reporting for client-billable work\n- Training enrollment (if overlapping with engagement dates)\n- Document access to client folders\n\nIf you cannot locate your engagement code, contact your engagement manager or reach out to internal support.",
+      "tags": ["engagement", "code", "salesforce", "mavenlink", "lookup"]
+    }
+  ]
+}
+

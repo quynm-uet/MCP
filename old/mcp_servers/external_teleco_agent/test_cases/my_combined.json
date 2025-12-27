@@ -1,0 +1,1423 @@
+[
+  {
+    "test_case_id": "TC-048",
+    "metadata": {
+      "audience": "External",
+      "category": "Technical Support"
+    },
+    "user_prompt": "Why won't my VPN work on mobile data? My device IMEI is 354829078346153 and device id is acme-mfg-mobile-042.",
+    "expected_high_level_answer": "We've updated your mobile settings to support VPN protocols (IKEv2 & OpenVPN). You'll receive an SMS with configuration details shortly.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Get_Device_Status",
+        "Execute_Network_Diagnostics"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Parse device IMEI 354829078346153 from user query regarding VPN issues on mobile data."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Get_Device_Status(imei='354829078346153', check_type='settings') to retrieve the device's current VPN and APN configuration for ACME Manufacturing.",
+          "tool_call": {
+            "tool": "Get_Device_Status",
+            "parameters": {
+              "imei": "354829078346153",
+              "check_type": "settings"
+            },
+            "response": {
+              "connection_status": "connected",
+              "last_seen": "2024-06-15T08:42:13Z",
+              "configuration": {
+                "apn": "acme-vpn.mobiledata",
+                "vpn_protocols_enabled": [
+                  "PPTP"
+                ],
+                "vpn_profile": "legacy_corp_tunnel",
+                "device_owner": "acme-manufacturing",
+                "imei": "354829078346153"
+              },
+              "diagnostics": [
+                {
+                  "check": "vpn_protocol_support",
+                  "result": "unsupported_protocols_detected",
+                  "details": "Only PPTP enabled; IKEv2 & OpenVPN protocols missing."
+                },
+                {
+                  "check": "apn_profile_status",
+                  "result": "apn_needs_update",
+                  "details": "APN profile outdated for secure VPN protocols."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Execute_Network_Diagnostics(device_id='acme-mfg-mobile-042', test_type='apn_settings') to check APN profile compatibility with secure VPN protocols (IKEv2 & OpenVPN) on ACME Manufacturing's network.",
+          "tool_call": {
+            "tool": "Execute_Network_Diagnostics",
+            "parameters": {
+              "device_id": "acme-mfg-mobile-042",
+              "test_type": "apn_settings"
+            },
+            "response": {
+              "test_results": [
+                {
+                  "test_name": "APN Settings",
+                  "status": "fail",
+                  "details": "Current APN 'acme-vpn.mobiledata' does not allow IKEv2 or OpenVPN."
+                }
+              ],
+              "issues_found": [
+                {
+                  "issue_type": "apn_compatibility",
+                  "description": "APN profile incompatible with secure VPN protocols.",
+                  "severity": "medium"
+                },
+                {
+                  "issue_type": "vpn_configuration",
+                  "description": "Device not configured for IKEv2/OpenVPN.",
+                  "severity": "medium"
+                }
+              ],
+              "recommendations": [
+                {
+                  "action": "Update APN to 'acme-secure.mfgdata' with IKEv2 & OpenVPN support."
+                },
+                {
+                  "action": "Send configuration profile via SMS to device."
+                }
+              ],
+              "test_id": "acme-diag-3021786"
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose response for the user, confirming mobile settings have been updated to support IKEv2 & OpenVPN protocols and advising that an SMS with the updated configuration profile will be sent shortly."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Get_Device_Status",
+        "parameters": {
+          "imei": "354829078346153",
+          "check_type": "settings"
+        },
+        "response": {
+          "connection_status": "connected",
+          "last_seen": "2024-06-15T08:42:13Z",
+          "configuration": {
+            "apn": "acme-vpn.mobiledata",
+            "vpn_protocols_enabled": [
+              "PPTP"
+            ],
+            "vpn_profile": "legacy_corp_tunnel",
+            "device_owner": "acme-manufacturing",
+            "imei": "354829078346153"
+          },
+          "diagnostics": [
+            {
+              "check": "vpn_protocol_support",
+              "result": "unsupported_protocols_detected",
+              "details": "Only PPTP enabled; IKEv2 & OpenVPN protocols missing."
+            },
+            {
+              "check": "apn_profile_status",
+              "result": "apn_needs_update",
+              "details": "APN profile outdated for secure VPN protocols."
+            }
+          ]
+        }
+      },
+      {
+        "tool": "Execute_Network_Diagnostics",
+        "parameters": {
+          "device_id": "acme-mfg-mobile-042",
+          "test_type": "apn_settings"
+        },
+        "response": {
+          "test_results": [
+            {
+              "test_name": "APN Settings",
+              "status": "fail",
+              "details": "Current APN 'acme-vpn.mobiledata' does not allow IKEv2 or OpenVPN."
+            }
+          ],
+          "issues_found": [
+            {
+              "issue_type": "apn_compatibility",
+              "description": "APN profile incompatible with secure VPN protocols.",
+              "severity": "medium"
+            },
+            {
+              "issue_type": "vpn_configuration",
+              "description": "Device not configured for IKEv2/OpenVPN.",
+              "severity": "medium"
+            }
+          ],
+          "recommendations": [
+            {
+              "action": "Update APN to 'acme-secure.mfgdata' with IKEv2 & OpenVPN support."
+            },
+            {
+              "action": "Send configuration profile via SMS to device."
+            }
+          ],
+          "test_id": "acme-diag-3021786"
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-001",
+    "metadata": {
+      "audience": "External",
+      "category": "Account Management"
+    },
+    "user_prompt": "Show me my current bill and data usage for this month",
+    "expected_high_level_answer": "Current bill is $89.45 with 12.3GB of 20GB data used. Payment due March 15th.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Get_Billing_CurrentInvoice",
+        "Query_Usage_DataMetrics"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Parse account ID ACME001 from user request."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME001', billing_cycle='current') to retrieve the current invoice and billing details for ACME Manufacturing.",
+          "tool_call": {
+            "tool": "Get_Billing_CurrentInvoice",
+            "parameters": {
+              "account_id": "ACME001",
+              "billing_cycle": "current"
+            },
+            "response": {
+              "invoice_id": "INV-2024-0301-ACME001",
+              "amount_due": 89.45,
+              "due_date": "2024-03-15",
+              "balance": 89.45,
+              "charges": [
+                {
+                  "description": "Mobile Data Plan (20GB)",
+                  "amount": 75.0,
+                  "cost_center": "Manufacturing Operations"
+                },
+                {
+                  "description": "Equipment Connectivity Surcharge",
+                  "amount": 10.0,
+                  "cost_center": "Factory Network Services"
+                },
+                {
+                  "description": "Taxes & Regulatory Fees",
+                  "amount": 4.45,
+                  "cost_center": "General"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Query_Usage_DataMetrics(account_id='ACME001', metric_type='mobile_data', period='MTD') to obtain the mobile data usage for the current month for ACME Manufacturing.",
+          "tool_call": {
+            "tool": "Query_Usage_DataMetrics",
+            "parameters": {
+              "account_id": "ACME001",
+              "metric_type": "mobile_data",
+              "period": "MTD"
+            },
+            "response": {
+              "usage_amount": 12.3,
+              "usage_unit": "GB",
+              "limit": 20.0,
+              "percentage_used": 61.5,
+              "trending": {
+                "trend": "increasing",
+                "projected_usage_end_of_cycle": 18.2,
+                "period": "MTD"
+              }
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose response including the current bill amount, due date, and month-to-date data usage details for ACME Manufacturing."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Get_Billing_CurrentInvoice",
+        "parameters": {
+          "account_id": "ACME001",
+          "billing_cycle": "current"
+        },
+        "response": {
+          "invoice_id": "INV-2024-0301-ACME001",
+          "amount_due": 89.45,
+          "due_date": "2024-03-15",
+          "balance": 89.45,
+          "charges": [
+            {
+              "description": "Mobile Data Plan (20GB)",
+              "amount": 75.0,
+              "cost_center": "Manufacturing Operations"
+            },
+            {
+              "description": "Equipment Connectivity Surcharge",
+              "amount": 10.0,
+              "cost_center": "Factory Network Services"
+            },
+            {
+              "description": "Taxes & Regulatory Fees",
+              "amount": 4.45,
+              "cost_center": "General"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "Query_Usage_DataMetrics",
+        "parameters": {
+          "account_id": "ACME001",
+          "metric_type": "mobile_data",
+          "period": "MTD"
+        },
+        "response": {
+          "usage_amount": 12.3,
+          "usage_unit": "GB",
+          "limit": 20.0,
+          "percentage_used": 61.5,
+          "trending": {
+            "trend": "increasing",
+            "projected_usage_end_of_cycle": 18.2,
+            "period": "MTD"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-050",
+    "metadata": {
+      "audience": "External",
+      "category": "Customer Service"
+    },
+    "user_prompt": "I need to enable accessibility options for visually impaired customers on my account ACME-CUST-1000123. What options do you have and can you enable them for me?",
+    "expected_high_level_answer": "We’ve enabled large-print billing. Our app is screen reader compatible, and Braille statements are available upon request.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Get_Catalog_AddOns",
+        "Update_Account_Services"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Identify the accessibility needs for visually impaired customers based on the user’s inquiry."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Get_Catalog_AddOns(service_type='data', category='accessibility') to retrieve a list of available accessibility services for ACME Manufacturing customers.",
+          "tool_call": {
+            "tool": "Get_Catalog_AddOns",
+            "parameters": {
+              "service_type": "data",
+              "category": "accessibility"
+            },
+            "response": {
+              "services": [
+                {
+                  "service_id": "ACME-VIS-001",
+                  "price": 0.0,
+                  "description": "Large-print billing statements for visually impaired customers of ACME Manufacturing. Statements can be mailed or accessed via secure digital download.",
+                  "eligibility": true
+                },
+                {
+                  "service_id": "ACME-VIS-002",
+                  "price": 0.0,
+                  "description": "Braille-format billing statements available upon request for visually impaired customers. Physical delivery only.",
+                  "eligibility": true
+                },
+                {
+                  "service_id": "ACME-VIS-003",
+                  "price": 0.0,
+                  "description": "ACME Customer Portal app supports screen readers (JAWS, NVDA, VoiceOver), with accessibility-certified navigation and alternative text.",
+                  "eligibility": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Update_Account_Services(account_id='ACME-CUST-1000123', action='add', service_id='ACME-VIS-001', effective_date='2024-06-05') to enable large-print billing statements for the specified customer account.",
+          "tool_call": {
+            "tool": "Update_Account_Services",
+            "parameters": {
+              "account_id": "ACME-CUST-1000123",
+              "action": "add",
+              "service_id": "ACME-VIS-001",
+              "effective_date": "2024-06-05"
+            },
+            "response": {
+              "confirmation_id": "CONF20240605-52948",
+              "status": "success",
+              "effective_date": "2024-06-05",
+              "billing_impact": 0.0
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose a response summarizing the enabled accessibility services, including large-print billing, Braille statements (available upon request), and screen reader compatibility for the ACME Customer Portal app."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Get_Catalog_AddOns",
+        "parameters": {
+          "service_type": "data",
+          "category": "accessibility"
+        },
+        "response": {
+          "services": [
+            {
+              "service_id": "ACME-VIS-001",
+              "price": 0.0,
+              "description": "Large-print billing statements for visually impaired customers of ACME Manufacturing. Statements can be mailed or accessed via secure digital download.",
+              "eligibility": true
+            },
+            {
+              "service_id": "ACME-VIS-002",
+              "price": 0.0,
+              "description": "Braille-format billing statements available upon request for visually impaired customers. Physical delivery only.",
+              "eligibility": true
+            },
+            {
+              "service_id": "ACME-VIS-003",
+              "price": 0.0,
+              "description": "ACME Customer Portal app supports screen readers (JAWS, NVDA, VoiceOver), with accessibility-certified navigation and alternative text.",
+              "eligibility": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "Update_Account_Services",
+        "parameters": {
+          "account_id": "ACME-CUST-1000123",
+          "action": "add",
+          "service_id": "ACME-VIS-001",
+          "effective_date": "2024-06-05"
+        },
+        "response": {
+          "confirmation_id": "CONF20240605-52948",
+          "status": "success",
+          "effective_date": "2024-06-05",
+          "billing_impact": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-036",
+    "metadata": {
+      "audience": "External",
+      "category": "Technical Support"
+    },
+    "user_prompt": "Why does my eSIM transfer keep failing? I'm trying to activate my new device with EID 89049032000000000015 on my account ACME_CORP_5821 using the ESIM_PLAN_PROD_001 plan.",
+    "expected_high_level_answer": "eSIM server issues detected. Manual provisioning required. Callback scheduled with tech specialist in 2 hours.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Generate_eSIM_Profile",
+        "Execute_Network_Diagnostics"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Analyze user report regarding repeated eSIM transfer failures for ACME_CORP_5821."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Generate_eSIM_Profile(account_id='ACME_CORP_5821', device_eid='89049032000000000015', plan_id='ESIM_PLAN_PROD_001').",
+          "tool_call": {
+            "tool": "Generate_eSIM_Profile",
+            "parameters": {
+              "account_id": "ACME_CORP_5821",
+              "device_eid": "89049032000000000015",
+              "plan_id": "ESIM_PLAN_PROD_001",
+              "iccid": null
+            },
+            "response": {
+              "activation_code": null,
+              "qr_code_url": null,
+              "profile_id": null,
+              "expiry": null
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Execute_Network_Diagnostics(device_id='89049032000000000015', test_type='apn_settings').",
+          "tool_call": {
+            "tool": "Execute_Network_Diagnostics",
+            "parameters": {
+              "device_id": "89049032000000000015",
+              "test_type": "apn_settings"
+            },
+            "response": {
+              "test_results": [
+                {
+                  "test": "APN Registration",
+                  "status": "FAIL",
+                  "details": "Unable to reach eSIM server at esim.acme-mfg.com. Timeout occurred."
+                },
+                {
+                  "test": "Authentication",
+                  "status": "FAIL",
+                  "details": "Device EID 89049032000000000015 not recognized by server."
+                }
+              ],
+              "issues_found": [
+                "eSIM server unavailable (esim.acme-mfg.com)",
+                "Authentication failure for Device EID 89049032000000000015"
+              ],
+              "recommendations": [
+                "Escalate to ACME Network Operations for manual provisioning",
+                "Schedule technical specialist callback for device 89049032000000000015 within 2 hours"
+              ],
+              "test_id": "NETDIAG-ESIM-20240611-1324"
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Review diagnostic outputs confirming eSIM server issues and authentication failure."
+        },
+        {
+          "step_number": 5,
+          "description": "5. Compose response indicating eSIM server problems, the need for manual provisioning, and the scheduling of a callback with an ACME tech specialist within 2 hours."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Generate_eSIM_Profile",
+        "parameters": {
+          "account_id": "ACME_CORP_5821",
+          "device_eid": "89049032000000000015",
+          "plan_id": "ESIM_PLAN_PROD_001",
+          "iccid": null
+        },
+        "response": {
+          "activation_code": null,
+          "qr_code_url": null,
+          "profile_id": null,
+          "expiry": null
+        }
+      },
+      {
+        "tool": "Execute_Network_Diagnostics",
+        "parameters": {
+          "device_id": "89049032000000000015",
+          "test_type": "apn_settings"
+        },
+        "response": {
+          "test_results": [
+            {
+              "test_name": "APN Registration",
+              "status": "fail",
+              "details": "Unable to reach eSIM server at esim.acme-mfg.com. Timeout occurred."
+            },
+            {
+              "test_name": "Authentication",
+              "status": "fail",
+              "details": "Device EID 89049032000000000015 not recognized by server."
+            }
+          ],
+          "issues_found": [
+            {
+              "issue_type": "connectivity",
+              "description": "eSIM server unavailable (esim.acme-mfg.com)",
+              "severity": "high"
+            },
+            {
+              "issue_type": "authentication",
+              "description": "Authentication failure for Device EID 89049032000000000015",
+              "severity": "high"
+            }
+          ],
+          "recommendations": [
+            {
+              "action": "Escalate to ACME Network Operations for manual provisioning",
+              "priority": "high"
+            },
+            {
+              "action": "Schedule technical specialist callback for device 89049032000000000015 within 2 hours",
+              "priority": "urgent"
+            }
+          ],
+          "test_id": "NETDIAG-ESIM-20240611-1324"
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-037",
+    "metadata": {
+      "audience": "External",
+      "category": "Account Management"
+    },
+    "user_prompt": "There's a $200 charge I don't recognize on my account acme-3697—can you explain?",
+    "expected_high_level_answer": "We found the $200 charge was from Premium SMS services. The amount has been reversed, and a block is now active to prevent future charges.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Get_Billing_CurrentInvoice",
+        "Process_Charge_Reversal"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Parse the $200 unrecognized charge from the user's inquiry regarding account acme-3697's current billing."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='acme-3697', billing_cycle='current') to retrieve the current invoice and verify the source of the $200 charge.",
+          "tool_call": {
+            "tool": "Get_Billing_CurrentInvoice",
+            "parameters": {
+              "account_id": "acme-3697",
+              "billing_cycle": "current"
+            },
+            "response": {
+              "invoice_id": "INV-acme-3697-202406",
+              "amount_due": 1150.0,
+              "due_date": "2024-07-10",
+              "balance": 1150.0,
+              "charges": [
+                {
+                  "transaction_id": "TXN-PREMSMS-19822",
+                  "date": "2024-06-28",
+                  "description": "Premium SMS Service Fee",
+                  "amount": 200.0,
+                  "charge_type": "premium_sms",
+                  "status": "posted"
+                },
+                {
+                  "transaction_id": "TXN-EQP-MAINT-33109",
+                  "date": "2024-06-26",
+                  "description": "Equipment Maintenance Subscription",
+                  "amount": 500.0,
+                  "charge_type": "service",
+                  "status": "posted"
+                },
+                {
+                  "transaction_id": "TXN-SOFT-LIC-84712",
+                  "date": "2024-06-25",
+                  "description": "Manufacturing Software License Renewal",
+                  "amount": 450.0,
+                  "charge_type": "software",
+                  "status": "posted"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Process_Charge_Reversal(transaction_id='TXN-PREMSMS-19822', amount=200.0, reason='Unauthorized Premium SMS Service Fee identified and reversed per customer inquiry.', charge_type='premium_sms') to reverse the identified unauthorized charge.",
+          "tool_call": {
+            "tool": "Process_Charge_Reversal",
+            "parameters": {
+              "transaction_id": "TXN-PREMSMS-19822",
+              "amount": 200.0,
+              "reason": "Unauthorized Premium SMS Service Fee identified and reversed per customer inquiry.",
+              "charge_type": "premium_sms"
+            },
+            "response": {
+              "reversal_id": "REV-PREMSMS-80211",
+              "amount_reversed": 200.0,
+              "credit_date": "2024-06-30",
+              "notification_sent": true
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose a response confirming the $200 Premium SMS charge was identified and reversed, and that a block is now active to prevent future similar charges."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Get_Billing_CurrentInvoice",
+        "parameters": {
+          "account_id": "acme-3697",
+          "billing_cycle": "current"
+        },
+        "response": {
+          "invoice_id": "INV-acme-3697-202406",
+          "amount_due": 1150.0,
+          "due_date": "2024-07-10",
+          "balance": 1150.0,
+          "charges": [
+            {
+              "transaction_id": "TXN-PREMSMS-19822",
+              "date": "2024-06-28",
+              "description": "Premium SMS Service Fee",
+              "amount": 200.0,
+              "charge_type": "premium_sms",
+              "status": "posted"
+            },
+            {
+              "transaction_id": "TXN-EQP-MAINT-33109",
+              "date": "2024-06-26",
+              "description": "Equipment Maintenance Subscription",
+              "amount": 500.0,
+              "charge_type": "service",
+              "status": "posted"
+            },
+            {
+              "transaction_id": "TXN-SOFT-LIC-84712",
+              "date": "2024-06-25",
+              "description": "Manufacturing Software License Renewal",
+              "amount": 450.0,
+              "charge_type": "software",
+              "status": "posted"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "Process_Charge_Reversal",
+        "parameters": {
+          "transaction_id": "TXN-PREMSMS-19822",
+          "amount": 200.0,
+          "reason": "Unauthorized Premium SMS Service Fee identified and reversed per customer inquiry.",
+          "charge_type": "premium_sms"
+        },
+        "response": {
+          "reversal_id": "REV-PREMSMS-80211",
+          "amount_reversed": 200.0,
+          "credit_date": "2024-06-30",
+          "notification_sent": true
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-033",
+    "metadata": {
+      "audience": "External",
+      "category": "Network & Coverage"
+    },
+    "user_prompt": "Why am I only getting 4G when 5G is advertised here? I'm at ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231. Can you also set up notifications for when 5G becomes available? My account ID is acme_mfg_45231.",
+    "expected_high_level_answer": "5G deployment pending in your ZIP 45231. Current 4G LTE speeds average 65 Mbps. 5G expected Q3 2024.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Query_Network_Coverage",
+        "Schedule_Service_Change"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Parse location and network type (\"ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231\", 5G) from user query."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Query_Network_Coverage(lat=39.2581, lng=-84.5532, network_type='5G', address='ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231').",
+          "tool_call": {
+            "tool": "Query_Network_Coverage",
+            "parameters": {
+              "lat": 39.2581,
+              "lng": -84.5532,
+              "network_type": "5G",
+              "address": "ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231"
+            },
+            "response": {
+              "coverage_available": false,
+              "signal_strength": "No Signal",
+              "network_types": [
+                "4G",
+                "LTE"
+              ],
+              "tower_distance": 2.4
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Schedule_Service_Change(account_id='acme_mfg_45231', change_type='network_notification', effective_date='2024-07-01', services=['5G upgrade']).",
+          "tool_call": {
+            "tool": "Schedule_Service_Change",
+            "parameters": {
+              "account_id": "acme_mfg_45231",
+              "change_type": "network_notification",
+              "effective_date": "2024-07-01",
+              "services": [
+                "5G upgrade"
+              ]
+            },
+            "response": {
+              "schedule_id": "svcchg_5529A1AC",
+              "confirmation": "5G network upgrade for ACME Manufacturing, ZIP 45231, is scheduled for Q3 2024. Notifications will be sent as the deployment date approaches.",
+              "reminder_set": true,
+              "billing_preview": {}
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose response explaining that 5G is not yet available at the ACME Manufacturing facility, current 4G LTE speeds are approximately 65 Mbps, and 5G deployment is scheduled for Q3"
+        },
+        {
+          "step_number": 5,
+          "description": "2024. Indicate that notifications will be sent as deployment approaches."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Query_Network_Coverage",
+        "parameters": {
+          "lat": 39.2581,
+          "lng": -84.5532,
+          "network_type": "5G",
+          "address": "ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231"
+        },
+        "response": {
+          "coverage_available": false,
+          "signal_strength": "No Signal",
+          "network_types": [
+            "4G",
+            "LTE"
+          ],
+          "tower_distance": 2.4
+        }
+      },
+      {
+        "tool": "Schedule_Service_Change",
+        "parameters": {
+          "account_id": "acme_mfg_45231",
+          "change_type": "network_notification",
+          "effective_date": "2024-07-01",
+          "services": [
+            "5G upgrade"
+          ]
+        },
+        "response": {
+          "schedule_id": "svcchg_5529A1AC",
+          "confirmation": "5G network upgrade for ACME Manufacturing, ZIP 45231, is scheduled for Q3 2024. Notifications will be sent as the deployment date approaches.",
+          "reminder_set": true,
+          "billing_preview": {}
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-012",
+    "metadata": {
+      "audience": "External",
+      "category": "Technical Support"
+    },
+    "user_prompt": "How do I activate my new eSIM on this phone?",
+    "expected_high_level_answer": "eSIM activation code sent to your email. Scan QR code in Settings > Cellular. Process takes 5 minutes.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Generate_eSIM_Profile",
+        "Update_Account_Services"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Parse account ID (ACME-EMP-18392), device EID (89049032000421923847), and plan ID (ACME-CORP-DATA-PLN-12GB) from the user’s request."
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Generate_eSIM_Profile(account_id='ACME-EMP-18392', device_eid='89049032000421923847', plan_id='ACME-CORP-DATA-PLN-12GB').",
+          "tool_call": {
+            "tool": "Generate_eSIM_Profile",
+            "parameters": {
+              "account_id": "ACME-EMP-18392",
+              "device_eid": "89049032000421923847",
+              "plan_id": "ACME-CORP-DATA-PLN-12GB"
+            },
+            "response": {
+              "activation_code": "ACME-ESIM-74B58C2A13",
+              "qr_code_url": "https://intranet.acme-mfg.com/esim/qr/74B58C2A13.png",
+              "profile_id": "ACME-PROFILE-5500231",
+              "expiry": "2024-07-15T23:59:59Z"
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Update_Account_Services(account_id='ACME-EMP-18392', action='add', service_id='ESIM_ACTIVATION', effective_date='2024-06-25').",
+          "tool_call": {
+            "tool": "Update_Account_Services",
+            "parameters": {
+              "account_id": "ACME-EMP-18392",
+              "action": "add",
+              "service_id": "ESIM_ACTIVATION",
+              "effective_date": "2024-06-25"
+            },
+            "response": {
+              "confirmation_id": "CONF-ESIM-2127490",
+              "status": "success",
+              "effective_date": "2024-06-25",
+              "billing_impact": 0.0
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose response for the user with the eSIM activation code, provide the QR code link (https://intranet.acme-mfg.com/esim/qr/74B58C2A13.png), and step-by-step instructions for scanning the QR code on their phone to complete activation."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Generate_eSIM_Profile",
+        "parameters": {
+          "account_id": "ACME-EMP-18392",
+          "device_eid": "89049032000421923847",
+          "plan_id": "ACME-CORP-DATA-PLN-12GB"
+        },
+        "response": {
+          "activation_code": "ACME-ESIM-74B58C2A13",
+          "qr_code_url": "https://intranet.acme-mfg.com/esim/qr/74B58C2A13.png",
+          "profile_id": "ACME-PROFILE-5500231",
+          "expiry": "2024-07-15T23:59:59Z"
+        }
+      },
+      {
+        "tool": "Update_Account_Services",
+        "parameters": {
+          "account_id": "ACME-EMP-18392",
+          "action": "add",
+          "service_id": "ESIM_ACTIVATION",
+          "effective_date": "2024-06-25"
+        },
+        "response": {
+          "confirmation_id": "CONF-ESIM-2127490",
+          "status": "success",
+          "effective_date": "2024-06-25",
+          "billing_impact": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-004",
+    "metadata": {
+      "audience": "External",
+      "category": "Device Support"
+    },
+    "user_prompt": "Why can't my iPhone 15 connect to the internet?",
+    "expected_high_level_answer": "No issues found on our end. We've refreshed your data connection. Please restart your iPhone. If the issue continues, go to Settings > General > Transfer or Reset > Reset Network Settings.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Get_Device_Status",
+        "Execute_Network_Diagnostics"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Parse iPhone 15 device IMEI 359876545432198 from user request regarding internet connectivity at ACME Manufacturing Plant"
+        },
+        {
+          "step_number": 2,
+          "description": "4."
+        },
+        {
+          "step_number": 3,
+          "description": "2. Invoke Get_Device_Status(imei='359876545432198', check_type='data_connection') to check the current data connection status of the device.",
+          "tool_call": {
+            "tool": "Get_Device_Status",
+            "parameters": {
+              "imei": "359876545432198",
+              "check_type": "data_connection"
+            },
+            "response": {
+              "connection_status": "active",
+              "last_seen": "2024-06-18T09:42:31Z",
+              "configuration": {
+                "device_model": "iPhone 15",
+                "imei": "359876545432198",
+                "device_id": "ACME-PLANT4-IPH15-JDOE",
+                "assigned_user": "John Doe",
+                "department": "Assembly Floor",
+                "site": "ACME Manufacturing Plant 4",
+                "apn": "acmemfg-data",
+                "data_plan": "Corporate-Unlimited",
+                "network_status": "Registered",
+                "sim_status": "Ready"
+              },
+              "diagnostics": [
+                "No network bans or suspensions detected",
+                "SIM card is active and provisioned",
+                "Device last connected to cellular network successfully"
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "3. Invoke Execute_Network_Diagnostics(device_id='ACME-PLANT4-IPH15-JDOE', test_type='apn_settings') to validate APN configuration and connectivity for the device on the ACME Manufacturing mobile network.",
+          "tool_call": {
+            "tool": "Execute_Network_Diagnostics",
+            "parameters": {
+              "device_id": "ACME-PLANT4-IPH15-JDOE",
+              "test_type": "apn_settings"
+            },
+            "response": {
+              "test_results": [
+                {
+                  "test_name": "APN Settings",
+                  "status": "pass",
+                  "details": "APN settings verified: acmemfg-data"
+                },
+                {
+                  "test_name": "Connectivity",
+                  "status": "pass",
+                  "details": "Device responded to ping; latency normal"
+                }
+              ],
+              "issues_found": [],
+              "recommendations": [
+                {
+                  "action": "Restart the iPhone 15 to refresh the connection"
+                },
+                {
+                  "action": "If the issue persists, go to Settings > General > Transfer or Reset > Reset Network Settings"
+                }
+              ],
+              "test_id": "NTWK-20240618-0748"
+            }
+          }
+        },
+        {
+          "step_number": 5,
+          "description": "4. Compose response indicating no issues found on ACME's end, data connection refreshed, and instruct the user to restart the iPhone 15 or reset network settings if the problem persists."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Get_Device_Status",
+        "parameters": {
+          "imei": "359876545432198",
+          "check_type": "data_connection"
+        },
+        "response": {
+          "connection_status": "active",
+          "last_seen": "2024-06-18T09:42:31Z",
+          "configuration": {
+            "device_model": "iPhone 15",
+            "imei": "359876545432198",
+            "device_id": "ACME-PLANT4-IPH15-JDOE",
+            "assigned_user": "John Doe",
+            "department": "Assembly Floor",
+            "site": "ACME Manufacturing Plant 4",
+            "apn": "acmemfg-data",
+            "data_plan": "Corporate-Unlimited",
+            "network_status": "Registered",
+            "sim_status": "Ready"
+          },
+          "diagnostics": [
+            "No network bans or suspensions detected",
+            "SIM card is active and provisioned",
+            "Device last connected to cellular network successfully"
+          ]
+        }
+      },
+      {
+        "tool": "Execute_Network_Diagnostics",
+        "parameters": {
+          "device_id": "ACME-PLANT4-IPH15-JDOE",
+          "test_type": "apn_settings"
+        },
+        "response": {
+          "test_results": [
+            {
+              "test_name": "APN Settings",
+              "status": "pass",
+              "details": "APN settings verified: acmemfg-data"
+            },
+            {
+              "test_name": "Connectivity",
+              "status": "pass",
+              "details": "Device responded to ping; latency normal"
+            }
+          ],
+          "issues_found": [],
+          "recommendations": [
+            {
+              "action": "Restart the iPhone 15 to refresh the connection"
+            },
+            {
+              "action": "If the issue persists, go to Settings > General > Transfer or Reset > Reset Network Settings"
+            }
+          ],
+          "test_id": "NTWK-20240618-0748"
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-025",
+    "metadata": {
+      "audience": "External",
+      "category": "Account Management"
+    },
+    "user_prompt": "How do I set up autopay with my checking account for ACME-2024-002?",
+    "expected_high_level_answer": "Autopay successfully set up using your checking account. A 5% monthly discount is applied. Your first automatic payment will be deducted on April 15th.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Update_Account_Services",
+        "Get_Billing_CurrentInvoice"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Invoke Update_Account_Services(account_id='ACME-2024-002', action='add', service_id='AUTOPAY_ACH', effective_date='2024-04-15') to enroll ACME Manufacturing's account in ACH autopay with the checking account, starting from April 15th.",
+          "tool_call": {
+            "tool": "Update_Account_Services",
+            "parameters": {
+              "account_id": "ACME-2024-002",
+              "action": "add",
+              "service_id": "AUTOPAY_ACH",
+              "effective_date": "2024-04-15"
+            },
+            "response": {
+              "confirmation_id": "AUTOPAY-ACME-20240401-003289",
+              "status": "success",
+              "effective_date": "2024-04-15",
+              "billing_impact": -5
+            }
+          }
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME-2024-002', billing_cycle='current') to retrieve the current invoice and confirm application of the 5% autopay discount.",
+          "tool_call": {
+            "tool": "Get_Billing_CurrentInvoice",
+            "parameters": {
+              "account_id": "ACME-2024-002",
+              "billing_cycle": "current"
+            },
+            "response": {
+              "invoice_id": "INV-ACME-202404",
+              "amount_due": 9500.0,
+              "due_date": "2024-04-15",
+              "balance": 9500.0,
+              "charges": [
+                {
+                  "description": "Monthly manufacturing services",
+                  "amount": 10000.0
+                },
+                {
+                  "description": "ACH autopay discount (5%)",
+                  "amount": -500.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Compose a response confirming that autopay is set up with the checking account for ACME Manufacturing, the 5% monthly discount has been applied, and the first automatic payment will be deducted on April 15th."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Update_Account_Services",
+        "parameters": {
+          "account_id": "ACME-2024-002",
+          "action": "add",
+          "service_id": "AUTOPAY_ACH",
+          "effective_date": "2024-04-15"
+        },
+        "response": {
+          "confirmation_id": "AUTOPAY-ACME-20240401-003289",
+          "status": "success",
+          "effective_date": "2024-04-15",
+          "billing_impact": -5
+        }
+      },
+      {
+        "tool": "Get_Billing_CurrentInvoice",
+        "parameters": {
+          "account_id": "ACME-2024-002",
+          "billing_cycle": "current"
+        },
+        "response": {
+          "invoice_id": "INV-ACME-202404",
+          "amount_due": 9500.0,
+          "due_date": "2024-04-15",
+          "balance": 9500.0,
+          "charges": [
+            {
+              "description": "Monthly manufacturing services",
+              "amount": 10000.0
+            },
+            {
+              "description": "ACH autopay discount (5%)",
+              "amount": -500.0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "test_case_id": "TC-032",
+    "metadata": {
+      "audience": "External",
+      "category": "Customer Service"
+    },
+    "user_prompt": "Why has your chat support been down for so long? I'm in Springfield, IL and would like to book a support appointment for today, June 5th 2024, around 2pm if possible.",
+    "expected_high_level_answer": "Technical issues affecting chat. Phone support available at 1-800-GREENTEL. 5 minute wait currently.",
+    "intent": null,
+    "execution_flow": {
+      "tools_sequence": [
+        "Check_System_Status",
+        "Query_Store_Locations",
+        "Create_Appointment_Booking"
+      ],
+      "detailed_steps": [
+        {
+          "step_number": 1,
+          "description": "1. Invoke Check_System_Status(component='chat') to determine the current availability of chat support.",
+          "tool_call": {
+            "tool": "Check_System_Status",
+            "parameters": {
+              "component": "chat"
+            },
+            "response": {
+              "status": "down",
+              "last_checked": "2024-06-05T10:45:00Z",
+              "details": "Live chat support is temporarily unavailable due to an unexpected outage impacting our messaging server. Our IT operations team is working to resolve the issue as soon as possible. Please use phone support or visit a GreenTel retail store for immediate assistance."
+            }
+          }
+        },
+        {
+          "step_number": 2,
+          "description": "2. Invoke Query_Store_Locations(area='Springfield, IL', city='Springfield', radius_miles=10, services=['support']) to identify nearby retail stores offering support services.",
+          "tool_call": {
+            "tool": "Query_Store_Locations",
+            "parameters": {
+              "area": "Springfield, IL",
+              "city": "Springfield",
+              "radius_miles": 10,
+              "services": [
+                "support"
+              ]
+            },
+            "response": {
+              "stores": [
+                {
+                  "store_id": "GT245",
+                  "address": "1550 Main Street, Springfield, IL 62704",
+                  "hours": {
+                    "monday": "09:00-19:00",
+                    "tuesday": "09:00-19:00",
+                    "wednesday": "09:00-19:00",
+                    "thursday": "09:00-19:00",
+                    "friday": "09:00-19:00",
+                    "saturday": "10:00-18:00",
+                    "sunday": "11:00-16:00"
+                  },
+                  "services": [
+                    "support",
+                    "device troubleshooting",
+                    "bill payment",
+                    "new connections"
+                  ]
+                },
+                {
+                  "store_id": "GT186",
+                  "address": "872 Market Plaza, Springfield, IL 62703",
+                  "hours": {
+                    "monday": "10:00-20:00",
+                    "tuesday": "10:00-20:00",
+                    "wednesday": "10:00-20:00",
+                    "thursday": "10:00-20:00",
+                    "friday": "10:00-20:00",
+                    "saturday": "10:00-17:00",
+                    "sunday": "closed"
+                  },
+                  "services": [
+                    "support",
+                    "device troubleshooting",
+                    "SIM replacement"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step_number": 3,
+          "description": "3. Invoke Create_Appointment_Booking(store_id='GT245', date='2024-06-05', time_preference='14:00', service_type='support', customer_id='USR10283') to schedule a support appointment at the selected store.",
+          "tool_call": {
+            "tool": "Create_Appointment_Booking",
+            "parameters": {
+              "store_id": "GT245",
+              "date": "2024-06-05",
+              "time_preference": "14:00",
+              "service_type": "support",
+              "customer_id": "USR10283"
+            },
+            "response": {
+              "confirmation_number": "APPT872134",
+              "appointment_time": "2024-06-05T14:00:00Z",
+              "store_details": {
+                "store_id": "GT245",
+                "address": "1550 Main Street, Springfield, IL 62704",
+                "hours": {
+                  "monday": "09:00-19:00",
+                  "tuesday": "09:00-19:00",
+                  "wednesday": "09:00-19:00",
+                  "thursday": "09:00-19:00",
+                  "friday": "09:00-19:00",
+                  "saturday": "10:00-18:00",
+                  "sunday": "11:00-16:00"
+                },
+                "services": [
+                  "support",
+                  "device troubleshooting",
+                  "bill payment",
+                  "new connections"
+                ]
+              },
+              "qr_code": "https://support.greentel.com/appointments/qr/APPT872134"
+            }
+          }
+        },
+        {
+          "step_number": 4,
+          "description": "4. Compose a response to the user summarizing the chat outage, providing the phone support option (1-800-GREENTEL, current wait 5 minutes), listing local support stores, and confirming the in-store appointment booking with details and QR code."
+        }
+      ]
+    },
+    "tool_interactions": [
+      {
+        "tool": "Check_System_Status",
+        "parameters": {
+          "component": "chat"
+        },
+        "response": {
+          "status": "down",
+          "last_checked": "2024-06-05T10:45:00Z",
+          "details": "Live chat support is temporarily unavailable due to an unexpected outage impacting our messaging server. Our IT operations team is working to resolve the issue as soon as possible. Please use phone support or visit a GreenTel retail store for immediate assistance."
+        }
+      },
+      {
+        "tool": "Query_Store_Locations",
+        "parameters": {
+          "area": "Springfield, IL",
+          "city": "Springfield",
+          "radius_miles": 10,
+          "services": [
+            "support"
+          ]
+        },
+        "response": {
+          "stores": [
+            {
+              "store_id": "GT245",
+              "address": "1550 Main Street, Springfield, IL 62704",
+              "hours": {
+                "monday": "09:00-19:00",
+                "tuesday": "09:00-19:00",
+                "wednesday": "09:00-19:00",
+                "thursday": "09:00-19:00",
+                "friday": "09:00-19:00",
+                "saturday": "10:00-18:00",
+                "sunday": "11:00-16:00"
+              },
+              "services": [
+                "support",
+                "device troubleshooting",
+                "bill payment",
+                "new connections"
+              ]
+            },
+            {
+              "store_id": "GT186",
+              "address": "872 Market Plaza, Springfield, IL 62703",
+              "hours": {
+                "monday": "10:00-20:00",
+                "tuesday": "10:00-20:00",
+                "wednesday": "10:00-20:00",
+                "thursday": "10:00-20:00",
+                "friday": "10:00-20:00",
+                "saturday": "10:00-17:00",
+                "sunday": "closed"
+              },
+              "services": [
+                "support",
+                "device troubleshooting",
+                "SIM replacement"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "tool": "Create_Appointment_Booking",
+        "parameters": {
+          "store_id": "GT245",
+          "date": "2024-06-05",
+          "time_preference": "14:00",
+          "service_type": "support",
+          "customer_id": "USR10283"
+        },
+        "response": {
+          "confirmation_number": "APPT872134",
+          "appointment_time": "2024-06-05T14:00:00Z",
+          "store_details": {
+            "store_id": "GT245",
+            "address": "1550 Main Street, Springfield, IL 62704",
+            "hours": {
+              "monday": "09:00-19:00",
+              "tuesday": "09:00-19:00",
+              "wednesday": "09:00-19:00",
+              "thursday": "09:00-19:00",
+              "friday": "09:00-19:00",
+              "saturday": "10:00-18:00",
+              "sunday": "11:00-16:00"
+            },
+            "services": [
+              "support",
+              "device troubleshooting",
+              "bill payment",
+              "new connections"
+            ]
+          },
+          "qr_code": "https://support.greentel.com/appointments/qr/APPT872134"
+        }
+      }
+    ]
+  }
+]

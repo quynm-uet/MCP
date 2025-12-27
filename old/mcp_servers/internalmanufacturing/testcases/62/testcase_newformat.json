@@ -1,0 +1,90 @@
+{
+  "test_case_id": "TC-062",
+  "metadata": {
+    "audience": "Quality Manager",
+    "category": "Quality Control"
+  },
+  "user_prompt": "What's the First Time Right (FTR) rate for Product X? Include rework analysis and improvement recommendations",
+  "expected_high_level_answer": "FTR for Product X is 96.7% (target >98%). Most rework due to dimensional variance (36.7%). Process capability (Cpk) at 1.45 indicates good control.",
+  "intent": "Yield Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to Analyze quality metrics",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "defects",
+            "product_id": "PRODUCT-X",
+            "date_range": "last_month",
+            "metrics": [
+              "ftr",
+              "rework_rate"
+            ]
+          },
+          "response": {
+            "defect_rate": 2.1,
+            "cpk": 1.45
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "defects",
+        "product_id": "PRODUCT-X",
+        "date_range": "last_month",
+        "metrics": [
+          "ftr",
+          "rework_rate"
+        ]
+      },
+      "response": {
+        "analysis_type": "defects",
+        "period": "last_month",
+        "ftr_rate": 96.7,
+        "total_units": 15420,
+        "passed_first_time": 14911,
+        "rework_required": 509,
+        "top_rework_reasons": [
+          {
+            "reason": "Dimensional variance",
+            "count": 187,
+            "percentage": 36.7
+          },
+          {
+            "reason": "Surface finish",
+            "count": 143,
+            "percentage": 28.1
+          },
+          {
+            "reason": "Assembly alignment",
+            "count": 98,
+            "percentage": 19.3
+          }
+        ],
+        "trend": "improving",
+        "cpk": 1.45,
+        "ppk": 1.38,
+        "status": "success"
+      }
+    }
+  ]
+}

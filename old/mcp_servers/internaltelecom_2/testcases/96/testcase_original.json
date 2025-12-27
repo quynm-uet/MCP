@@ -1,0 +1,176 @@
+{
+  "test_case_id": "TC-096",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "We have a GDPR audit coming up. I need to spot-check our data retention policy. See if there are any billing records for customer EU-CUST-998 dating before Jan 1, 2021. Also, check the security logs for any access to that customer's data in the last 6 months. I need a PDF summary for my audit file.",
+  "expected_high_level_answer": "The compliance check is clean. There are zero billing records for customer EU-CUST-998 prior to Jan 1, 2021 in the active system, and the security logs show no related access events in the last 6 months. A PDF summary report has been generated and is available at report_url.xyz.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Billing_System",
+      "Query_Splunk_Logs",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'EU-CUST-998' and identify the required date constraints and log parameters from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Billing_System(customer_id='EU-CUST-998', query_type='billing_history', date_range={'start': '1900-01-01', 'end': '2020-12-31'})",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='customer_id:EU-CUST-998 AND action:data_access', index='telekom_prod_sec_logs', timerange='last_6_months', limit=1000)",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Generate_Analytics_Report(report_type='GDPR_Audit_Summary', data={'customer_id': 'EU-CUST-998', 'billing_check': {'checked_range': {'start': '1900-01-01', 'end': '2020-12-31'}, 'records_found': False}, 'security_log_check': {'checked_period': 'last_6_months', 'events_found': False}}, format=['pdf'])",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose the audit summary including findings and provide the PDF link: https://complianceportal.telekom-eu.net/audits/reports/GDPR_Audit_EU-CUST-998_20240622_172530.pdf",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "EU-CUST-998",
+            "query_type": "billing_history",
+            "date_range": {
+              "start": "1900-01-01",
+              "end": "2020-12-31"
+            }
+          },
+          "response": {
+            "customer_id": "EU-CUST-998",
+            "details": {
+              "invoices": [],
+              "payments": []
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "customer_id:EU-CUST-998 AND action:data_access",
+            "index": "telekom_prod_sec_logs",
+            "timerange": "last_6_months",
+            "limit": 1000
+          },
+          "response": {
+            "results": [],
+            "count": 0
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "GDPR_Audit_Summary",
+            "data": {
+              "customer_id": "EU-CUST-998",
+              "billing_check": {
+                "checked_range": {
+                  "start": "1900-01-01",
+                  "end": "2020-12-31"
+                },
+                "records_found": false
+              },
+              "security_log_check": {
+                "checked_period": "last_6_months",
+                "events_found": false
+              }
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://complianceportal.telekom-eu.net/audits/reports/GDPR_Audit_EU-CUST-998_20240622_172530.pdf",
+            "generated_at": "2024-06-22T17:25:30Z",
+            "expires_at": "2024-07-22T17:25:30Z"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "EU-CUST-998",
+        "query_type": "billing_history",
+        "date_range": {
+          "start": "1900-01-01",
+          "end": "2020-12-31"
+        }
+      },
+      "response": {
+        "customer_id": "EU-CUST-998",
+        "details": {
+          "invoices": [],
+          "payments": []
+        }
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "customer_id:EU-CUST-998 AND action:data_access",
+        "index": "telekom_prod_sec_logs",
+        "timerange": "last_6_months",
+        "limit": 1000
+      },
+      "response": {
+        "results": [],
+        "count": 0
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "GDPR_Audit_Summary",
+        "data": {
+          "customer_id": "EU-CUST-998",
+          "billing_check": {
+            "checked_range": {
+              "start": "1900-01-01",
+              "end": "2020-12-31"
+            },
+            "records_found": false
+          },
+          "security_log_check": {
+            "checked_period": "last_6_months",
+            "events_found": false
+          }
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://complianceportal.telekom-eu.net/audits/reports/GDPR_Audit_EU-CUST-998_20240622_172530.pdf",
+        "generated_at": "2024-06-22T17:25:30Z",
+        "expires_at": "2024-07-22T17:25:30Z"
+      }
+    }
+  ]
+}

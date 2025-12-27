@@ -1,0 +1,143 @@
+{
+  "test_case_id": "TC-031",
+  "metadata": {
+    "audience": "Facilities Manager",
+    "category": "Equipment Maintenance"
+  },
+  "user_prompt": "Pull Building 5 energy metrics for ISO 50001 EnMS review - need load profile analysis",
+  "expected_high_level_answer": "Building 5 consumption: Current 487kW (demand) 11688kWh/day (+5% vs baseline). Peak demand: 612kW at 14:00. Power factor: 0.91. Major loads: Compressors (38%) HVAC (27%) Production (31%). EnPI: 0.84 kWh/unit. Recommend VFD on AHU-3 for $18k annual savings",
+  "intent": "Equipment Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_azure_iot_analytics",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract building identifier (Building 5) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_azure_iot_analytics(device='BLDG-05', sensor='energy', days=30, analysis='load_profile')",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "energy",
+            "device": "BLDG-05",
+            "sensor": "energy",
+            "days": 30,
+            "analysis": "load_profile",
+            "enms_compliance": "ISO-50001"
+          },
+          "response": {
+            "building_id": "BLDG-05",
+            "current_demand_kw": 487,
+            "daily_consumption_kwh": 11688,
+            "baseline_variance_percent": 5,
+            "peak_demand": {
+              "value_kw": 612,
+              "time": "14:00"
+            },
+            "power_factor": 0.91,
+            "load_breakdown": {
+              "compressors_percent": 38,
+              "hvac_percent": 27,
+              "production_percent": 31,
+              "lighting_percent": 4
+            },
+            "enpi_kwh_per_unit": 0.84,
+            "iso_50001_compliance": "compliant"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports(report_type='energy_optimization', building='BLDG-05')",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "energy_optimization",
+            "building": "BLDG-05",
+            "analysis_type": "enms_review"
+          },
+          "response": {
+            "optimization_opportunities": [
+              {
+                "equipment": "AHU-3",
+                "recommendation": "Install VFD",
+                "annual_savings_usd": 18000,
+                "payback_months": 14
+              }
+            ],
+            "energy_baseline_valid": true,
+            "significant_energy_uses": [
+              "compressors",
+              "hvac",
+              "production"
+            ],
+            "monitoring_plan_current": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "energy",
+        "device": "BLDG-05",
+        "sensor": "energy",
+        "days": 30,
+        "analysis": "load_profile",
+        "enms_compliance": "ISO-50001"
+      },
+      "response": {
+        "building_id": "BLDG-05",
+        "current_demand_kw": 487,
+        "daily_consumption_kwh": 11688,
+        "baseline_variance_percent": 5,
+        "peak_demand": {
+          "value_kw": 612,
+          "time": "14:00"
+        },
+        "power_factor": 0.91,
+        "load_breakdown": {
+          "compressors_percent": 38,
+          "hvac_percent": 27,
+          "production_percent": 31,
+          "lighting_percent": 4
+        },
+        "enpi_kwh_per_unit": 0.84,
+        "iso_50001_compliance": "compliant"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "energy_optimization",
+        "building": "BLDG-05",
+        "analysis_type": "enms_review"
+      },
+      "response": {
+        "optimization_opportunities": [
+          {
+            "equipment": "AHU-3",
+            "recommendation": "Install VFD",
+            "annual_savings_usd": 18000,
+            "payback_months": 14
+          }
+        ],
+        "energy_baseline_valid": true,
+        "significant_energy_uses": [
+          "compressors",
+          "hvac",
+          "production"
+        ],
+        "monitoring_plan_current": true
+      }
+    }
+  ]
+}

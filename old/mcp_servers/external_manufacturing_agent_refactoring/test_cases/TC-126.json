@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-126",
+  "user_prompt": "Part P1234 from Vietnam vendor failed finish specs. Also, ASN EDI isn't working. Please log NCR and check AS2 link.",
+  "expected_high_level_answer": "Non-conformance report created for P1234. AS2 connection with vendor is verified and tested; errors logged.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Quality Issue and EDI Verification"
+  },
+  "intent": "Partner Quality Issue and EDI Verification",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Configure_EDI_AS2"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "major",
+          "source": "incoming",
+          "reference": {
+            "type": "shipment",
+            "id": "VN-PO-48371"
+          },
+          "defect_qty": 120,
+          "sample_size": 200,
+          "defect_description": "Finish on incoming part P1234 from Vietnam vendor does not meet specification: surface roughness exceeds allowable Ra 0.8 μm, visible discoloration present on 45% of units.",
+          "spec_requirement": "Surface finish Ra ≤ 0.8 μm, uniform color per ACME-MAT-FIN-12.",
+          "actual_result": "Measured Ra 1.5–2.1 μm; discoloration observed on finished surfaces.",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-01523",
+          "created_date": "2024-06-19T14:38:00Z",
+          "status": "open",
+          "assigned_to": {
+            "name": "Linh Tran",
+            "department": "Supplier Quality Engineering",
+            "email": "linh.tran@acme-mfg.com"
+          },
+          "response_due": "2024-06-22T23:59:00Z",
+          "containment_actions": [
+            {
+              "action": "Hold all incoming shipments of P1234 from Vietnam vendor pending review.",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": false,
+          "cost_impact": 0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "Vietnam_Parts_Co_Ltd",
+          "protocol": "AS2",
+          "document_types": [
+            "ASN",
+            "POA"
+          ],
+          "test_mode": true
+        },
+        "response": {
+          "connection_id": "VN-ACME-AS2-001",
+          "status": "error",
+          "certificates": {
+            "valid_from": "2024-01-10",
+            "valid_to": "2026-01-09",
+            "issuer": "ACME Internal CA",
+            "serial_number": "ACME-VN-AS2-5521"
+          },
+          "test_results": {
+            "last_test": "2024-06-19T14:36:00Z",
+            "result": "failure",
+            "error_details": "Inbound MDN not received; partner AS2 endpoint timeout.",
+            "error_code": "AS2-408-TIMEOUT"
+          },
+          "go_live_date": "2023-12-15"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "major",
+        "source": "incoming",
+        "reference": {
+          "type": "shipment",
+          "id": "VN-PO-48371"
+        },
+        "defect_qty": 120,
+        "sample_size": 200,
+        "defect_description": "Finish on incoming part P1234 from Vietnam vendor does not meet specification: surface roughness exceeds allowable Ra 0.8 μm, visible discoloration present on 45% of units.",
+        "spec_requirement": "Surface finish Ra ≤ 0.8 μm, uniform color per ACME-MAT-FIN-12.",
+        "actual_result": "Measured Ra 1.5–2.1 μm; discoloration observed on finished surfaces.",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-01523",
+        "created_date": "2024-06-19T14:38:00Z",
+        "status": "open",
+        "assigned_to": {
+          "name": "Linh Tran",
+          "department": "Supplier Quality Engineering",
+          "email": "linh.tran@acme-mfg.com"
+        },
+        "response_due": "2024-06-22T23:59:00Z",
+        "containment_actions": [
+          {
+            "action": "Hold all incoming shipments of P1234 from Vietnam vendor pending review.",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": false,
+        "cost_impact": 0
+      }
+    },
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "Vietnam_Parts_Co_Ltd",
+        "protocol": "AS2",
+        "document_types": [
+          "ASN",
+          "POA"
+        ],
+        "test_mode": true
+      },
+      "response": {
+        "connection_id": "VN-ACME-AS2-001",
+        "status": "error",
+        "certificates": {
+          "valid_from": "2024-01-10",
+          "valid_to": "2026-01-09",
+          "issuer": "ACME Internal CA",
+          "serial_number": "ACME-VN-AS2-5521"
+        },
+        "test_results": {
+          "last_test": "2024-06-19T14:36:00Z",
+          "result": "failure",
+          "error_details": "Inbound MDN not received; partner AS2 endpoint timeout.",
+          "error_code": "AS2-408-TIMEOUT"
+        },
+        "go_live_date": "2023-12-15"
+      }
+    }
+  ]
+}

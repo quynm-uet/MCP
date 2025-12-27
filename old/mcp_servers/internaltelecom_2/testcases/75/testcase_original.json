@@ -1,0 +1,282 @@
+{
+  "test_case_id": "TC-075",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "5G Rollout Tracking"
+  },
+  "user_prompt": "We're planning a small cell densification project in Denver, zip 80202. First, run a 6-month capacity forecast for that zip. Then, check if we have at least 20 'SmallCell-V5G' units at the 'Denver-WH' warehouse and find an available tech with 'Small Cell Certified' skills in that area.",
+  "expected_high_level_answer": "The forecast predicts a 15% capacity shortfall in 4 months. The 'Denver-WH' has 35 'SmallCell-V5G' units in stock. Technician Sarah Jenkins (ID 78910) is available and has the 'Small Cell Certified' skill.",
+  "intent": "5G Rollout Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "Run_ML_Forecast",
+      "Query_SAP_Inventory",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse project location (zip 80202), timeframe (6-month forecast), required material ('SmallCell-V5G'), warehouse ('Denver-WH'), and technician skill ('Small Cell Certified') from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Run_ML_Forecast(model='capacity_forecast', location='80202', historical_months=12, forecast_months=6).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_SAP_Inventory(material_id='SmallCell-V5G', warehouse='Denver-WH', include_reserved=False).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 39.7525, 'lon': -104.9995}, skills_required=['Small Cell Certified'], timeframe='next_30_days').",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response with the capacity forecast summary, inventory availability of 'SmallCell-V5G' units at 'Denver-WH', and details of available 'Small Cell Certified' technician in the Denver area.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Run_ML_Forecast with the provided parameters.",
+        "tool_call": {
+          "tool": "Run_ML_Forecast",
+          "parameters": {
+            "model": "capacity_forecast",
+            "location": "80202",
+            "historical_months": 12,
+            "forecast_months": 6
+          },
+          "response": {
+            "forecast": [
+              {
+                "month": "2024-07",
+                "predicted_load": 0.85,
+                "confidence_interval": [
+                  0.87,
+                  0.94
+                ],
+                "recommendation": "Monitor capacity, no immediate action required."
+              },
+              {
+                "month": "2024-08",
+                "predicted_load": 0.88,
+                "confidence_interval": [
+                  0.88,
+                  0.95
+                ],
+                "recommendation": "Monitor usage. Prepare for potential intervention."
+              },
+              {
+                "month": "2024-09",
+                "predicted_load": 0.91,
+                "confidence_interval": [
+                  0.89,
+                  0.95
+                ],
+                "recommendation": "Begin planning for densification. Utilization approaching threshold."
+              },
+              {
+                "month": "2024-10",
+                "predicted_load": 1.02,
+                "confidence_interval": [
+                  0.97,
+                  1.09
+                ],
+                "recommendation": "Forecast indicates a 15% capacity shortfall. Densification required."
+              },
+              {
+                "month": "2024-11",
+                "predicted_load": 1.1,
+                "confidence_interval": [
+                  1.03,
+                  1.15
+                ],
+                "recommendation": "Significant over-capacity risk. Immediate action required."
+              },
+              {
+                "month": "2024-12",
+                "predicted_load": 1.15,
+                "confidence_interval": [
+                  1.07,
+                  1.21
+                ],
+                "recommendation": "Service degradation likely without densification."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "SmallCell-V5G",
+            "warehouse": "Denver-WH",
+            "include_reserved": false
+          },
+          "response": {
+            "inventory": {
+              "material_id": "SmallCell-V5G",
+              "available": 35,
+              "reserved": 6,
+              "location": "Denver-WH",
+              "reorder_point": 10
+            }
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 39.7525,
+              "lon": -104.9995
+            },
+            "skills_required": [
+              "Small Cell Certified"
+            ],
+            "timeframe": "next_30_days"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "78910",
+                "name": "Sarah Jenkins",
+                "distance_km": 3.8,
+                "skills": [
+                  "Small Cell Certified",
+                  "5G Installation",
+                  "RF Optimization"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Run_ML_Forecast",
+      "parameters": {
+        "model": "capacity_forecast",
+        "location": "80202",
+        "historical_months": 12,
+        "forecast_months": 6
+      },
+      "response": {
+        "forecast": [
+          {
+            "month": "2024-07",
+            "predicted_load": 0.85,
+            "confidence_interval": [
+              0.87,
+              0.94
+            ],
+            "recommendation": "Monitor capacity, no immediate action required."
+          },
+          {
+            "month": "2024-08",
+            "predicted_load": 0.88,
+            "confidence_interval": [
+              0.88,
+              0.95
+            ],
+            "recommendation": "Monitor usage. Prepare for potential intervention."
+          },
+          {
+            "month": "2024-09",
+            "predicted_load": 0.91,
+            "confidence_interval": [
+              0.89,
+              0.95
+            ],
+            "recommendation": "Begin planning for densification. Utilization approaching threshold."
+          },
+          {
+            "month": "2024-10",
+            "predicted_load": 1.02,
+            "confidence_interval": [
+              0.97,
+              1.09
+            ],
+            "recommendation": "Forecast indicates a 15% capacity shortfall. Densification required."
+          },
+          {
+            "month": "2024-11",
+            "predicted_load": 1.1,
+            "confidence_interval": [
+              1.03,
+              1.15
+            ],
+            "recommendation": "Significant over-capacity risk. Immediate action required."
+          },
+          {
+            "month": "2024-12",
+            "predicted_load": 1.15,
+            "confidence_interval": [
+              1.07,
+              1.21
+            ],
+            "recommendation": "Service degradation likely without densification."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "SmallCell-V5G",
+        "warehouse": "Denver-WH",
+        "include_reserved": false
+      },
+      "response": {
+        "inventory": {
+          "material_id": "SmallCell-V5G",
+          "available": 35,
+          "reserved": 6,
+          "location": "Denver-WH",
+          "reorder_point": 10
+        }
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 39.7525,
+          "lon": -104.9995
+        },
+        "skills_required": [
+          "Small Cell Certified"
+        ],
+        "timeframe": "next_30_days"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "78910",
+            "name": "Sarah Jenkins",
+            "distance_km": 3.8,
+            "skills": [
+              "Small Cell Certified",
+              "5G Installation",
+              "RF Optimization"
+            ],
+            "available": true
+          }
+        ]
+      }
+    }
+  ]
+}

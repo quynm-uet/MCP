@@ -1,0 +1,801 @@
+{
+  "tool_name": "Create_Prior_Auth",
+  "tool_metadata": {
+    "purpose": "Initiate prior authorization requests",
+    "connector_type": "InterQual/MCG API",
+    "input_schema": {
+      "member_id": "string",
+      "service_details": "object",
+      "provider_info": "object"
+    },
+    "output_schema": {
+      "auth_number": "string",
+      "status": "string",
+      "requirements": "array",
+      "timeline": "object",
+      "tracking_url": "string"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-092",
+      "input": {
+        "member_id": "MBR1029384",
+        "service_details": {
+          "service_type": "MRI Scan",
+          "diagnosis_code": "G44.1",
+          "requested_date": "2024-06-12",
+          "urgency": "Expedited",
+          "location": "City Medical Imaging Center, 123 Wellness Blvd, Boston, MA"
+        },
+        "provider_info": {
+          "provider_id": "PROV58971",
+          "name": "Dr. Samantha Lee",
+          "facility": "Boston Neurology Associates",
+          "contact_phone": "617-555-1212",
+          "npi": "1679587493"
+        }
+      },
+      "output": {
+        "auth_number": "PA20240612-784329",
+        "status": "Pending - Expedited Review",
+        "requirements": [
+          "Completed prior authorization request form",
+          "Recent clinical notes from provider",
+          "Relevant lab or diagnostic results",
+          "Copy of patient insurance card"
+        ],
+        "timeline": {
+          "submitted": "2024-06-12T11:23:00Z",
+          "estimated_review_completion": "2024-06-13T11:23:00Z",
+          "expedited": true
+        },
+        "tracking_url": "https://portal.healthcarealliance.com/auths/track/PA20240612-784329"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-092",
+        "metadata": {
+          "audience": "Customer",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "I want to expedite my medical prior authorization",
+        "expected_high_level_answer": "Prior authorization request submitted, reviewing within a day",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Create_Prior_Auth",
+            "Send_Secure_Message"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Receive user request to expedite medical prior authorization for an MRI scan."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Prior_Auth(member_id='MBR1029384', service_details={'service_type': 'MRI Scan', 'diagnosis_code': 'G44.1', 'requested_date': '2024-06-12', 'urgency': 'Expedited', 'location': 'City Medical Imaging Center, 123 Wellness Blvd, Boston, MA'}, provider_info={'provider_id': 'PROV58971', 'name': 'Dr. Samantha Lee', 'facility': 'Boston Neurology Associates', 'contact_phone': '617-555-1212', 'npi': '1679587493'})",
+              "tool_call": {
+                "tool": "Create_Prior_Auth",
+                "parameters": {
+                  "member_id": "MBR1029384",
+                  "service_details": {
+                    "service_type": "MRI Scan",
+                    "diagnosis_code": "G44.1",
+                    "requested_date": "2024-06-12",
+                    "urgency": "Expedited",
+                    "location": "City Medical Imaging Center, 123 Wellness Blvd, Boston, MA"
+                  },
+                  "provider_info": {
+                    "provider_id": "PROV58971",
+                    "name": "Dr. Samantha Lee",
+                    "facility": "Boston Neurology Associates",
+                    "contact_phone": "617-555-1212",
+                    "npi": "1679587493"
+                  }
+                },
+                "response": {
+                  "auth_number": "PA20240612-784329",
+                  "status": "Pending - Expedited Review",
+                  "requirements": [
+                    "Completed prior authorization request form",
+                    "Recent clinical notes from provider",
+                    "Relevant lab or diagnostic results",
+                    "Copy of patient insurance card"
+                  ],
+                  "timeline": {
+                    "submitted": "2024-06-12T11:23:00Z",
+                    "estimated_review_completion": "2024-06-13T11:23:00Z",
+                    "expedited": true
+                  },
+                  "tracking_url": "https://portal.healthcarealliance.com/auths/track/PA20240612-784329"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Send_Secure_Message(member_id='MBR1029384', provider_id='PROV58971', message={'subject': 'Expedited Prior Authorization Request: MRI Scan for Member MBR1029384', 'body': 'Dear Escalation Team,\\n\\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\\n\\nThank you.'})",
+              "tool_call": {
+                "tool": "Send_Secure_Message",
+                "parameters": {
+                  "member_id": "MBR1029384",
+                  "provider_id": "PROV58971",
+                  "message": {
+                    "subject": "Expedited Prior Authorization Request: MRI Scan for Member MBR1029384",
+                    "body": "Dear Escalation Team,\n\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\n\nThank you."
+                  }
+                },
+                "response": {
+                  "message_id": "MSG-9152746",
+                  "sent_timestamp": "2024-06-12T11:23:02Z",
+                  "expected_response": "Escalation team will confirm expedited review within 24 hours.",
+                  "delivery_status": "Delivered"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with the prior authorization status, required documentation, estimated review completion timeline, and the tracking link for the authorization."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Create_Prior_Auth",
+            "parameters": {
+              "member_id": "MBR1029384",
+              "service_details": {
+                "service_type": "MRI Scan",
+                "diagnosis_code": "G44.1",
+                "requested_date": "2024-06-12",
+                "urgency": "Expedited",
+                "location": "City Medical Imaging Center, 123 Wellness Blvd, Boston, MA"
+              },
+              "provider_info": {
+                "provider_id": "PROV58971",
+                "name": "Dr. Samantha Lee",
+                "facility": "Boston Neurology Associates",
+                "contact_phone": "617-555-1212",
+                "npi": "1679587493"
+              }
+            },
+            "response": {
+              "auth_number": "PA20240612-784329",
+              "status": "Pending - Expedited Review",
+              "requirements": [
+                "Completed prior authorization request form",
+                "Recent clinical notes from provider",
+                "Relevant lab or diagnostic results",
+                "Copy of patient insurance card"
+              ],
+              "timeline": {
+                "submitted": "2024-06-12T11:23:00Z",
+                "estimated_review_completion": "2024-06-13T11:23:00Z",
+                "expedited": true
+              },
+              "tracking_url": "https://portal.healthcarealliance.com/auths/track/PA20240612-784329"
+            }
+          },
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "MBR1029384",
+              "provider_id": "PROV58971",
+              "message": {
+                "subject": "Expedited Prior Authorization Request: MRI Scan for Member MBR1029384",
+                "body": "Dear Escalation Team,\n\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\n\nThank you."
+              }
+            },
+            "response": {
+              "message_id": "MSG-9152746",
+              "sent_timestamp": "2024-06-12T11:23:02Z",
+              "expected_response": "Escalation team will confirm expedited review within 24 hours.",
+              "delivery_status": "Delivered"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-031",
+      "input": {
+        "member_id": "M2231451",
+        "service_details": {
+          "procedure": "Knee arthroscopy",
+          "CPT_code": "29881",
+          "scheduled_date": "2024-06-15",
+          "location": "St. Andrews Orthopedic Center",
+          "documents": [
+            "MRI_2024-05-27.pdf",
+            "Referral_Dr_Wong.pdf"
+          ]
+        },
+        "provider_info": {
+          "provider_id": "PROV7209",
+          "name": "Dr. Elaine Wong",
+          "facility": "St. Andrews Orthopedic Center",
+          "npi": "1845536820"
+        }
+      },
+      "output": {
+        "auth_number": "PA472125001",
+        "status": "Approved",
+        "requirements": [
+          "Signed consent form",
+          "Pre-op evaluation by anesthesiologist",
+          "Recent MRI report uploaded to records"
+        ],
+        "timeline": {
+          "submitted_date": "2024-06-03",
+          "decision_date": "2024-06-04",
+          "valid_until": "2024-09-04"
+        },
+        "tracking_url": "https://portal.acmecarehealth.com/prior-auth/PA472125001"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-031",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "How much will my upcoming surgery cost?",
+        "expected_high_level_answer": "Estimated out-of-pocket for knee arthroscopy: $1, 250 (includes $500 deductible + 20% coinsurance). Pre-authorization approved.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Calculate_Costs",
+            "Create_Prior_Auth"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse user’s question to identify procedure details: knee arthroscopy, CPT code 29881, member ID M2231451, provider ID PROV7209."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Calculate_Costs(member_id='M2231451', service_code='29881', provider_id='PROV7209') to obtain estimated charges and out-of-pocket cost breakdown.",
+              "tool_call": {
+                "tool": "Calculate_Costs",
+                "parameters": {
+                  "member_id": "M2231451",
+                  "service_code": "29881",
+                  "provider_id": "PROV7209"
+                },
+                "response": {
+                  "estimated_cost": {
+                    "procedure": "Knee arthroscopy",
+                    "CPT_code": "29881",
+                    "facility_fee": 2400,
+                    "surgeon_fee": 1200,
+                    "anesthesia_fee": 500,
+                    "total_billed": 4100,
+                    "insurance_adjustment": 2000
+                  },
+                  "coverage_breakdown": {
+                    "plan_deductible": 500,
+                    "deductible_met": 0,
+                    "remaining_deductible": 500,
+                    "coinsurance_rate": 0.2,
+                    "amount_after_deductible": 1600,
+                    "coinsurance_amount": 320,
+                    "insurance_paid": 2280
+                  },
+                  "out_of_pocket": 1250.0,
+                  "alternatives": [
+                    {
+                      "facility": "St. Andrews Outpatient Surgery Center",
+                      "estimated_out_of_pocket": 1200.0,
+                      "notes": "Available for in-network rate with similar coverage"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Prior_Auth(member_id='M2231451', service_details={'procedure': 'Knee arthroscopy', 'CPT_code': '29881', 'scheduled_date': '2024-06-15', 'location': 'St. Andrews Orthopedic Center', 'documents': ['MRI_2024-05-27.pdf', 'Referral_Dr_Wong.pdf']}, provider_info={'provider_id': 'PROV7209', 'name': 'Dr. Elaine Wong', 'facility': 'St. Andrews Orthopedic Center', 'npi': '1845536820'}) to confirm pre-authorization status and requirements.",
+              "tool_call": {
+                "tool": "Create_Prior_Auth",
+                "parameters": {
+                  "member_id": "M2231451",
+                  "service_details": {
+                    "procedure": "Knee arthroscopy",
+                    "CPT_code": "29881",
+                    "scheduled_date": "2024-06-15",
+                    "location": "St. Andrews Orthopedic Center",
+                    "documents": [
+                      "MRI_2024-05-27.pdf",
+                      "Referral_Dr_Wong.pdf"
+                    ]
+                  },
+                  "provider_info": {
+                    "provider_id": "PROV7209",
+                    "name": "Dr. Elaine Wong",
+                    "facility": "St. Andrews Orthopedic Center",
+                    "npi": "1845536820"
+                  }
+                },
+                "response": {
+                  "auth_number": "PA472125001",
+                  "status": "Approved",
+                  "requirements": [
+                    "Signed consent form",
+                    "Pre-op evaluation by anesthesiologist",
+                    "Recent MRI report uploaded to records"
+                  ],
+                  "timeline": {
+                    "submitted_date": "2024-06-03",
+                    "decision_date": "2024-06-04",
+                    "valid_until": "2024-09-04"
+                  },
+                  "tracking_url": "https://portal.acmecarehealth.com/prior-auth/PA472125001"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Review tool outputs for estimated out-of-pocket cost ($1,250), deductible, coinsurance, and authorization details."
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose response summarizing estimated cost, cost breakdown, and pre-authorization approval for the user’s upcoming surgery."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Calculate_Costs",
+            "parameters": {
+              "member_id": "M2231451",
+              "service_code": "29881",
+              "provider_id": "PROV7209"
+            },
+            "response": {
+              "estimated_cost": {
+                "procedure": "Knee arthroscopy",
+                "CPT_code": "29881",
+                "facility_fee": 2400,
+                "surgeon_fee": 1200,
+                "anesthesia_fee": 500,
+                "total_billed": 4100,
+                "insurance_adjustment": 2000
+              },
+              "coverage_breakdown": {
+                "plan_deductible": 500,
+                "deductible_met": 0,
+                "remaining_deductible": 500,
+                "coinsurance_rate": 0.2,
+                "amount_after_deductible": 1600,
+                "coinsurance_amount": 320,
+                "insurance_paid": 2280
+              },
+              "out_of_pocket": 1250.0,
+              "alternatives": [
+                {
+                  "facility": "St. Andrews Outpatient Surgery Center",
+                  "estimated_out_of_pocket": 1200.0,
+                  "notes": "Available for in-network rate with similar coverage"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Create_Prior_Auth",
+            "parameters": {
+              "member_id": "M2231451",
+              "service_details": {
+                "procedure": "Knee arthroscopy",
+                "CPT_code": "29881",
+                "scheduled_date": "2024-06-15",
+                "location": "St. Andrews Orthopedic Center",
+                "documents": [
+                  "MRI_2024-05-27.pdf",
+                  "Referral_Dr_Wong.pdf"
+                ]
+              },
+              "provider_info": {
+                "provider_id": "PROV7209",
+                "name": "Dr. Elaine Wong",
+                "facility": "St. Andrews Orthopedic Center",
+                "npi": "1845536820"
+              }
+            },
+            "response": {
+              "auth_number": "PA472125001",
+              "status": "Approved",
+              "requirements": [
+                "Signed consent form",
+                "Pre-op evaluation by anesthesiologist",
+                "Recent MRI report uploaded to records"
+              ],
+              "timeline": {
+                "submitted_date": "2024-06-03",
+                "decision_date": "2024-06-04",
+                "valid_until": "2024-09-04"
+              },
+              "tracking_url": "https://portal.acmecarehealth.com/prior-auth/PA472125001"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-050",
+      "input": {
+        "member_id": "M10034209",
+        "service_details": {
+          "procedure": "MRI",
+          "diagnosis_code": "R51.9",
+          "requested_date": "2024-06-26",
+          "referral_order_attached": true,
+          "insurance_plan": "HealthShield Premier PPO",
+          "facility": "Downtown Radiology Group"
+        },
+        "provider_info": {
+          "provider_id": "NPI9876543210",
+          "name": "Downtown Radiology Group",
+          "contact": {
+            "phone": "(800) 555-1638",
+            "fax": "(800) 555-1640",
+            "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+          }
+        }
+      },
+      "output": {
+        "auth_number": "PA-2024-8234",
+        "status": "initiated",
+        "requirements": [
+          "Clinical notes supporting medical necessity for MRI must be submitted by referring provider within 48 hours.",
+          "Provider NPI and referral order required.",
+          "Patient insurance information confirmation."
+        ],
+        "timeline": {
+          "submission_deadline": "2024-06-28T23:59:59Z",
+          "decision_expected_within_hours": 72
+        },
+        "tracking_url": "https://portal.healthshield.com/prior-auth/PA-2024-8234"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-050",
+        "metadata": {
+          "audience": "Member",
+          "category": "Member Services"
+        },
+        "user_prompt": "How do I get prior authorization started?",
+        "expected_high_level_answer": "Prior auth #PA-2024-8234 initiated for MRI. Your provider must submit clinical notes within 48 hours. We'll notify you of decision.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Create_Prior_Auth",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID (M10034209) and service details (MRI, diagnosis code R51.9, requested date 2024-06-26, referral order attached, insurance plan HealthShield Premier PPO, facility Downtown Radiology Group) from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Prior_Auth(member_id='M10034209', service_details={'procedure': 'MRI', 'diagnosis_code': 'R51.9', 'requested_date': '2024-06-26', 'referral_order_attached': True, 'insurance_plan': 'HealthShield Premier PPO', 'facility': 'Downtown Radiology Group'}, provider_info={'provider_id': 'NPI9876543210', 'name': 'Downtown Radiology Group', 'contact': {'phone': '(800) 555-1638', 'fax': '(800) 555-1640', 'address': '210 Medical Center Dr, Suite 400, Metropolis, NY 10010'}})",
+              "tool_call": {
+                "tool": "Create_Prior_Auth",
+                "parameters": {
+                  "member_id": "M10034209",
+                  "service_details": {
+                    "procedure": "MRI",
+                    "diagnosis_code": "R51.9",
+                    "requested_date": "2024-06-26",
+                    "referral_order_attached": true,
+                    "insurance_plan": "HealthShield Premier PPO",
+                    "facility": "Downtown Radiology Group"
+                  },
+                  "provider_info": {
+                    "provider_id": "NPI9876543210",
+                    "name": "Downtown Radiology Group",
+                    "contact": {
+                      "phone": "(800) 555-1638",
+                      "fax": "(800) 555-1640",
+                      "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+                    }
+                  }
+                },
+                "response": {
+                  "auth_number": "PA-2024-8234",
+                  "status": "initiated",
+                  "requirements": [
+                    "Clinical notes supporting medical necessity for MRI must be submitted by referring provider within 48 hours.",
+                    "Provider NPI and referral order required.",
+                    "Patient insurance information confirmation."
+                  ],
+                  "timeline": {
+                    "submission_deadline": "2024-06-28T23:59:59Z",
+                    "decision_expected_within_hours": 72
+                  },
+                  "tracking_url": "https://portal.healthshield.com/prior-auth/PA-2024-8234"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Provider_Details(provider_id='NPI9876543210', include_quality_metrics=True)",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "NPI9876543210",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "provider_id": "NPI9876543210",
+                    "name": "Downtown Radiology Group",
+                    "contact": {
+                      "phone": "(800) 555-1638",
+                      "fax": "(800) 555-1640",
+                      "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+                    },
+                    "specialty": "Radiology",
+                    "email": "referrals@downtownrad.com"
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "plan_name": "HealthShield Premier PPO"
+                  },
+                  "quality_metrics": {
+                    "NCQA_certified": true,
+                    "average_turnaround_days": 2.1
+                  },
+                  "languages": [
+                    "English",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with the newly generated prior authorization number (PA-2024-8234), submission requirements for the provider (submit clinical notes within 48 hours), and a decision notification timeline."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Create_Prior_Auth",
+            "parameters": {
+              "member_id": "M10034209",
+              "service_details": {
+                "procedure": "MRI",
+                "diagnosis_code": "R51.9",
+                "requested_date": "2024-06-26",
+                "referral_order_attached": true,
+                "insurance_plan": "HealthShield Premier PPO",
+                "facility": "Downtown Radiology Group"
+              },
+              "provider_info": {
+                "provider_id": "NPI9876543210",
+                "name": "Downtown Radiology Group",
+                "contact": {
+                  "phone": "(800) 555-1638",
+                  "fax": "(800) 555-1640",
+                  "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+                }
+              }
+            },
+            "response": {
+              "auth_number": "PA-2024-8234",
+              "status": "initiated",
+              "requirements": [
+                "Clinical notes supporting medical necessity for MRI must be submitted by referring provider within 48 hours.",
+                "Provider NPI and referral order required.",
+                "Patient insurance information confirmation."
+              ],
+              "timeline": {
+                "submission_deadline": "2024-06-28T23:59:59Z",
+                "decision_expected_within_hours": 72
+              },
+              "tracking_url": "https://portal.healthshield.com/prior-auth/PA-2024-8234"
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "NPI9876543210",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "provider_id": "NPI9876543210",
+                "name": "Downtown Radiology Group",
+                "contact": {
+                  "phone": "(800) 555-1638",
+                  "fax": "(800) 555-1640",
+                  "address": "210 Medical Center Dr, Suite 400, Metropolis, NY 10010"
+                },
+                "specialty": "Radiology",
+                "email": "referrals@downtownrad.com"
+              },
+              "network_status": {
+                "in_network": true,
+                "plan_name": "HealthShield Premier PPO"
+              },
+              "quality_metrics": {
+                "NCQA_certified": true,
+                "average_turnaround_days": 2.1
+              },
+              "languages": [
+                "English",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-003",
+      "input": {
+        "member_id": "M112345678",
+        "service_details": {
+          "medication": "Enbrel",
+          "dosage": "50mg weekly",
+          "diagnosis_code": "M06.9",
+          "prescription_date": "2024-06-25"
+        },
+        "provider_info": {
+          "provider_name": "Dr. Sarah Patel",
+          "provider_npi": "1639285710",
+          "facility_name": "HealthSure Rheumatology Clinic",
+          "facility_id": "HSR-2201"
+        }
+      },
+      "output": {
+        "auth_number": "PA-2024-5621",
+        "status": "Initiated",
+        "requirements": [
+          "Provider chart notes indicating diagnosis",
+          "Documentation of previous therapies tried and failed",
+          "Completed Enbrel prescription form"
+        ],
+        "timeline": {
+          "submission_date": "2024-06-27",
+          "expected_decision_date": "2024-07-02"
+        },
+        "tracking_url": "https://providerportal.healthsure.com/priorauth/PA-2024-5621"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-003",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "Why was my prescription claim denied?",
+        "expected_high_level_answer": "Your claim for Enbrel was denied due to prior authorization requirements. I've initiated the PA process with your provider. Reference #PA-2024-5621.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_Status",
+            "Create_Prior_Auth"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Claims_Status(claim_id='CLM-4598832', member_id='M112345678') to check the status and reason for denial of the prescription claim.",
+              "tool_call": {
+                "tool": "Get_Claims_Status",
+                "parameters": {
+                  "claim_id": "CLM-4598832",
+                  "member_id": "M112345678"
+                },
+                "response": {
+                  "status": "Denied",
+                  "last_updated": "2024-06-27T10:12:45Z",
+                  "expected_completion": null,
+                  "amount_billed": 4987.34,
+                  "amount_approved": 0.0,
+                  "denial_reason": "Prior authorization required for Enbrel 50mg weekly as per plan policy."
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Detect from the claim status response that prior authorization is required for Enbrel 50mg weekly as per plan policy."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Prior_Auth(    member_id='M112345678',    service_details={      'medication': 'Enbrel',      'dosage': '50mg weekly',      'diagnosis_code': 'M06.9',      'prescription_date': '2024-06-25'    },    provider_info={      'provider_name': 'Dr. Sarah Patel',      'provider_npi': '1639285710',      'facility_name': 'HealthSure Rheumatology Clinic',      'facility_id': 'HSR-2201'    } ) to initiate the prior authorization process.",
+              "tool_call": {
+                "tool": "Create_Prior_Auth",
+                "parameters": {
+                  "member_id": "M112345678",
+                  "service_details": {
+                    "medication": "Enbrel",
+                    "dosage": "50mg weekly",
+                    "diagnosis_code": "M06.9",
+                    "prescription_date": "2024-06-25"
+                  },
+                  "provider_info": {
+                    "provider_name": "Dr. Sarah Patel",
+                    "provider_npi": "1639285710",
+                    "facility_name": "HealthSure Rheumatology Clinic",
+                    "facility_id": "HSR-2201"
+                  }
+                },
+                "response": {
+                  "auth_number": "PA-2024-5621",
+                  "status": "Initiated",
+                  "requirements": [
+                    "Provider chart notes indicating diagnosis",
+                    "Documentation of previous therapies tried and failed",
+                    "Completed Enbrel prescription form"
+                  ],
+                  "timeline": {
+                    "submission_date": "2024-06-27",
+                    "expected_decision_date": "2024-07-02"
+                  },
+                  "tracking_url": "https://providerportal.healthsure.com/priorauth/PA-2024-5621"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response to the user with the denial reason, the initiation of the prior authorization, the reference number (PA-2024-5621), next required documentation, expected decision date (2024-07-02), and provide the tracking URL: https://providerportal.healthsure.com/priorauth/PA-2024-5621."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "CLM-4598832",
+              "member_id": "M112345678"
+            },
+            "response": {
+              "status": "Denied",
+              "last_updated": "2024-06-27T10:12:45Z",
+              "expected_completion": null,
+              "amount_billed": 4987.34,
+              "amount_approved": 0.0,
+              "denial_reason": "Prior authorization required for Enbrel 50mg weekly as per plan policy."
+            }
+          },
+          {
+            "tool": "Create_Prior_Auth",
+            "parameters": {
+              "member_id": "M112345678",
+              "service_details": {
+                "medication": "Enbrel",
+                "dosage": "50mg weekly",
+                "diagnosis_code": "M06.9",
+                "prescription_date": "2024-06-25"
+              },
+              "provider_info": {
+                "provider_name": "Dr. Sarah Patel",
+                "provider_npi": "1639285710",
+                "facility_name": "HealthSure Rheumatology Clinic",
+                "facility_id": "HSR-2201"
+              }
+            },
+            "response": {
+              "auth_number": "PA-2024-5621",
+              "status": "Initiated",
+              "requirements": [
+                "Provider chart notes indicating diagnosis",
+                "Documentation of previous therapies tried and failed",
+                "Completed Enbrel prescription form"
+              ],
+              "timeline": {
+                "submission_date": "2024-06-27",
+                "expected_decision_date": "2024-07-02"
+              },
+              "tracking_url": "https://providerportal.healthsure.com/priorauth/PA-2024-5621"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

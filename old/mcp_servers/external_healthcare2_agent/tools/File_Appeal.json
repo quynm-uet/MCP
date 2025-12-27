@@ -1,0 +1,1269 @@
+{
+  "tool_name": "File_Appeal",
+  "tool_metadata": {
+    "purpose": "File claim appeals and grievances",
+    "connector_type": "Appeals Management System",
+    "input_schema": {
+      "member_id": "string",
+      "claim_id": "string",
+      "appeal_info": "object"
+    },
+    "output_schema": {
+      "appeal_id": "string",
+      "case_number": "string",
+      "timeline": "object",
+      "required_documents": "array",
+      "status": "string"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-046",
+      "input": {
+        "member_id": "MBR-1209381",
+        "claim_id": "CLM-20240603-1512",
+        "appeal_info": {
+          "case_type": "Balance Billing",
+          "reason": "Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.",
+          "submitted_documents": [
+            "Provider billing statement",
+            "Copy of member's insurance card",
+            "Denial notification",
+            "Itemized explanation of benefits (EOB)"
+          ],
+          "reference_number": "BBL-2024-9234"
+        }
+      },
+      "output": {
+        "appeal_id": "AP-439210BB",
+        "case_number": "BBL-2024-9234",
+        "timeline": {
+          "appeal_submitted": "2024-06-03",
+          "review_start": "2024-06-04",
+          "review_estimated_completion": "2024-06-20"
+        },
+        "required_documents": [
+          "Provider billing statement",
+          "Copy of member's insurance card",
+          "Denial notification",
+          "Itemized explanation of benefits (EOB)"
+        ],
+        "status": "In Review"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-046",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Why am I being balance billed?",
+        "expected_high_level_answer": "Provider billing error identified. They charged non-contracted rates. We're intervening. Do not pay. Reference #BBL-2024-9234.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_Status",
+            "File_Appeal"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse claim ID CLM-20240603-1512 and member ID MBR-1209381 from the user's inquiry about balance billing."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_Status(claim_id='CLM-20240603-1512', member_id='MBR-1209381') to determine the reason for the balance billing.",
+              "tool_call": {
+                "tool": "Get_Claims_Status",
+                "parameters": {
+                  "claim_id": "CLM-20240603-1512",
+                  "member_id": "MBR-1209381"
+                },
+                "response": {
+                  "status": "Denied",
+                  "last_updated": "2024-06-03T14:27:19Z",
+                  "expected_completion": "2024-06-20",
+                  "amount_billed": 3150.0,
+                  "amount_approved": 1200.0,
+                  "denial_reason": "Provider billed at non-contracted out-of-network rates. Balance billing identified. Member should not be responsible for excess charges. Review initiated."
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke File_Appeal(     member_id='MBR-1209381',     claim_id='CLM-20240603-1512',     appeal_info={         case_type: 'Balance Billing',         reason: 'Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.',         submitted_documents: [             'Provider billing statement',             \"Copy of member's insurance card\",             'Denial notification',             'Itemized explanation of benefits (EOB)'         ],         reference_number: 'BBL-2024-9234'     } )",
+              "tool_call": {
+                "tool": "File_Appeal",
+                "parameters": {
+                  "member_id": "MBR-1209381",
+                  "claim_id": "CLM-20240603-1512",
+                  "appeal_info": {
+                    "case_type": "Balance Billing",
+                    "reason": "Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.",
+                    "submitted_documents": [
+                      "Provider billing statement",
+                      "Copy of member's insurance card",
+                      "Denial notification",
+                      "Itemized explanation of benefits (EOB)"
+                    ],
+                    "reference_number": "BBL-2024-9234"
+                  }
+                },
+                "response": {
+                  "appeal_id": "AP-439210BB",
+                  "case_number": "BBL-2024-9234",
+                  "timeline": {
+                    "appeal_submitted": "2024-06-03",
+                    "review_start": "2024-06-04",
+                    "review_estimated_completion": "2024-06-20"
+                  },
+                  "required_documents": [
+                    "Provider billing statement",
+                    "Copy of member's insurance card",
+                    "Denial notification",
+                    "Itemized explanation of benefits (EOB)"
+                  ],
+                  "status": "In Review"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response advising the member not to pay the balance bill, explain that the provider billed non-contracted rates in error, and provide reference number BBL-2024-9234 for tracking."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "CLM-20240603-1512",
+              "member_id": "MBR-1209381"
+            },
+            "response": {
+              "status": "Denied",
+              "last_updated": "2024-06-03T14:27:19Z",
+              "expected_completion": "2024-06-20",
+              "amount_billed": 3150.0,
+              "amount_approved": 1200.0,
+              "denial_reason": "Provider billed at non-contracted out-of-network rates. Balance billing identified. Member should not be responsible for excess charges. Review initiated."
+            }
+          },
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "MBR-1209381",
+              "claim_id": "CLM-20240603-1512",
+              "appeal_info": {
+                "case_type": "Balance Billing",
+                "reason": "Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.",
+                "submitted_documents": [
+                  "Provider billing statement",
+                  "Copy of member's insurance card",
+                  "Denial notification",
+                  "Itemized explanation of benefits (EOB)"
+                ],
+                "reference_number": "BBL-2024-9234"
+              }
+            },
+            "response": {
+              "appeal_id": "AP-439210BB",
+              "case_number": "BBL-2024-9234",
+              "timeline": {
+                "appeal_submitted": "2024-06-03",
+                "review_start": "2024-06-04",
+                "review_estimated_completion": "2024-06-20"
+              },
+              "required_documents": [
+                "Provider billing statement",
+                "Copy of member's insurance card",
+                "Denial notification",
+                "Itemized explanation of benefits (EOB)"
+              ],
+              "status": "In Review"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-105",
+      "input": {
+        "member_id": "M-9021863",
+        "claim_id": "PHYS-CLAIM-342170",
+        "appeal_info": {
+          "appeal_reason": "Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.",
+          "supporting_documents": []
+        }
+      },
+      "output": {
+        "appeal_id": "APL-2025-00106",
+        "case_number": "PHYS-CLAIM-342170",
+        "timeline": {
+          "submitted": "2025-06-04T13:35:27Z",
+          "reviewed": "2025-06-06T09:14:42Z",
+          "decision": "2025-06-06T10:08:59Z"
+        },
+        "required_documents": [],
+        "status": "Denied"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-105",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "I want to appeal my denied physical therapy claim and check my coverage eligibility",
+        "expected_high_level_answer": "Appeal #APL-2025-00106 has been denied. Reason: Physical therapy services are not covered under your current plan. Coverage check confirms this service is excluded from your benefits. For further assistance, please contact Member Support.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Get_Claims_Status",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke File_Appeal(member_id='M-9021863', claim_id='PHYS-CLAIM-342170', appeal_info={'appeal_reason': 'Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.', 'supporting_documents': []})",
+              "tool_call": {
+                "tool": "File_Appeal",
+                "parameters": {
+                  "member_id": "M-9021863",
+                  "claim_id": "PHYS-CLAIM-342170",
+                  "appeal_info": {
+                    "appeal_reason": "Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.",
+                    "supporting_documents": []
+                  }
+                },
+                "response": {
+                  "appeal_id": "APL-2025-00106",
+                  "case_number": "PHYS-CLAIM-342170",
+                  "timeline": {
+                    "submitted": "2025-06-04T13:35:27Z",
+                    "reviewed": "2025-06-06T09:14:42Z",
+                    "decision": "2025-06-06T10:08:59Z"
+                  },
+                  "required_documents": [],
+                  "status": "Denied"
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_Status(claim_id='PHYS-CLAIM-342170', member_id='M-9021863')",
+              "tool_call": {
+                "tool": "Get_Claims_Status",
+                "parameters": {
+                  "claim_id": "PHYS-CLAIM-342170",
+                  "member_id": "M-9021863"
+                },
+                "response": {
+                  "status": "Denied",
+                  "last_updated": "2025-06-06T10:08:59Z",
+                  "expected_completion": "2025-06-06",
+                  "amount_billed": 720.0,
+                  "amount_approved": 0.0,
+                  "denial_reason": "Physical therapy services are not covered under your current health plan."
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Coverage_Details(member_id='M-9021863', service_type='physical_therapy', provider_id='PRV-501493')",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "M-9021863",
+                  "service_type": "physical_therapy",
+                  "provider_id": "PRV-501493"
+                },
+                "response": {
+                  "covered": false,
+                  "coverage_details": {
+                    "benefit_name": "Outpatient Physical Therapy",
+                    "covered_status": "Excluded",
+                    "plan_year": "2025",
+                    "network_requirements": "N/A",
+                    "notes": "Physical therapy is specifically listed as an excluded service in your Summary of Benefits document (Section 7.2)."
+                  },
+                  "cost_estimate": null,
+                  "limitations": [
+                    "This service is not available under your current plan.",
+                    "No reimbursement is available for claims submitted for this service."
+                  ],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response confirming the appeal denial, specifying the coverage exclusion for physical therapy under the current plan, and advise the member to contact Member Support for further assistance."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "M-9021863",
+              "claim_id": "PHYS-CLAIM-342170",
+              "appeal_info": {
+                "appeal_reason": "Member requests reconsideration for denied physical therapy claim, citing medical necessity for ongoing rehabilitation.",
+                "supporting_documents": []
+              }
+            },
+            "response": {
+              "appeal_id": "APL-2025-00106",
+              "case_number": "PHYS-CLAIM-342170",
+              "timeline": {
+                "submitted": "2025-06-04T13:35:27Z",
+                "reviewed": "2025-06-06T09:14:42Z",
+                "decision": "2025-06-06T10:08:59Z"
+              },
+              "required_documents": [],
+              "status": "Denied"
+            }
+          },
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "PHYS-CLAIM-342170",
+              "member_id": "M-9021863"
+            },
+            "response": {
+              "status": "Denied",
+              "last_updated": "2025-06-06T10:08:59Z",
+              "expected_completion": "2025-06-06",
+              "amount_billed": 720.0,
+              "amount_approved": 0.0,
+              "denial_reason": "Physical therapy services are not covered under your current health plan."
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "M-9021863",
+              "service_type": "physical_therapy",
+              "provider_id": "PRV-501493"
+            },
+            "response": {
+              "covered": false,
+              "coverage_details": {
+                "benefit_name": "Outpatient Physical Therapy",
+                "covered_status": "Excluded",
+                "plan_year": "2025",
+                "network_requirements": "N/A",
+                "notes": "Physical therapy is specifically listed as an excluded service in your Summary of Benefits document (Section 7.2)."
+              },
+              "cost_estimate": null,
+              "limitations": [
+                "This service is not available under your current plan.",
+                "No reimbursement is available for claims submitted for this service."
+              ],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-040",
+      "input": {
+        "member_id": "MBR-12203847",
+        "claim_id": "CLM-8934201",
+        "appeal_info": {
+          "reason": "duplicate_charge",
+          "amount_disputed": 450.0,
+          "supporting_documents": [
+            "Remittance Advice RA-151777 dated 2024-06-15",
+            "Copy of patient EOB showing duplicate charge for CPT 99214",
+            "Patient billing statement highlighting $450 charge"
+          ],
+          "requested_resolution": "Reversal of duplicate charge and provisional credit until dispute resolved"
+        }
+      },
+      "output": {
+        "appeal_id": "APPL-9483721",
+        "case_number": "DSP-2024-7234",
+        "timeline": {
+          "appeal_opened": "2024-06-22T09:45:00Z",
+          "investigation_started": "2024-06-22T10:15:00Z",
+          "expected_resolution": "2024-06-29T23:59:00Z",
+          "provisional_credit_issue_due": "2024-06-24T09:45:00Z"
+        },
+        "required_documents": [
+          "Remittance Advice RA-151777 dated 2024-06-15",
+          "Copy of patient EOB showing duplicate charge for CPT 99214",
+          "Patient billing statement highlighting $450 charge"
+        ],
+        "status": "Open"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-040",
+        "metadata": {
+          "audience": "Member",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Dispute this incorrect charge",
+        "expected_high_level_answer": "Dispute #DSP-2024-7234 opened for $450 duplicate charge. Investigation started. Provisional credit issued within 48 hours.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Setup_Payment_Plan"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract member ID MBR-12203847, claim ID CLM-8934201, and supporting documentation from the user request regarding the $450 duplicate charge."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal(member_id='MBR-12203847', claim_id='CLM-8934201', appeal_info={'reason': 'duplicate_charge', 'amount_disputed':"
+            },
+            {
+              "step_number": 3,
+              "description": "450.0, 'supporting_documents': ['Remittance Advice RA-151777 dated 2024-06-15', 'Copy of patient EOB showing duplicate charge for CPT 99214', 'Patient billing statement highlighting $450 charge'], 'requested_resolution': 'Reversal of duplicate charge and provisional credit until dispute resolved'})."
+            },
+            {
+              "step_number": 4,
+              "description": "3. Invoke Setup_Payment_Plan(member_id='MBR-12203847', balance=450.0, plan_options={'provisional_credit': True, 'provisional_credit_amount':"
+            },
+            {
+              "step_number": 5,
+              "description": "450.0, 'credit_issue_due_within_hours': 48, 'repayment_terms': 'Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed.'})."
+            },
+            {
+              "step_number": 6,
+              "description": "4. Compose response to the user confirming that dispute #DSP-2024-7234 has been opened for the $450 duplicate charge, investigation has started, and provisional credit will be issued within 48 hours. Include a link to the provisional credit agreement: https://billing.lakeshorehealth.org/credits/DSP-2024-7234/provisional-credit."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "MBR-12203847",
+              "claim_id": "CLM-8934201",
+              "appeal_info": {
+                "reason": "duplicate_charge",
+                "amount_disputed": 450.0,
+                "supporting_documents": [
+                  "Remittance Advice RA-151777 dated 2024-06-15",
+                  "Copy of patient EOB showing duplicate charge for CPT 99214",
+                  "Patient billing statement highlighting $450 charge"
+                ],
+                "requested_resolution": "Reversal of duplicate charge and provisional credit until dispute resolved"
+              }
+            },
+            "response": {
+              "appeal_id": "APPL-9483721",
+              "case_number": "DSP-2024-7234",
+              "timeline": {
+                "appeal_opened": "2024-06-22T09:45:00Z",
+                "investigation_started": "2024-06-22T10:15:00Z",
+                "expected_resolution": "2024-06-29T23:59:00Z",
+                "provisional_credit_issue_due": "2024-06-24T09:45:00Z"
+              },
+              "required_documents": [
+                "Remittance Advice RA-151777 dated 2024-06-15",
+                "Copy of patient EOB showing duplicate charge for CPT 99214",
+                "Patient billing statement highlighting $450 charge"
+              ],
+              "status": "Open"
+            }
+          },
+          {
+            "tool": "Setup_Payment_Plan",
+            "parameters": {
+              "member_id": "MBR-12203847",
+              "balance": 450.0,
+              "plan_options": {
+                "provisional_credit": true,
+                "provisional_credit_amount": 450.0,
+                "credit_issue_due_within_hours": 48,
+                "repayment_terms": "Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed."
+              }
+            },
+            "response": {
+              "plan_id": "PPLN-2005328",
+              "monthly_payment": 0.0,
+              "terms": {
+                "provisional_credit": 450.0,
+                "credit_issued_within_hours": 48,
+                "repayment_terms": "Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed."
+              },
+              "first_payment": null,
+              "agreement_url": "https://billing.lakeshorehealth.org/credits/DSP-2024-7234/provisional-credit"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-096",
+      "input": {
+        "member_id": "MBR-20418",
+        "claim_id": "CLM-2025-12345",
+        "appeal_info": {
+          "type": "dental_implant",
+          "reason": "Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life",
+          "requested_documents": [
+            "Provider's clinical notes",
+            "Pre-operative radiographs",
+            "Implant treatment plan",
+            "Letter of medical necessity"
+          ]
+        }
+      },
+      "output": {
+        "appeal_id": "APL-2025-00101",
+        "case_number": "CLM-2025-12345",
+        "timeline": {
+          "appeal_submitted": "2025-06-12T10:05:00Z",
+          "documents_due": "2025-07-01",
+          "expected_resolution": "2025-07-25"
+        },
+        "required_documents": [
+          "Provider's clinical notes",
+          "Pre-operative radiographs",
+          "Implant treatment plan",
+          "Letter of medical necessity"
+        ],
+        "status": "initiated"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-096",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "I’d like to appeal my denied dental implant claim and review the associated Explanation of Benefits",
+        "expected_high_level_answer": "Appeal #APL-2025-00101 has been initiated for claim CLM-2025-12345. The EOB indicates $3,000 was billed, and $0 was covered. Please submit all supporting documents by July 1, 2025. A resolution is expected by July 25, 2025.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Get_Claims_EOB",
+            "Get_Claims_Status"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract member ID (MBR-20418) and claim ID (CLM-2025-12345) from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal with member_id='MBR-20418', claim_id='CLM-2025-12345', and appeal_info={'type': 'dental_implant', 'reason': 'Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life', 'requested_documents': [\"Provider's clinical notes\", 'Pre-operative radiographs', 'Implant treatment plan', 'Letter of medical necessity']}."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Claims_EOB with member_id='MBR-20418', claim_id='CLM-2025-12345', and date_range={'from': '2025-05-01', 'to': '2025-06-12'}."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Claims_Status with member_id='MBR-20418', claim_id='CLM-2025-12345'."
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose response including the appeal ID, EOB summary (amount billed, amount covered, denial reason), required documentation, and key deadlines for document submission and expected resolution."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "MBR-20418",
+              "claim_id": "CLM-2025-12345",
+              "appeal_info": {
+                "type": "dental_implant",
+                "reason": "Appealing denial for dental implant claim; member believes procedure is medically necessary due to severe tooth loss impacting function and quality of life",
+                "requested_documents": [
+                  "Provider's clinical notes",
+                  "Pre-operative radiographs",
+                  "Implant treatment plan",
+                  "Letter of medical necessity"
+                ]
+              }
+            },
+            "response": {
+              "appeal_id": "APL-2025-00101",
+              "case_number": "CLM-2025-12345",
+              "timeline": {
+                "appeal_submitted": "2025-06-12T10:05:00Z",
+                "documents_due": "2025-07-01",
+                "expected_resolution": "2025-07-25"
+              },
+              "required_documents": [
+                "Provider's clinical notes",
+                "Pre-operative radiographs",
+                "Implant treatment plan",
+                "Letter of medical necessity"
+              ],
+              "status": "initiated"
+            }
+          },
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "MBR-20418",
+              "date_range": {
+                "from": "2025-05-01",
+                "to": "2025-06-12"
+              },
+              "claim_id": "CLM-2025-12345"
+            },
+            "response": {
+              "eob_id": "EOB-2025-78901",
+              "total_billed": 3000.0,
+              "member_responsibility": 3000.0,
+              "plan_paid": 0.0,
+              "service_details": [
+                {
+                  "service_code": "D6010",
+                  "description": "Surgical placement of implant body",
+                  "date_of_service": "2025-05-18",
+                  "provider": "Dr. Anne Kilpatrick, DDS",
+                  "amount_billed": 3000.0,
+                  "amount_covered": 0.0,
+                  "denial_reason": "Dental implants not covered under standard benefit plan"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "CLM-2025-12345",
+              "member_id": "MBR-20418"
+            },
+            "response": {
+              "status": "denied",
+              "last_updated": "2025-06-10T16:21:00Z",
+              "expected_completion": "2025-07-25",
+              "amount_billed": 3000.0,
+              "amount_approved": 0.0,
+              "denial_reason": "Dental implants not covered under standard benefit plan"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-100",
+      "input": {
+        "member_id": "7890",
+        "claim_id": "7890-2025-LT",
+        "appeal_info": {
+          "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+          "documents": [
+            {
+              "type": "Lab Test Invoice",
+              "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+            },
+            {
+              "type": "Coverage Denial Letter",
+              "description": "Copy of initial coverage denial notice"
+            }
+          ]
+        }
+      },
+      "output": {
+        "appeal_id": "DSP-2025-00104",
+        "case_number": "LAB-APPL-2025-9182",
+        "timeline": {
+          "opened": "2025-06-12",
+          "resolution_expected": "2025-06-26",
+          "last_updated": "2025-06-12"
+        },
+        "required_documents": [
+          {
+            "type": "Lab Test Invoice",
+            "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+          },
+          {
+            "type": "Coverage Denial Letter",
+            "description": "Copy of initial coverage denial notice"
+          }
+        ],
+        "status": "Credit issued"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-100",
+        "metadata": {
+          "audience": "Partner",
+          "category": "Billing & Payments"
+        },
+        "user_prompt": "Dispute a $1,200 lab charge for client ID 7890 and check coverage details.",
+        "expected_high_level_answer": "Dispute #DSP-2025-00104 opened, credit issued. Lab test 80% covered, you owe $240. Resolution by June 26, 2025.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Get_Billing_Info",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract client ID 7890 and lab charge details from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal(member_id='7890', claim_id='7890-2025-LT', appeal_info={'reason': 'Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.', 'documents': [{'type': 'Lab Test Invoice', 'description': 'Official invoice from Precision Medical Labs for claim #7890-2025-LT'}, {'type': 'Coverage Denial Letter', 'description': 'Copy of initial coverage denial notice'}]}).",
+              "tool_call": {
+                "tool": "File_Appeal",
+                "parameters": {
+                  "member_id": "7890",
+                  "claim_id": "7890-2025-LT",
+                  "appeal_info": {
+                    "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+                    "documents": [
+                      {
+                        "type": "Lab Test Invoice",
+                        "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                      },
+                      {
+                        "type": "Coverage Denial Letter",
+                        "description": "Copy of initial coverage denial notice"
+                      }
+                    ]
+                  }
+                },
+                "response": {
+                  "appeal_id": "DSP-2025-00104",
+                  "case_number": "LAB-APPL-2025-9182",
+                  "timeline": {
+                    "opened": "2025-06-12",
+                    "resolution_expected": "2025-06-26",
+                    "last_updated": "2025-06-12"
+                  },
+                  "required_documents": [
+                    {
+                      "type": "Lab Test Invoice",
+                      "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                    },
+                    {
+                      "type": "Coverage Denial Letter",
+                      "description": "Copy of initial coverage denial notice"
+                    }
+                  ],
+                  "status": "Credit issued"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Billing_Info(member_id='7890', include_history=True, date_range={'from': '2025-05-01', 'to': '2025-06-12'}).",
+              "tool_call": {
+                "tool": "Get_Billing_Info",
+                "parameters": {
+                  "member_id": "7890",
+                  "include_history": true,
+                  "date_range": {
+                    "from": "2025-05-01",
+                    "to": "2025-06-12"
+                  }
+                },
+                "response": {
+                  "current_balance": 240.0,
+                  "due_date": "2025-07-05",
+                  "payment_history": [
+                    {
+                      "date": "2025-05-28",
+                      "amount": 960.0,
+                      "description": "Insurance payment applied for lab claim #7890-2025-LT"
+                    }
+                  ],
+                  "autopay_status": {
+                    "enabled": false,
+                    "method": null,
+                    "next_payment_date": null
+                  },
+                  "premium_details": {
+                    "monthly_premium": 310.0,
+                    "plan_name": "HealthFlex PPO 80/20"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Coverage_Details(member_id='7890', service_type='lab_test', provider_id='PRC-MED-LABS').",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "7890",
+                  "service_type": "lab_test",
+                  "provider_id": "PRC-MED-LABS"
+                },
+                "response": {
+                  "covered": true,
+                  "coverage_details": {
+                    "plan_coverage_percent": 80,
+                    "plan_limit_per_year": 5000,
+                    "lab_test_network_status": "In-Network",
+                    "lab_provider": "Precision Medical Labs",
+                    "deductible_remaining": 0.0
+                  },
+                  "cost_estimate": {
+                    "total_cost": 1200.0,
+                    "covered_amount": 960.0,
+                    "patient_responsibility": 240.0
+                  },
+                  "limitations": [
+                    "Maximum of four lab panels per calendar year",
+                    "Coverage only for medically necessary tests ordered by an in-network provider"
+                  ],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Compose response including dispute ID, appeal status, coverage percentage, patient responsibility, and expected resolution date."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "7890",
+              "claim_id": "7890-2025-LT",
+              "appeal_info": {
+                "reason": "Disputing $1,200 lab charge due to coverage inquiry and possible overpayment.",
+                "documents": [
+                  {
+                    "type": "Lab Test Invoice",
+                    "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                  },
+                  {
+                    "type": "Coverage Denial Letter",
+                    "description": "Copy of initial coverage denial notice"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "appeal_id": "DSP-2025-00104",
+              "case_number": "LAB-APPL-2025-9182",
+              "timeline": {
+                "opened": "2025-06-12",
+                "resolution_expected": "2025-06-26",
+                "last_updated": "2025-06-12"
+              },
+              "required_documents": [
+                {
+                  "type": "Lab Test Invoice",
+                  "description": "Official invoice from Precision Medical Labs for claim #7890-2025-LT"
+                },
+                {
+                  "type": "Coverage Denial Letter",
+                  "description": "Copy of initial coverage denial notice"
+                }
+              ],
+              "status": "Credit issued"
+            }
+          },
+          {
+            "tool": "Get_Billing_Info",
+            "parameters": {
+              "member_id": "7890",
+              "include_history": true,
+              "date_range": {
+                "from": "2025-05-01",
+                "to": "2025-06-12"
+              }
+            },
+            "response": {
+              "current_balance": 240.0,
+              "due_date": "2025-07-05",
+              "payment_history": [
+                {
+                  "date": "2025-05-28",
+                  "amount": 960.0,
+                  "description": "Insurance payment applied for lab claim #7890-2025-LT"
+                }
+              ],
+              "autopay_status": {
+                "enabled": false,
+                "method": null,
+                "next_payment_date": null
+              },
+              "premium_details": {
+                "monthly_premium": 310.0,
+                "plan_name": "HealthFlex PPO 80/20"
+              }
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "7890",
+              "service_type": "lab_test",
+              "provider_id": "PRC-MED-LABS"
+            },
+            "response": {
+              "covered": true,
+              "coverage_details": {
+                "plan_coverage_percent": 80,
+                "plan_limit_per_year": 5000,
+                "lab_test_network_status": "In-Network",
+                "lab_provider": "Precision Medical Labs",
+                "deductible_remaining": 0.0
+              },
+              "cost_estimate": {
+                "total_cost": 1200.0,
+                "covered_amount": 960.0,
+                "patient_responsibility": 240.0
+              },
+              "limitations": [
+                "Maximum of four lab panels per calendar year",
+                "Coverage only for medically necessary tests ordered by an in-network provider"
+              ],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-025",
+      "input": {
+        "member_id": "MBR-2024-14598",
+        "claim_id": "CLM-2024-71223",
+        "appeal_info": {
+          "appeal_reason": "Denial of coverage for medically necessary sleep study",
+          "requested_action": "Reconsider and approve claim for sleep study",
+          "supporting_notes": "Patient presents with symptoms consistent with obstructive sleep apnea. Sleep study recommended by Dr. L. Harrison, Pulmonology, per NorthShore Health guidelines. Prior authorization obtained. Clinical notes and referral attached.",
+          "physician_name": "Dr. Laura Harrison",
+          "facility": "NorthShore Sleep Diagnostics Center"
+        }
+      },
+      "output": {
+        "appeal_id": "APL-2024-3421",
+        "case_number": "CLM-2024-71223",
+        "timeline": {
+          "appeal_initiated": "2024-06-20T13:24:00Z",
+          "documents_due": "2024-07-20T23:59:59Z"
+        },
+        "required_documents": [
+          "Sleep study denial letter from insurer",
+          "Physician referral for sleep study",
+          "Clinical notes indicating necessity for sleep study",
+          "Prior authorization documentation (if applicable)",
+          "Completed appeal form"
+        ],
+        "status": "initiated"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-025",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "Appeal the denial for my sleep study",
+        "expected_high_level_answer": "Appeal #APL-2024-3421 initiated for claim CLM-2024-71223. Supporting documents needed within 30 days. Template provided.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal",
+            "Generate_Documents"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse claim ID CLM-2024-71223 and member ID MBR-2024-14598 from the user request regarding the denial of a sleep study."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal(member_id='MBR-2024-14598', claim_id='CLM-2024-71223', appeal_info={'appeal_reason': 'Denial of coverage for medically necessary sleep study', 'requested_action': 'Reconsider and approve claim for sleep study', 'supporting_notes': 'Patient presents with symptoms consistent with obstructive sleep apnea. Sleep study recommended by Dr. L. Harrison, Pulmonology, per NorthShore Health guidelines. Prior authorization obtained. Clinical notes and referral attached.', 'physician_name': 'Dr. Laura Harrison', 'facility': 'NorthShore Sleep Diagnostics Center'})",
+              "tool_call": {
+                "tool": "File_Appeal",
+                "parameters": {
+                  "member_id": "MBR-2024-14598",
+                  "claim_id": "CLM-2024-71223",
+                  "appeal_info": {
+                    "appeal_reason": "Denial of coverage for medically necessary sleep study",
+                    "requested_action": "Reconsider and approve claim for sleep study",
+                    "supporting_notes": "Patient presents with symptoms consistent with obstructive sleep apnea. Sleep study recommended by Dr. L. Harrison, Pulmonology, per NorthShore Health guidelines. Prior authorization obtained. Clinical notes and referral attached.",
+                    "physician_name": "Dr. Laura Harrison",
+                    "facility": "NorthShore Sleep Diagnostics Center"
+                  }
+                },
+                "response": {
+                  "appeal_id": "APL-2024-3421",
+                  "case_number": "CLM-2024-71223",
+                  "timeline": {
+                    "appeal_initiated": "2024-06-20T13:24:00Z",
+                    "documents_due": "2024-07-20T23:59:59Z"
+                  },
+                  "required_documents": [
+                    "Sleep study denial letter from insurer",
+                    "Physician referral for sleep study",
+                    "Clinical notes indicating necessity for sleep study",
+                    "Prior authorization documentation (if applicable)",
+                    "Completed appeal form"
+                  ],
+                  "status": "initiated"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Generate_Documents(member_id='MBR-2024-14598', document_type='Appeal Form Template', parameters={'appeal_id': 'APL-2024-3421', 'claim_id': 'CLM-2024-71223', 'case_type': 'Sleep Study Denial'})",
+              "tool_call": {
+                "tool": "Generate_Documents",
+                "parameters": {
+                  "member_id": "MBR-2024-14598",
+                  "document_type": "Appeal Form Template",
+                  "parameters": {
+                    "appeal_id": "APL-2024-3421",
+                    "claim_id": "CLM-2024-71223",
+                    "case_type": "Sleep Study Denial"
+                  }
+                },
+                "response": {
+                  "document_id": "DOC-APL-TMPL-71223",
+                  "download_url": "https://portal.northshorehealth.com/appeals/templates/APL-2024-3421_appeal_form.pdf",
+                  "expiration": "2024-07-20T23:59:59Z",
+                  "format": "PDF"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with the newly created appeal number (APL-2024-3421), claim reference, required supporting documents, due date for submission (2024-07-20), and a link to download the appeal form template from https://portal.northshorehealth.com/appeals/templates/APL-2024-3421_appeal_form.pdf."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "MBR-2024-14598",
+              "claim_id": "CLM-2024-71223",
+              "appeal_info": {
+                "appeal_reason": "Denial of coverage for medically necessary sleep study",
+                "requested_action": "Reconsider and approve claim for sleep study",
+                "supporting_notes": "Patient presents with symptoms consistent with obstructive sleep apnea. Sleep study recommended by Dr. L. Harrison, Pulmonology, per NorthShore Health guidelines. Prior authorization obtained. Clinical notes and referral attached.",
+                "physician_name": "Dr. Laura Harrison",
+                "facility": "NorthShore Sleep Diagnostics Center"
+              }
+            },
+            "response": {
+              "appeal_id": "APL-2024-3421",
+              "case_number": "CLM-2024-71223",
+              "timeline": {
+                "appeal_initiated": "2024-06-20T13:24:00Z",
+                "documents_due": "2024-07-20T23:59:59Z"
+              },
+              "required_documents": [
+                "Sleep study denial letter from insurer",
+                "Physician referral for sleep study",
+                "Clinical notes indicating necessity for sleep study",
+                "Prior authorization documentation (if applicable)",
+                "Completed appeal form"
+              ],
+              "status": "initiated"
+            }
+          },
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "MBR-2024-14598",
+              "document_type": "Appeal Form Template",
+              "parameters": {
+                "appeal_id": "APL-2024-3421",
+                "claim_id": "CLM-2024-71223",
+                "case_type": "Sleep Study Denial"
+              }
+            },
+            "response": {
+              "document_id": "DOC-APL-TMPL-71223",
+              "download_url": "https://portal.northshorehealth.com/appeals/templates/APL-2024-3421_appeal_form.pdf",
+              "expiration": "2024-07-20T23:59:59Z",
+              "format": "PDF"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-048",
+      "input": {
+        "member_id": "MBR-0142783",
+        "claim_id": "CLM-HC-879345",
+        "appeal_info": {
+          "type": "grievance",
+          "topic": "claim_delays",
+          "details": "The member is filing a formal grievance regarding excessive delays in processing claim CLM-HC-879345. Multiple attempts to contact support for updates were unsuccessful, and required documentation has already been submitted. Requesting supervisor review and expedited resolution.",
+          "requested_resolution": "Supervisor escalation and resolution within standard grievance timeframe.",
+          "submitted_by": "John Doe",
+          "submitted_on": "2024-06-12T10:33:00Z",
+          "attachments": [
+            {
+              "document_type": "Member grievance form",
+              "file_link": "https://secure.healthfirst.com/docs/grievances/GRV-2024-4521-form.pdf"
+            },
+            {
+              "document_type": "Delayed claim correspondence",
+              "file_link": "https://secure.healthfirst.com/claims/correspondence/CLM-HC-879345-thread.pdf"
+            },
+            {
+              "document_type": "Proof of prior communication attempts",
+              "file_link": "https://secure.healthfirst.com/member-support/logs/MBR-0142783-contacts.pdf"
+            }
+          ]
+        }
+      },
+      "output": {
+        "appeal_id": "GRV-2024-4521",
+        "case_number": "CLM-HC-879345",
+        "timeline": {
+          "submitted": "2024-06-12T10:33:00Z",
+          "escalated_to": "Supervisor: Linda Rogers",
+          "resolution_expected_by": "2024-06-15T10:33:00Z",
+          "current_status": "Under supervisor review"
+        },
+        "required_documents": [
+          "Member grievance form",
+          "Copy of delayed claim correspondence",
+          "Proof of prior communication attempts"
+        ],
+        "status": "Open"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-048",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "File complaint about claim handling",
+        "expected_high_level_answer": "Formal grievance #GRV-2024-4521 filed regarding claim delays. Escalated to supervisor. Resolution expected within 72 hours.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "File_Appeal"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Document complaint details from the user regarding claim handling delays for claim ID CLM-HC-879345, including failed support contact attempts and all required documentation."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke File_Appeal(   member_id='MBR-0142783',   claim_id='CLM-HC-879345',   appeal_info={    type: 'grievance',    topic: 'claim_delays',    details: 'The member is filing a formal grievance regarding excessive delays in processing claim CLM-HC-879345. Multiple attempts to contact support for updates were unsuccessful, and required documentation has already been submitted. Requesting supervisor review and expedited resolution.',    requested_resolution: 'Supervisor escalation and resolution within standard grievance timeframe.',    submitted_by: 'John Doe',    submitted_on: '2024-06-12T10:33:00Z',    attachments: [     {document_type: 'Member grievance form', file_link: 'https://secure.healthfirst.com/docs/grievances/GRV-2024-4521-form.pdf'},     {document_type: 'Delayed claim correspondence', file_link: 'https://secure.healthfirst.com/claims/correspondence/CLM-HC-879345-thread.pdf'},     {document_type: 'Proof of prior communication attempts', file_link: 'https://secure.healthfirst.com/member-support/logs/MBR-0142783-contacts.pdf'}    ]   } )",
+              "tool_call": {
+                "tool": "File_Appeal",
+                "parameters": {
+                  "member_id": "MBR-0142783",
+                  "claim_id": "CLM-HC-879345",
+                  "appeal_info": {
+                    "type": "grievance",
+                    "topic": "claim_delays",
+                    "details": "The member is filing a formal grievance regarding excessive delays in processing claim CLM-HC-879345. Multiple attempts to contact support for updates were unsuccessful, and required documentation has already been submitted. Requesting supervisor review and expedited resolution.",
+                    "requested_resolution": "Supervisor escalation and resolution within standard grievance timeframe.",
+                    "submitted_by": "John Doe",
+                    "submitted_on": "2024-06-12T10:33:00Z",
+                    "attachments": [
+                      {
+                        "document_type": "Member grievance form",
+                        "file_link": "https://secure.healthfirst.com/docs/grievances/GRV-2024-4521-form.pdf"
+                      },
+                      {
+                        "document_type": "Delayed claim correspondence",
+                        "file_link": "https://secure.healthfirst.com/claims/correspondence/CLM-HC-879345-thread.pdf"
+                      },
+                      {
+                        "document_type": "Proof of prior communication attempts",
+                        "file_link": "https://secure.healthfirst.com/member-support/logs/MBR-0142783-contacts.pdf"
+                      }
+                    ]
+                  }
+                },
+                "response": {
+                  "appeal_id": "GRV-2024-4521",
+                  "case_number": "CLM-HC-879345",
+                  "timeline": {
+                    "submitted": "2024-06-12T10:33:00Z",
+                    "escalated_to": "Supervisor: Linda Rogers",
+                    "resolution_expected_by": "2024-06-15T10:33:00Z",
+                    "current_status": "Under supervisor review"
+                  },
+                  "required_documents": [
+                    "Member grievance form",
+                    "Copy of delayed claim correspondence",
+                    "Proof of prior communication attempts"
+                  ],
+                  "status": "Open"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Parse appeal ID (GRV-2024-4521), escalation status, and expected resolution date from the File_Appeal response."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Provide user with confirmation that grievance #GRV-2024-4521 has been filed, escalated to Supervisor Linda Rogers, and that resolution is expected within 72 hours."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "File_Appeal",
+            "parameters": {
+              "member_id": "MBR-0142783",
+              "claim_id": "CLM-HC-879345",
+              "appeal_info": {
+                "type": "grievance",
+                "topic": "claim_delays",
+                "details": "The member is filing a formal grievance regarding excessive delays in processing claim CLM-HC-879345. Multiple attempts to contact support for updates were unsuccessful, and required documentation has already been submitted. Requesting supervisor review and expedited resolution.",
+                "requested_resolution": "Supervisor escalation and resolution within standard grievance timeframe.",
+                "submitted_by": "John Doe",
+                "submitted_on": "2024-06-12T10:33:00Z",
+                "attachments": [
+                  {
+                    "document_type": "Member grievance form",
+                    "file_link": "https://secure.healthfirst.com/docs/grievances/GRV-2024-4521-form.pdf"
+                  },
+                  {
+                    "document_type": "Delayed claim correspondence",
+                    "file_link": "https://secure.healthfirst.com/claims/correspondence/CLM-HC-879345-thread.pdf"
+                  },
+                  {
+                    "document_type": "Proof of prior communication attempts",
+                    "file_link": "https://secure.healthfirst.com/member-support/logs/MBR-0142783-contacts.pdf"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "appeal_id": "GRV-2024-4521",
+              "case_number": "CLM-HC-879345",
+              "timeline": {
+                "submitted": "2024-06-12T10:33:00Z",
+                "escalated_to": "Supervisor: Linda Rogers",
+                "resolution_expected_by": "2024-06-15T10:33:00Z",
+                "current_status": "Under supervisor review"
+              },
+              "required_documents": [
+                "Member grievance form",
+                "Copy of delayed claim correspondence",
+                "Proof of prior communication attempts"
+              ],
+              "status": "Open"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "test_case_id": "TC-051",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Check the status of my recent lab claim CLM-2025-00101. My member ID is MBR-847362.",
+  "expected_high_level_answer": "Claim #CLM-2025-00101 is processed. Paid: $120. Details in portal.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_Status",
+      "Get_Coverage_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract claim ID 'CLM-2025-00101' and member ID 'MBR-847362' from the user request regarding their recent lab claim."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Claims_Status(claim_id='CLM-2025-00101', member_id='MBR-847362') to check the status and payment details of the claim.",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "CLM-2025-00101",
+            "member_id": "MBR-847362"
+          },
+          "response": {
+            "status": "Processed",
+            "last_updated": "2024-06-19T14:47:00Z",
+            "expected_completion": "2024-06-17",
+            "amount_billed": 145.0,
+            "amount_approved": 120.0,
+            "denial_reason": null
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Coverage_Details(member_id='MBR-847362', service_type='laboratory', provider_id='PROV-32017') to verify coverage for laboratory services.",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "MBR-847362",
+            "service_type": "laboratory",
+            "provider_id": "PROV-32017"
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "plan_name": "PremierCare PPO",
+              "covered_services": [
+                "Diagnostic laboratory testing"
+              ],
+              "co_insurance": "20%",
+              "deductible": 250.0,
+              "out_of_pocket_max": 2000.0
+            },
+            "cost_estimate": {
+              "total_estimated": 145.0,
+              "member_responsibility": 25.0,
+              "plan_payment": 120.0
+            },
+            "limitations": [
+              "Annual limit: 12 tests per year",
+              "Pre-authorization not required for standard lab tests"
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response summarizing the claim status, payment amount ($120), and direct the user to the member portal for full details."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "CLM-2025-00101",
+        "member_id": "MBR-847362"
+      },
+      "response": {
+        "status": "Processed",
+        "last_updated": "2024-06-19T14:47:00Z",
+        "expected_completion": "2024-06-17",
+        "amount_billed": 145.0,
+        "amount_approved": 120.0,
+        "denial_reason": null
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "MBR-847362",
+        "service_type": "laboratory",
+        "provider_id": "PROV-32017"
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "plan_name": "PremierCare PPO",
+          "covered_services": [
+            "Diagnostic laboratory testing"
+          ],
+          "co_insurance": "20%",
+          "deductible": 250.0,
+          "out_of_pocket_max": 2000.0
+        },
+        "cost_estimate": {
+          "total_estimated": 145.0,
+          "member_responsibility": 25.0,
+          "plan_payment": 120.0
+        },
+        "limitations": [
+          "Annual limit: 12 tests per year",
+          "Pre-authorization not required for standard lab tests"
+        ],
+        "prior_auth_required": false
+      }
+    }
+  ]
+}

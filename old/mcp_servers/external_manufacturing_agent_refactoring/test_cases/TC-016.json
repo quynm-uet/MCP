@@ -1,0 +1,78 @@
+{
+  "test_case_id": "TC-016",
+  "user_prompt": "Can I modify order PO-2024-55234 to add 50 more units?",
+  "expected_high_level_answer": "Order PO-2024-55234 modified successfully. Added 50 units of SKU-78234. New total: 350 units, $43,750. Delivery date unchanged. Updated order confirmation and invoice sent to purchasing@customer.com",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Modify Existing Order",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-55234",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "PO-2024-55234",
+          "status": "confirmed",
+          "creation_date": "2024-06-02T10:24:17Z",
+          "items": [
+            {
+              "sku": "SKU-78234",
+              "quantity": 350,
+              "unit_price": 125.0,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-55234",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "PO-2024-55234",
+        "status": "confirmed",
+        "creation_date": "2024-06-02T10:24:17Z",
+        "items": [
+          {
+            "sku": "SKU-78234",
+            "quantity": 350,
+            "unit_price": 125.0,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

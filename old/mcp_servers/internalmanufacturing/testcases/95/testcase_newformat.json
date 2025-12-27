@@ -1,0 +1,216 @@
+{
+  "test_case_id": "TC-095",
+  "metadata": {
+    "audience": "Shift Lead",
+    "category": "Production Management"
+  },
+  "user_prompt": "Get current MES production metrics and update schedule for changeover tomorrow at 7AM",
+  "expected_high_level_answer": "MES: 72% complete on Line 4. Updated schedule: changeover now set for 2025-06-06 07:00. Operators notified.",
+  "intent": "Production Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "manage_sap_production",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify MES metrics retrieval and changeover scheduling for tomorrow 7AM",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve current production metrics",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-04",
+            "timeframe": "current",
+            "metrics": [
+              "production_count",
+              "completion",
+              "oee",
+              "efficiency"
+            ]
+          },
+          "response": {
+            "line_id": "LINE-04",
+            "current_product": "SKU-45678",
+            "production_count": 1152,
+            "target_count": 1600,
+            "completion_percent": 72,
+            "oee": 78.5,
+            "availability": 88.2,
+            "performance": 91.5,
+            "quality": 97.3,
+            "shift": "Day",
+            "estimated_completion": "2025-06-06T06:30:00Z",
+            "next_changeover": {
+              "scheduled": "2025-06-06T08:00:00Z",
+              "product": "SKU-56789",
+              "duration_hours": 2.5
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to update changeover schedule to 7AM",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "reschedule_changeover",
+            "line_id": "LINE-04",
+            "new_time": "2025-06-06T07:00:00Z",
+            "reason": "shift_lead_request"
+          },
+          "response": {
+            "reschedule_status": "success",
+            "line_id": "LINE-04",
+            "old_time": "2025-06-06T08:00:00Z",
+            "new_time": "2025-06-06T07:00:00Z",
+            "next_product": "SKU-56789",
+            "changeover_duration": 2.5,
+            "impacted_orders": [],
+            "operators_required": 3,
+            "tooling_status": "ready",
+            "materials_staged": true,
+            "schedule_conflicts": "none"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_ehs_compliance to notify operators about schedule change",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "send_notification",
+            "notification_type": "schedule_change",
+            "recipients": [
+              "line_4_operators",
+              "shift_leads"
+            ],
+            "message": "Line 4 changeover rescheduled to 07:00 tomorrow (06/06). Please arrive 15 minutes early for preparation.",
+            "priority": "high"
+          },
+          "response": {
+            "notification_status": "sent",
+            "notification_id": "NOTIF-2025-095",
+            "recipients_count": 8,
+            "delivered_to": [
+              "Operator Smith",
+              "Operator Johnson",
+              "Operator Williams",
+              "Lead Martinez",
+              "Lead Chen"
+            ],
+            "delivery_channels": [
+              "sms",
+              "email",
+              "teams"
+            ],
+            "acknowledgments": 5,
+            "timestamp": "2025-06-05T16:45:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize metrics and schedule update confirmation",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-04",
+        "timeframe": "current",
+        "metrics": [
+          "production_count",
+          "completion",
+          "oee",
+          "efficiency"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "line_id": "LINE-04",
+        "current_product": "SKU-45678",
+        "production_count": 1152,
+        "target_count": 1600,
+        "completion_percent": 72,
+        "oee": 78.5,
+        "availability": 88.2,
+        "performance": 91.5,
+        "quality": 97.3,
+        "shift": "Day",
+        "estimated_completion": "2025-06-06T06:30:00Z",
+        "next_changeover": {
+          "scheduled": "2025-06-06T08:00:00Z",
+          "product": "SKU-56789",
+          "duration_hours": 2.5
+        }
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "reschedule_changeover",
+        "line_id": "LINE-04",
+        "new_time": "2025-06-06T07:00:00Z",
+        "reason": "shift_lead_request"
+      },
+      "response": {
+        "status": "success",
+        "reschedule_status": "success",
+        "line_id": "LINE-04",
+        "old_time": "2025-06-06T08:00:00Z",
+        "new_time": "2025-06-06T07:00:00Z",
+        "next_product": "SKU-56789",
+        "changeover_duration": 2.5,
+        "impacted_orders": [],
+        "operators_required": 3,
+        "tooling_status": "ready",
+        "materials_staged": true,
+        "schedule_conflicts": "none"
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "send_notification",
+        "notification_type": "schedule_change",
+        "recipients": [
+          "line_4_operators",
+          "shift_leads"
+        ],
+        "message": "Line 4 changeover rescheduled to 07:00 tomorrow (06/06). Please arrive 15 minutes early for preparation.",
+        "priority": "high"
+      },
+      "response": {
+        "status": "success",
+        "notification_status": "sent",
+        "notification_id": "NOTIF-2025-095",
+        "recipients_count": 8,
+        "delivered_to": [
+          "Operator Smith",
+          "Operator Johnson",
+          "Operator Williams",
+          "Lead Martinez",
+          "Lead Chen"
+        ],
+        "delivery_channels": [
+          "sms",
+          "email",
+          "teams"
+        ],
+        "acknowledgments": 5,
+        "timestamp": "2025-06-05T16:45:00Z"
+      }
+    }
+  ]
+}

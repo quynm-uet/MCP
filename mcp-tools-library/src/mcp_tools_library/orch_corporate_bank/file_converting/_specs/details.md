@@ -1,0 +1,1 @@
+- Copy implementation and tests from mcp-tools-library/src/mcp_tools_library/internal_retail/file_converting

@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-059",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "Limit how much data my kids use each month on account ACME-110293. Set a 5GB monthly limit on the lines ending in 2931 and 3924.",
+  "expected_high_level_answer": "We’ve set a 5GB/month data limit on the lines ending in 2931 and 3924. You’ll receive notifications when they approach the limit.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Query_Usage_DataMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACME-110293 and identify the mobile lines ending in 2931 and 3924 from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME-110293', action='modify', service_id='mobile_data_cap:2931,3924:5GB', effective_date='2024-06-15') to set a 5GB/month data cap for the specified lines.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-110293",
+            "action": "modify",
+            "service_id": "mobile_data_cap:2931,3924:5GB",
+            "effective_date": "2024-06-15"
+          },
+          "response": {
+            "confirmation_id": "ACME-DS-20240615-0023",
+            "status": "success",
+            "effective_date": "2024-06-15",
+            "billing_impact": 0.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Usage_DataMetrics(account_id='ACME-110293', metric_type='mobile_data', period='cycle') to retrieve current usage statistics and predict if the new cap will be reached.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "ACME-110293",
+            "metric_type": "mobile_data",
+            "period": "cycle"
+          },
+          "response": {
+            "usage_amount": 4.1,
+            "usage_unit": "GB",
+            "limit": 5,
+            "percentage_used": 82,
+            "trending": {
+              "cycle_start": "2024-06-01",
+              "cycle_end": "2024-06-30",
+              "average_daily_usage": 0.2,
+              "last_3_days": [
+                0.22,
+                0.19,
+                0.17
+              ],
+              "expected_limit_reach_date": "2024-06-26"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming the data limits have been set and provide the current usage status, including a notification that alerts will be sent as the cap is approached."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-110293",
+        "action": "modify",
+        "service_id": "mobile_data_cap:2931,3924:5GB",
+        "effective_date": "2024-06-15"
+      },
+      "response": {
+        "confirmation_id": "ACME-DS-20240615-0023",
+        "status": "success",
+        "effective_date": "2024-06-15",
+        "billing_impact": 0.0
+      }
+    },
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "ACME-110293",
+        "metric_type": "mobile_data",
+        "period": "cycle"
+      },
+      "response": {
+        "usage_amount": 4.1,
+        "usage_unit": "GB",
+        "limit": 5,
+        "percentage_used": 82,
+        "trending": {
+          "cycle_start": "2024-06-01",
+          "cycle_end": "2024-06-30",
+          "average_daily_usage": 0.2,
+          "last_3_days": [
+            0.22,
+            0.19,
+            0.17
+          ],
+          "expected_limit_reach_date": "2024-06-26"
+        }
+      }
+    }
+  ]
+}

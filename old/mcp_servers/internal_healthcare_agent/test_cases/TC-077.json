@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-077",
+  "metadata": {
+    "audience": "Patient Attendant",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Find a board-certified electrophysiologist (EP specialist) who performs cardiac ablations, located within 25 miles of ZIP code 75201, and identify the earliest available 60-minute new patient consultation slot starting July 14, 2025",
+  "expected_high_level_answer": "Electrophysiologist Consultation Availability  SPECIALTY: Board-Certified Electrophysiologist (Cardiac Ablation) LOCATION: Within 25 miles of ZIP 75201  PROVIDER FOUND: Dr. Liam O'Connell - Clinic: Dallas Heart Institute - Distance: 15.2 miles - Quality Score: 4.8/5.0  EARLIEST NEW PATIENT CONSULTATION SLOT: - Date: Monday, July 14, 2025 - Time: 09:00 AM - 10:00 AM - Location: Dallas Heart Institute, Suite 200 - Duration: 60 minutes",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProviderDirectory_Providers",
+      "Search_Epic_AppointmentSlots"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract specialist type (board-certified electrophysiologist specializing in cardiac ablations), location parameters (within 25 miles of ZIP code 75201), and appointment request details (earliest available 60-minute new patient consultation slot) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Search_ProviderDirectory_Providers(specialty='electrophysiology', zip='75201', radius=25, accepting='new_patients') to identify board-certified electrophysiologists performing cardiac ablations within the specified radius who are accepting new patients.",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "electrophysiology",
+            "zip": "75201",
+            "radius": 25,
+            "accepting": "new_patients"
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "ep-9883",
+                "name": "Dr. Liam O'Connell",
+                "distance": 15.2,
+                "quality_score": 4.8
+              },
+              {
+                "provider_id": "ep-1121",
+                "name": "Dr. Priya Narayanan",
+                "distance": 20.9,
+                "quality_score": 4.7
+              },
+              {
+                "provider_id": "ep-2270",
+                "name": "Dr. Isabel Martinez",
+                "distance": 10.5,
+                "quality_score": 4.5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. From the list of matching providers, select the most suitable provider (e.g., the one with the highest quality score and closest distance)."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Search_Epic_AppointmentSlots(provider_id='ep-9883', slot_type='New Patient Consultation', date='2025-07-14', duration=60) to retrieve the earliest available 60-minute new patient consultation slot for the selected electrophysiologist.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "ep-9883",
+            "slot_type": "New Patient Consultation",
+            "date": "2025-07-14",
+            "duration": 60
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-07-14T09:00:00",
+                "end_time": "2025-07-14T10:00:00",
+                "location": "Dallas Heart Institute, Suite 200"
+              },
+              {
+                "start_time": "2025-07-14T14:00:00",
+                "end_time": "2025-07-14T15:00:00",
+                "location": "Dallas Heart Institute, Suite 200"
+              },
+              {
+                "start_time": "2025-07-15T11:00:00",
+                "end_time": "2025-07-15T12:00:00",
+                "location": "Dallas Heart Institute, Suite 200"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compile provider details and appointment slot information."
+      },
+      {
+        "step_number": 6,
+        "description": "6. Compose a comprehensive response confirming the identified specialist and their earliest available 60-minute new patient consultation slot, including the provider’s name, clinic, distance, quality score, appointment date/time, location, and duration."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "electrophysiology",
+        "zip": "75201",
+        "radius": 25,
+        "accepting": "new_patients"
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "ep-9883",
+            "name": "Dr. Liam O'Connell",
+            "distance": 15.2,
+            "quality_score": 4.8
+          },
+          {
+            "provider_id": "ep-1121",
+            "name": "Dr. Priya Narayanan",
+            "distance": 20.9,
+            "quality_score": 4.7
+          },
+          {
+            "provider_id": "ep-2270",
+            "name": "Dr. Isabel Martinez",
+            "distance": 10.5,
+            "quality_score": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "ep-9883",
+        "slot_type": "New Patient Consultation",
+        "date": "2025-07-14",
+        "duration": 60
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-07-14T09:00:00",
+            "end_time": "2025-07-14T10:00:00",
+            "location": "Dallas Heart Institute, Suite 200"
+          },
+          {
+            "start_time": "2025-07-14T14:00:00",
+            "end_time": "2025-07-14T15:00:00",
+            "location": "Dallas Heart Institute, Suite 200"
+          },
+          {
+            "start_time": "2025-07-15T11:00:00",
+            "end_time": "2025-07-15T12:00:00",
+            "location": "Dallas Heart Institute, Suite 200"
+          }
+        ]
+      }
+    }
+  ]
+}

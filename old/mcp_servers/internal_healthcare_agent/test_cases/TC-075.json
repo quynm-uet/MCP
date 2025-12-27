@@ -1,0 +1,107 @@
+{
+  "test_case_id": "TC-075",
+  "metadata": {
+    "audience": "Clinical Pharmacist",
+    "category": "Medical Operations"
+  },
+  "user_prompt": "For a new prescription of Methotrexate 2.5mg, verify its formulary coverage, and then log that patient education material for its side effects and monitoring requirements has been provided to patient MRN 3344556.",
+  "expected_high_level_answer": "Patient Education Log & Formulary Check - Methotrexate 2.5mg  FORMULARY COVERAGE (Methotrexate 2.5mg, Commercial PPO): - Drug: Methotrexate 2.5mg - Plan: Commercial PPO - Formulary Tier: 1 (Preferred Generic) - Copay: $10.00 - Prior Authorization: Not Required - Alternatives: N/A  PATIENT EDUCATION LOGGED: - Log ID: EDULOG-2025-001 - Type: Patient_Education_Initiated - Description: Education material for Methotrexate side effects and monitoring provided to MRN 3344556. - Severity: Low - Reported Date: 2025-06-19 - Assigned To: Clinical Pharmacist",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Formulary_Coverage",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract the new prescription details (Methotrexate"
+      },
+      {
+        "step_number": 2,
+        "description": "2.5mg) and patient MRN (3344556) from the user prompt."
+      },
+      {
+        "step_number": 3,
+        "description": "2. Invoke Get_Formulary_Coverage(drug='Methotrexate', strength='2.5mg', plan='Commercial PPO') to verify formulary coverage and requirements.",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "Methotrexate",
+            "strength": "2.5mg",
+            "plan": "Commercial PPO"
+          },
+          "response": {
+            "tier": 1,
+            "copay": 10.0,
+            "prior_auth_required": false,
+            "alternatives": [],
+            "deductible_applies": false,
+            "plan": "Commercial PPO",
+            "drug": "Methotrexate",
+            "strength": "2.5mg",
+            "formulary_status": "Preferred Generic",
+            "quantity_limit": "30 tablets per month",
+            "generic_available": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "3. Invoke Create_GRC_Incident(type='Patient_Education_Initiated', description='Education material for Methotrexate side effects and monitoring provided to MRN"
+      },
+      {
+        "step_number": 5,
+        "description": "3344556.', severity='Low') to log that patient education material has been provided."
+      },
+      {
+        "step_number": 6,
+        "description": "4. Compile and return a comprehensive report confirming Methotrexate"
+      },
+      {
+        "step_number": 7,
+        "description": "2.5mg formulary coverage details and the logging of patient education for patient MRN"
+      },
+      {
+        "step_number": 8,
+        "description": "3344556."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "Methotrexate",
+        "strength": "2.5mg",
+        "plan": "Commercial PPO"
+      },
+      "response": {
+        "tier": 1,
+        "copay": 10.0,
+        "prior_auth_required": false,
+        "alternatives": [],
+        "deductible_applies": false,
+        "plan": "Commercial PPO",
+        "drug": "Methotrexate",
+        "strength": "2.5mg",
+        "formulary_status": "Preferred Generic",
+        "quantity_limit": "30 tablets per month",
+        "generic_available": true
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Patient_Education_Initiated",
+        "description": "Education material for Methotrexate side effects and monitoring provided to MRN 3344556.",
+        "severity": "Low"
+      },
+      "response": {
+        "incident_id": "EDULOG-2025-001",
+        "created_date": "2025-06-19T10:42:00Z",
+        "assigned_to": "Clinical Pharmacist"
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "test_case_id": "TC-025",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Shift Management"
+  },
+  "user_prompt": "Submit PTO request for March 15-22 vacation",
+  "expected_high_level_answer": "ERROR: Insufficient PTO balance. Current: 32 hours, Required: 40 hours. Consider partial days",
+  "intent": "Shift Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_HR_Records",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse PTO request dates (March 15-22) and calculate required PTO hours (8 hours/day x 5 days = 40 hours).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_HR_Records(employee_ids=['EMP01528'], include_skills=True, include_certs=True) to retrieve Alex Chen's current PTO balance and qualifications.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_WorkForce_Availability(timeframe='2024-03-15/2024-03-22') to check technician coverage during the requested PTO period.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compare Alex Chen's available PTO balance (32 hours) to the requested amount (40 hours).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose error response: \"ERROR: Insufficient PTO balance. Current: 32 hours, Required: 40 hours. Consider partial days.\"",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "EMP01528"
+            ],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "EMP01528",
+                "name": "Alex Chen",
+                "skills": [
+                  "fiber splicing",
+                  "network commissioning",
+                  "tower climbing"
+                ],
+                "certifications": [
+                  {
+                    "name": "OSHA Tower Safety",
+                    "expiry": "2026-09-12"
+                  },
+                  {
+                    "name": "Fiber Optic Installer",
+                    "expiry": "2025-05-01"
+                  }
+                ],
+                "pto_balance_hours": 32
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": null,
+            "skills_required": [],
+            "timeframe": "2024-03-15/2024-03-22"
+          },
+          "response": {
+            "technicians": []
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "EMP01528"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "EMP01528",
+            "name": "Alex Chen",
+            "skills": [
+              "fiber splicing",
+              "network commissioning",
+              "tower climbing"
+            ],
+            "certifications": [
+              {
+                "name": "OSHA Tower Safety",
+                "expiry": "2026-09-12"
+              },
+              {
+                "name": "Fiber Optic Installer",
+                "expiry": "2025-05-01"
+              }
+            ],
+            "pto_balance_hours": 32
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": null,
+        "skills_required": [],
+        "timeframe": "2024-03-15/2024-03-22"
+      },
+      "response": {
+        "technicians": []
+      }
+    }
+  ]
+}

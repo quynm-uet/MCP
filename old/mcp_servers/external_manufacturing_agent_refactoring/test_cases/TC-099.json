@@ -1,0 +1,158 @@
+{
+  "test_case_id": "TC-099",
+  "user_prompt": "Status of PO-2025-33421 at Michigan?",
+  "expected_high_level_answer": "Order PO-2025-33421 is 75% complete at Michigan plant. Bottlenecks reported at welding center with 3 hours wait time.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Production and Quality"
+  },
+  "intent": "Production Progress and Quality Issues at Plant",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_MES_ProductionProgress",
+      "Create_QMS_NonConformance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "PO-2025-33421",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "PO-2025-33421",
+          "routing_step": "Welding",
+          "operation": "welding",
+          "progress_percentage": 75,
+          "cycle_time_actual": 42,
+          "cycle_time_standard": 30,
+          "estimated_completion": "2024-06-18T18:30:00Z",
+          "oee_metrics": {
+            "availability": 0.85,
+            "performance": 0.68,
+            "quality": 0.98
+          },
+          "bottlenecks": [
+            {
+              "work_center": "WLD-07-MI",
+              "wait_time": 3
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "major",
+          "source": "in-process",
+          "reference": {
+            "type": "po",
+            "id": "PO-2025-33421"
+          },
+          "defect_qty": 12,
+          "sample_size": 16,
+          "defect_description": "Excessive queue at WLD-07-MI; weld integrity review pending due to repeated out-of-spec weld seams causing a 3 hour delay.",
+          "spec_requirement": "All seams must pass UT weld inspection on first pass with no visual discontinuities.",
+          "actual_result": "4 seams failed UT and visual inspection; 3 hour queue accumulated at welding center.",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-05821",
+          "created_date": "2024-06-17T13:05:00Z",
+          "status": "open",
+          "assigned_to": {
+            "name": "Sarah Kim",
+            "department": "Fabrication Quality",
+            "email": "sarah.kim@acme-mfg.com"
+          },
+          "response_due": "2024-06-20T17:00:00Z",
+          "containment_actions": [
+            {
+              "action": "Quarantine parts at WLD-07-MI pending weld inspection review",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 1200.0
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "PO-2025-33421",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "PO-2025-33421",
+        "routing_step": "Welding",
+        "operation": "welding",
+        "progress_percentage": 75,
+        "cycle_time_actual": 42,
+        "cycle_time_standard": 30,
+        "estimated_completion": "2024-06-18T18:30:00Z",
+        "oee_metrics": {
+          "availability": 0.85,
+          "performance": 0.68,
+          "quality": 0.98
+        },
+        "bottlenecks": [
+          {
+            "work_center": "WLD-07-MI",
+            "wait_time": 3
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "major",
+        "source": "in-process",
+        "reference": {
+          "type": "po",
+          "id": "PO-2025-33421"
+        },
+        "defect_qty": 12,
+        "sample_size": 16,
+        "defect_description": "Excessive queue at WLD-07-MI; weld integrity review pending due to repeated out-of-spec weld seams causing a 3 hour delay.",
+        "spec_requirement": "All seams must pass UT weld inspection on first pass with no visual discontinuities.",
+        "actual_result": "4 seams failed UT and visual inspection; 3 hour queue accumulated at welding center.",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-05821",
+        "created_date": "2024-06-17T13:05:00Z",
+        "status": "open",
+        "assigned_to": {
+          "name": "Sarah Kim",
+          "department": "Fabrication Quality",
+          "email": "sarah.kim@acme-mfg.com"
+        },
+        "response_due": "2024-06-20T17:00:00Z",
+        "containment_actions": [
+          {
+            "action": "Quarantine parts at WLD-07-MI pending weld inspection review",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 1200.0
+      }
+    }
+  ]
+}

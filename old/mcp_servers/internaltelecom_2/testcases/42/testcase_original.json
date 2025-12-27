@@ -1,0 +1,128 @@
+{
+  "test_case_id": "TC-042",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Service Plan Lookup"
+  },
+  "user_prompt": "Customer asking about 5G coverage at 456 Maple Avenue, Downtown",
+  "expected_high_level_answer": "Full 5G Ultra coverage confirmed. Signal strength: -72dBm. Download speeds: 800-1200 Mbps typical",
+  "intent": "Service Plan Lookup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Service_Outage_By_Location",
+      "Get_NetworkOps_TowerStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse address \"456 Maple Avenue, Downtown\" and requested service type \"5G\" from the user inquiry.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Service_Outage_By_Location(location={'address': '456 Maple Avenue, Downtown', 'zip_code': '10013'}, service_type='5G') to verify if there are any service outages at the specified address.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['DTN-ULTRA-0567'], metrics=['packet_loss', 'latency', 'throughput'], timerange='2024-06-07T00:00:00Z/2024-06-07T23:59:59Z') to retrieve current performance and health metrics of the serving 5G Ultra tower.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compile findings from outage and tower performance data to confirm 5G Ultra coverage status, signal strength, and typical download speed to respond to the customer.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Check_Service_Outage_By_Location with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Service_Outage_By_Location",
+          "parameters": {
+            "location": {
+              "address": "456 Maple Avenue, Downtown",
+              "zip_code": "10013"
+            },
+            "service_type": "5G"
+          },
+          "response": {
+            "outages": []
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "DTN-ULTRA-0567"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "2024-06-07T00:00:00Z/2024-06-07T23:59:59Z"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "DTN-ULTRA-0567",
+                "status": "active",
+                "metrics": {
+                  "packet_loss": 0.02,
+                  "latency": 14,
+                  "throughput": 1150
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": "456 Maple Avenue, Downtown",
+          "zip_code": "10013"
+        },
+        "service_type": "5G"
+      },
+      "response": {
+        "outages": []
+      }
+    },
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "DTN-ULTRA-0567"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "2024-06-07T00:00:00Z/2024-06-07T23:59:59Z"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "DTN-ULTRA-0567",
+            "status": "active",
+            "metrics": {
+              "packet_loss": 0.02,
+              "latency": 14,
+              "throughput": 1150
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

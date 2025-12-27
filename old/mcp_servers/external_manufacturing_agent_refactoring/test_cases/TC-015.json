@@ -1,0 +1,103 @@
+{
+  "test_case_id": "TC-015",
+  "user_prompt": "We need to increase our credit limit for Q2 orders",
+  "expected_high_level_answer": "Credit increase request processed. Based on payment history and order volume, approved increase from $500K to $750K. New terms effective immediately. Updated agreement sent to finance@partner.com for signature.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Account Management"
+  },
+  "intent": "Process Credit Increase",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "customer_id": "ACME_MANUFACTURING",
+          "apply_credit_limit": true,
+          "credit_limit": 750000
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "credit_limit",
+            "credit_terms"
+          ],
+          "message": "Credit limit increased for partner ACME Manufacturing: $500,000 to $750,000. New payment terms effective Q2 2024.",
+          "timestamp": "2024-04-10T09:32:22Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "PO-2024-58234",
+          "include_history": true,
+          "include_holds": false
+        },
+        "response": {
+          "order_id": "PO-2024-58234",
+          "status": "in_production",
+          "creation_date": "2024-02-03T16:31:00Z",
+          "items": [],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "customer_id": "ACME_MANUFACTURING",
+        "apply_credit_limit": true,
+        "credit_limit": 750000
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "credit_limit",
+          "credit_terms"
+        ],
+        "message": "Credit limit increased for partner ACME Manufacturing: $500,000 to $750,000. New payment terms effective Q2 2024.",
+        "timestamp": "2024-04-10T09:32:22Z"
+      }
+    },
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "PO-2024-58234",
+        "include_history": true,
+        "include_holds": false
+      },
+      "response": {
+        "order_id": "PO-2024-58234",
+        "status": "in_production",
+        "creation_date": "2024-02-03T16:31:00Z",
+        "items": [],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "test_case_id": "TC-020",
+  "metadata": {
+    "audience": "Member",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Set up automatic monthly payments",
+  "expected_high_level_answer": "AutoPay enrolled successfully. $487.32 will be deducted from checking account ending in 4521 on the 15th monthly.",
+  "intent": "Setup autopay",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Member_Info",
+      "Get_Billing_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Invoke Update_Member_Info(member_id='HM4521967', updates={'autopay_status': 'enrolled', 'autopay_bank_account_last4': '4521', 'autopay_enrollment_date': '2024-06-15'}, effective_date='2024-06-15') to enroll the member in AutoPay and update the billing method to the specified checking account.",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "HM4521967",
+            "updates": {
+              "autopay_status": "enrolled",
+              "autopay_bank_account_last4": "4521",
+              "autopay_enrollment_date": "2024-06-15"
+            },
+            "effective_date": "2024-06-15"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              "autopay_status",
+              "autopay_bank_account_last4",
+              "autopay_enrollment_date"
+            ],
+            "confirmation_id": "ENR-AP-20240615-958271",
+            "next_steps": [
+              "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+              "No further action required. You will be notified before each scheduled payment."
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Billing_Info(member_id='HM4521967', include_history=True, date_range={'start': '2024-05-15', 'end': '2024-07-15'}) to confirm successful enrollment and retrieve upcoming payment schedule and recent payment history.",
+        "tool_call": {
+          "tool": "Get_Billing_Info",
+          "parameters": {
+            "member_id": "HM4521967",
+            "include_history": true,
+            "date_range": {
+              "from": "2024-05-15",
+              "to": "2024-07-15"
+            }
+          },
+          "response": {
+            "current_balance": 487.32,
+            "due_date": "2024-07-15",
+            "payment_history": [
+              {
+                "payment_date": "2024-06-15",
+                "amount": 487.32,
+                "method": "bank_transfer",
+                "account_last4": "4521",
+                "status": "completed"
+              },
+              {
+                "payment_date": "2024-05-15",
+                "amount": 487.32,
+                "method": "bank_transfer",
+                "account_last4": "4521",
+                "status": "completed"
+              }
+            ],
+            "autopay_status": {
+              "enrolled": true,
+              "enrollment_date": "2024-06-15",
+              "next_payment_date": "2024-07-15",
+              "payment_method": {
+                "type": "checking_account",
+                "bank_name": "HealthFirst Credit Union",
+                "account_last4": "4521"
+              },
+              "amount": 487.32,
+              "frequency": "monthly",
+              "payment_day_of_month": 15
+            },
+            "premium_details": {
+              "plan_name": "CarePlus Gold",
+              "monthly_premium": 487.32,
+              "coverage_period": {
+                "start": "2024-07-01",
+                "end": "2024-07-31"
+              },
+              "member_id": "HM4521967"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response to confirm AutoPay enrollment, specify that $487.32 will be deducted monthly from the checking account ending in 4521 on the 15th, and note the plan (\"CarePlus Gold\") and the next scheduled payment date.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "HM4521967",
+        "updates": {
+          "autopay_status": "enrolled",
+          "autopay_bank_account_last4": "4521",
+          "autopay_enrollment_date": "2024-06-15"
+        },
+        "effective_date": "2024-06-15"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          "autopay_status",
+          "autopay_bank_account_last4",
+          "autopay_enrollment_date"
+        ],
+        "confirmation_id": "ENR-AP-20240615-958271",
+        "next_steps": [
+          "Your AutoPay has been set up to deduct from checking account ending in 4521.",
+          "No further action required. You will be notified before each scheduled payment."
+        ]
+      }
+    },
+    {
+      "tool": "Get_Billing_Info",
+      "parameters": {
+        "member_id": "HM4521967",
+        "include_history": true,
+        "date_range": {
+          "from": "2024-05-15",
+          "to": "2024-07-15"
+        }
+      },
+      "response": {
+        "current_balance": 487.32,
+        "due_date": "2024-07-15",
+        "payment_history": [
+          {
+            "payment_date": "2024-06-15",
+            "amount": 487.32,
+            "method": "bank_transfer",
+            "account_last4": "4521",
+            "status": "completed"
+          },
+          {
+            "payment_date": "2024-05-15",
+            "amount": 487.32,
+            "method": "bank_transfer",
+            "account_last4": "4521",
+            "status": "completed"
+          }
+        ],
+        "autopay_status": {
+          "enrolled": true,
+          "enrollment_date": "2024-06-15",
+          "next_payment_date": "2024-07-15",
+          "payment_method": {
+            "type": "checking_account",
+            "bank_name": "HealthFirst Credit Union",
+            "account_last4": "4521"
+          },
+          "amount": 487.32,
+          "frequency": "monthly",
+          "payment_day_of_month": 15
+        },
+        "premium_details": {
+          "plan_name": "CarePlus Gold",
+          "monthly_premium": 487.32,
+          "coverage_period": {
+            "start": "2024-07-01",
+            "end": "2024-07-31"
+          },
+          "member_id": "HM4521967"
+        }
+      }
+    }
+  ]
+}

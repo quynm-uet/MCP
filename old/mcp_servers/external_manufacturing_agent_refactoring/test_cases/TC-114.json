@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-114",
+  "user_prompt": "What's the latest price of item ZXT450 and how many do we have in stock?",
+  "expected_high_level_answer": "Current price of ZXT450 is $152.45. We have 5,000 units available in WMS.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Dynamic Pricing and Inventory Request"
+  },
+  "intent": "Dynamic Price and  Inventory",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "product_id": "ZXT450",
+          "currency": "USD",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "price"
+          ],
+          "message": "Fetched latest real-time price for SKU ZXT450. Current price: $152.45 (USD).",
+          "timestamp": "2024-06-29T09:03:17Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "ZXT450"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "ZXT450",
+              "gtin": "09501002547623",
+              "description": "ACME High Precision Linear Actuator ZXT450",
+              "available_qty": 5000,
+              "reserved_qty": 250,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO493217",
+                  "qty": 2000,
+                  "eta": "2024-07-10"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME Central WMS",
+                  "zone": "A2",
+                  "bin": "B14",
+                  "qty": 3000,
+                  "lot_number": "LT2419A"
+                },
+                {
+                  "warehouse": "ACME Central WMS",
+                  "zone": "A2",
+                  "bin": "B15",
+                  "qty": 2000,
+                  "lot_number": "LT2419B"
+                }
+              ],
+              "reorder_point": 1500,
+              "safety_stock": 750,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "product_id": "ZXT450",
+        "currency": "USD",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "price"
+        ],
+        "message": "Fetched latest real-time price for SKU ZXT450. Current price: $152.45 (USD).",
+        "timestamp": "2024-06-29T09:03:17Z"
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "ZXT450"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "ZXT450",
+            "gtin": "09501002547623",
+            "description": "ACME High Precision Linear Actuator ZXT450",
+            "available_qty": 5000,
+            "reserved_qty": 250,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO493217",
+                "qty": 2000,
+                "eta": "2024-07-10"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME Central WMS",
+                "zone": "A2",
+                "bin": "B14",
+                "qty": 3000,
+                "lot_number": "LT2419A"
+              },
+              {
+                "warehouse": "ACME Central WMS",
+                "zone": "A2",
+                "bin": "B15",
+                "qty": 2000,
+                "lot_number": "LT2419B"
+              }
+            ],
+            "reorder_point": 1500,
+            "safety_stock": 750,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

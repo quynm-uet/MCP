@@ -1,0 +1,130 @@
+{
+  "test_case_id": "TC-045",
+  "metadata": {
+    "audience": "Security",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Motion sensor fault in stockroom zone B-7 after hours",
+  "expected_high_level_answer": "Zone B-7 sensor diagnostic: battery at 12% (critical). Temporary coverage activated from adjacent zones. Maintenance ticket created. Tech dispatch for battery replacement at 7 AM.",
+  "intent": "Security Sensor Fault",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Analytics_Sales",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse stockroom zone (B-7) and motion sensor fault details from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2145'], date_range={'security_zone': 'B-7'}, metrics=['diagnostic', 'coverage_status'], group_by='zone') to assess the sensor's diagnostic status and current coverage in zone B-7 and adjacent areas.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2145"
+            ],
+            "date_range": {
+              "security_zone": "B-7"
+            },
+            "metrics": [
+              "diagnostic",
+              "coverage_status"
+            ],
+            "group_by": "zone"
+          },
+          "response": {
+            "diagnostic": {
+              "diagnostic": "battery_critical",
+              "battery_level": 12
+            },
+            "adjacent_zones": {
+              "B-6": "active",
+              "B-8": "active",
+              "coverage_overlap": "partial"
+            },
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='SECURITY-B7', issue_description='Motion sensor in stockroom zone B-7 reports low battery (12%), fault detected after hours. Temporary coverage from B-6 and B-8 enabled.', priority='high', location='stockroom zone B-7') to generate a maintenance request and schedule battery replacement.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "SECURITY-B7",
+            "issue_description": "Motion sensor in stockroom zone B-7 reports low battery (12%), fault detected after hours. Temporary coverage from B-6 and B-8 enabled.",
+            "priority": "high",
+            "location": "stockroom zone B-7"
+          },
+          "response": {
+            "ticket_id": "SEC-8947",
+            "status": "open",
+            "technician_assigned": "Julie Tran",
+            "eta": "2024-09-01T07:00:00",
+            "instructions": "Replace battery in motion sensor B-7. Ensure system is re-armed after maintenance. Notify store manager upon completion.",
+            "timestamp": "2025-06-23T17:22:50.257Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response detailing the diagnostic findings, interim coverage actions, and scheduled maintenance, including technician details and ETA.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2145"
+        ],
+        "date_range": {
+          "security_zone": "B-7"
+        },
+        "metrics": [
+          "diagnostic",
+          "coverage_status"
+        ],
+        "group_by": "zone"
+      },
+      "response": {
+        "diagnostic": {
+          "diagnostic": "battery_critical",
+          "battery_level": 12
+        },
+        "adjacent_zones": {
+          "B-6": "active",
+          "B-8": "active",
+          "coverage_overlap": "partial"
+        },
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "SECURITY-B7",
+        "issue_description": "Motion sensor in stockroom zone B-7 reports low battery (12%), fault detected after hours. Temporary coverage from B-6 and B-8 enabled.",
+        "priority": "high",
+        "location": "stockroom zone B-7"
+      },
+      "response": {
+        "ticket_id": "SEC-8947",
+        "status": "open",
+        "technician_assigned": "Julie Tran",
+        "eta": "2024-09-01T07:00:00",
+        "instructions": "Replace battery in motion sensor B-7. Ensure system is re-armed after maintenance. Notify store manager upon completion.",
+        "timestamp": "2025-06-23T17:22:50.257Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-072",
+  "metadata": {
+    "audience": "Clinical Pharmacist",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Patient MRN 2233445 has a known penicillin allergy. A new prescription for Amoxicillin was entered. Check for this allergy-drug interaction and log a potential adverse drug event in the system",
+  "expected_high_level_answer": "Allergy-Drug Interaction Alert & Adverse Event Log  PATIENT: MRN 2233445 DRUG 1: Penicillin (Allergy) DRUG 2: Amoxicillin (New Prescription)  INTERACTION DETAILS: - Severity: Severe (Contraindicated) - Clinical Impact: Risk of anaphylaxis - Monitoring/Action: Immediate intervention required.  ADVERSE DRUG EVENT LOGGED: - Incident ID: ADE-2025-001 - Type: Allergy_Drug_Interaction - Description: Amoxicillin prescribed to patient with known penicillin allergy. - Severity: High (Critical) - Reported Date: 2025-06-19 - Assigned To: Patient Safety Officer",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_FirstDatabank_Interactions",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient MRN (2233445), known allergy (Penicillin), and new prescription (Amoxicillin) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_FirstDatabank_Interactions(drugs=['Amoxicillin'], patient_factors={'allergies': ['Penicillin'], 'mrn': '2233445'}) to assess for allergy-drug interactions.",
+        "tool_call": {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "Amoxicillin"
+            ],
+            "patient_factors": {
+              "allergies": [
+                "Penicillin"
+              ],
+              "mrn": "2233445"
+            }
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "Severe (Contraindicated)",
+                "drugs": [
+                  "Penicillin (Allergy)",
+                  "Amoxicillin (New Prescription)"
+                ],
+                "clinical_impact": "High risk of immediate hypersensitivity or anaphylactic reaction due to cross-reactivity between penicillin-class antibiotics. Administration is contraindicated in patients with penicillin allergy.",
+                "monitoring": "Immediate intervention required; do not administer Amoxicillin. Notify prescribing provider and pharmacy. Patient safety protocols must be followed to prevent exposure."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. If a severe (contraindicated) interaction is identified, invoke Create_GRC_Incident(type='Allergy_Drug_Interaction', description='Amoxicillin prescribed to patient MRN 2233445 with known penicillin allergy. High risk of anaphylaxis due to cross-reactivity. Immediate intervention and provider notification required.', severity='Critical')."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile and return a comprehensive report summarizing the allergy-drug interaction alert and confirmation that an adverse drug event has been logged in the incident management system."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_FirstDatabank_Interactions",
+      "parameters": {
+        "drugs": [
+          "Amoxicillin"
+        ],
+        "patient_factors": {
+          "allergies": [
+            "Penicillin"
+          ],
+          "mrn": "2233445"
+        }
+      },
+      "response": {
+        "interactions": [
+          {
+            "severity": "severe",
+            "drugs": [
+              "Penicillin (Allergy)",
+              "Amoxicillin (New Prescription)"
+            ],
+            "clinical_impact": "High risk of immediate hypersensitivity or anaphylactic reaction due to cross-reactivity between penicillin-class antibiotics. Administration is contraindicated in patients with penicillin allergy.",
+            "monitoring": "Immediate intervention required; do not administer Amoxicillin. Notify prescribing provider and pharmacy. Patient safety protocols must be followed to prevent exposure."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Allergy_Drug_Interaction",
+        "description": "Amoxicillin prescribed to patient MRN 2233445 with known penicillin allergy. High risk of anaphylaxis due to cross-reactivity. Immediate intervention and provider notification required.",
+        "severity": "critical"
+      },
+      "response": {
+        "incident_id": "ADE-2025-001",
+        "created_date": "2025-06-19T10:45:00Z",
+        "assigned_to": "Jane Smith, Patient Safety Officer",
+        "type": "Allergy_Drug_Interaction",
+        "severity": "critical",
+        "description": "Amoxicillin prescribed to patient MRN 2233445 with known penicillin allergy. High risk of anaphylaxis due to cross-reactivity. Immediate intervention and provider notification required."
+      }
+    }
+  ]
+}

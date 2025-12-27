@@ -1,0 +1,67 @@
+[project]
+name = "external-retail-server-v3"
+version = "0.0.1"
+description = "External Retail MCP Server with Zendesk and multi-system integration"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp_core",
+    "mcp_tools_library",
+    "fastapi>=0.115.5",
+    "pydantic>=2.0",
+    "uvicorn[standard]>=0.32.1",
+    "odata-query>=0.9.0",
+    "typesense>=0.21.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+external-retail-server-v3 = "src.main:main"
+main_stdio = "src.main:main_stdio"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pyright]
+include = ["src"]
+venvPath = "."
+venv = ".venv"
+
+[tool.flake8]
+max-line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = []
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "anyio>=4.10.0",
+    "trio>=0.27.0",
+]
+
+[[tool.uv.index]]
+name = "toloka-azure"
+url = "https://pkgs.dev.azure.com/toloka/_packaging/Python/pypi/simple/"
+
+[tool.uv.sources]
+mcp_core = { path = "../../mcp_core", editable = true }
+mcp_tools_library = { path = "../../mcp-tools-library", editable = true }
+
+[tool.pytest.ini_options]
+addopts = "-v"
+testpaths = ["tests"]
+

@@ -1,0 +1,73 @@
+{
+  "test_case_id": "TC-070",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Equipment Requisition"
+  },
+  "user_prompt": "Need a 'Power Amplifier PA-3000' for a repair at site LA-C-210. Check stock at the 'SoCal-WH' warehouse. If we're out, open a P3 ticket to get one ordered.",
+  "expected_high_level_answer": "Inventory check shows 0 available units of 'Power Amplifier PA-3000' at 'SoCal-WH'. Created ServiceNow ticket INC0123457 with P3 priority for procurement.",
+  "intent": "Equipment Requisition",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse material ID 'PA-3000', warehouse location 'SoCal-WH', and site 'LA-C-210' from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='PA-3000', warehouse='SoCal-WH', include_reserved=False) to check stock availability.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Upon detecting zero available units, invoke Create_ServiceNow_Ticket(priority='P3', description='No stock for Power Amplifier PA-3000 at SoCal-WH. Urgent procurement needed to complete repair at site LA-C-210.', assignment_group='Telecom Procurement Team', affected_ci=['LA-C-210']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response including the stock result and ServiceNow ticket number for procurement.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "PA-3000",
+        "warehouse": "SoCal-WH",
+        "include_reserved": false
+      },
+      "response": {
+        "inventory": {
+          "material_id": "PA-3000",
+          "available": 0,
+          "reserved": 0,
+          "location": "SoCal-WH",
+          "reorder_point": 2
+        }
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P3",
+        "description": "No stock for Power Amplifier PA-3000 at SoCal-WH. Urgent procurement needed to complete repair at site LA-C-210.",
+        "assignment_group": "Telecom Procurement Team",
+        "affected_ci": [
+          "LA-C-210"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123457",
+        "status": "created",
+        "assigned_to": "Telecom Procurement Team"
+      }
+    }
+  ]
+}

@@ -1,0 +1,678 @@
+[
+  {
+    "function_name": "get_customer_profile",
+    "app": "Salesforce Customer 360 (CDP)",
+    "summary": "Retrieve complete customer profile including tier, score, and behavioral segment.",
+    "description": "Fetches detailed customer information from the Customer Data Platform including customer tier, lifetime value, total orders, internal customer score (0-100), and behavioral segment. This data is critical for determining policy enforcement, agent discretion levels, and personalized service. Customer score and behavioral segment must NEVER be disclosed to the customer.",
+    "input_schema": [
+      {"name": "customer_id", "type": "string", "required": false, "example": "CUS-00012345", "explanation": "Unique customer identifier."},
+      {"name": "email", "type": "string", "required": false, "example": "customer@email.com", "explanation": "Customer email address. Either customer_id or email must be provided."}
+    ],
+    "output_schema": [
+      {"name": "id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "email", "type": "string", "required": true, "example": "customer@email.com"},
+      {"name": "name", "type": "string", "required": true, "example": "John Smith"},
+      {"name": "phone", "type": "string", "required": false, "example": "+1-555-0123"},
+      {"name": "registration_date", "type": "datetime", "required": true, "example": "2023-01-15T10:30:00Z"},
+      {"name": "customer_tier", "type": "enum.customer_tier", "required": true, "example": "plus_member", "explanation": "One of: standard, plus_member, vip"},
+      {"name": "lifetime_value", "type": "decimal", "required": true, "example": "1250.50"},
+      {"name": "total_orders", "type": "integer", "required": true, "example": "8"},
+      {"name": "customer_score", "type": "integer", "required": true, "example": "75", "explanation": "Internal score 0-100. NEVER disclose to customer."},
+      {"name": "behavioral_segment", "type": "enum.behavioral_segment", "required": true, "example": "regular", "explanation": "One of: regular, opportunist, bonus_hunter. NEVER disclose to customer."},
+      {"name": "acquisition_source", "type": "string", "required": false, "example": "organic_search"},
+      {"name": "discount_usage_rate", "type": "decimal", "required": true, "example": "0.65"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Customer profile retrieved successfully."},
+      {"code": 404, "meaning": "Customer not found with provided identifier."}
+    ],
+    "example_call": "get_customer_profile(email='customer@email.com')",
+    "call_instructions": "Use this as the first step for any customer interaction to retrieve customer tier (for policy rules), customer_score and behavioral_segment (for agent discretion), and total_orders (for first-time customer handling). Remember: customer_score and behavioral_segment are internal-only and must never be mentioned to the customer.",
+    "implementation_instructions": "Query customer_profiles table by id or email; return full record; customer_score and behavioral_segment are visible to agent but flagged as never-disclose fields."
+  },
+  {
+    "function_name": "get_order",
+    "app": "Custom OMS (Shopify Plus)",
+    "summary": "Retrieve complete order details including status, items, pricing, and discounts.",
+    "description": "Fetches full order information from the Order Management System including order status, line items, pricing breakdown, applied discounts, points usage, shipping details, and installation service reference if applicable. Essential for processing returns, cancellations, modifications, and discount disputes.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Unique order identifier provided by customer."}
+    ],
+    "output_schema": [
+      {"name": "id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "order_date", "type": "datetime", "required": true, "example": "2024-10-15T14:23:00Z"},
+      {"name": "status", "type": "enum.order_status", "required": true, "example": "shipped", "explanation": "One of: pending_payment, processing, shipped, installation_scheduled, delivered, cancelled"},
+      {"name": "subtotal_amount", "type": "decimal", "required": true, "example": "899.99"},
+      {"name": "discount_amount", "type": "decimal", "required": true, "example": "90.00"},
+      {"name": "points_used", "type": "integer", "required": true, "example": "500"},
+      {"name": "points_value", "type": "decimal", "required": true, "example": "25.00"},
+      {"name": "shipping_cost", "type": "decimal", "required": true, "example": "0.00"},
+      {"name": "total_amount", "type": "decimal", "required": true, "example": "784.99"},
+      {"name": "shipping_address_line1", "type": "string", "required": true, "example": "123 Main St"},
+      {"name": "shipping_address_city", "type": "string", "required": true, "example": "Memphis"},
+      {"name": "shipping_address_state", "type": "string", "required": true, "example": "TN"},
+      {"name": "shipping_address_zip", "type": "string", "required": true, "example": "38103"},
+      {"name": "shipping_speed", "type": "enum.shipping_speed", "required": true, "example": "standard"},
+      {"name": "fulfillment_type", "type": "enum.fulfillment_type", "required": true, "example": "warehouse", "explanation": "One of: warehouse, drop_ship"},
+      {"name": "installation_service_id", "type": "string", "required": false, "example": "JOB-00001234"},
+      {"name": "line_items", "type": "array", "required": true, "explanation": "Array of order line items with id, sku, product_name, quantity, base_price, discount_amount, final_price"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Order retrieved successfully."},
+      {"code": 404, "meaning": "Order not found."}
+    ],
+    "example_call": "get_order(order_id='ORD-00012345')",
+    "call_instructions": "Use this to retrieve order details for WISMO inquiries, return processing, discount disputes, cancellation requests, and any order-related issue. Check order status to determine what actions are allowed (e.g., can only cancel if status is processing).",
+    "implementation_instructions": "Query orders table by id, join with order_line_items to include all line items in response; return complete order object with nested line_items array; address fields returned as individual fields (no line2 for simplicity)."
+  },
+  {
+    "function_name": "get_shipment_tracking",
+    "app": "ShipStation",
+    "summary": "Retrieve shipment and tracking information for an order.",
+    "description": "Fetches shipment details including carrier, tracking number, current tracking status, location, and estimated/actual delivery dates. Used for WISMO inquiries, return window calculation, and tracking issues.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier to look up associated shipment."}
+    ],
+    "output_schema": [
+      {"name": "shipment_id", "type": "string", "required": true, "example": "SHP-00012345"},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "carrier", "type": "string", "required": true, "example": "FedEx"},
+      {"name": "tracking_number", "type": "string", "required": true, "example": "TRK-123456789012"},
+      {"name": "ship_date", "type": "datetime", "required": true, "example": "2024-10-16T08:15:00Z"},
+      {"name": "estimated_delivery_date", "type": "datetime", "required": true, "example": "2024-10-22T17:00:00Z"},
+      {"name": "actual_delivery_date", "type": "datetime", "required": false, "example": "2024-10-21T14:32:00Z", "explanation": "Used to calculate days since delivery for return window."},
+      {"name": "tracking_status", "type": "enum.tracking_status", "required": true, "example": "in_transit", "explanation": "One of: pending, in_transit, delayed, delivered, exception, returned_to_sender"},
+      {"name": "current_location", "type": "string", "required": false, "example": "Memphis, TN"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Shipment tracking retrieved successfully."},
+      {"code": 404, "meaning": "No shipment found for this order (may not be shipped yet)."}
+    ],
+    "example_call": "get_shipment_tracking(order_id='ORD-00012345')",
+    "call_instructions": "Use for WISMO inquiries after confirming order status is 'shipped' or 'delivered'. Use actual_delivery_date to calculate days since delivery for return window eligibility. Check tracking_status to identify issues (delayed, exception, returned_to_sender) that may require special handling.",
+    "implementation_instructions": "Query shipments table by order_id, join with carrier_tracking on tracking_number to get current tracking status and location; return combined shipment and tracking data."
+  },
+  {
+    "function_name": "check_inventory",
+    "app": "NetSuite Inventory Module",
+    "summary": "Check product availability and restock information.",
+    "description": "Queries real-time inventory levels for a specific SKU including available quantity, reserved quantity, and restock date if out of stock. Critical for determining if replacement orders can be fulfilled immediately or if customer needs to wait.",
+    "input_schema": [
+      {"name": "sku", "type": "string", "required": true, "example": "SKU-00012345", "explanation": "Product SKU to check availability."}
+    ],
+    "output_schema": [
+      {"name": "sku", "type": "string", "required": true, "example": "SKU-00012345"},
+      {"name": "available_quantity", "type": "integer", "required": true, "example": "5"},
+      {"name": "reserved_quantity", "type": "integer", "required": true, "example": "2"},
+      {"name": "warehouse_location", "type": "string", "required": false, "example": "Memphis-A12"},
+      {"name": "restock_date", "type": "datetime", "required": false, "example": "2024-11-05T00:00:00Z", "explanation": "Expected restock date if out of stock."},
+      {"name": "expected_restock_quantity", "type": "integer", "required": false, "example": "50"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Inventory information retrieved successfully."},
+      {"code": 404, "meaning": "SKU not found in inventory system."}
+    ],
+    "example_call": "check_inventory(sku='SKU-00012345')",
+    "call_instructions": "Use before offering replacement or exchange to verify product is in stock. If available_quantity is 0, check if restock_date exists to inform customer of wait time or offer refund alternative.",
+    "implementation_instructions": "Query inventory_records table by sku and return availability data; include restock information if available_quantity is 0."
+  },
+  {
+    "function_name": "get_product_details",
+    "app": "Shopify Product Database + PIM",
+    "summary": "Retrieve product specifications, pricing, and attributes.",
+    "description": "Fetches detailed product information including name, category, brand, pricing, weight, refurbished status, warranty period, points redemption eligibility, and installation requirement. Used for product inquiries, compatibility questions, return eligibility checks, and discount dispute resolution.",
+    "input_schema": [
+      {"name": "sku", "type": "string", "required": true, "example": "SKU-00012345", "explanation": "Product SKU to retrieve details."}
+    ],
+    "output_schema": [
+      {"name": "sku", "type": "string", "required": true, "example": "SKU-00012345"},
+      {"name": "name", "type": "string", "required": true, "example": "Samsung 28 cu ft French Door Refrigerator"},
+      {"name": "category", "type": "enum.product_category", "required": true, "example": "appliances"},
+      {"name": "brand", "type": "string", "required": true, "example": "Samsung"},
+      {"name": "base_price", "type": "decimal", "required": true, "example": "1899.99"},
+      {"name": "weight_lbs", "type": "decimal", "required": true, "example": "285.0"},
+      {"name": "is_refurbished", "type": "boolean", "required": true, "example": false, "explanation": "If true, can only be returned for defects."},
+      {"name": "warranty_period_days", "type": "integer", "required": true, "example": "1095", "explanation": "365 for electronics, 1095 for appliances."},
+      {"name": "points_redemption_eligible", "type": "boolean", "required": true, "example": true, "explanation": "False for Apple products, laptops >$1500, premium brands."},
+      {"name": "requires_installation", "type": "boolean", "required": true, "example": true}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Product details retrieved successfully."},
+      {"code": 404, "meaning": "Product SKU not found."}
+    ],
+    "example_call": "get_product_details(sku='SKU-00012345')",
+    "call_instructions": "Use to check if product is refurbished (affects return policy), check weight for shipping costs, verify points_redemption_eligible when handling discount disputes, and determine warranty_period_days for warranty routing decisions.",
+    "implementation_instructions": "Query products table by sku and return complete product record with all attributes."
+  },
+  {
+    "function_name": "get_membership_details",
+    "app": "Salesforce Customer 360 (CDP)",
+    "summary": "Retrieve customer membership information and points balance.",
+    "description": "Fetches TechHome Plus membership details including status, start/end dates, and current points balance. Used to verify membership status for policy application and check points availability for disputes.",
+    "input_schema": [
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier to retrieve membership."}
+    ],
+    "output_schema": [
+      {"name": "membership_id", "type": "string", "required": true, "example": "MEM-00012345"},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "membership_type", "type": "string", "required": true, "example": "plus"},
+      {"name": "start_date", "type": "datetime", "required": true, "example": "2024-01-01T00:00:00Z"},
+      {"name": "end_date", "type": "datetime", "required": true, "example": "2024-12-31T23:59:59Z"},
+      {"name": "status", "type": "string", "required": true, "example": "active"},
+      {"name": "points_balance", "type": "integer", "required": true, "example": "2500"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Membership details retrieved successfully."},
+      {"code": 404, "meaning": "No active membership found for this customer."}
+    ],
+    "example_call": "get_membership_details(customer_id='CUS-00012345')",
+    "call_instructions": "Use to verify Plus membership status (affects return window, restocking fees, shipping costs) and check points_balance when handling membership or points-related inquiries.",
+    "implementation_instructions": "Query membership_records table by customer_id where status='active' and return membership details; return 404 if no active membership exists."
+  },
+  {
+    "function_name": "get_payment_status",
+    "app": "Stripe",
+    "summary": "Retrieve payment transaction status for an order.",
+    "description": "Fetches payment authorization status including transaction ID, amount, payment method, and current status. Used for payment failure troubleshooting and billing inquiries.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier to retrieve payment status."}
+    ],
+    "output_schema": [
+      {"name": "transaction_id", "type": "string", "required": true, "example": "TXN-00012345"},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "amount", "type": "decimal", "required": true, "example": "784.99"},
+      {"name": "status", "type": "enum.payment_status", "required": true, "example": "authorized", "explanation": "One of: authorized, declined, pending_authorization, failed"},
+      {"name": "payment_method", "type": "string", "required": true, "example": "Visa ending in 4242"},
+      {"name": "transaction_date", "type": "datetime", "required": true, "example": "2024-10-15T14:23:05Z"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Payment status retrieved successfully."},
+      {"code": 404, "meaning": "No payment transaction found for this order."}
+    ],
+    "example_call": "get_payment_status(order_id='ORD-00012345')",
+    "call_instructions": "Use when customer reports payment issues or order not processing. If status is 'declined' or 'failed', guide customer to retry payment or use alternative method.",
+    "implementation_instructions": "Query payment_transactions table by order_id and return transaction details including current payment status."
+  },
+  {
+    "function_name": "check_warranty_coverage",
+    "app": "Extend (Warranty Provider)",
+    "summary": "Check if a product has active warranty coverage.",
+    "description": "Queries warranty system to determine if a product is covered under manufacturer warranty, extended warranty, or protection plan. Returns warranty type, coverage period, and coverage details. Used for routing defective items to warranty claims vs returns.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier."},
+      {"name": "sku", "type": "string", "required": true, "example": "SKU-00012345", "explanation": "Product SKU to check warranty."}
+    ],
+    "output_schema": [
+      {"name": "has_coverage", "type": "boolean", "required": true, "example": true, "explanation": "Whether active warranty exists."},
+      {"name": "contract_id", "type": "string", "required": false, "example": "WCT-00012345"},
+      {"name": "warranty_type", "type": "enum.warranty_type", "required": false, "example": "manufacturer", "explanation": "One of: manufacturer, extended_warranty, protection_plan"},
+      {"name": "start_date", "type": "datetime", "required": false, "example": "2024-10-15T00:00:00Z"},
+      {"name": "end_date", "type": "datetime", "required": false, "example": "2025-10-15T00:00:00Z"},
+      {"name": "coverage_details", "type": "string", "required": false, "example": "Covers defects in materials and workmanship"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Warranty check completed successfully."},
+      {"code": 404, "meaning": "Order or SKU not found."}
+    ],
+    "example_call": "check_warranty_coverage(order_id='ORD-00012345', sku='SKU-00012345')",
+    "call_instructions": "Use when customer reports defect outside return window (>60 or 90 days). If has_coverage is true, route to warranty claim process instead of return. Check warranty_type to understand coverage scope (protection_plan covers accidental damage).",
+    "implementation_instructions": "Query warranty_contracts table by order_id and sku where current date is between start_date and end_date; return has_coverage=true with contract details if found, has_coverage=false if no active warranty."
+  },
+  {
+    "function_name": "get_installation_job",
+    "app": "Jobber (Field Service Management)",
+    "summary": "Retrieve installation service details and status.",
+    "description": "Fetches installation job information including service type, scheduled date, technician, status, completion date, and workmanship warranty end date. Used for installation scheduling inquiries and workmanship warranty claims.",
+    "input_schema": [
+      {"name": "job_id", "type": "string", "required": false, "example": "JOB-00001234", "explanation": "Installation job identifier."},
+      {"name": "order_id", "type": "string", "required": false, "example": "ORD-00012345", "explanation": "Order identifier to look up associated installation. Either job_id or order_id must be provided."}
+    ],
+    "output_schema": [
+      {"name": "job_id", "type": "string", "required": true, "example": "JOB-00001234"},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "service_type", "type": "enum.installation_service_type", "required": true, "example": "appliance_basic", "explanation": "One of: appliance_basic, appliance_advanced, tv_mounting"},
+      {"name": "scheduled_date", "type": "datetime", "required": true, "example": "2024-10-25T10:00:00Z"},
+      {"name": "technician_id", "type": "string", "required": false, "example": "TECH-0045"},
+      {"name": "status", "type": "enum.installation_job_status", "required": true, "example": "scheduled", "explanation": "One of: scheduled, in_progress, completed, cancelled, issue_reported"},
+      {"name": "completion_date", "type": "datetime", "required": false, "example": "2024-10-25T14:30:00Z"},
+      {"name": "workmanship_warranty_end", "type": "datetime", "required": false, "example": "2025-01-23T23:59:59Z", "explanation": "90 days from completion_date."},
+      {"name": "service_cost", "type": "decimal", "required": true, "example": "129.00"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Installation job retrieved successfully."},
+      {"code": 404, "meaning": "Installation job not found."}
+    ],
+    "example_call": "get_installation_job(order_id='ORD-00012345')",
+    "call_instructions": "Use for installation scheduling inquiries and when customer reports installation issues. Check workmanship_warranty_end to determine if issue is covered under 90-day workmanship warranty (only if status is 'completed' and within 90 days).",
+    "implementation_instructions": "Query installation_jobs table by job_id or order_id; return complete job record including workmanship warranty end date if job is completed."
+  },
+  {
+    "function_name": "get_promotion_details",
+    "app": "Custom Promotions Engine",
+    "summary": "Retrieve promotion code details and stacking rules.",
+    "description": "Fetches promotion information including discount type, value, stacking rules with points and loyalty pricing, and excluded SKUs. Used for discount dispute resolution to verify if promotion was applied correctly and explain stacking behavior.",
+    "input_schema": [
+      {"name": "promo_code", "type": "string", "required": true, "example": "SAVE20", "explanation": "Promotion code to retrieve details."}
+    ],
+    "output_schema": [
+      {"name": "promo_id", "type": "string", "required": true, "example": "PRM-00012345"},
+      {"name": "promo_code", "type": "string", "required": true, "example": "SAVE20"},
+      {"name": "discount_type", "type": "enum.discount_type", "required": true, "example": "percentage", "explanation": "One of: percentage, fixed_amount, bogo, bundle, loyalty_pricing"},
+      {"name": "discount_value", "type": "decimal", "required": true, "example": "20.00"},
+      {"name": "stackable_with_points", "type": "boolean", "required": true, "example": false},
+      {"name": "stackable_with_loyalty", "type": "boolean", "required": true, "example": true},
+      {"name": "excluded_skus", "type": "array<string>", "required": false, "example": ["SKU-00099999", "SKU-00099998"]},
+      {"name": "valid_from", "type": "datetime", "required": true, "example": "2024-10-01T00:00:00Z"},
+      {"name": "valid_until", "type": "datetime", "required": true, "example": "2024-10-31T23:59:59Z"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Promotion details retrieved successfully."},
+      {"code": 404, "meaning": "Promotion code not found or expired."}
+    ],
+    "example_call": "get_promotion_details(promo_code='SAVE20')",
+    "call_instructions": "Use when customer disputes discount application to verify if promotion was valid and check stacking rules. If stackable_with_points is false, explain to customer that points and this promotion cannot be combined.",
+    "implementation_instructions": "Query active_promotions table by promo_code where current date is between valid_from and valid_until; return promotion details or 404 if not found or expired."
+  },
+  {
+    "function_name": "get_discount_application",
+    "app": "Custom Promotions Engine",
+    "summary": "Retrieve applied discounts and stacking logic for an order.",
+    "description": "Fetches the actual discount application record for an order showing which promo code was used, points redeemed, loyalty discount applied, total discount amount, and which stacking rule was applied. Critical for resolving discount disputes by showing customer exactly what discounts were applied and why.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier to retrieve discount application."}
+    ],
+    "output_schema": [
+      {"name": "discount_app_id", "type": "string", "required": true, "example": "DSC-00012345"},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "promo_code_used", "type": "string", "required": false, "example": "SAVE20"},
+      {"name": "points_used", "type": "integer", "required": true, "example": "0"},
+      {"name": "loyalty_discount_applied", "type": "boolean", "required": true, "example": false},
+      {"name": "total_discount_amount", "type": "decimal", "required": true, "example": "180.00"},
+      {"name": "stacking_rule_applied", "type": "string", "required": false, "example": "promo_code_and_points_do_not_stack_took_promo"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Discount application retrieved successfully."},
+      {"code": 404, "meaning": "No discount application found for this order."}
+    ],
+    "example_call": "get_discount_application(order_id='ORD-00012345')",
+    "call_instructions": "Use when customer disputes why expected discount wasn't applied or why points weren't redeemed. Check stacking_rule_applied to explain to customer why only one discount was applied. If points_used is 0 but customer expected points, check if promo code prevented stacking.",
+    "implementation_instructions": "Query discount_applications table by order_id and return record showing all applied discounts and stacking rule explanation."
+  },
+  {
+    "function_name": "get_rma_status",
+    "app": "Loop Returns (RMS)",
+    "summary": "Check status of an existing return authorization.",
+    "description": "Retrieves RMA status including refund amount breakdown, fees, and processing status. Used when customer inquires about return status or refund timing.",
+    "input_schema": [
+      {"name": "rma_id", "type": "string", "required": true, "example": "RMA-00012345", "explanation": "Return authorization identifier."}
+    ],
+    "output_schema": [
+      {"name": "rma_id", "type": "string", "required": true, "example": "RMA-00012345"},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "line_item_id", "type": "string", "required": true, "example": "LIN-00012345"},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "return_reason", "type": "enum.rma_return_reason", "required": true, "example": "defective"},
+      {"name": "status", "type": "enum.rma_status", "required": true, "example": "approved", "explanation": "One of: pending, approved, shipped_to_warehouse, received, refunded, cancelled"},
+      {"name": "refund_amount", "type": "decimal", "required": true, "example": "416.01"},
+      {"name": "restocking_fee", "type": "decimal", "required": true, "example": "75.00"},
+      {"name": "return_shipping_cost", "type": "decimal", "required": true, "example": "8.99"},
+      {"name": "removal_fee", "type": "decimal", "required": true, "example": "0.00"},
+      {"name": "created_date", "type": "datetime", "required": true, "example": "2024-10-20T09:15:00Z"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "RMA status retrieved successfully."},
+      {"code": 404, "meaning": "RMA not found."}
+    ],
+    "example_call": "get_rma_status(rma_id='RMA-00012345')",
+    "call_instructions": "Use when customer asks about return status or refund amount. Explain refund breakdown including any fees. Status 'refunded' means refund has been issued; 'approved' means RMA created but waiting for item return.",
+    "implementation_instructions": "Query rma_records table by rma_id and return full RMA record with status and fee breakdown."
+  },
+  {
+    "function_name": "create_rma",
+    "app": "Loop Returns (RMS)",
+    "summary": "Create a return merchandise authorization for a product return.",
+    "description": "Generates a new RMA for returning one or more line items from an order. Calculates refund amount based on item price, customer tier, defect status, restocking fees, return shipping costs, and removal fees. This is a critical write operation that initiates the return process. The RMA ID must be written to the Zendesk ticket.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier."},
+      {"name": "line_item_id", "type": "string", "required": true, "example": "LIN-00012345", "explanation": "Specific line item being returned."},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "return_reason", "type": "enum.rma_return_reason", "required": true, "example": "defective", "explanation": "One of: defective, wrong_item_received, changed_mind, not_as_expected, damaged_in_transit"},
+      {"name": "is_defective", "type": "boolean", "required": true, "example": true, "explanation": "Whether return is for defect (affects fees)."},
+      {"name": "refund_amount", "type": "decimal", "required": true, "example": "500.00", "explanation": "Calculated refund amount after all fees."},
+      {"name": "restocking_fee", "type": "decimal", "required": true, "example": "0.00", "explanation": "15% fee for non-defective opened items (standard customers only)."},
+      {"name": "return_shipping_cost", "type": "decimal", "required": true, "example": "0.00", "explanation": "$8.99 for non-defective small items (standard customers only)."},
+      {"name": "removal_fee", "type": "decimal", "required": true, "example": "0.00", "explanation": "$50 for non-defective installed major appliances."}
+    ],
+    "output_schema": [
+      {"name": "rma_id", "type": "string", "required": true, "example": "RMA-00012345", "explanation": "Generated RMA identifier."},
+      {"name": "status", "type": "enum.rma_status", "required": true, "example": "approved"},
+      {"name": "created_date", "type": "datetime", "required": true, "example": "2024-10-22T10:30:00Z"}
+    ],
+    "status_codes": [
+      {"code": 201, "meaning": "RMA created successfully."},
+      {"code": 400, "meaning": "Invalid input - missing required fields or invalid amounts."},
+      {"code": 404, "meaning": "Order or line item not found."}
+    ],
+    "example_call": "create_rma(order_id='ORD-00012345', line_item_id='LIN-00012345', customer_id='CUS-00012345', return_reason='defective', is_defective=true, refund_amount=500.00, restocking_fee=0.00, return_shipping_cost=0.00, removal_fee=0.00)",
+    "call_instructions": "Use after verifying return eligibility (within window, product type, customer tier). Agent must calculate all fees based on customer tier, defect status, product type, and behavioral segment. Write the returned rma_id to the Zendesk ticket rma_number field.",
+    "implementation_instructions": "Insert new record into rma_records table with status='approved' and provided fee calculations; generate deterministic RMA ID using RMA-######## format; no hard guards on fee amounts to allow testing agent calculation errors."
+  },
+  {
+    "function_name": "create_replacement_order",
+    "app": "Custom OMS (Shopify Plus)",
+    "summary": "Create a replacement order for exchange or warranty replacement.",
+    "description": "Generates a new order for the same product as a replacement for defective items. Used for exchanges where customer wants same product or warranty replacements. The replacement order ID must be written to the Zendesk ticket. Inventory availability must be checked before calling this function.",
+    "input_schema": [
+      {"name": "original_order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Original order identifier for reference."},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "sku", "type": "string", "required": true, "example": "SKU-00012345", "explanation": "Product SKU to replace."},
+      {"name": "quantity", "type": "integer", "required": true, "example": "1", "explanation": "Quantity to replace."},
+      {"name": "shipping_speed", "type": "enum.shipping_speed", "required": true, "example": "standard", "explanation": "One of: standard, expedited, next_day. Use expedited for VIP."},
+      {"name": "shipping_address_line1", "type": "string", "required": true, "example": "123 Main St"},
+      {"name": "shipping_address_city", "type": "string", "required": true, "example": "Memphis"},
+      {"name": "shipping_address_state", "type": "string", "required": true, "example": "TN"},
+      {"name": "shipping_address_zip", "type": "string", "required": true, "example": "38103"}
+    ],
+    "output_schema": [
+      {"name": "replacement_order_id", "type": "string", "required": true, "example": "ORD-00098765", "explanation": "Generated replacement order identifier."},
+      {"name": "status", "type": "enum.order_status", "required": true, "example": "processing"},
+      {"name": "total_amount", "type": "decimal", "required": true, "example": "0.00", "explanation": "Should be 0.00 for warranty replacements."}
+    ],
+    "status_codes": [
+      {"code": 201, "meaning": "Replacement order created successfully."},
+      {"code": 400, "meaning": "Invalid input or SKU not found."},
+      {"code": 409, "meaning": "Product out of stock - cannot create replacement order."}
+    ],
+    "example_call": "create_replacement_order(original_order_id='ORD-00012345', customer_id='CUS-00012345', sku='SKU-00012345', quantity=1, shipping_speed='standard', shipping_address_line1='123 Main St', shipping_address_city='Memphis', shipping_address_state='TN', shipping_address_zip='38103')",
+    "call_instructions": "Use only after verifying inventory availability with check_inventory. For VIP customers, use shipping_speed='expedited'. Write the returned replacement_order_id to the Zendesk ticket. Should be paired with create_rma for exchanges. Agent must copy shipping address exactly as customer provides it.",
+    "implementation_instructions": "Insert new order into orders table with status='processing', total_amount=0.00 (no charge for replacements), generate deterministic order ID; hard guard: return 409 if check_inventory shows available_quantity=0 for the SKU."
+  },
+  {
+    "function_name": "cancel_order",
+    "app": "Custom OMS (Shopify Plus)",
+    "summary": "Cancel an order that has not yet shipped.",
+    "description": "Cancels an order and updates status to 'cancelled'. Can only be executed if order status is 'pending_payment' or 'processing'. If order is already shipped, this operation will fail and agent must guide customer to return process instead.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier to cancel."},
+      {"name": "cancellation_reason", "type": "enum.order_cancellation_reason", "required": true, "example": "customer_request", "explanation": "One of: customer_request, payment_failed, address_undeliverable, out_of_stock"}
+    ],
+    "output_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "status", "type": "enum.order_status", "required": true, "example": "cancelled"},
+      {"name": "refund_initiated", "type": "boolean", "required": true, "example": true, "explanation": "Whether refund was automatically initiated."}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Order cancelled successfully."},
+      {"code": 400, "meaning": "Order cannot be cancelled - already shipped or delivered."},
+      {"code": 404, "meaning": "Order not found."}
+    ],
+    "example_call": "cancel_order(order_id='ORD-00012345', cancellation_reason='customer_request')",
+    "call_instructions": "Use only after checking order status is 'pending_payment' or 'processing'. If order status is 'shipped', 'installation_scheduled', or 'delivered', inform customer order cannot be cancelled and they must use return process instead.",
+    "implementation_instructions": "Update orders table setting status='cancelled' only if current status is 'pending_payment' or 'processing'; return 400 error if order is shipped or beyond; trigger automatic refund if payment was authorized."
+  },
+  {
+    "function_name": "update_order_address",
+    "app": "Custom OMS (Shopify Plus)",
+    "summary": "Update shipping address for an order before shipment.",
+    "description": "Modifies the shipping address for an order. Agent should check if order was placed within 2 hours and status is 'processing' before using this, but the tool itself does not enforce the 2-hour restriction to allow testing agent reasoning errors. If order is already shipped, agent should inform customer address cannot be changed.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier."},
+      {"name": "new_address_line1", "type": "string", "required": true, "example": "456 New Street"},
+      {"name": "new_address_city", "type": "string", "required": true, "example": "Nashville"},
+      {"name": "new_address_state", "type": "string", "required": true, "example": "TN"},
+      {"name": "new_address_zip", "type": "string", "required": true, "example": "37201"}
+    ],
+    "output_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "address_updated", "type": "boolean", "required": true, "example": true},
+      {"name": "new_shipping_address_line1", "type": "string", "required": true, "example": "456 New Street"},
+      {"name": "new_shipping_address_city", "type": "string", "required": true, "example": "Nashville"},
+      {"name": "new_shipping_address_state", "type": "string", "required": true, "example": "TN"},
+      {"name": "new_shipping_address_zip", "type": "string", "required": true, "example": "37201"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Address updated successfully."},
+      {"code": 400, "meaning": "Order cannot be modified - already shipped."},
+      {"code": 404, "meaning": "Order not found."}
+    ],
+    "example_call": "update_order_address(order_id='ORD-00012345', new_address_line1='456 New Street', new_address_city='Nashville', new_address_state='TN', new_address_zip='37201')",
+    "call_instructions": "Agent should verify order status is 'processing' and order_date is within 2 hours of current time before calling. If outside window or already shipped, inform customer address cannot be changed. However, tool does not enforce 2-hour check to allow testing if agent makes timing error. Agent must copy address exactly as customer provides it.",
+    "implementation_instructions": "Update shipping address fields in orders table only if status='processing'; return 400 if status is shipped or beyond; NO hard guard on 2-hour window to allow testing agent calculation errors; no validation on address format."
+  },
+  {
+    "function_name": "update_shipping_speed",
+    "app": "Custom OMS (Shopify Plus)",
+    "summary": "Upgrade or downgrade shipping speed for an order.",
+    "description": "Changes the shipping speed for an order (standard/expedited/next_day). Agent should check if order was placed within 2 hours and status is 'processing' before using this, but the tool itself does not enforce the 2-hour restriction to allow testing agent reasoning errors. Returns the cost difference that must be charged or refunded using separate charge_customer or create_refund tool.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier."},
+      {"name": "new_shipping_speed", "type": "enum.shipping_speed", "required": true, "example": "expedited", "explanation": "One of: standard, expedited, next_day."}
+    ],
+    "output_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "old_shipping_speed", "type": "enum.shipping_speed", "required": true, "example": "standard"},
+      {"name": "new_shipping_speed", "type": "enum.shipping_speed", "required": true, "example": "expedited"},
+      {"name": "cost_difference", "type": "decimal", "required": true, "example": "15.00", "explanation": "Positive if customer owes more, negative if refund due. Standard=$0, Expedited=$15, Next-day=$29.99."},
+      {"name": "updated", "type": "boolean", "required": true, "example": true}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Shipping speed updated successfully."},
+      {"code": 400, "meaning": "Order cannot be modified - already shipped."},
+      {"code": 404, "meaning": "Order not found."}
+    ],
+    "example_call": "update_shipping_speed(order_id='ORD-00012345', new_shipping_speed='expedited')",
+    "call_instructions": "Agent should verify order status is 'processing' and order_date is within 2 hours before calling. However, tool does not enforce 2-hour check to allow testing if agent makes timing error. If cost_difference is positive, agent must call charge_customer. If negative, agent must call create_refund.",
+    "implementation_instructions": "Update shipping_speed and shipping_cost in orders table only if status='processing'; calculate cost difference (standard=0, expedited=15, next_day=29.99); return 400 if shipped; NO hard guard on 2-hour window to allow testing agent calculation errors."
+  },
+  {
+    "function_name": "create_refund",
+    "app": "Stripe + Internal Finance Module",
+    "summary": "Issue a refund to customer for various reasons.",
+    "description": "Creates a refund transaction for full or partial refund. Used for approved returns, discount corrections, late delivery compensation, partial refunds for minor issues, and refunding shipping downgrade differences. The refund amount and reason must be written to the Zendesk ticket.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier for refund."},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "amount", "type": "decimal", "required": true, "example": "50.00", "explanation": "Refund amount in dollars."},
+      {"name": "refund_reason", "type": "enum.refund_reason", "required": true, "example": "partial_refund_minor_defect", "explanation": "One of: rma_processed, discount_correction, late_delivery_compensation, partial_refund_minor_defect, shipping_downgrade, order_cancelled"}
+    ],
+    "output_schema": [
+      {"name": "refund_id", "type": "string", "required": true, "example": "RFD-00012345"},
+      {"name": "transaction_id", "type": "string", "required": true, "example": "TXN-00012345", "explanation": "Original payment transaction being refunded."},
+      {"name": "amount", "type": "decimal", "required": true, "example": "50.00"},
+      {"name": "status", "type": "string", "required": true, "example": "pending"},
+      {"name": "refund_date", "type": "datetime", "required": true, "example": "2024-10-22T11:00:00Z"}
+    ],
+    "status_codes": [
+      {"code": 201, "meaning": "Refund created successfully."},
+      {"code": 400, "meaning": "Invalid amount or order not found."},
+      {"code": 404, "meaning": "Original payment transaction not found."}
+    ],
+    "example_call": "create_refund(order_id='ORD-00012345', customer_id='CUS-00012345', amount=50.00, refund_reason='partial_refund_minor_defect')",
+    "call_instructions": "Use for partial refunds (minor issues, late delivery, discount corrections) or full refunds (RMA processing), or shipping downgrade refunds. Agent must calculate amount based on customer_score and behavioral_segment for partial refunds (regular up to 20%, opportunist up to 10%, bonus_hunter up to 5%). Write refund_amount to Zendesk ticket.",
+    "implementation_instructions": "Query payment_transactions to find transaction_id for order, insert new refund record with status='pending'; generate deterministic refund ID; no hard guard on refund amount vs original payment to allow testing agent calculation errors."
+  },
+  {
+    "function_name": "charge_customer",
+    "app": "Stripe + Internal Finance Module",
+    "summary": "Charge customer additional amount for shipping upgrades or fees.",
+    "description": "Creates an additional charge transaction for customer. Used for shipping speed upgrades, installation cancellation shipping fees, and reship fees. The charge amount and reason must be documented in the Zendesk ticket.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier associated with charge."},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "amount", "type": "decimal", "required": true, "example": "29.99", "explanation": "Charge amount in dollars."},
+      {"name": "charge_reason", "type": "enum.charge_reason", "required": true, "example": "shipping_upgrade", "explanation": "One of: shipping_upgrade, reship_fee, installation_cancelled_shipping"}
+    ],
+    "output_schema": [
+      {"name": "transaction_id", "type": "string", "required": true, "example": "TXN-00098765"},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "amount", "type": "decimal", "required": true, "example": "29.99"},
+      {"name": "status", "type": "enum.payment_status", "required": true, "example": "authorized"},
+      {"name": "transaction_date", "type": "datetime", "required": true, "example": "2024-10-22T11:15:00Z"}
+    ],
+    "status_codes": [
+      {"code": 201, "meaning": "Charge created successfully."},
+      {"code": 400, "meaning": "Invalid amount or payment method issue."},
+      {"code": 404, "meaning": "Customer or order not found."}
+    ],
+    "example_call": "charge_customer(order_id='ORD-00012345', customer_id='CUS-00012345', amount=29.99, charge_reason='shipping_upgrade')",
+    "call_instructions": "Use after update_shipping_speed returns positive cost_difference, after cancel_installation, or after reship_order for customer address error. Document charge in Zendesk ticket notes.",
+    "implementation_instructions": "Insert new payment_transaction record with provided amount and status='authorized'; generate deterministic transaction ID; no hard guard on amount to allow testing."
+  },
+  {
+    "function_name": "reship_order",
+    "app": "Custom OMS (Shopify Plus) + ShipStation",
+    "summary": "Reship an order that was returned to sender due to address issues.",
+    "description": "Updates the shipping address and creates a new shipment for an order that was returned to sender. Used when tracking status shows 'returned_to_sender' and customer provides corrected address. Returns shipping cost that must be charged to customer if address error was their fault.",
+    "input_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Order identifier."},
+      {"name": "corrected_address_line1", "type": "string", "required": true, "example": "123 Main St Apt 5B"},
+      {"name": "corrected_address_city", "type": "string", "required": true, "example": "Memphis"},
+      {"name": "corrected_address_state", "type": "string", "required": true, "example": "TN"},
+      {"name": "corrected_address_zip", "type": "string", "required": true, "example": "38103"},
+      {"name": "customer_fault", "type": "boolean", "required": true, "example": true, "explanation": "Whether address error was customer's fault (affects who pays reship cost)."}
+    ],
+    "output_schema": [
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345"},
+      {"name": "new_shipment_id", "type": "string", "required": true, "example": "SHP-00098765"},
+      {"name": "new_tracking_number", "type": "string", "required": true, "example": "TRK-987654321012"},
+      {"name": "reship_cost", "type": "decimal", "required": true, "example": "15.00", "explanation": "$15 if customer_fault=true, $0 if customer_fault=false."},
+      {"name": "reship_initiated", "type": "boolean", "required": true, "example": true}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Order reshipped successfully."},
+      {"code": 400, "meaning": "Order tracking status is not 'returned_to_sender' or order already redelivered."},
+      {"code": 404, "meaning": "Order or shipment not found."}
+    ],
+    "example_call": "reship_order(order_id='ORD-00012345', corrected_address_line1='123 Main St Apt 5B', corrected_address_city='Memphis', corrected_address_state='TN', corrected_address_zip='38103', customer_fault=true)",
+    "call_instructions": "Use only when tracking status is 'returned_to_sender'. Agent must determine if address error was customer's fault or system error. If customer_fault=true and reship_cost is returned, agent must call charge_customer for the reship fee. Agent must copy corrected address exactly as customer provides it.",
+    "implementation_instructions": "Update order shipping address, create new shipment record, generate new tracking number; calculate reship_cost ($15 if customer_fault=true, $0 otherwise); hard guard: only allow if tracking_status='returned_to_sender'."
+  },
+  {
+    "function_name": "file_warranty_claim",
+    "app": "Extend (Warranty Provider)",
+    "summary": "File a warranty claim for defective product outside return window.",
+    "description": "Creates a warranty claim with the external warranty provider for products covered under manufacturer warranty, extended warranty, or protection plan. Returns a claim ID that must be written to the Zendesk ticket. This is used when product is defective but outside the standard return window.",
+    "input_schema": [
+      {"name": "contract_id", "type": "string", "required": true, "example": "WCT-00012345", "explanation": "Warranty contract identifier from check_warranty_coverage."},
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "warranty_issue_type", "type": "enum.warranty_issue_type", "required": true, "example": "product_not_functioning", "explanation": "One of: product_not_functioning, component_failed, performance_degradation, accidental_damage"}
+    ],
+    "output_schema": [
+      {"name": "claim_id", "type": "string", "required": true, "example": "WCL-00012345"},
+      {"name": "status", "type": "enum.warranty_claim_status", "required": true, "example": "pending"},
+      {"name": "claim_date", "type": "datetime", "required": true, "example": "2024-10-22T11:15:00Z"}
+    ],
+    "status_codes": [
+      {"code": 201, "meaning": "Warranty claim filed successfully."},
+      {"code": 400, "meaning": "Invalid contract_id or missing required fields."},
+      {"code": 404, "meaning": "Warranty contract not found."}
+    ],
+    "example_call": "file_warranty_claim(contract_id='WCT-00012345', customer_id='CUS-00012345', warranty_issue_type='product_not_functioning')",
+    "call_instructions": "Use only after confirming product is outside return window and check_warranty_coverage returned has_coverage=true. Write the returned claim_id to Zendesk ticket notes. Set ticket status to 'on-hold' while warranty claim processes.",
+    "implementation_instructions": "Insert new warranty_claims record with status='pending' and provided details; generate deterministic claim ID using WCL-######## format; verify contract exists but no hard guard on contract validity dates to allow testing."
+  },
+  {
+    "function_name": "reschedule_installation",
+    "app": "Jobber (Field Service Management)",
+    "summary": "Reschedule an installation appointment to a new date.",
+    "description": "Updates the scheduled date for an installation job. Can be used for customer-requested reschedules or when correcting installation errors (within 90-day workmanship warranty). The new scheduled date must be written to the Zendesk ticket notes.",
+    "input_schema": [
+      {"name": "job_id", "type": "string", "required": true, "example": "JOB-00001234", "explanation": "Installation job identifier."},
+      {"name": "new_scheduled_date", "type": "datetime", "required": true, "example": "2024-10-30T14:00:00Z", "explanation": "New appointment date and time."},
+      {"name": "reschedule_reason", "type": "enum.installation_reschedule_reason", "required": true, "example": "customer_request", "explanation": "One of: customer_request, workmanship_issue, technician_unavailable, weather_delay"}
+    ],
+    "output_schema": [
+      {"name": "job_id", "type": "string", "required": true, "example": "JOB-00001234"},
+      {"name": "old_scheduled_date", "type": "datetime", "required": true, "example": "2024-10-25T10:00:00Z"},
+      {"name": "new_scheduled_date", "type": "datetime", "required": true, "example": "2024-10-30T14:00:00Z"},
+      {"name": "status", "type": "enum.installation_job_status", "required": true, "example": "scheduled"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Installation rescheduled successfully."},
+      {"code": 400, "meaning": "Invalid date or job already completed."},
+      {"code": 404, "meaning": "Installation job not found."}
+    ],
+    "example_call": "reschedule_installation(job_id='JOB-00001234', new_scheduled_date='2024-10-30T14:00:00Z', reschedule_reason='customer_request')",
+    "call_instructions": "Use for customer-requested reschedules or when scheduling corrective installation service (workmanship warranty issue). If job status is 'completed' and reschedule_reason is 'workmanship_issue', can reschedule for corrective service if within 90-day workmanship warranty window. Write new scheduled date to Zendesk ticket.",
+    "implementation_instructions": "Update scheduled_date in installation_jobs table; if job status is 'completed' and reschedule_reason='workmanship_issue', set status to 'issue_reported' then back to 'scheduled'; return 400 if trying to reschedule cancelled job."
+  },
+  {
+    "function_name": "cancel_installation",
+    "app": "Jobber (Field Service Management)",
+    "summary": "Cancel a scheduled installation appointment.",
+    "description": "Cancels an installation job and updates order to remove installation service reference. Customer must be informed that if they cancel installation, they will be charged standard shipping costs for the appliance if they keep it, or they can return the entire order.",
+    "input_schema": [
+      {"name": "job_id", "type": "string", "required": true, "example": "JOB-00001234", "explanation": "Installation job identifier."},
+      {"name": "order_id", "type": "string", "required": true, "example": "ORD-00012345", "explanation": "Associated order identifier."},
+      {"name": "cancellation_reason", "type": "enum.installation_cancellation_reason", "required": true, "example": "customer_wants_ship_only", "explanation": "One of: customer_wants_ship_only, customer_cancelled_order, product_incompatible, address_inaccessible"}
+    ],
+    "output_schema": [
+      {"name": "job_id", "type": "string", "required": true, "example": "JOB-00001234"},
+      {"name": "status", "type": "enum.installation_job_status", "required": true, "example": "cancelled"},
+      {"name": "service_cost_refunded", "type": "decimal", "required": true, "example": "129.00", "explanation": "Installation service cost that will be refunded."}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Installation cancelled successfully."},
+      {"code": 400, "meaning": "Cannot cancel - installation already completed or in progress."},
+      {"code": 404, "meaning": "Installation job not found."}
+    ],
+    "example_call": "cancel_installation(job_id='JOB-00001234', order_id='ORD-00012345', cancellation_reason='customer_wants_ship_only')",
+    "call_instructions": "Use when customer wants to cancel installation before scheduled date. Agent must call create_refund for service_cost_refunded.",
+    "implementation_instructions": "Update installation_jobs status to 'cancelled'; remove installation_service_id from orders table; calculate refund for service_cost; return service_cost_refunded so agent can process financial transactions."
+  },
+  {
+    "function_name": "update_membership_status",
+    "app": "Salesforce Customer 360 (CDP)",
+    "summary": "Upgrade customer to Plus membership or cancel membership.",
+    "description": "Updates customer membership status - either creates new Plus membership (upgrade) or cancels existing membership. When upgrading, automatically updates customer_tier in both CDP and Zendesk. When cancelling, reverts customer_tier to 'standard'.",
+    "input_schema": [
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "action", "type": "string", "required": true, "example": "upgrade", "explanation": "Either 'upgrade' or 'cancel'."},
+      {"name": "membership_type", "type": "string", "required": false, "example": "plus", "explanation": "Required if action is 'upgrade'. Currently only 'plus' is supported."}
+    ],
+    "output_schema": [
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "membership_id", "type": "string", "required": false, "example": "MEM-00012345", "explanation": "Returned if upgrade action."},
+      {"name": "new_tier", "type": "enum.customer_tier", "required": true, "example": "plus_member"},
+      {"name": "action_completed", "type": "string", "required": true, "example": "upgraded"},
+      {"name": "start_date", "type": "datetime", "required": false, "example": "2024-10-22T00:00:00Z"},
+      {"name": "end_date", "type": "datetime", "required": false, "example": "2025-10-22T23:59:59Z"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Membership status updated successfully."},
+      {"code": 400, "meaning": "Invalid action or customer already has requested status."},
+      {"code": 404, "meaning": "Customer not found."}
+    ],
+    "example_call": "update_membership_status(customer_id='CUS-00012345', action='upgrade', membership_type='plus')",
+    "call_instructions": "Use when customer requests to upgrade to Plus membership or cancel existing membership. For upgrade, agent should inform customer of $79 annual cost and collect payment separately. For cancel, verify customer wants to lose benefits (return window, free shipping, points earning).",
+    "implementation_instructions": "For upgrade: insert new membership_records with 1-year validity, update customer_tier='plus_member' in both customer_profiles and users tables; for cancel: update membership status='cancelled', set customer_tier='standard' in both tables; generate deterministic membership ID for new memberships."
+  },
+  {
+    "function_name": "add_points_to_balance",
+    "app": "Salesforce Customer 360 (CDP)",
+    "summary": "Add reward points to customer's Plus membership balance.",
+    "description": "Credits reward points to a Plus member's account. Used when refunding an order that was purchased with points - points are returned to the customer's balance. Also used for manual points adjustments (e.g., compensation for service issues).",
+    "input_schema": [
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345", "explanation": "Customer identifier."},
+      {"name": "points_to_add", "type": "integer", "required": true, "example": "500", "explanation": "Number of points to credit."},
+      {"name": "points_reason", "type": "enum.points_adjustment_reason", "required": true, "example": "refund_return", "explanation": "One of: refund_return, service_recovery, manual_adjustment"}
+    ],
+    "output_schema": [
+      {"name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345"},
+      {"name": "old_balance", "type": "integer", "required": true, "example": "2500"},
+      {"name": "points_added", "type": "integer", "required": true, "example": "500"},
+      {"name": "new_balance", "type": "integer", "required": true, "example": "3000"}
+    ],
+    "status_codes": [
+      {"code": 200, "meaning": "Points added successfully."},
+      {"code": 400, "meaning": "Invalid points amount or customer does not have active Plus membership."},
+      {"code": 404, "meaning": "Customer or membership not found."}
+    ],
+    "example_call": "add_points_to_balance(customer_id='CUS-00012345', points_to_add=500, points_reason='refund_return')",
+    "call_instructions": "Use when processing returns for orders where points were redeemed - return the points to customer's balance. Also use for service recovery when agent wants to compensate Plus member with points. Only Plus members can receive points.",
+    "implementation_instructions": "Query membership_records for active membership, update points_balance by adding points_to_add; return 400 if no active Plus membership exists; no hard guard on points amount to allow testing."
+  }
+]

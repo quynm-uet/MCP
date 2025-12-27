@@ -1,0 +1,206 @@
+{
+  "test_case_id": "TC-072",
+  "metadata": {
+    "audience": "Quality Manager",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Are there any lines or product families at risk on non-compliance based on the last ISO 9001:2015 internal audit, and what open corrective actions are still pending?",
+  "expected_high_level_answer": "Line 3 (Product family Z) flagged with 2 minor NCs: Missing label inspection logs, and calibration traceability issue. CAPA pending closure by 06/08. Risk of audit citation if not addressed on time.",
+  "intent": "Compliance Verification",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call manage_ehs_compliance to get ISO 9001:2015 audit checklist and compliance gaps",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "get_audit_checklist",
+            "standard": "ISO_9001_2015",
+            "audit_type": "internal",
+            "include_gaps": true,
+            "area": "production_floor"
+          },
+          "response": {
+            "audit_checklist": {
+              "total_requirements": 45,
+              "compliant": 39,
+              "non_compliant": 3,
+              "needs_improvement": 3
+            },
+            "non_compliance_by_area": [
+              {
+                "area": "Line 3",
+                "product_family": "Product family Z",
+                "non_compliances": [
+                  {
+                    "type": "minor",
+                    "description": "Missing label inspection logs",
+                    "clause": "8.2.4",
+                    "detected_date": "2025-05-28"
+                  },
+                  {
+                    "type": "minor",
+                    "description": "Calibration traceability issue",
+                    "clause": "7.1.5",
+                    "detected_date": "2025-05-28"
+                  }
+                ],
+                "capa_status": {
+                  "id": "CAPA-2025-0234",
+                  "due_date": "2025-06-08",
+                  "status": "pending_closure",
+                  "completion_percentage": 75
+                }
+              }
+            ],
+            "audit_date": "2025-05-28",
+            "next_audit": "2025-08-28",
+            "risk_assessment": "high_risk_of_citation",
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call generate_analytics_reports to get compliance analytics and executive summary",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "compliance_audit",
+            "standard": "ISO_9001_2015",
+            "include_gaps": true,
+            "format": "executive_summary",
+            "period": "current_month"
+          },
+          "response": {
+            "report_type": "compliance_audit",
+            "executive_summary": {
+              "overall_compliance": 86.7,
+              "critical_gaps": 0,
+              "major_gaps": 0,
+              "minor_gaps": 2,
+              "at_risk_lines": [
+                {
+                  "line": "Line 3",
+                  "product_family": "Product family Z",
+                  "risk_level": "high",
+                  "open_capas": 1,
+                  "days_until_due": 5
+                }
+              ],
+              "corrective_actions_pending": [
+                {
+                  "capa_id": "CAPA-2025-0234",
+                  "line": "Line 3",
+                  "actions": [
+                    "Complete label inspection log implementation",
+                    "Finalize calibration traceability documentation"
+                  ],
+                  "due_date": "2025-06-08",
+                  "risk_if_not_completed": "External audit citation likely"
+                }
+              ]
+            },
+            "status": "success"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "get_audit_checklist",
+        "standard": "ISO_9001_2015",
+        "audit_type": "internal",
+        "include_gaps": true,
+        "area": "production_floor"
+      },
+      "response": {
+        "audit_checklist": {
+          "total_requirements": 45,
+          "compliant": 39,
+          "non_compliant": 3,
+          "needs_improvement": 3
+        },
+        "non_compliance_by_area": [
+          {
+            "area": "Line 3",
+            "product_family": "Product family Z",
+            "non_compliances": [
+              {
+                "type": "minor",
+                "description": "Missing label inspection logs",
+                "clause": "8.2.4",
+                "detected_date": "2025-05-28"
+              },
+              {
+                "type": "minor",
+                "description": "Calibration traceability issue",
+                "clause": "7.1.5",
+                "detected_date": "2025-05-28"
+              }
+            ],
+            "capa_status": {
+              "id": "CAPA-2025-0234",
+              "due_date": "2025-06-08",
+              "status": "pending_closure",
+              "completion_percentage": 75
+            }
+          }
+        ],
+        "audit_date": "2025-05-28",
+        "next_audit": "2025-08-28",
+        "risk_assessment": "high_risk_of_citation",
+        "status": "success"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "compliance_audit",
+        "standard": "ISO_9001_2015",
+        "include_gaps": true,
+        "format": "executive_summary",
+        "period": "current_month"
+      },
+      "response": {
+        "report_type": "compliance_audit",
+        "executive_summary": {
+          "overall_compliance": 86.7,
+          "critical_gaps": 0,
+          "major_gaps": 0,
+          "minor_gaps": 2,
+          "at_risk_lines": [
+            {
+              "line": "Line 3",
+              "product_family": "Product family Z",
+              "risk_level": "high",
+              "open_capas": 1,
+              "days_until_due": 5
+            }
+          ],
+          "corrective_actions_pending": [
+            {
+              "capa_id": "CAPA-2025-0234",
+              "line": "Line 3",
+              "actions": [
+                "Complete label inspection log implementation",
+                "Finalize calibration traceability documentation"
+              ],
+              "due_date": "2025-06-08",
+              "risk_if_not_completed": "External audit citation likely"
+            }
+          ]
+        },
+        "status": "success"
+      }
+    }
+  ]
+}

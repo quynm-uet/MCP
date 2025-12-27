@@ -1,0 +1,210 @@
+{
+  "Employees": {
+    "description": "Core employee master data for consulting operations. Used for identity verification, approval routing, org structure, and workforce analytics.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "department_head_employee_id", "references": "Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Unique employee identifier in Workday." },
+      "email": { "required": true, "description": "Employee work email address." },
+      "first_name": { "required": true, "description": "Employee first name." },
+      "last_name": { "required": true, "description": "Employee last name." },
+      "job_title": { "required": false, "description": "Job title (Analyst, Consultant, Manager, Partner, etc.)." },
+      "department_id": { "required": false, "description": "Department identifier." },
+      "department_head_employee_id": { "required": false, "description": "Department head's employee_id for escalations." },
+      "hire_date": { "required": false, "description": "Date the employee started employment (ISO-8601)." },
+      "last_working_day": { "required": false, "description": "Last working day for terminated employees (ISO-8601)." },
+      "employment_status": { "required": true, "description": "Current employment status.", "enum": ["Active", "Terminated", "On Leave"] },
+      "role_type": { "required": false, "description": "Role classification for access and permissions routing." },
+      "office": { "required": false, "description": "Primary office location." },
+      "pto_balance_days": { "required": false, "description": "Current PTO balance in days." },
+      "pto_accrual_rate": { "required": false, "description": "PTO accrual rate (days per period)." },
+      "address": { "required": false, "description": "Street address." },
+      "city": { "required": false, "description": "City." },
+      "state": { "required": false, "description": "State or province." },
+      "postal_code": { "required": false, "description": "Postal/ZIP code." }
+    },
+    "constraints": [
+      "Employees with employment_status='Terminated' must have last_working_day populated."
+    ]
+  },
+  "EmployeesPersonalInfo": {
+    "description": "Sensitive personal employee information. Separated for security and compliance. Access restricted to HR and department head only.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Reference to Employees.employee_id." },
+      "date_of_birth": { "required": false, "description": "Employee date of birth (ISO-8601)." },
+      "visa_type": { "required": false, "description": "Immigration visa type (e.g., H1B, L1, Green Card)." },
+      "visa_expiration_date": { "required": false, "description": "Visa expiration date (ISO-8601)." },
+      "citizenship": { "required": false, "description": "Country of citizenship (ISO 3166-1 alpha-2 code)." }
+    },
+    "constraints": [
+      "Access to this table is restricted to HR and department head only.",
+      "If visa_type is populated, visa_expiration_date should also be populated."
+    ]
+  },
+  "TimeOffRequests": {
+    "description": "PTO and leave requests with approval routing. Supports multiple leave types and approval workflows.",
+    "primary_key": { "field": "pto_request_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "approver_employee_id", "references": "Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "pto_request_id": { "required": true, "description": "Unique PTO request identifier." },
+      "employee_id": { "required": true, "description": "Requester's employee_id." },
+      "pto_start_date": { "required": true, "description": "First day of requested time off (ISO-8601)." },
+      "pto_end_date": { "required": true, "description": "Last day of requested time off (ISO-8601)." },
+      "pto_type": { "required": true, "description": "Type of leave requested.", "enum": ["PTO", "Sick", "Parental", "Medical", "Sabbatical"] },
+      "pto_status": { "required": true, "description": "Workflow status of the request.", "enum": ["Pending", "Approved", "Rejected", "Cancelled"] },
+      "hours": { "required": true, "description": "Total hours requested." },
+      "approver_employee_id": { "required": false, "description": "Primary approver's employee_id (typically current project supervisor or manager)." },
+      "approved_date": { "required": false, "description": "Date the request was approved (ISO-8601)." },
+      "leave_type": { "required": false, "description": "Additional leave type classification for special cases." },
+      "created_at": { "required": false, "description": "Timestamp when request was created (ISO-8601)." }
+    },
+    "constraints": [
+      "pto_end_date must be >= pto_start_date.",
+      "If pto_status='Approved', approved_date and approver_employee_id must be populated."
+    ]
+  },
+  "TimeEntry": {
+    "description": "Time entry records for project billing and time tracking. Used for billing allocation and sustainability reporting.",
+    "primary_key": { "field": "entry_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "project_code", "references": "SAP.ProjectCodes.project_code", "required": true }
+    ],
+    "fields": {
+      "entry_id": { "required": true, "description": "Unique time entry identifier." },
+      "employee_id": { "required": true, "description": "Employee ID who logged the time." },
+      "date": { "required": true, "description": "Date of work (ISO-8601)." },
+      "hours": { "required": true, "description": "Hours worked (decimal)." },
+      "project_code": { "required": true, "description": "SAP project code for billing allocation." }
+    },
+    "constraints": [
+      "date cannot be in the future.",
+      "hours must be > 0 and <= 24 per day per entry."
+    ]
+  },
+  "ProjectStaffing": {
+    "description": "Dynamic project-based staffing assignments for consulting model. Critical for approval routing as consultants change supervisors with each project. Used to determine current project supervisor for PTO, expenses, and access approvals.",
+    "primary_key": { "field": "staffing_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "project_code", "references": "SAP.ProjectCodes.project_code", "required": false },
+      { "field": "project_partner_id", "references": "Employees.employee_id", "required": false, "note": "Pulled from SAP.ProjectCodes.project_partner_id when staffing is created. Must reference a Partner-level employee (job_title='Partner')." },
+      { "field": "project_supervisor_employee_id", "references": "Employees.employee_id", "required": false },
+      { "field": "hr_staffing_manager_employee_id", "references": "Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "staffing_id": { "required": true, "description": "Unique staffing assignment identifier (auto-generated)." },
+      "employee_id": { "required": true, "description": "Frontline employee ID (Analysts, Consultants, Managers only)." },
+      "job_title": { "required": true, "description": "Employee's job title at time of assignment (snapshot for historical accuracy). Used to determine approval hierarchy.", "enum": ["Analyst", "Consultant", "Manager", "Partner"] },
+      "project_code": { "required": false, "description": "SAP project code (null if between projects)." },
+      "project_partner_id": { "required": false, "description": "Project Partner ID from SAP - the Partner who owns/leads this project. Always references a Partner-level employee. Pulled from SAP.ProjectCodes at time of assignment. Has ULTIMATE AUTHORITY: Can overwrite any decision made by project_supervisor_employee_id (approve/decline PTO, expenses, access, etc.)." },
+      "project_supervisor_employee_id": { "required": false, "description": "Current project supervisor: Manager for Analysts/Consultants, Partner for Managers, null for Partners. This field determines primary approval routing for PTO, expenses, and access requests. NOTE: Project Partner (project_partner_id) has ultimate authority and can overwrite ANY decision made by this supervisor." },
+      "hr_staffing_manager_employee_id": { "required": false, "description": "HR Staffing Manager who oversees employee when between projects. Receives approval requests when staffing_status='Between Projects'." },
+      "staffing_status": { "required": true, "description": "Current staffing status.", "enum": ["Active", "Completed", "Between Projects"] }
+    },
+    "business_logic": {
+      "approval_routing": {
+        "when_active": {
+          "Analyst": "Approvals route to project_supervisor_employee_id (assigned Project Manager)",
+          "Consultant": "Approvals route to project_supervisor_employee_id (assigned Project Manager)",
+          "Manager": "Approvals route to project_supervisor_employee_id (assigned Project Partner)",
+          "Partner": "No approvals needed (project_supervisor_employee_id is null)"
+        },
+        "when_between_projects": {
+          "all_roles": "Approvals route to hr_staffing_manager_employee_id"
+        }
+      },
+      "escalation_and_override": {
+        "project_partner_authority": "The Project Partner (project_partner_id) has ultimate authority and can overwrite ANY decision made by project_supervisor_employee_id (Project Managers). This includes PTO approvals, expense approvals, access grants, and all other project-related decisions.",
+        "override_scope": "Partner override applies to all employees on their project (Analysts, Consultants, Managers)",
+        "use_cases": [
+          "Partner declines PTO that Manager approved due to project needs",
+          "Partner overrides expense rejection for strategic client entertainment",
+          "Partner grants emergency access that was delayed by Manager approval",
+          "Partner reverses staffing decisions for client relationship management"
+        ]
+      }
+    },
+    "constraints": [
+      "When staffing_status='Active', project_code and project_supervisor_employee_id must be populated (except for Partners).",
+      "When staffing_status='Active', project_partner_id MUST be populated (pulled from SAP with project_code).",
+      "When staffing_status='Between Projects', project_code, project_partner_id, and project_supervisor_employee_id should be null.",
+      "If job_title='Partner', then project_supervisor_employee_id MUST be null (Partners don't need approval).",
+      "If staffing_status='Active' and job_title in ('Analyst','Consultant','Manager'), then project_supervisor_employee_id MUST NOT be null.",
+      "If staffing_status='Between Projects', then hr_staffing_manager_employee_id MUST NOT be null.",
+      "project_partner_id must always reference a Partner-level employee (job_title='Partner' in Workday.Employees).",
+      "Approval hierarchy: project_partner_id (ultimate authority) > project_supervisor_employee_id (day-to-day manager) > employee.",
+      "Unlike fixed org hierarchies, approval chains are dynamic and project-based in consulting."
+    ]
+  },
+  "BackendStaffing": {
+    "description": "Fixed reporting structure for backend/support staff who do not follow project-based staffing. Used for non-consulting roles with static supervisors.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "supervisor_employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Backend/support staff employee ID." },
+      "supervisor_employee_id": { "required": true, "description": "Direct supervisor's employee_id for approval routing." }
+    },
+    "constraints": [
+      "This table is for backend staff only. Frontline consulting staff use ProjectStaffing instead."
+    ]
+  },
+  "TrainingEnrollments": {
+    "description": "Training course enrollments and scheduling. Tracks employee participation in professional development programs.",
+    "primary_key": { "field": "enrollment_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "enrollment_id": { "required": true, "description": "Unique enrollment identifier." },
+      "employee_id": { "required": true, "description": "Enrolled employee's ID." },
+      "course_id": { "required": true, "description": "Course identifier." },
+      "course_name": { "required": false, "description": "Course name/title." },
+      "scheduled_date": { "required": true, "description": "Scheduled course date (ISO-8601)." },
+      "enrollment_status": { "required": true, "description": "Enrollment status.", "enum": ["Enrolled", "Completed", "Cancelled", "Waitlisted"] },
+      "instructor": { "required": false, "description": "Instructor name or ID." },
+      "participant_teams_ids": { "required": false, "description": "Array of team IDs for participants (for group enrollments)." },
+      "capacity": { "required": false, "description": "Maximum course capacity." },
+      "industry_focus": { "required": false, "description": "Industry focus for the training (e.g., Healthcare, Financial Services)." },
+      "cancellation_reason": { "required": false, "description": "Reason for cancellation if enrollment_status='Cancelled'." }
+    },
+    "constraints": [
+      "If enrollment_status='Cancelled', cancellation_reason should be populated."
+    ]
+  },
+  "PerformanceReviews": {
+    "description": "Performance review records and drafts. Tracks review cycles, completion status, and review content.",
+    "primary_key": { "field": "review_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "reviewer_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "review_id": { "required": true, "description": "Unique review identifier." },
+      "employee_id": { "required": true, "description": "Reviewee's employee_id (person being reviewed)." },
+      "reviewer_id": { "required": true, "description": "Reviewer's employee_id (person conducting review)." },
+      "review_status": { "required": true, "description": "Review workflow status.", "enum": ["Draft", "Submitted", "Complete"] },
+      "review_cycle": { "required": false, "description": "Review cycle identifier (e.g., 2025-Q4, 2025-Annual)." },
+      "last_saved_at": { "required": false, "description": "Timestamp when review draft was last saved (ISO-8601)." },
+      "review_content": { "required": false, "description": "Review text content (may be encrypted or redacted depending on permissions)." },
+      "review_period": { "required": false, "description": "Performance period being reviewed (e.g., Q4 2025)." }
+    },
+    "constraints": [
+      "If review_status='Draft', last_saved_at should be populated.",
+      "Access to review_content requires appropriate permissions based on role."
+    ]
+  }
+}
+

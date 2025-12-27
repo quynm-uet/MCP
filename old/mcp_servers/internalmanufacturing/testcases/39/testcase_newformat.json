@@ -1,0 +1,220 @@
+{
+  "test_case_id": "TC-039",
+  "metadata": {
+    "audience": "Continuous Improvement Manager",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Run constraint analysis on Product Family A using TOC - need DBR implementation plan",
+  "expected_high_level_answer": "TOC Analysis Family A: Constraint: Heat treat oven (72% utilization = 28% protective capacity). Throughput: $847/hr. Secondary: Final assembly (68%). DBR implementation: Drum=Heat treat Buffer=2hrs Rope=Release to schedule. Expected throughput increase: 18%. Kaizen event scheduled 06/12-14. SMED target: 30min",
+  "intent": "Production Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "generate_analytics_reports",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract product family (Family A) and analysis type (TOC) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data(product_family='A', analysis='constraint')",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "product_family": "A",
+            "analysis": "constraint",
+            "methodology": "theory_of_constraints",
+            "line_id": "LINE-01",
+            "equipment_id": "EQ-001",
+            "timeframe": "current_shift",
+            "metrics": [
+              "production",
+              "efficiency"
+            ]
+          },
+          "response": {
+            "product_family": "A",
+            "constraint_analysis": {
+              "primary_constraint": {
+                "equipment": "Heat treat oven",
+                "utilization_percent": 72,
+                "protective_capacity_percent": 28,
+                "throughput_per_hour_usd": 847
+              },
+              "secondary_constraint": {
+                "equipment": "Final assembly",
+                "utilization_percent": 68,
+                "protective_capacity_percent": 32
+              }
+            },
+            "current_throughput": 847,
+            "bottleneck_identified": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports(report_type='dbr_implementation')",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "dbr_implementation",
+            "constraint": "heat_treat_oven",
+            "product_family": "A",
+            "period": "current_month"
+          },
+          "response": {
+            "dbr_plan": {
+              "drum": "Heat treat oven",
+              "buffer_hours": 2,
+              "rope": "Release to schedule",
+              "expected_throughput_increase_percent": 18
+            },
+            "improvement_initiatives": {
+              "kaizen_event": {
+                "scheduled": "2025-06-12 to 2025-06-14",
+                "focus": "heat_treat_optimization"
+              },
+              "smed_target": {
+                "current_setup_time_min": 45,
+                "target_setup_time_min": 30
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call search_sharepoint_knowledge(query='TOC DBR implementation')",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "TOC DBR implementation best practices",
+            "limit": 3,
+            "document_type": "procedure"
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "Theory of Constraints Implementation Guide",
+                "relevance": 0.96,
+                "summary": "Complete TOC methodology and DBR implementation",
+                "url": "sharepoint/toc-implementation-guide.pdf"
+              },
+              {
+                "title": "SMED Quick Changeover Procedures",
+                "relevance": 0.91,
+                "summary": "Setup time reduction techniques",
+                "url": "sharepoint/smed-procedures.pdf"
+              },
+              {
+                "title": "Kaizen Event Planning Template",
+                "relevance": 0.87,
+                "summary": "Structured improvement event planning",
+                "url": "sharepoint/kaizen-template.xlsx"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "product_family": "A",
+        "analysis": "constraint",
+        "methodology": "theory_of_constraints",
+        "line_id": "LINE-01",
+        "equipment_id": "EQ-001",
+        "timeframe": "current_shift",
+        "metrics": [
+          "production",
+          "efficiency"
+        ]
+      },
+      "response": {
+        "product_family": "A",
+        "constraint_analysis": {
+          "primary_constraint": {
+            "equipment": "Heat treat oven",
+            "utilization_percent": 72,
+            "protective_capacity_percent": 28,
+            "throughput_per_hour_usd": 847
+          },
+          "secondary_constraint": {
+            "equipment": "Final assembly",
+            "utilization_percent": 68,
+            "protective_capacity_percent": 32
+          }
+        },
+        "current_throughput": 847,
+        "bottleneck_identified": true
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "dbr_implementation",
+        "constraint": "heat_treat_oven",
+        "product_family": "A",
+        "period": "current_month"
+      },
+      "response": {
+        "dbr_plan": {
+          "drum": "Heat treat oven",
+          "buffer_hours": 2,
+          "rope": "Release to schedule",
+          "expected_throughput_increase_percent": 18
+        },
+        "improvement_initiatives": {
+          "kaizen_event": {
+            "scheduled": "2025-06-12 to 2025-06-14",
+            "focus": "heat_treat_optimization"
+          },
+          "smed_target": {
+            "current_setup_time_min": 45,
+            "target_setup_time_min": 30
+          }
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "TOC DBR implementation best practices",
+        "limit": 3,
+        "document_type": "procedure"
+      },
+      "response": {
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "Theory of Constraints Implementation Guide",
+            "relevance": 0.96,
+            "summary": "Complete TOC methodology and DBR implementation",
+            "url": "sharepoint/toc-implementation-guide.pdf"
+          },
+          {
+            "title": "SMED Quick Changeover Procedures",
+            "relevance": 0.91,
+            "summary": "Setup time reduction techniques",
+            "url": "sharepoint/smed-procedures.pdf"
+          },
+          {
+            "title": "Kaizen Event Planning Template",
+            "relevance": 0.87,
+            "summary": "Structured improvement event planning",
+            "url": "sharepoint/kaizen-template.xlsx"
+          }
+        ]
+      }
+    }
+  ]
+}

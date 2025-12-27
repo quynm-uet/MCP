@@ -1,0 +1,202 @@
+{
+  "test_case_id": "TC-060",
+  "metadata": {
+    "audience": "Inventory Analyst",
+    "category": "Order Management"
+  },
+  "user_prompt": "What's our rush order success rate this month?",
+  "expected_high_level_answer": "Rush order success rate is 92.3% (target >95%). 3 orders delayed due to material hold and one due to capacity shortfall.",
+  "intent": "Expedite Requests",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "query_wms_inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify rush order success rate analysis for current month",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to analyze rush order performance this month",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "order_management",
+            "analysis_type": "orders",
+            "order_type": "rush",
+            "timeframe": "current_month",
+            "include_root_cause": true
+          },
+          "response": {
+            "period": "2025-06-01 to 2025-06-16",
+            "rush_orders": {
+              "total": 52,
+              "successful": 48,
+              "failed": 4,
+              "success_rate": 92.3
+            },
+            "target_success_rate": 95.0,
+            "failure_breakdown": [
+              {
+                "order_id": "RO-2025-2012",
+                "reason": "Material hold",
+                "delay_hours": 18
+              },
+              {
+                "order_id": "RO-2025-2024",
+                "reason": "Material hold",
+                "delay_hours": 12
+              },
+              {
+                "order_id": "RO-2025-2031",
+                "reason": "Material hold",
+                "delay_hours": 24
+              },
+              {
+                "order_id": "RO-2025-2045",
+                "reason": "Capacity shortfall",
+                "delay_hours": 16
+              }
+            ],
+            "average_lead_time": {
+              "successful_orders": "14.2 hours",
+              "failed_orders": "31.5 hours"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_wms_inventory to check material hold details",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "item_type": "raw_materials",
+            "include_stock": true,
+            "analysis_type": "material_holds"
+          },
+          "response": {
+            "material_holds": [
+              {
+                "order": "RO-2025-2012",
+                "material": "MAT-45678",
+                "hold_reason": "Quality inspection pending",
+                "expected_release": "2025-06-17T10:00:00Z"
+              },
+              {
+                "order": "RO-2025-2024",
+                "material": "MAT-78901",
+                "hold_reason": "Supplier certification renewal",
+                "expected_release": "2025-06-18T14:00:00Z"
+              },
+              {
+                "order": "RO-2025-2031",
+                "material": "MAT-23456",
+                "hold_reason": "Temperature excursion during transport",
+                "expected_release": "2025-06-19T08:00:00Z"
+              }
+            ],
+            "alternative_materials": {
+              "MAT-45678": "Available from alternate supplier",
+              "MAT-78901": "No alternatives",
+              "MAT-23456": "Alternative batch available"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize rush order performance data",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "order_management",
+        "analysis_type": "orders",
+        "order_type": "rush",
+        "timeframe": "current_month",
+        "include_root_cause": true
+      },
+      "response": {
+        "status": "success",
+        "period": "2025-06-01 to 2025-06-16",
+        "rush_orders": {
+          "total": 52,
+          "successful": 48,
+          "failed": 4,
+          "success_rate": 92.3
+        },
+        "target_success_rate": 95.0,
+        "failure_breakdown": [
+          {
+            "order_id": "RO-2025-2012",
+            "reason": "Material hold",
+            "delay_hours": 18
+          },
+          {
+            "order_id": "RO-2025-2024",
+            "reason": "Material hold",
+            "delay_hours": 12
+          },
+          {
+            "order_id": "RO-2025-2031",
+            "reason": "Material hold",
+            "delay_hours": 24
+          },
+          {
+            "order_id": "RO-2025-2045",
+            "reason": "Capacity shortfall",
+            "delay_hours": 16
+          }
+        ],
+        "average_lead_time": {
+          "successful_orders": "14.2 hours",
+          "failed_orders": "31.5 hours"
+        }
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "item_type": "raw_materials",
+        "include_stock": true,
+        "analysis_type": "material_holds"
+      },
+      "response": {
+        "status": "success",
+        "material_holds": [
+          {
+            "order": "RO-2025-2012",
+            "material": "MAT-45678",
+            "hold_reason": "Quality inspection pending",
+            "expected_release": "2025-06-17T10:00:00Z"
+          },
+          {
+            "order": "RO-2025-2024",
+            "material": "MAT-78901",
+            "hold_reason": "Supplier certification renewal",
+            "expected_release": "2025-06-18T14:00:00Z"
+          },
+          {
+            "order": "RO-2025-2031",
+            "material": "MAT-23456",
+            "hold_reason": "Temperature excursion during transport",
+            "expected_release": "2025-06-19T08:00:00Z"
+          }
+        ],
+        "alternative_materials": {
+          "MAT-45678": "Available from alternate supplier",
+          "MAT-78901": "No alternatives",
+          "MAT-23456": "Alternative batch available"
+        }
+      }
+    }
+  ]
+}

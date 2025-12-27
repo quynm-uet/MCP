@@ -1,0 +1,312 @@
+{
+  "test_case_id": "TC-106",
+  "user_prompt": "Send me engineering drawings and confirm if the product meets RoHS and CE standards.",
+  "expected_high_level_answer": "Drawings (STEP and PDF) for Part #B921 shared. RoHS & CE certificates valid until Dec 2025 attached. Compliance: Compliant (100%).",
+  "meta": {
+    "audience": "Partner",
+    "category": "Product Data and Compliance"
+  },
+  "intent": "Product Drawings and Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_PLM_Specifications",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "B921",
+          "revision": "A",
+          "spec_category": "mechanical",
+          "include_bom": false,
+          "cad_format": "STEP"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "B921",
+              "revision": "A",
+              "description": "Industrial Control Module - PCB Assembly",
+              "specifications": {
+                "dimensions": {
+                  "length": 120.0,
+                  "width": 85.0,
+                  "height": 30.0,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 0.35,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "FR4, RoHS Lead-Free",
+                  "finish": "ENIG (Electroless Nickel Immersion Gold)",
+                  "hardness": null
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "PCB thickness",
+                      "tolerance": "±0.10"
+                    }
+                  ]
+                },
+                "mtbf": 55000,
+                "operating_temp": {
+                  "min": -20,
+                  "max": 70,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/docs/B921/eng_drawing_A.pdf",
+                  "revision": "A",
+                  "release_date": "2023-01-15"
+                },
+                {
+                  "type": "3d_model",
+                  "url": "https://intranet.acme-mfg.com/docs/B921/B921-A.step",
+                  "revision": "A",
+                  "release_date": "2023-01-15"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/rohs/B921-ROHS-CERT-2025.pdf"
+                },
+                {
+                  "standard": "CE",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/ce/B921-CE-DECLARATION-2025.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "B921-20240301",
+          "material_code": "B921-PCB",
+          "test_standards": [
+            "IEC 62321",
+            "EN 61000-6-2:2019"
+          ],
+          "date_range": {
+            "from": "2024-03-01",
+            "to": "2025-12-31"
+          },
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-245871",
+          "lot_number": "B921-20240301",
+          "material": {
+            "code": "B921-PCB",
+            "description": "Printed Circuit Board Assembly, 4-layer, ENIG",
+            "grade": "FR4, Lead-Free"
+          },
+          "manufacture_date": "2024-03-01",
+          "expiry_date": "2025-12-31",
+          "test_results": [
+            {
+              "test_name": "RoHS Screening (Pb, Cd, Hg, Cr6+, PBB, PBDE)",
+              "method": "IEC 62321",
+              "specification": {
+                "min": 0,
+                "max": 0.1,
+                "unit": "% w/w"
+              },
+              "result": {
+                "value": 0.018,
+                "unit": "% w/w"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "EMC Compliance (CE)",
+              "method": "EN 61000-6-2:2019",
+              "specification": {
+                "min": null,
+                "max": null,
+                "unit": null
+              },
+              "result": {
+                "value": null,
+                "unit": null
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Dr. Linda Cheng",
+            "title": "Quality Assurance Manager",
+            "signature_date": "2024-03-02"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/coa/B921/CoA-245871.pdf",
+          "blockchain_hash": "0x9adfbc448a3be2138e579e71cc41c42114afc6f5b86db9c43e8d17af0f6f5278"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "B921",
+        "revision": "A",
+        "spec_category": "mechanical",
+        "include_bom": false,
+        "cad_format": "STEP"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "B921",
+            "revision": "A",
+            "description": "Industrial Control Module - PCB Assembly",
+            "specifications": {
+              "dimensions": {
+                "length": 120.0,
+                "width": 85.0,
+                "height": 30.0,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 0.35,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "FR4, RoHS Lead-Free",
+                "finish": "ENIG (Electroless Nickel Immersion Gold)",
+                "hardness": null
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "PCB thickness",
+                    "tolerance": "±0.10"
+                  }
+                ]
+              },
+              "mtbf": 55000,
+              "operating_temp": {
+                "min": -20,
+                "max": 70,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/docs/B921/eng_drawing_A.pdf",
+                "revision": "A",
+                "release_date": "2023-01-15"
+              },
+              {
+                "type": "3d_model",
+                "url": "https://intranet.acme-mfg.com/docs/B921/B921-A.step",
+                "revision": "A",
+                "release_date": "2023-01-15"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/rohs/B921-ROHS-CERT-2025.pdf"
+              },
+              {
+                "standard": "CE",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/ce/B921-CE-DECLARATION-2025.pdf"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "B921-20240301",
+        "material_code": "B921-PCB",
+        "test_standards": [
+          "IEC 62321",
+          "EN 61000-6-2:2019"
+        ],
+        "date_range": {
+          "from": "2024-03-01",
+          "to": "2025-12-31"
+        },
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-245871",
+        "lot_number": "B921-20240301",
+        "material": {
+          "code": "B921-PCB",
+          "description": "Printed Circuit Board Assembly, 4-layer, ENIG",
+          "grade": "FR4, Lead-Free"
+        },
+        "manufacture_date": "2024-03-01",
+        "expiry_date": "2025-12-31",
+        "test_results": [
+          {
+            "test_name": "RoHS Screening (Pb, Cd, Hg, Cr6+, PBB, PBDE)",
+            "method": "IEC 62321",
+            "specification": {
+              "min": 0,
+              "max": 0.1,
+              "unit": "% w/w"
+            },
+            "result": {
+              "value": 0.018,
+              "unit": "% w/w"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "EMC Compliance (CE)",
+            "method": "EN 61000-6-2:2019",
+            "specification": {
+              "min": null,
+              "max": null,
+              "unit": null
+            },
+            "result": {
+              "value": null,
+              "unit": null
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Dr. Linda Cheng",
+          "title": "Quality Assurance Manager",
+          "signature_date": "2024-03-02"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/coa/B921/CoA-245871.pdf",
+        "blockchain_hash": "0x9adfbc448a3be2138e579e71cc41c42114afc6f5b86db9c43e8d17af0f6f5278"
+      }
+    }
+  ]
+}

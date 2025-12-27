@@ -1,0 +1,45 @@
+{
+  "test_case_id": "TC-055",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "Client CUST-1234 is reporting service degradation at their HQ. Pull their formal name, search the networking logs for critical errors linked to them in the last 7 days, and then open a P2 ticket for the NOC to investigate.",
+  "expected_high_level_answer": "I've confirmed CUST-1234 is \"Global Tech Inc.\". The logs show 5 critical 'Authentication Failure' events in the past week. A P2 ticket, INC0123461, has been created for the NOC with these details.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Query_Splunk_Logs",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'CUST-1234' and user intent from the prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-1234', include_services=True, include_billing=False) to retrieve the formal customer name and service details.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='Authentication Failure', index='networking', timerange='last 7 days', limit=100) to search for recent critical network authentication failures linked to the customer.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description=\"Service degradation reported by Global Tech Inc. HQ: 5 critical 'Authentication Failure' events (2024-06-20 to 2024-06-24) observed in network equipment logs. See Splunk for details. Immediate NOC investigation requested.\", assignment_group='NOC_Team_East', affected_ci=['CUST-1234']) to escalate the issue to the NOC.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose and return a response confirming the formal customer name, summarize the count and type of critical events found, and provide the newly created ticket number for reference.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": []
+}

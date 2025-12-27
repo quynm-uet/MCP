@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-001",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Cell Tower Maintenance"
+  },
+  "user_prompt": "Check packet loss for towers GT-7B-N-101, GT-7B-N-107, and GT-7B-N-112 in sector 7B-North and create maintenance tickets for any with packet loss > 2%",
+  "expected_high_level_answer": "3 towers identified in sector 7B-North with packet loss > 2%: GT-7B-N-101, GT-7B-N-107, GT-7B-N-112. Maintenance tickets have been successfully created in ServiceNow.",
+  "intent": "Cell Tower Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_TowerStatus",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract filter parameters from the user request: sector = \"7B-North\", packet_loss > 2%.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['GT-7B-N-101', 'GT-7B-N-107', 'GT-7B-N-112'], metrics=['packet_loss', 'latency', 'throughput'], timerange='2024-06-17T00:00:00Z/2024-06-17T23:59:59Z').",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Tower GT-7B-N-101 in sector 7B-North reporting packet loss above 2%. Immediate maintenance required.', assignment_group='network_maintenance_team_north', affected_ci=['GT-7B-N-101']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Tower GT-7B-N-107 in sector 7B-North reporting packet loss above 2%. Immediate maintenance required.', assignment_group='network_maintenance_team_north', affected_ci=['GT-7B-N-107']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Tower GT-7B-N-112 in sector 7B-North reporting packet loss above 2%. Immediate maintenance required.', assignment_group='network_maintenance_team_north', affected_ci=['GT-7B-N-112']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compile a summary response listing all towers in sector 7B-North with packet loss above 2% and confirm that maintenance tickets have been successfully created in ServiceNow.",
+        "tool_call": null
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "GT-7B-N-101",
+              "GT-7B-N-107",
+              "GT-7B-N-112"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "2024-06-17T00:00:00Z/2024-06-17T23:59:59Z"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "GT-7B-N-101",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 2.6,
+                  "latency": 51
+                }
+              },
+              {
+                "id": "GT-7B-N-107",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 3.1,
+                  "latency": 67
+                }
+              },
+              {
+                "id": "GT-7B-N-112",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 2.3,
+                  "latency": 49
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Tower GT-7B-N-101 in sector 7B-North reporting packet loss above 2%. Immediate maintenance required.",
+            "assignment_group": "network_maintenance_team_north",
+            "affected_ci": [
+              "GT-7B-N-101"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0784521",
+            "status": "created",
+            "assigned_to": "network_maintenance_team_north"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "GT-7B-N-101",
+          "GT-7B-N-107",
+          "GT-7B-N-112"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "2024-06-17T00:00:00Z/2024-06-17T23:59:59Z"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "GT-7B-N-101",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 2.6,
+              "latency": 51
+            }
+          },
+          {
+            "id": "GT-7B-N-107",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 3.1,
+              "latency": 67
+            }
+          },
+          {
+            "id": "GT-7B-N-112",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 2.3,
+              "latency": 49
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Tower GT-7B-N-101 in sector 7B-North reporting packet loss above 2%. Immediate maintenance required.",
+        "assignment_group": "network_maintenance_team_north",
+        "affected_ci": [
+          "GT-7B-N-101"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0784521",
+        "status": "created",
+        "assigned_to": "network_maintenance_team_north"
+      }
+    }
+  ]
+}

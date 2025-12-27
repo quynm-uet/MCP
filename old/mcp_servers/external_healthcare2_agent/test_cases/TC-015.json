@@ -1,0 +1,164 @@
+{
+  "test_case_id": "TC-015",
+  "metadata": {
+    "audience": "Member",
+    "category": "Member Services"
+  },
+  "user_prompt": "Change my PCP to Dr. Emily Williams (provider ID: bayhealth_dr_emily_williams_4532) at Bay Health. My member ID is U1234567.",
+  "expected_high_level_answer": "PCP changed to Dr. Emily Williams effective immediately. New member materials and welcome packet being sent.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Member_Info",
+      "Get_Provider_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse request to change PCP to Dr. Williams at Bay Health from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Provider_Details(provider_id='bayhealth_dr_emily_williams_4532', include_quality_metrics=True) to verify Dr. Emily Williams is in-network and gather provider information.",
+        "tool_call": {
+          "tool": "Get_Provider_Details",
+          "parameters": {
+            "provider_id": "bayhealth_dr_emily_williams_4532",
+            "include_quality_metrics": true
+          },
+          "response": {
+            "provider_info": {
+              "provider_id": "bayhealth_dr_emily_williams_4532",
+              "name": "Dr. Emily Williams",
+              "specialty": "Primary Care",
+              "facility": {
+                "name": "Bay Health Primary Care",
+                "address": "2110 Shoreline Blvd, Dover, DE 19901",
+                "phone": "(302) 555-1245"
+              },
+              "npi": "1659342852"
+            },
+            "network_status": {
+              "in_network": true,
+              "plan_ids": [
+                "BAYHEALTH-PPO-2024",
+                "BAYHEALTH-HMO-2024"
+              ]
+            },
+            "quality_metrics": {
+              "star_rating": 4.8,
+              "patient_satisfaction_score": 94,
+              "annual_appointments": 3200,
+              "board_certified": true
+            },
+            "languages": [
+              "English",
+              "Spanish"
+            ],
+            "accepting_new": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Member_Info(member_id='U1234567', updates={'pcp': 'bayhealth_dr_emily_williams_4532'}, effective_date='2024-06-14') to update the member's PCP assignment.",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "U1234567",
+            "updates": {
+              "pcp": "bayhealth_dr_emily_williams_4532"
+            },
+            "effective_date": "2024-06-14"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              {
+                "field": "pcp",
+                "old_value": "Dr. Howard Ramsey",
+                "new_value": "Dr. Emily Williams"
+              }
+            ],
+            "confirmation_id": "CHANGEPCP-117623",
+            "next_steps": [
+              "Member welcome packet for Dr. Emily Williams at Bay Health will be mailed within 3 business days.",
+              "Updated insurance card with new PCP information will be generated and available via member portal.",
+              "Primary Care transfer effective date: 2024-06-14"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming that the PCP has been changed to Dr. Emily Williams, including new member materials dispatch, updated insurance card, and effective date details."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "bayhealth_dr_emily_williams_4532",
+        "include_quality_metrics": true
+      },
+      "response": {
+        "provider_info": {
+          "provider_id": "bayhealth_dr_emily_williams_4532",
+          "name": "Dr. Emily Williams",
+          "specialty": "Primary Care",
+          "facility": {
+            "name": "Bay Health Primary Care",
+            "address": "2110 Shoreline Blvd, Dover, DE 19901",
+            "phone": "(302) 555-1245"
+          },
+          "npi": "1659342852"
+        },
+        "network_status": {
+          "in_network": true,
+          "plan_ids": [
+            "BAYHEALTH-PPO-2024",
+            "BAYHEALTH-HMO-2024"
+          ]
+        },
+        "quality_metrics": {
+          "star_rating": 4.8,
+          "patient_satisfaction_score": 94,
+          "annual_appointments": 3200,
+          "board_certified": true
+        },
+        "languages": [
+          "English",
+          "Spanish"
+        ],
+        "accepting_new": true
+      }
+    },
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "U1234567",
+        "updates": {
+          "pcp": "bayhealth_dr_emily_williams_4532"
+        },
+        "effective_date": "2024-06-14"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          {
+            "field": "pcp",
+            "old_value": "Dr. Howard Ramsey",
+            "new_value": "Dr. Emily Williams"
+          }
+        ],
+        "confirmation_id": "CHANGEPCP-117623",
+        "next_steps": [
+          "Member welcome packet for Dr. Emily Williams at Bay Health will be mailed within 3 business days.",
+          "Updated insurance card with new PCP information will be generated and available via member portal.",
+          "Primary Care transfer effective date: 2024-06-14"
+        ]
+      }
+    }
+  ]
+}

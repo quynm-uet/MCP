@@ -1,0 +1,241 @@
+{
+  "test_case_id": "TC-024",
+  "user_prompt": "Report: received parts don't match specifications",
+  "expected_high_level_answer": "Non-conformance report NCR-2024-234 created. Parts quarantined pending investigation. QA engineer will contact within 4 hours. If critical, expedited replacement available. Full root cause analysis within 48 hours.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Explain Shipping Charges",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Check_WMS_Inventory",
+      "Process_ServiceNow_RMA"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "major",
+          "source": "incoming",
+          "reference": {
+            "type": "batch",
+            "id": "B56923"
+          },
+          "defect_qty": 480,
+          "sample_size": 20,
+          "defect_description": "Precision machined housing received in LOT#B56923 does not meet dimensional specifications. Deviations detected in outer diameter and flange thickness.",
+          "spec_requirement": "Outer diameter 52.00 ±0.05 mm, flange thickness 4.00 ±0.03 mm.",
+          "actual_result": "Outer diameter measured between 52.09–52.13 mm, flange thickness 4.08–4.11 mm on samples.",
+          "detection_method": "dimensional"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-234",
+          "created_date": "2024-06-27T08:23:12Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Alex Chen",
+            "department": "Quality Assurance",
+            "email": "a.chen@acme-mfg.com"
+          },
+          "response_due": "2024-06-27T12:23:12Z",
+          "containment_actions": [
+            {
+              "action": "Quarantined received batch LOT#B56923 in Warehouse East-Zone 3 Bin Q12 pending investigation",
+              "completed": true,
+              "date": "2024-06-27T08:24:01Z"
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 18750.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "PMX-23214"
+          ],
+          "warehouse": "DC-East",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "PMX-23214",
+              "gtin": "00314001400029",
+              "description": "Precision machined housing (Batch LOT#B56923)",
+              "available_qty": 0,
+              "reserved_qty": 0,
+              "quarantine_qty": 480,
+              "incoming": [
+                {
+                  "po_number": "PO-44287",
+                  "qty": 600,
+                  "eta": "2024-07-01"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "Warehouse East",
+                  "zone": "3",
+                  "bin": "Q12",
+                  "qty": 480,
+                  "lot_number": "B56923"
+                }
+              ],
+              "reorder_point": 200,
+              "safety_stock": 300,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_type": "quality_investigation",
+          "case_id": "NCR-2024-234",
+          "priority": "urgent",
+          "reason": "Return of part related to case NCR-2024-234; requires RMA processing for defective or incorrect item."
+        },
+        "response": {
+          "ncr_number": "NCR-2024-234",
+          "case_type": "quality_investigation",
+          "priority": "urgent",
+          "action_request": "RCA_and_replacement_check",
+          "service_now_case": "SN-INC-384201",
+          "submitted_by": "J. Patel",
+          "submitted_at": "2024-06-27T08:25:13Z",
+          "status": "open",
+          "assigned_to": {
+            "name": "Olivia Torres",
+            "department": "Supplier Quality Engineering",
+            "email": "o.torres@acme-mfg.com"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "major",
+        "source": "incoming",
+        "reference": {
+          "type": "batch",
+          "id": "B56923"
+        },
+        "defect_qty": 480,
+        "sample_size": 20,
+        "defect_description": "Precision machined housing received in LOT#B56923 does not meet dimensional specifications. Deviations detected in outer diameter and flange thickness.",
+        "spec_requirement": "Outer diameter 52.00 ±0.05 mm, flange thickness 4.00 ±0.03 mm.",
+        "actual_result": "Outer diameter measured between 52.09–52.13 mm, flange thickness 4.08–4.11 mm on samples.",
+        "detection_method": "dimensional"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-234",
+        "created_date": "2024-06-27T08:23:12Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Alex Chen",
+          "department": "Quality Assurance",
+          "email": "a.chen@acme-mfg.com"
+        },
+        "response_due": "2024-06-27T12:23:12Z",
+        "containment_actions": [
+          {
+            "action": "Quarantined received batch LOT#B56923 in Warehouse East-Zone 3 Bin Q12 pending investigation",
+            "completed": true,
+            "date": "2024-06-27T08:24:01Z"
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 18750.0
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "PMX-23214"
+        ],
+        "warehouse": "DC-East",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "PMX-23214",
+            "gtin": "00314001400029",
+            "description": "Precision machined housing (Batch LOT#B56923)",
+            "available_qty": 0,
+            "reserved_qty": 0,
+            "quarantine_qty": 480,
+            "incoming": [
+              {
+                "po_number": "PO-44287",
+                "qty": 600,
+                "eta": "2024-07-01"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "Warehouse East",
+                "zone": "3",
+                "bin": "Q12",
+                "qty": 480,
+                "lot_number": "B56923"
+              }
+            ],
+            "reorder_point": 200,
+            "safety_stock": 300,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_type": "quality_investigation",
+        "case_id": "NCR-2024-234",
+        "priority": "urgent",
+        "reason": "Return of part related to case NCR-2024-234; requires RMA processing for defective or incorrect item."
+      },
+      "response": {
+        "ncr_number": "NCR-2024-234",
+        "case_type": "quality_investigation",
+        "priority": "urgent",
+        "action_request": "RCA_and_replacement_check",
+        "service_now_case": "SN-INC-384201",
+        "submitted_by": "J. Patel",
+        "submitted_at": "2024-06-27T08:25:13Z",
+        "status": "open",
+        "assigned_to": {
+          "name": "Olivia Torres",
+          "department": "Supplier Quality Engineering",
+          "email": "o.torres@acme-mfg.com"
+        }
+      }
+    }
+  ]
+}

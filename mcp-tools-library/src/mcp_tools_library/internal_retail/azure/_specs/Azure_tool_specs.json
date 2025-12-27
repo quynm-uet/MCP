@@ -1,0 +1,238 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Azure connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Users, MFAStatus, Groups, GroupMemberships, Licenses, Devices).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from an Azure table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "get_item",
+        "get_items",
+        "create_item",
+        "update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "get_tables",
+      "summary": "List all logical tables available in this Azure connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., Users, MFAStatus, Groups, GroupMemberships, Licenses, Devices). Use this to discover available data containers.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["Users", "MFAStatus", "Groups", "GroupMemberships", "Licenses", "Devices"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "get_tables()"
+    },
+    {
+      "function_name": "get_item",
+      "summary": "Retrieve a single item from a table by unique identifier.",
+      "description": "Reads one record from a specified table by its unique id. Optionally limit returned columns using 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Users",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "USER-00123",
+          "explanation": "Unique identifier of the record."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["email", "title", "department", "teams_id"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "user_id": "USER-00123",
+            "email": "user@example.com",
+            "title": "Analyst",
+            "department": "Technology",
+            "teams_id": "19:abc123"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "get_item(table='Users', id='USER-00123', select=[\"email\",\"title\",\"department\",\"teams_id\"])"
+    },
+    {
+      "function_name": "get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering and optional projection via 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Groups",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "name": "VPN-Users"
+          },
+          "explanation": "Filter object for equality/list operators depending on field."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["group_id", "name"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "orderBy",
+          "type": "string",
+          "required": false,
+          "example": "name asc",
+          "explanation": "Ordering expression."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "group_id": "GRP-0001",
+              "name": "VPN-Users"
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "get_items(table='Devices', filter={\"assigned_to_user_id\":\"USER-00123\",\"status_in\":[\"Assigned\",\"Active\"]}, select=[\"device_id\"])"
+    },
+    {
+      "function_name": "create_item",
+      "summary": "Create a new record in a specified table.",
+      "description": "Inserts a new item into the target table using the provided field values.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "GroupMemberships",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "group_id": "GRP-0009",
+            "user_id": "USER-00123"
+          },
+          "explanation": "Field values for the new record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "GRP-0009|USER-00123",
+          "explanation": "Identifier of the created item, if available."
+        }
+      ],
+      "example_call": "create_item(table='GroupMemberships', item={\"group_id\":\"GRP-0009\",\"user_id\":\"USER-00123\"})"
+    },
+    {
+      "function_name": "update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'filter' or by 'id'. Provide the fields to update in 'item'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "MFAStatus",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "user_id": "USER-00123"
+          },
+          "explanation": "Filter identifying the record to update."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "USER-00123",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "methods": [],
+            "reset_required": true
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [],
+      "example_call": "update_item(table='Devices', filter={\"device_id\":\"OLD-0001\"}, item={\"status\":\"RMA\"})"
+    }
+  ]
+}
+

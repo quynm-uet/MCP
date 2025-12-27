@@ -1,0 +1,202 @@
+{
+  "test_case_id": "TC-100",
+  "metadata": {
+    "audience": "Process Engineer",
+    "category": "Quality & SPC"
+  },
+  "user_prompt": "Get historical Cpk values for Part B0012 and alert if last 3 values drop below 1.0",
+  "expected_high_level_answer": "Cpk trend: 1.03 -> 0.98 -> 0.94. Alert triggered. SPC shows wider spread post-tool replacement. Notify quality head",
+  "intent": "Quality & SPC",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "send_notifications"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify Part B0012 and historical Cpk requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to retrieve historical Cpk values for Part B0012",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "spc",
+            "product_id": "B0012",
+            "metrics": [
+              "cpk",
+              "historical_trend"
+            ],
+            "period": "last_30_days"
+          },
+          "response": {
+            "part_number": "B0012",
+            "description": "Precision machined housing",
+            "historical_cpk": {
+              "last_3_values": [
+                1.03,
+                0.98,
+                0.94
+              ],
+              "trend_analysis": {
+                "direction": "declining",
+                "rate_of_decline": -0.045,
+                "alert_triggered": true,
+                "threshold_violations": 2,
+                "consecutive_below_1_0": 2
+              }
+            },
+            "root_cause_analysis": {
+              "primary_cause": "Tool replacement impact",
+              "tool_change_date": "2025-01-12",
+              "tool_id": "TOOL-4589-HSS",
+              "machine_id": "CNC-03",
+              "operator": "J.Martinez"
+            },
+            "spc_analysis": {
+              "process_spread": "increased_post_tool_replacement",
+              "sigma_level": "degraded_from_4.2_to_3.1",
+              "recommendation": "notify_quality_head_immediately"
+            },
+            "alert_status": {
+              "alert_id": "QA-2025-0156",
+              "type": "Cpk below threshold",
+              "severity": "High",
+              "triggered_date": "2025-01-12"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call send_notifications to alert quality head about Cpk threshold violation",
+        "tool_call": {
+          "tool": "send_notifications",
+          "parameters": {
+            "channel": "teams",
+            "recipients": [
+              "quality_head@company.com",
+              "process_engineer@company.com"
+            ],
+            "priority": "high",
+            "subject": "Quality Alert: Part B0012 Cpk Below Threshold",
+            "message": "Part B0012 Cpk values have dropped below 1.0 threshold. Last 3 values: 1.03 -> 0.98 -> 0.94. SPC analysis shows wider spread post-tool replacement on CNC-03. Immediate action required."
+          },
+          "response": {
+            "notification_sent": true,
+            "message_id": "MSG-2025-0234",
+            "channel": "teams",
+            "recipients": [
+              {
+                "email": "quality_head@company.com",
+                "status": "delivered",
+                "notification_method": "teams_mention"
+              },
+              {
+                "email": "process_engineer@company.com",
+                "status": "delivered",
+                "notification_method": "teams_message"
+              }
+            ],
+            "delivery_status": "success",
+            "escalation_level": "immediate",
+            "follow_up_required": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize historical Cpk trend data and alert status for final response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "spc",
+        "product_id": "B0012",
+        "metrics": [
+          "cpk",
+          "historical_trend"
+        ],
+        "period": "last_30_days"
+      },
+      "response": {
+        "status": "success",
+        "part_number": "B0012",
+        "description": "Precision machined housing",
+        "historical_cpk": {
+          "last_3_values": [
+            1.03,
+            0.98,
+            0.94
+          ],
+          "trend_analysis": {
+            "direction": "declining",
+            "rate_of_decline": -0.045,
+            "alert_triggered": true,
+            "threshold_violations": 2,
+            "consecutive_below_1_0": 2
+          }
+        },
+        "root_cause_analysis": {
+          "primary_cause": "Tool replacement impact",
+          "tool_change_date": "2025-01-12",
+          "tool_id": "TOOL-4589-HSS",
+          "machine_id": "CNC-03",
+          "operator": "J.Martinez"
+        },
+        "spc_analysis": {
+          "process_spread": "increased_post_tool_replacement",
+          "sigma_level": "degraded_from_4.2_to_3.1",
+          "recommendation": "notify_quality_head_immediately"
+        },
+        "alert_status": {
+          "alert_id": "QA-2025-0156",
+          "type": "Cpk below threshold",
+          "severity": "High",
+          "triggered_date": "2025-01-12"
+        }
+      }
+    },
+    {
+      "tool": "send_notifications",
+      "parameters": {
+        "channel": "teams",
+        "recipients": [
+          "quality_head@company.com",
+          "process_engineer@company.com"
+        ],
+        "priority": "high",
+        "subject": "Quality Alert: Part B0012 Cpk Below Threshold",
+        "message": "Part B0012 Cpk values have dropped below 1.0 threshold. Last 3 values: 1.03 -> 0.98 -> 0.94. SPC analysis shows wider spread post-tool replacement on CNC-03. Immediate action required."
+      },
+      "response": {
+        "status": "success",
+        "notification_sent": true,
+        "message_id": "MSG-2025-0234",
+        "channel": "teams",
+        "recipients": [
+          {
+            "email": "quality_head@company.com",
+            "status": "delivered",
+            "notification_method": "teams_mention"
+          },
+          {
+            "email": "process_engineer@company.com",
+            "status": "delivered",
+            "notification_method": "teams_message"
+          }
+        ],
+        "delivery_status": "success",
+        "escalation_level": "immediate",
+        "follow_up_required": true
+      }
+    }
+  ]
+}

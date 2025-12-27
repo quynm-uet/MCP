@@ -1,0 +1,142 @@
+{
+  "test_case_id": "TC-129",
+  "user_prompt": "Generate QBR metrics for my plants and notify me if any fall below target",
+  "expected_high_level_answer": "Performance insights report generated via Power BI. Email alert sent with underperforming metrics flagged.",
+  "meta": {
+    "audience": "Partner",
+    "category": "QBR Insights and Performance Alert"
+  },
+  "intent": "Partner QBR Insights and Performance Alert",
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_PowerBI_Report",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Generate and export business intelligence reports",
+        "tool_call": {
+          "tool": "Generate_PowerBI_Report"
+        },
+        "parameters": {
+          "report_type": "Quarterly Business Review",
+          "period": "2024-Q2",
+          "metrics": [
+            "OEE",
+            "Downtime_hours",
+            "Scrap_rate_pct"
+          ],
+          "format": "PowerBI",
+          "data": {
+            "file_name": "plant_performance_2024Q2_acme.csv"
+          }
+        },
+        "response": {
+          "report_id": "QBR2024Q2-ACMEPlants",
+          "url": "https://intranet.acme-mfg.com/powerbi/reports/QBR2024Q2-ACMEPlants",
+          "file_size": "3.2 MB",
+          "expiration": "2024-09-30T23:59:59Z",
+          "insights": {
+            "summary": "Quarterly Business Review metrics for all ACME Manufacturing plants. 2 of 7 plants are below performance targets.",
+            "underperforming_plants": [
+              {
+                "plant_id": "PLNT-005",
+                "name": "ACME Houston Facility",
+                "KPI": {
+                  "OEE": 72.5,
+                  "target_OEE": 80,
+                  "Downtime_hours": 42,
+                  "target_Downtime_hours": 30
+                }
+              },
+              {
+                "plant_id": "PLNT-003",
+                "name": "ACME Detroit Assembly",
+                "KPI": {
+                  "OEE": 78.9,
+                  "target_OEE": 85,
+                  "Scrap_rate_pct": 3.7,
+                  "target_Scrap_rate_pct": 2.0
+                }
+              }
+            ],
+            "on_target_plants": [
+              "PLNT-001",
+              "PLNT-002",
+              "PLNT-004",
+              "PLNT-006",
+              "PLNT-007"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_PowerBI_Report",
+      "parameters": {
+        "report_type": "Quarterly Business Review",
+        "period": "2024-Q2",
+        "metrics": [
+          "OEE",
+          "Downtime_hours",
+          "Scrap_rate_pct"
+        ],
+        "format": "PowerBI",
+        "data": {
+          "file_name": "plant_performance_2024Q2_acme.csv"
+        }
+      },
+      "response": {
+        "report_id": "QBR2024Q2-ACMEPlants",
+        "url": "https://intranet.acme-mfg.com/powerbi/reports/QBR2024Q2-ACMEPlants",
+        "file_size": "3.2 MB",
+        "expiration": "2024-09-30T23:59:59Z",
+        "insights": {
+          "summary": "Quarterly Business Review metrics for all ACME Manufacturing plants. 2 of 7 plants are below performance targets.",
+          "underperforming_plants": [
+            {
+              "plant_id": "PLNT-005",
+              "name": "ACME Houston Facility",
+              "KPI": {
+                "OEE": 72.5,
+                "target_OEE": 80,
+                "Downtime_hours": 42,
+                "target_Downtime_hours": 30
+              }
+            },
+            {
+              "plant_id": "PLNT-003",
+              "name": "ACME Detroit Assembly",
+              "KPI": {
+                "OEE": 78.9,
+                "target_OEE": 85,
+                "Scrap_rate_pct": 3.7,
+                "target_Scrap_rate_pct": 2.0
+              }
+            }
+          ],
+          "on_target_plants": [
+            "PLNT-001",
+            "PLNT-002",
+            "PLNT-004",
+            "PLNT-006",
+            "PLNT-007"
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

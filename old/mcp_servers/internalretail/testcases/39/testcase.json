@@ -1,0 +1,225 @@
+{
+  "test_case_id": "TC-039",
+  "metadata": {
+    "audience": "Compliance Officer",
+    "category": "Compliance & Safety"
+  },
+  "user_prompt": "Generate OSHA 300 log for workplace injuries YTD",
+  "expected_high_level_answer": "OSHA 300 Log generated: 14 recordable incidents YTD. Days away from work: 47. Incident rate: 2.3 per 100 employees (industry avg: 3.1). Most common: lifting injuries (6).",
+  "intent": "Generate OSHA Log",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Analytics_Sales",
+      "Check_Compliance_Regulations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Set YTD parameters for workplace safety incidents across retail store locations RT-101, RT-102, and RT-103 (date range: 2024-01-01 to 2024-06-10).",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "RT-101",
+              "RT-102",
+              "RT-103"
+            ],
+            "date_range": {
+              "start": "2024-01-01",
+              "end": "2024-06-10"
+            },
+            "metrics": [
+              "safety_incidents",
+              "lost_days",
+              "incident_types"
+            ],
+            "group_by": "type"
+          },
+          "response": {
+            "safety_data": {
+              "total_incidents": 14,
+              "total_lost_days": 47,
+              "incident_rate": 2.3,
+              "incidents_by_type": [
+                {
+                  "type": "lifting_injuries",
+                  "count": 6,
+                  "lost_days": 28
+                },
+                {
+                  "type": "slips_trips_falls",
+                  "count": 4,
+                  "lost_days": 12
+                },
+                {
+                  "type": "cuts_lacerations",
+                  "count": 3,
+                  "lost_days": 5
+                },
+                {
+                  "type": "other",
+                  "count": 1,
+                  "lost_days": 2
+                }
+              ],
+              "stores": [
+                {
+                  "store_id": "RT-101",
+                  "incidents": 5,
+                  "lost_days": 18
+                },
+                {
+                  "store_id": "RT-102",
+                  "incidents": 4,
+                  "lost_days": 14
+                },
+                {
+                  "store_id": "RT-103",
+                  "incidents": 5,
+                  "lost_days": 15
+                }
+              ]
+            },
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['RT-101', 'RT-102', 'RT-103'], date_range={'start': '2024-01-01', 'end': '2024-06-10'}, metrics=['safety_incidents', 'lost_days', 'incident_types'], group_by='type') to gather year-to-date safety and injury data.",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "osha",
+            "category": "300_log",
+            "effective_date": "2024-06-10"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "OSHA 300 Log Requirements",
+                "requirements": [
+                  "Log all recordable workplace injuries and illnesses (including fatalities, days away from work, restricted work, and medical treatment beyond first aid)",
+                  "Calculate and post annual incident rate per 100 full-time equivalent employees",
+                  "Post the summary form (OSHA 300A) in a visible location from February 1 to April 30 each year",
+                  "Retain OSHA 300 logs, 301 incident reports, and 300A summaries for at least 5 years at each establishment",
+                  "Protect employee privacy for sensitive injury/illness cases",
+                  "Make records available for OSHA inspection and employees' review"
+                ],
+                "last_updated": "2023-10-12",
+                "document_url": "https://www.osha.gov/sites/default/files/forms/OSHAForm300.pdf",
+                "industry_avg": 3.1
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose and present OSHA 300 Log summary for retail stores, including total YTD incidents, lost work days, incident rate, common injuries, and compliance information with reference to official OSHA documentation (https://www.osha.gov/sites/default/files/forms/OSHAForm300.pdf).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "RT-101",
+          "RT-102",
+          "RT-103"
+        ],
+        "date_range": {
+          "start": "2024-01-01",
+          "end": "2024-06-10"
+        },
+        "metrics": [
+          "safety_incidents",
+          "lost_days",
+          "incident_types"
+        ],
+        "group_by": "type"
+      },
+      "response": {
+        "safety_data": {
+          "total_incidents": 14,
+          "total_lost_days": 47,
+          "incident_rate": 2.3,
+          "incidents_by_type": [
+            {
+              "type": "lifting_injuries",
+              "count": 6,
+              "lost_days": 28
+            },
+            {
+              "type": "slips_trips_falls",
+              "count": 4,
+              "lost_days": 12
+            },
+            {
+              "type": "cuts_lacerations",
+              "count": 3,
+              "lost_days": 5
+            },
+            {
+              "type": "other",
+              "count": 1,
+              "lost_days": 2
+            }
+          ],
+          "stores": [
+            {
+              "store_id": "RT-101",
+              "incidents": 5,
+              "lost_days": 18
+            },
+            {
+              "store_id": "RT-102",
+              "incidents": 4,
+              "lost_days": 14
+            },
+            {
+              "store_id": "RT-103",
+              "incidents": 5,
+              "lost_days": 15
+            }
+          ]
+        },
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "osha",
+        "category": "300_log",
+        "effective_date": "2024-06-10"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "OSHA 300 Log Requirements",
+            "requirements": [
+              "Log all recordable workplace injuries and illnesses (including fatalities, days away from work, restricted work, and medical treatment beyond first aid)",
+              "Calculate and post annual incident rate per 100 full-time equivalent employees",
+              "Post the summary form (OSHA 300A) in a visible location from February 1 to April 30 each year",
+              "Retain OSHA 300 logs, 301 incident reports, and 300A summaries for at least 5 years at each establishment",
+              "Protect employee privacy for sensitive injury/illness cases",
+              "Make records available for OSHA inspection and employees' review"
+            ],
+            "last_updated": "2023-10-12",
+            "document_url": "https://www.osha.gov/sites/default/files/forms/OSHAForm300.pdf",
+            "industry_avg": 3.1
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

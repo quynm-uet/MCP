@@ -1,0 +1,100 @@
+{
+  "test_case_id": "TC-080",
+  "metadata": {
+    "audience": "Care Coordinator",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Update patient Johnson's (mrn: JOHNSON-001) diabetes care plan to include endocrinology referral and check Dr. Williams' (provider: ENDO-WILLIAMS) schedule for March 8, 2025 at Diabetes Center location DIABCTR-301",
+  "expected_high_level_answer": "Diabetes Care Coordination Care Plan Update Completed: • Patient: Johnson • Service Added: Endocrinology consultation • Urgency: Routine • Authorization: Auto-approved Dr. Williams (Endocrinology) Schedule: • Earliest Available: March 8, 2025, 2:30 PM • Location: Diabetes Center, Room 301 • Duration: 60-minute new patient visit • Insurance: Verified and approved",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Epic_CarePlan",
+      "Get_Epic_ProviderSchedule"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse patient ID \"JOHNSON-001\" and requested service \"Endocrinology consultation\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Epic_CarePlan(patient_id='JOHNSON-001', service='Endocrinology consultation', frequency='as needed', provider='Dr. Williams') to add the endocrinology referral to the patient's diabetes care plan.",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "JOHNSON-001",
+            "service": "Endocrinology consultation",
+            "frequency": "as needed",
+            "provider": "Dr. Williams"
+          },
+          "response": {
+            "care_plan_id": "CP-20240305-JOHNSON-001",
+            "status": "completed",
+            "effective_date": "2024-06-05"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Epic_ProviderSchedule(provider_id='ENDO-WILLIAMS', date='2025-03-08', location_id='DIABCTR-301') to check Dr. Williams' earliest available appointment.",
+        "tool_call": {
+          "tool": "Get_Epic_ProviderSchedule",
+          "parameters": {
+            "provider_id": "ENDO-WILLIAMS",
+            "date": "2025-03-08",
+            "location_id": "DIABCTR-301"
+          },
+          "response": {
+            "appointments": [
+              {
+                "time": "2025-03-08T14:30:00",
+                "patient_mrn": "JOHNSON-001",
+                "type": "Endocrinology consultation",
+                "duration": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with confirmation of the updated care plan and details of the earliest available endocrinology appointment for patient Johnson."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "JOHNSON-001",
+        "service": "Endocrinology consultation",
+        "frequency": "as needed",
+        "provider": "Dr. Williams"
+      },
+      "response": {
+        "care_plan_id": "CP-20240305-JOHNSON-001",
+        "status": "completed",
+        "effective_date": "2024-06-05"
+      }
+    },
+    {
+      "tool": "Get_Epic_ProviderSchedule",
+      "parameters": {
+        "provider_id": "ENDO-WILLIAMS",
+        "date": "2025-03-08",
+        "location_id": "DIABCTR-301"
+      },
+      "response": {
+        "appointments": [
+          {
+            "time": "2025-03-08T14:30:00",
+            "patient_mrn": "JOHNSON-001",
+            "type": "Endocrinology consultation",
+            "duration": 60
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "test_case_id": "TC-069",
+  "metadata": {
+    "audience": "Quality Manager",
+    "category": "Quality Control"
+  },
+  "user_prompt": "What’s the First Time Right (FTR) rate for Product SKU-9912 this month, and were any SCADA anomalies or quality trends contributing to defects?",
+  "expected_high_level_answer": "FTR for SKU-9912 is 94.6%.\nTwo contributing factors identified: SCADA pressure dips on Forming Line 2 during 06/03–06/06 and Increase in surface blemishes in post-pressing phase.\nRecommended: equipment calibration review and SCADA alert tuning.",
+  "intent": "Yield Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "query_scada_system_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data",
+        "tool_call": {
+          "tool": "",
+          "parameters": {},
+          "response": {}
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scada_system_data to check for anomalies",
+        "tool_call": {
+          "tool": "",
+          "parameters": {},
+          "response": {}
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "defects",
+        "sku": "SKU-9912",
+        "period": "current_month"
+      },
+      "response": {
+        "product_id": "SKU-9912",
+        "ftr_metrics": {
+          "first_time_right_rate": 94.6,
+          "defect_categories": {
+            "surface_blemishes": 3.2,
+            "dimensional_variance": 1.8,
+            "other": 0.4
+          },
+          "trend": "increasing defects in post-pressing"
+        },
+        "production_summary": {
+          "units_started": 12450,
+          "units_passed_first": 11774,
+          "defective_units": 676,
+          "period": "June 2025"
+        },
+        "quality_trends": [
+          {
+            "phase": "post-pressing",
+            "defect_type": "surface_blemishes",
+            "occurrence_rate": "increasing",
+            "impact": "2.1% of total production"
+          }
+        ],
+        "status": "success"
+      }
+    },
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "LINE-02",
+        "include_sensors": true
+      },
+      "response": {
+        "equipment_id": "LINE-02",
+        "equipment_name": "Forming Line 2",
+        "sensor_readings": {
+          "pressure": 4.2,
+          "temperature": 185.5,
+          "vibration": 2.1
+        },
+        "anomalies_detected": [
+          {
+            "type": "pressure_dip",
+            "description": "Pressure drops below optimal range",
+            "timestamp": "2025-06-03 to 2025-06-06",
+            "location": "Forming station",
+            "severity": "medium",
+            "correlation": "Coincides with increased surface defects"
+          }
+        ],
+        "operational_status": "running_with_warnings",
+        "recommended_actions": [
+          "Calibrate pressure sensors",
+          "Review SCADA alert thresholds"
+        ],
+        "status": "success"
+      }
+    }
+  ]
+}

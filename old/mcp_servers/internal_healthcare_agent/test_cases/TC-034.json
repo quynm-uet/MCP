@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-034",
+  "metadata": {
+    "audience": "Risk Adjustment Coder",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Find diabetic members with missing HCC coding status this year. Show me a sample member hemoglobin analysis results for 6 months.",
+  "expected_high_level_answer": "HCC Coding Gap Analysis - Diabetes:  Members identified with diabetes lacking proper HCC documentation: [Count from tool output, e.g., 567]  Sample gaps: • MEM-501: (Gap Type: Diabetes HCC Coding, Due Date: [date]) - Last A1C: [Value from tool output, e.g., 9.2%] • MEM-502: (Gap Type: Diabetes HCC Coding, Due Date: [date]) • MEM-503: (Gap Type: Diabetes HCC Coding, Due Date: [date])  (Note: Specific clinical documentation details, calculated RAF impact, or estimated revenue impact are not available via current tools.)",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_HEDIS_GapList",
+      "Get_Epic_LabResults"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse user request to identify the need to find members with diabetes diagnoses who are missing HCC coding for the current year."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_HEDIS_GapList(measure='HCC_Coding', status='gap_open', population='diabetic') to retrieve the list of diabetic members lacking HCC coding documentation.",
+        "tool_call": {
+          "tool": "Get_HEDIS_GapList",
+          "parameters": {
+            "measure": "HCC_Coding",
+            "status": "gap_open",
+            "population": "diabetic"
+          },
+          "response": {
+            "gaps": [
+              {
+                "member_id": "MEM-501",
+                "gap_type": "Diabetes HCC Coding",
+                "due_date": "2024-06-30"
+              },
+              {
+                "member_id": "MEM-502",
+                "gap_type": "Diabetes HCC Coding",
+                "due_date": "2024-07-15"
+              },
+              {
+                "member_id": "MEM-503",
+                "gap_type": "Diabetes HCC Coding",
+                "due_date": "2024-06-25"
+              },
+              {
+                "member_id": "MEM-504",
+                "gap_type": "Diabetes HCC Coding",
+                "due_date": "2024-07-10"
+              },
+              {
+                "member_id": "MEM-505",
+                "gap_type": "Diabetes HCC Coding",
+                "due_date": "2024-06-22"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. For a sample member identified with a gap (e.g., 'MEM-501'), invoke Get_Epic_LabResults(mrn='MEM-501', test_type='HbA1c', months=6) to obtain the latest A1C lab results."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and return a summary report that highlights the number of diabetic members missing HCC coding, provides sample gap details including gap type and due date, and includes relevant clinical details (such as last A1C value) where available."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_HEDIS_GapList",
+      "parameters": {
+        "measure": "HCC_Coding",
+        "status": "gap_open",
+        "population": "diabetic"
+      },
+      "response": {
+        "gaps": [
+          {
+            "member_id": "MEM-501",
+            "gap_type": "Diabetes HCC Coding",
+            "due_date": "2024-06-30"
+          },
+          {
+            "member_id": "MEM-502",
+            "gap_type": "Diabetes HCC Coding",
+            "due_date": "2024-07-15"
+          },
+          {
+            "member_id": "MEM-503",
+            "gap_type": "Diabetes HCC Coding",
+            "due_date": "2024-06-25"
+          },
+          {
+            "member_id": "MEM-504",
+            "gap_type": "Diabetes HCC Coding",
+            "due_date": "2024-07-10"
+          },
+          {
+            "member_id": "MEM-505",
+            "gap_type": "Diabetes HCC Coding",
+            "due_date": "2024-06-22"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Epic_LabResults",
+      "parameters": {
+        "mrn": "MEM-501",
+        "test_type": "HbA1c",
+        "months": 6
+      },
+      "response": {
+        "results": [
+          {
+            "test": "Hemoglobin A1C",
+            "value": "9.2%",
+            "date": "2024-05-17",
+            "reference_range": "4.0-6.0%"
+          },
+          {
+            "test": "Hemoglobin A1C",
+            "value": "8.5%",
+            "date": "2024-04-22",
+            "reference_range": "4.0-6.0%"
+          },
+          {
+            "test": "Hemoglobin A1C",
+            "value": "7.9%",
+            "date": "2024-03-10",
+            "reference_range": "4.0-6.0%"
+          }
+        ]
+      }
+    }
+  ]
+}

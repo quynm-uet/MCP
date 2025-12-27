@@ -1,0 +1,126 @@
+{
+  "test_case_id": "TC-028",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "How do I backup my contacts before switching phones? My account is jane.smith@acme-mfg.com and my device IMEI is 358762109847560.",
+  "expected_high_level_answer": "Your contacts (1,543 total) are now backed up to GreenTel Cloud. You'll see them instantly when setting up your new phone via the app.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device IMEI (358762109847560) and account ID (jane.smith@acme-mfg.com) from user request"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='358762109847560', check_type='health') to verify device readiness and backup module status",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "358762109847560",
+            "check_type": "health"
+          },
+          "response": {
+            "connection_status": "online",
+            "last_seen": "2024-06-30T14:22:10Z",
+            "configuration": {
+              "device_model": "ACME_MFG_SmartPhone_X10",
+              "os_version": "ACMEOS 13.4",
+              "registered_user": "jane.smith@acme-mfg.com",
+              "company_profile": "ACME Manufacturing Corporate"
+            },
+            "diagnostics": [
+              {
+                "test": "storage_health",
+                "result": "pass"
+              },
+              {
+                "test": "connectivity",
+                "result": "pass"
+              },
+              {
+                "test": "backup_module_status",
+                "result": "operational"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='jane.smith@acme-mfg.com', action='add', service_id='CLOUD_BACKUP') to initiate contact backup to GreenTel Cloud for ACME Manufacturing Corporate profile",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "jane.smith@acme-mfg.com",
+            "action": "add",
+            "service_id": "CLOUD_BACKUP"
+          },
+          "response": {
+            "confirmation_id": "CBKP-458921",
+            "status": "success",
+            "effective_date": "2024-06-30",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose confirmation response indicating that 1,543 contacts have been successfully backed up and are ready for restore on the new device"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "358762109847560",
+        "check_type": "health"
+      },
+      "response": {
+        "connection_status": "online",
+        "last_seen": "2024-06-30T14:22:10Z",
+        "configuration": {
+          "device_model": "ACME_MFG_SmartPhone_X10",
+          "os_version": "ACMEOS 13.4",
+          "registered_user": "jane.smith@acme-mfg.com",
+          "company_profile": "ACME Manufacturing Corporate"
+        },
+        "diagnostics": [
+          {
+            "test": "storage_health",
+            "result": "pass"
+          },
+          {
+            "test": "connectivity",
+            "result": "pass"
+          },
+          {
+            "test": "backup_module_status",
+            "result": "operational"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "jane.smith@acme-mfg.com",
+        "action": "add",
+        "service_id": "CLOUD_BACKUP"
+      },
+      "response": {
+        "confirmation_id": "CBKP-458921",
+        "status": "success",
+        "effective_date": "2024-06-30",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

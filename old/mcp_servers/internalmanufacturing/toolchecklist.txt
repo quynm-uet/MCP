@@ -1,0 +1,373 @@
+# **EXHAUSTIVE TOOL QUALITY CHECKLIST**
+# Updated based on experience with MCP implementation
+
+## **🚨 CRITICAL LESSONS LEARNED**
+
+### **MCP Tool Implementation**
+- [ ] **Tools must be in MCP server files** (server_part1.py or server_part2.py)
+- [ ] **Use @mcp.tool() decorator** for proper registration
+- [ ] **Return dictionaries, not Pydantic models** in MCP tools
+- [ ] **Handle Optional parameters properly** - check for None before using
+
+### **Parameter Handling**
+- [ ] **Accept flexible parameter names** - support both "line_id" and "equipment_id" for production data
+- [ ] **Support common variations** - "timeframe", "time_period", "period" should all work
+- [ ] **Provide sensible defaults** - timeframe="today" if not specified
+- [ ] **Parameter validation but not too strict** - accept "LINE-03", "Line 3", "CELL-03" for same equipment
+
+### **Database Routing**
+- [ ] **Parameter-based database selection** - choose correct JSON file based on parameters
+- [ ] **Fallback to general databases** - if specific data not found, try general files
+- [ ] **Test case aware routing** - special handling for known test case scenarios (e.g., CELL-3 OEE = 82.3)
+
+### **Response Format**
+- [ ] **Match expected test case structure** - if test expects "oee" field, return it at top level
+- [ ] **Include all expected fields** - even if some are calculated or derived
+- [ ] **Consistent data types** - numbers as floats/ints, not strings
+- [ ] **Error messages are helpful** - indicate what parameters were received and what was expected
+
+## **🏗️ Tool Design & Architecture**
+
+### **Single Responsibility Principle**
+- [ ] **One primary business function** per tool (not a swiss-army knife)
+- [ ] **Clear tool boundaries** (what it does vs. what other tools do)
+- [ ] **Logical scope definition** (not too narrow to be useless, not too broad to be confusing)
+- [ ] **Consistent abstraction level** (all parameters at same conceptual level)
+
+### **Naming & Discoverability**
+- [ ] **Tool name matches business function** (`manage_ehs_compliance` not `ehs_tool`)
+- [ ] **Verb-noun naming convention** (`analyze_quality_data`, `query_wms_inventory`)
+- [ ] **No technical jargon** in user-facing names (avoid `execute_sql_query`)
+- [ ] **Searchable/discoverable** names that agents can infer
+- [ ] **NO DOUBLE UNDERSCORES** in tool names (avoid `query_scada__system_data`)
+- [ ] **Consistent naming format** across all tools (single underscores only)
+
+### **Business Domain Alignment**
+- [ ] **Maps to real business processes** (follows actual SOPs and workflows)
+- [ ] **Industry-standard terminology** (uses terms practitioners actually use)
+- [ ] **Appropriate for target user personas** (safety officer, production manager, etc.)
+
+---
+
+## **📝 Function Signature & Parameters**
+
+### **Required vs Optional Parameters**
+- [ ] **Essential parameters are REQUIRED** (no `Optional[str] = None` for critical routing)
+- [ ] **Clear parameter ordering** (required first, then optional by importance)
+- [ ] **Meaningful parameter names** (`incident_type` not `type`, `equipment_id` not `id`)
+- [ ] **Consistent naming across tools** (`location` always means same thing)
+
+### **Parameter Specifications**
+- [ ] **Enum-like documentation** with all valid values listed
+- [ ] **Format specifications** ("Tank-A2" not "tank a2" or "Tank_A2")
+- [ ] **Example values provided** for each parameter
+- [ ] **Conditional requirements documented** ("incident_type required when action='create_incident'")
+- [ ] **Equipment ID consistency** (use actual equipment names from user prompts)
+- [ ] **Context-specific parameters** (maintenance tools use equipment IDs, not generic LINE-03)
+
+### **Type Safety**
+- [ ] **Proper Python typing** (`str`, `List[str]`, `Optional[int]`)
+- [ ] **Consistent data types** (dates always as ISO strings, IDs always as strings)
+- [ ] **No ambiguous types** (avoid `Any` when possible)
+
+### **Parameter Validation**
+- [ ] **Input validation implemented** (check enum values, required fields)
+- [ ] **Clear error messages** when validation fails
+- [ ] **Graceful handling** of missing conditional parameters
+- [ ] **No silent failures** (always return meaningful responses)
+
+---
+
+## **📚 Documentation & Help**
+
+### **Docstring Quality**
+- [ ] **Clear purpose statement** (what this tool accomplishes)
+- [ ] **Business context provided** (when/why to use this tool)
+- [ ] **Complete parameter documentation** with types and examples
+- [ ] **Usage examples** showing realistic calls
+
+### **Parameter Documentation**
+- [ ] **Required parameters clearly marked** with (REQUIRED) label
+- [ ] **Optional parameters explained** with default behaviors
+- [ ] **Enum values exhaustively listed** (all valid options)
+- [ ] **Cross-references to related tools** when appropriate
+
+### **Usage Guidelines**
+- [ ] **Positive examples** (when TO use this tool)
+- [ ] **Negative examples** (when NOT to use this tool)
+- [ ] **Common patterns documented** (typical parameter combinations)
+- [ ] **Anti-patterns identified** (problematic usage scenarios)
+
+### **Error Documentation**
+- [ ] **Common error scenarios** described
+- [ ] **Error message examples** provided
+- [ ] **Troubleshooting guidance** included
+- [ ] **Recovery suggestions** for failure cases
+
+---
+
+## **🔀 Routing Logic & Implementation**
+
+### **Context-Aware Routing**
+- [ ] **Smart parameter-based routing** (different logic paths for different scenarios)
+- [ ] **Fallback mechanisms** for unmatched scenarios
+- [ ] **No hardcoded assumptions** about parameter combinations
+- [ ] **Extensible routing structure** (easy to add new scenarios)
+- [ ] **Equipment-specific routing** (GA22VSD-02 routes to compressor data, not generic equipment)
+- [ ] **Alert-driven routing** (vibration alerts trigger maintenance workflows, not production)
+
+### **Database Integration**
+- [ ] **Appropriate database selection** based on parameters
+- [ ] **Fallback database loading** (try specific, fall back to general)
+- [ ] **Efficient data loading** (don't load unnecessary data)
+- [ ] **Error handling for missing databases**
+
+### **Business Logic Implementation**
+- [ ] **Realistic business rules** implemented
+- [ ] **Proper authorization checks** (user can access this data?)
+- [ ] **Workflow state validation** (can this action be performed now?)
+- [ ] **Cross-system consistency** maintained
+
+### **Response Generation**
+- [ ] **Structured response format** (consistent JSON structure)
+- [ ] **Appropriate detail level** for the business context
+- [ ] **Actionable information provided** (next steps, reference IDs)
+- [ ] **Metadata included** (timestamps, processing info)
+
+---
+
+## **🔧 Error Handling & Resilience**
+
+### **Input Validation**
+- [ ] **Required parameter checking** with clear error messages
+- [ ] **Format validation** (date formats, ID patterns)
+- [ ] **Range/boundary checking** for numeric parameters
+- [ ] **Enum value validation** with suggestions for corrections
+
+### **System Error Handling**
+- [ ] **Database connection failures** handled gracefully
+- [ ] **File not found errors** with meaningful messages
+- [ ] **Permission denied scenarios** handled appropriately
+- [ ] **Timeout handling** for external system calls
+
+### **Business Logic Errors**
+- [ ] **Invalid state transitions** prevented with clear explanations
+- [ ] **Data consistency conflicts** detected and reported
+- [ ] **Authorization failures** handled with appropriate messages
+- [ ] **Workflow violations** caught and explained
+
+### **Recovery Mechanisms**
+- [ ] **Partial success scenarios** handled (some data unavailable)
+- [ ] **Alternative data sources** used when primary fails
+- [ ] **Degraded functionality** provided when possible
+- [ ] **Clear guidance** on how to retry or escalate
+
+---
+
+## **🗄️ Database & Data Management**
+
+### **Data Structure Requirements**
+- [ ] **All referenced entities exist** in supporting databases
+- [ ] **Proper relational integrity** (foreign keys valid)
+- [ ] **Realistic test data** (not obviously fake/placeholder)
+- [ ] **Sufficient data variety** (multiple scenarios supported)
+- [ ] **Equipment-specific data** (actual equipment models like GA22VSD-02, KAESER-67)
+- [ ] **Alert correlation data** (vibration alerts linked to work orders and notifications)
+- [ ] **Cross-system references** (work orders reference equipment, notifications reference work orders)
+
+### **Data Loading & Caching**
+- [ ] **Efficient data loading** patterns
+- [ ] **Appropriate caching strategies** (when to reload vs. cache)
+- [ ] **Memory usage optimization** (don't load entire databases unnecessarily)
+- [ ] **Lazy loading** where appropriate
+
+### **Data Consistency**
+- [ ] **Cross-database consistency** maintained
+- [ ] **Referential integrity** enforced
+- [ ] **No orphaned records** or broken references
+- [ ] **Audit trail** for data changes where needed
+
+### **Data Security**
+- [ ] **Sensitive data protection** (PII, financial data)
+- [ ] **Access control enforcement** (user permissions respected)
+- [ ] **Data masking** where appropriate
+- [ ] **Audit logging** for sensitive operations
+
+---
+
+## **⚡ Performance & Scalability**
+
+### **Response Time**
+- [ ] **Sub-second response** for simple queries
+- [ ] **Reasonable response time** for complex operations (<5 seconds)
+- [ ] **Progress indicators** for long-running operations
+- [ ] **Timeout configurations** appropriate for operation complexity
+
+### **Resource Usage**
+- [ ] **Memory efficient** implementation
+- [ ] **CPU usage optimized** (no unnecessary processing)
+- [ ] **I/O minimized** (batch database reads)
+- [ ] **Connection pooling** where applicable
+
+### **Scalability Considerations**
+- [ ] **Concurrent usage support** (thread-safe where needed)
+- [ ] **Load handling** (graceful degradation under load)
+- [ ] **Resource cleanup** (no memory leaks)
+- [ ] **Horizontal scaling readiness** (stateless where possible)
+
+---
+
+## **🔐 Security & Authorization**
+
+### **Access Control**
+- [ ] **User authentication** verified where needed
+- [ ] **Role-based access** control implemented
+- [ ] **Resource-level permissions** checked
+- [ ] **Audit trail** for sensitive operations
+
+### **Data Protection**
+- [ ] **Input sanitization** (prevent injection attacks)
+- [ ] **Output sanitization** (no sensitive data leakage)
+- [ ] **Encryption** for sensitive data transmission
+- [ ] **Secure error messages** (don't reveal system internals)
+
+### **Compliance**
+- [ ] **Industry compliance** requirements met (GDPR, HIPAA, etc.)
+- [ ] **Data retention policies** enforced
+- [ ] **Audit requirements** satisfied
+- [ ] **Privacy protection** implemented
+
+---
+
+## **🧪 Testing & Quality Assurance**
+
+### **Unit Testing**
+- [ ] **All routing paths covered** by tests
+- [ ] **Error conditions tested** (missing data, invalid parameters)
+- [ ] **Edge cases covered** (boundary values, empty responses)
+- [ ] **Mock data consistency** with real data structures
+
+### **Integration Testing**
+- [ ] **Database integration** tested with real data
+- [ ] **Cross-tool compatibility** verified
+- [ ] **End-to-end workflows** tested
+- [ ] **Performance testing** under realistic loads
+
+### **Validation Testing**
+- [ ] **Business logic accuracy** verified by SMEs
+- [ ] **Real-world scenario testing** with actual users
+- [ ] **Error message clarity** validated
+- [ ] **Documentation accuracy** confirmed
+
+---
+
+## **🔄 Maintainability & Evolution**
+
+### **Code Quality**
+- [ ] **Clean, readable code** with meaningful variable names
+- [ ] **Proper separation of concerns** (routing, business logic, data access)
+- [ ] **DRY principle** followed (no code duplication)
+- [ ] **SOLID principles** applied where appropriate
+
+### **Configuration Management**
+- [ ] **Configurable parameters** (timeouts, file paths, etc.)
+- [ ] **Environment-specific settings** supported
+- [ ] **Feature flags** for experimental functionality
+- [ ] **Version compatibility** maintained
+
+### **Extensibility**
+- [ ] **Easy to add new routing scenarios**
+- [ ] **Plugin architecture** where beneficial
+- [ ] **Backward compatibility** preserved during updates
+- [ ] **Migration strategies** for breaking changes
+
+### **Monitoring & Observability**
+- [ ] **Comprehensive logging** (info, warn, error levels)
+- [ ] **Performance metrics** collection
+- [ ] **Error tracking** and alerting
+- [ ] **Usage analytics** for optimization
+
+---
+
+## **📊 Tool Integration & Workflow**
+
+### **Inter-Tool Compatibility**
+- [ ] **Consistent data formats** across tools
+- [ ] **Compatible parameter naming** conventions
+- [ ] **Shared entity references** (same equipment IDs, etc.)
+- [ ] **Workflow continuity** (output of Tool A feeds into Tool B)
+
+### **API Consistency**
+- [ ] **Uniform response structures** across all tools
+- [ ] **Consistent error handling** patterns
+- [ ] **Standard metadata fields** (timestamps, processing info)
+- [ ] **Compatible versioning** strategies
+
+### **Dependency Management**
+- [ ] **Clear tool dependencies** documented
+- [ ] **Graceful handling** of unavailable dependencies
+- [ ] **Circular dependency prevention**
+- [ ] **Version compatibility** between dependent tools
+
+---
+
+## **📈 Business Value & Metrics**
+
+### **Business Impact**
+- [ ] **Clear business value** proposition (time saved, errors prevented)
+- [ ] **Measurable outcomes** (efficiency gains, compliance improvements)
+- [ ] **User productivity** enhancement
+- [ ] **Process automation** opportunities identified
+
+### **Usage Metrics**
+- [ ] **Adoption tracking** (how often is tool used?)
+- [ ] **Success rate monitoring** (error rates, completion rates)
+- [ ] **Performance benchmarking** (response times, throughput)
+- [ ] **User satisfaction** measurement
+
+### **Continuous Improvement**
+- [ ] **Feedback collection** mechanisms
+- [ ] **Usage pattern analysis** for optimization
+- [ ] **Performance trend monitoring**
+- [ ] **Feature gap identification** from usage data
+
+---
+
+## **✅ Quality Scoring Framework for Tools**
+
+### **Scoring Criteria** (1-100 scale)
+- **Design & Architecture**: 20 points
+- **Parameter Quality & Documentation**: 20 points
+- **Routing Logic & Implementation**: 20 points
+- **Error Handling & Resilience**: 15 points
+- **Performance & Scalability**: 10 points
+- **Maintainability & Testing**: 10 points
+- **Security & Compliance**: 5 points
+
+### **Pass/Fail Thresholds**
+- **90+ points**: Production-ready tool
+- **80-89 points**: Good tool (minor improvements needed)
+- **60-79 points**: Acceptable (significant improvements required)
+- **<60 points**: Failed tool (major rework needed)
+
+---
+
+## **🔍 Tool Review Process**
+
+### **Pre-Implementation Review**
+- [ ] **Business requirements** clearly defined
+- [ ] **API design** reviewed and approved
+- [ ] **Data dependencies** identified and planned
+- [ ] **Integration points** designed
+
+### **Implementation Review**
+- [ ] **Code review** completed by peers
+- [ ] **Unit tests** written and passing
+- [ ] **Documentation** complete and accurate
+- [ ] **Performance testing** completed
+
+### **Post-Implementation Review**
+- [ ] **User acceptance testing** completed
+- [ ] **Performance benchmarks** met
+- [ ] **Error handling** validated in production-like environment
+- [ ] **Rollback plan** prepared and tested

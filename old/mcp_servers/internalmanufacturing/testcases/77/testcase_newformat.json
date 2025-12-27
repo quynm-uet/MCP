@@ -1,0 +1,174 @@
+{
+  "test_case_id": "TC-077",
+  "metadata": {
+    "audience": "QA Manager",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Search for internal audit checklist related to ISO 9001 and fetch top 3 defect types for PN-874",
+  "expected_high_level_answer": "Found \"ISO 9001 QMS Internal Audit - Rev4\" in SharePoint (sharepoint/quality/audit/ISO-9001-checklist-v4.xlsx). PN-874 top 3 defects: 1. Dimensional variance (45%, 23 occurrences), 2. Surface finish issues (30%, 15 occurrences), 3. Material defects (15%, 8 occurrences). Defect rate: 2.2%, Cpk: 1.45 (improving trend).",
+  "intent": "Quality Control",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find ISO 9001 audit checklist",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "ISO 9001 internal audit checklist",
+            "doc_type": "quality",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "ISO 9001 QMS Internal Audit - Rev4",
+                "relevance": 0.98,
+                "url": "sharepoint/quality/audit/ISO-9001-checklist-v4.xlsx",
+                "summary": "Comprehensive internal audit checklist for ISO 9001:2015 QMS compliance"
+              },
+              {
+                "title": "ISO 9001 Audit Procedure",
+                "relevance": 0.85,
+                "url": "sharepoint/quality/procedures/QP-AUDIT-001.pdf",
+                "summary": "Standard procedure for conducting ISO 9001 internal audits"
+              },
+              {
+                "title": "QMS Audit Schedule 2025",
+                "relevance": 0.72,
+                "url": "sharepoint/quality/schedules/audit-schedule-2025.xlsx",
+                "summary": "Annual internal audit schedule for quality management system"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to get defect analysis for PN-874",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "product_id": "PN-874",
+            "date_range": "last_30_days",
+            "metrics": [
+              "defects",
+              "cpk"
+            ],
+            "analysis_type": "defect_analysis"
+          },
+          "response": {
+            "defect_rate": 2.2,
+            "cpk": 1.45,
+            "ppk": 1.38,
+            "top_defects": [
+              {
+                "type": "Dimensional variance",
+                "percentage": 45,
+                "count": 23
+              },
+              {
+                "type": "Surface finish issues",
+                "percentage": 30,
+                "count": 15
+              },
+              {
+                "type": "Material defects",
+                "percentage": 15,
+                "count": 8
+              }
+            ],
+            "trend": "Improving",
+            "total_units_inspected": 2090,
+            "total_defects": 46
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from both sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "ISO 9001 internal audit checklist",
+        "doc_type": "quality",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "ISO 9001 QMS Internal Audit - Rev4",
+            "relevance": 0.98,
+            "url": "sharepoint/quality/audit/ISO-9001-checklist-v4.xlsx",
+            "summary": "Comprehensive internal audit checklist for ISO 9001:2015 QMS compliance"
+          },
+          {
+            "title": "ISO 9001 Audit Procedure",
+            "relevance": 0.85,
+            "url": "sharepoint/quality/procedures/QP-AUDIT-001.pdf",
+            "summary": "Standard procedure for conducting ISO 9001 internal audits"
+          },
+          {
+            "title": "QMS Audit Schedule 2025",
+            "relevance": 0.72,
+            "url": "sharepoint/quality/schedules/audit-schedule-2025.xlsx",
+            "summary": "Annual internal audit schedule for quality management system"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "product_id": "PN-874",
+        "date_range": "last_30_days",
+        "metrics": [
+          "defects",
+          "cpk"
+        ],
+        "analysis_type": "defect_analysis"
+      },
+      "response": {
+        "defect_rate": 2.2,
+        "cpk": 1.45,
+        "ppk": 1.38,
+        "top_defects": [
+          {
+            "type": "Dimensional variance",
+            "percentage": 45,
+            "count": 23
+          },
+          {
+            "type": "Surface finish issues",
+            "percentage": 30,
+            "count": 15
+          },
+          {
+            "type": "Material defects",
+            "percentage": 15,
+            "count": 8
+          }
+        ],
+        "trend": "Improving",
+        "total_units_inspected": 2090,
+        "total_defects": 46
+      }
+    }
+  ]
+}

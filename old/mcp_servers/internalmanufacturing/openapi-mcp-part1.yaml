@@ -1,0 +1,166 @@
+swagger: '2.0'
+info:
+  title: Manufacturing MCP Server - Part 1
+  description: Manufacturing Intelligence MCP Server Part 1 - Production & Quality Tools
+  version: 2.0.0
+host: f8db-2a01-e0a-20b-fac0-d9c9-45c-97ee-166a.ngrok-free.app
+basePath: /
+schemes:
+  - https
+paths:
+  /{connectionId}/part1/:
+    post:
+      summary: Manufacturing MCP Server Part 1 - Production & Quality Tools
+      x-ms-agentic-protocol: mcp-streamable-1.0
+      operationId: InvokeMCPPart1
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          type: string
+          description: Connection ID for the API
+        - name: ngrok-skip-browser-warning
+          in: header
+          required: false
+          type: string
+          default: "true"
+          description: Skip ngrok browser warning
+        - name: Accept
+          in: header
+          required: true
+          type: string
+          default: "application/json, text/event-stream"
+          description: Accept header for MCP streamable protocol
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/MCPRequest'
+      responses:
+        '200':
+          description: Success
+          schema:
+            $ref: '#/definitions/MCPResponse'
+        '400':
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '500':
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      description: |
+        Invoke manufacturing production and quality tools via MCP protocol.
+        
+        This server provides access to production and quality management tools including:
+        
+        **Available Tools (13 tools):**
+        
+        1. **get_mes_production_data** - Retrieve real-time and historical production data from MES
+        2. **manage_sap_production** - Integrate with SAP ERP for production operations
+        3. **get_sap_material_master** - Retrieve SAP material master data
+        4. **analyze_quality_data** - Analyze quality metrics and defect data
+        5. **execute_maximo_maintenance** - Execute maintenance operations via IBM Maximo
+        6. **generate_analytics_reports** - Generate comprehensive analytics reports
+        7. **search_sharepoint_knowledge** - Search SharePoint knowledge base
+        8. **send_notifications** - Send notifications through various channels
+        9. **analyze_spc_trends** - Analyze Statistical Process Control data
+        10. **analyze_qms_quality** - Analyze Quality Management System data
+        11. **generate_powerbi_dashboard** - Generate PowerBI dashboards
+        12. **analyze_mttr_mtbf** - Analyze equipment reliability metrics
+        13. **send_teams_notification** - Send Microsoft Teams notifications
+
+  /{connectionId}/part1/health:
+    get:
+      summary: Health Check for Part 1
+      operationId: HealthCheckPart1
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          type: string
+          description: Connection ID for the API
+        - name: ngrok-skip-browser-warning
+          in: header
+          required: false
+          type: string
+          default: "true"
+          description: Skip ngrok browser warning
+      responses:
+        '200':
+          description: Server is healthy
+          schema:
+            $ref: '#/definitions/HealthResponse'
+        '500':
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      description: Check if the Manufacturing MCP Server Part 1 is running and healthy.
+
+definitions:
+  MCPRequest:
+    type: object
+    required:
+      - jsonrpc
+      - method
+    properties:
+      jsonrpc:
+        type: string
+        description: JSON-RPC version
+        default: "2.0"
+      method:
+        type: string
+        description: MCP method to invoke
+        enum:
+          - initialize
+          - tools/list
+          - tools/call
+      params:
+        type: object
+        description: Parameters for the MCP method
+      id:
+        type: integer
+        description: Request ID for JSON-RPC
+      
+  MCPResponse:
+    type: object
+    properties:
+      jsonrpc:
+        type: string
+        default: "2.0"
+      result:
+        type: object
+        description: Method result
+      id:
+        type: integer
+        description: Request ID
+      error:
+        type: object
+        description: Error information if method failed
+        
+  HealthResponse:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Health status
+      service:
+        type: string
+        description: Service name
+      timestamp:
+        type: string
+        format: date-time
+        description: Response timestamp
+        
+  ErrorResponse:
+    type: object
+    properties:
+      error:
+        type: object
+        properties:
+          code:
+            type: string
+            description: Error code
+          message:
+            type: string
+            description: Error message

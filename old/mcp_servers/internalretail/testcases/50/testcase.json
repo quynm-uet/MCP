@@ -1,0 +1,132 @@
+{
+  "test_case_id": "TC-050",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Physical inventory count doesn't match system - off by $47000",
+  "expected_high_level_answer": "Major inventory variance detected. Initiating full investigation: Cycle count scheduled all departments. LP review of high-shrink areas. Transaction audit last 30 days. Regional notification required.",
+  "intent": "Major Inventory Variance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the variance amount ($47,000) and identify the location (Store #1023) from the user's prompt indicating a significant physical inventory discrepancy.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket with the following parameters: equipment_id='INVENTORY-CRITICAL-1023', issue_description=\"Physical inventory variance of $47,000 detected during cycle count at Store #1023. Immediate investigation required: full-cycle count all departments, Loss Prevention review of high-shrink areas, audit of last 30 days' inventory transactions. Regional management notification and movement freeze recommended.\", priority='critical', location='Store #1023'.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "INVENTORY-CRITICAL-1023",
+            "issue_description": "Physical inventory variance of $47,000 detected during cycle count at Store #1023. Immediate investigation required: full-cycle count all departments, Loss Prevention review of high-shrink areas, audit of last 30 days' inventory transactions. Regional management notification and movement freeze recommended.",
+            "priority": "critical",
+            "location": "Store #1023"
+          },
+          "response": {
+            "ticket_id": "INV-CRITICAL-8947",
+            "status": "Open",
+            "technician_assigned": "Lisa Ramirez",
+            "eta": "2024-06-14T08:00:00-05:00",
+            "instructions": "Critical variance of $47,000 detected in Store #1023 inventory. Initiate immediate full-cycle count across all departments. Loss Prevention to review high-shrink zones and recent camera footage. Audit all inventory transactions and stock adjustments from the past 30 days. Notify regional manager and hold further inventory movement until investigation is complete. All actions to be logged in the central incident dashboard (retailops.eaglemart.com/inventory/incidents/INV-CRITICAL-8947).",
+            "timestamp": "CURRENT_TIMESTAMP"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales with the following parameters: store_ids=['1023'], date_range={'days': 30}, metrics=['high_risk_transactions', 'refunds', 'employee_transactions'], group_by='risk_category'.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "1023"
+            ],
+            "date_range": {
+              "days": 30
+            },
+            "metrics": [
+              "high_risk_transactions",
+              "refunds",
+              "employee_transactions"
+            ],
+            "group_by": "risk_category"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "1023",
+                "period": "2024-05-15 to 2024-06-13",
+                "revenue": 689745.32,
+                "transactions": 12152,
+                "yoy_change": -3.7
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response summarizing the escalation, investigation actions, responsible personnel, and provide a link to the incident dashboard (retailops.eaglemart.com/inventory/incidents/INV-CRITICAL-8947).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "INVENTORY-CRITICAL-1023",
+        "issue_description": "Physical inventory variance of $47,000 detected during cycle count at Store #1023. Immediate investigation required: full-cycle count all departments, Loss Prevention review of high-shrink areas, audit of last 30 days' inventory transactions. Regional management notification and movement freeze recommended.",
+        "priority": "critical",
+        "location": "Store #1023"
+      },
+      "response": {
+        "ticket_id": "INV-CRITICAL-8947",
+        "status": "Open",
+        "technician_assigned": "Lisa Ramirez",
+        "eta": "2024-06-14T08:00:00-05:00",
+        "instructions": "Critical variance of $47,000 detected in Store #1023 inventory. Initiate immediate full-cycle count across all departments. Loss Prevention to review high-shrink zones and recent camera footage. Audit all inventory transactions and stock adjustments from the past 30 days. Notify regional manager and hold further inventory movement until investigation is complete. All actions to be logged in the central incident dashboard (retailops.eaglemart.com/inventory/incidents/INV-CRITICAL-8947).",
+        "timestamp": "CURRENT_TIMESTAMP"
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "1023"
+        ],
+        "date_range": {
+          "days": 30
+        },
+        "metrics": [
+          "high_risk_transactions",
+          "refunds",
+          "employee_transactions"
+        ],
+        "group_by": "risk_category"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "1023",
+            "period": "2024-05-15 to 2024-06-13",
+            "revenue": 689745.32,
+            "transactions": 12152,
+            "yoy_change": -3.7
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

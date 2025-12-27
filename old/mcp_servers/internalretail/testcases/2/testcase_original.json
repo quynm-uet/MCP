@@ -1,0 +1,509 @@
+{
+  "test_case_id": "TC-002",
+  "metadata": {
+    "audience": "Floor Associate",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Show me which items are running low in electronics department",
+  "expected_high_level_answer": "15 items below reorder threshold: Samsung Galaxy Buds (7 units), Apple AirPods Pro (3 units), Belkin chargers (12 units)...",
+  "intent": "Low Stock Alert",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_WMS_StockLocation",
+      "Get_SAP_InventoryLevel"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse department parameter (\"electronics\") from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_WMS_StockLocation(department='electronics', location_type='store') to retrieve all SKUs and their stock locations in the electronics department.",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "sku": "",
+            "department": "electronics",
+            "location_type": "store"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "A-1",
+                "bin": "E01",
+                "quantity": 7,
+                "status": "low_stock"
+              },
+              {
+                "zone": "A-1",
+                "bin": "E02",
+                "quantity": 3,
+                "status": "critical"
+              },
+              {
+                "zone": "A-2",
+                "bin": "E15",
+                "quantity": 12,
+                "status": "low_stock"
+              },
+              {
+                "zone": "A-3",
+                "bin": "E21",
+                "quantity": 6,
+                "status": "low_stock"
+              },
+              {
+                "zone": "A-3",
+                "bin": "E23",
+                "quantity": 4,
+                "status": "critical"
+              },
+              {
+                "zone": "A-4",
+                "bin": "E33",
+                "quantity": 10,
+                "status": "low_stock"
+              },
+              {
+                "zone": "A-4",
+                "bin": "E38",
+                "quantity": 9,
+                "status": "low_stock"
+              },
+              {
+                "zone": "B-1",
+                "bin": "E43",
+                "quantity": 8,
+                "status": "low_stock"
+              },
+              {
+                "zone": "B-1",
+                "bin": "E46",
+                "quantity": 5,
+                "status": "critical"
+              },
+              {
+                "zone": "B-2",
+                "bin": "E51",
+                "quantity": 13,
+                "status": "low_stock"
+              },
+              {
+                "zone": "B-2",
+                "bin": "E54",
+                "quantity": 11,
+                "status": "low_stock"
+              },
+              {
+                "zone": "B-3",
+                "bin": "E67",
+                "quantity": 2,
+                "status": "critical"
+              },
+              {
+                "zone": "B-4",
+                "bin": "E75",
+                "quantity": 7,
+                "status": "low_stock"
+              },
+              {
+                "zone": "C-1",
+                "bin": "E81",
+                "quantity": 12,
+                "status": "low_stock"
+              },
+              {
+                "zone": "C-2",
+                "bin": "E93",
+                "quantity": 9,
+                "status": "low_stock"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.243Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='683728492817,194252439715,722868963142,454873612309,008888530123,190199247054,0842776103815,4055651095737,819127023434,889842858743,0753759278984,840006636294,616960436750,745883824217,0813394032787', store_id='2145', include_warehouse=False) to obtain inventory levels and reorder points for each SKU found in the electronics department.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "683728492817,194252439715,722868963142,454873612309,008888530123,190199247054,0842776103815,4055651095737,819127023434,889842858743,0753759278984,840006636294,616960436750,745883824217,0813394032787",
+            "store_id": "2145",
+            "include_warehouse": false
+          },
+          "response": {
+            "items": [
+              {
+                "sku": "683728492817",
+                "name": "Samsung Galaxy Buds",
+                "store_stock": 7,
+                "warehouse_stock": 24,
+                "reorder_point": 20,
+                "last_updated": "2024-06-14T10:18:00"
+              },
+              {
+                "sku": "194252439715",
+                "name": "Apple AirPods Pro",
+                "store_stock": 3,
+                "warehouse_stock": 12,
+                "reorder_point": 15,
+                "last_updated": "2024-06-14T10:16:00"
+              },
+              {
+                "sku": "722868963142",
+                "name": "Belkin Chargers",
+                "store_stock": 12,
+                "warehouse_stock": 37,
+                "reorder_point": 25,
+                "last_updated": "2024-06-14T10:10:00"
+              },
+              {
+                "sku": "454873612309",
+                "name": "Sony WH-1000XM4 Headphones",
+                "store_stock": 6,
+                "warehouse_stock": 10,
+                "reorder_point": 18,
+                "last_updated": "2024-06-14T10:18:00"
+              },
+              {
+                "sku": "008888530123",
+                "name": "JBL Flip 6 Bluetooth Speaker",
+                "store_stock": 4,
+                "warehouse_stock": 13,
+                "reorder_point": 15,
+                "last_updated": "2024-06-14T10:17:00"
+              },
+              {
+                "sku": "190199247054",
+                "name": "Apple USB-C 20W Adapter",
+                "store_stock": 10,
+                "warehouse_stock": 20,
+                "reorder_point": 22,
+                "last_updated": "2024-06-14T10:14:00"
+              },
+              {
+                "sku": "0842776103815",
+                "name": "Logitech MX Master 3 Mouse",
+                "store_stock": 9,
+                "warehouse_stock": 17,
+                "reorder_point": 18,
+                "last_updated": "2024-06-14T10:15:00"
+              },
+              {
+                "sku": "4055651095737",
+                "name": "Anker PowerCore 10000mAh",
+                "store_stock": 8,
+                "warehouse_stock": 16,
+                "reorder_point": 14,
+                "last_updated": "2024-06-14T10:16:00"
+              },
+              {
+                "sku": "819127023434",
+                "name": "TP-Link Wi-Fi Range Extender",
+                "store_stock": 5,
+                "warehouse_stock": 11,
+                "reorder_point": 12,
+                "last_updated": "2024-06-14T10:16:00"
+              },
+              {
+                "sku": "889842858743",
+                "name": "Microsoft Surface Pen",
+                "store_stock": 13,
+                "warehouse_stock": 22,
+                "reorder_point": 15,
+                "last_updated": "2024-06-14T10:17:00"
+              },
+              {
+                "sku": "0753759278984",
+                "name": "Garmin Venu 2S Smartwatch",
+                "store_stock": 11,
+                "warehouse_stock": 12,
+                "reorder_point": 17,
+                "last_updated": "2024-06-14T10:17:00"
+              },
+              {
+                "sku": "840006636294",
+                "name": "Bose SoundLink Flex",
+                "store_stock": 2,
+                "warehouse_stock": 9,
+                "reorder_point": 10,
+                "last_updated": "2024-06-14T10:16:00"
+              },
+              {
+                "sku": "616960436750",
+                "name": "Amazon Fire HD 8 Tablet",
+                "store_stock": 7,
+                "warehouse_stock": 15,
+                "reorder_point": 18,
+                "last_updated": "2024-06-14T10:15:00"
+              },
+              {
+                "sku": "745883824217",
+                "name": "Belkin 2-Port Wall Charger",
+                "store_stock": 12,
+                "warehouse_stock": 22,
+                "reorder_point": 20,
+                "last_updated": "2024-06-14T10:18:00"
+              },
+              {
+                "sku": "0813394032787",
+                "name": "Fitbit Inspire 3",
+                "store_stock": 9,
+                "warehouse_stock": 19,
+                "reorder_point": 15,
+                "last_updated": "2024-06-14T10:17:00"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.243Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "sku": "",
+        "department": "electronics",
+        "location_type": "store"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "A-1",
+            "bin": "E01",
+            "quantity": 7,
+            "status": "low_stock"
+          },
+          {
+            "zone": "A-1",
+            "bin": "E02",
+            "quantity": 3,
+            "status": "critical"
+          },
+          {
+            "zone": "A-2",
+            "bin": "E15",
+            "quantity": 12,
+            "status": "low_stock"
+          },
+          {
+            "zone": "A-3",
+            "bin": "E21",
+            "quantity": 6,
+            "status": "low_stock"
+          },
+          {
+            "zone": "A-3",
+            "bin": "E23",
+            "quantity": 4,
+            "status": "critical"
+          },
+          {
+            "zone": "A-4",
+            "bin": "E33",
+            "quantity": 10,
+            "status": "low_stock"
+          },
+          {
+            "zone": "A-4",
+            "bin": "E38",
+            "quantity": 9,
+            "status": "low_stock"
+          },
+          {
+            "zone": "B-1",
+            "bin": "E43",
+            "quantity": 8,
+            "status": "low_stock"
+          },
+          {
+            "zone": "B-1",
+            "bin": "E46",
+            "quantity": 5,
+            "status": "critical"
+          },
+          {
+            "zone": "B-2",
+            "bin": "E51",
+            "quantity": 13,
+            "status": "low_stock"
+          },
+          {
+            "zone": "B-2",
+            "bin": "E54",
+            "quantity": 11,
+            "status": "low_stock"
+          },
+          {
+            "zone": "B-3",
+            "bin": "E67",
+            "quantity": 2,
+            "status": "critical"
+          },
+          {
+            "zone": "B-4",
+            "bin": "E75",
+            "quantity": 7,
+            "status": "low_stock"
+          },
+          {
+            "zone": "C-1",
+            "bin": "E81",
+            "quantity": 12,
+            "status": "low_stock"
+          },
+          {
+            "zone": "C-2",
+            "bin": "E93",
+            "quantity": 9,
+            "status": "low_stock"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.243Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "683728492817,194252439715,722868963142,454873612309,008888530123,190199247054,0842776103815,4055651095737,819127023434,889842858743,0753759278984,840006636294,616960436750,745883824217,0813394032787",
+        "store_id": "2145",
+        "include_warehouse": false
+      },
+      "response": {
+        "items": [
+          {
+            "sku": "683728492817",
+            "name": "Samsung Galaxy Buds",
+            "store_stock": 7,
+            "warehouse_stock": 24,
+            "reorder_point": 20,
+            "last_updated": "2024-06-14T10:18:00"
+          },
+          {
+            "sku": "194252439715",
+            "name": "Apple AirPods Pro",
+            "store_stock": 3,
+            "warehouse_stock": 12,
+            "reorder_point": 15,
+            "last_updated": "2024-06-14T10:16:00"
+          },
+          {
+            "sku": "722868963142",
+            "name": "Belkin Chargers",
+            "store_stock": 12,
+            "warehouse_stock": 37,
+            "reorder_point": 25,
+            "last_updated": "2024-06-14T10:10:00"
+          },
+          {
+            "sku": "454873612309",
+            "name": "Sony WH-1000XM4 Headphones",
+            "store_stock": 6,
+            "warehouse_stock": 10,
+            "reorder_point": 18,
+            "last_updated": "2024-06-14T10:18:00"
+          },
+          {
+            "sku": "008888530123",
+            "name": "JBL Flip 6 Bluetooth Speaker",
+            "store_stock": 4,
+            "warehouse_stock": 13,
+            "reorder_point": 15,
+            "last_updated": "2024-06-14T10:17:00"
+          },
+          {
+            "sku": "190199247054",
+            "name": "Apple USB-C 20W Adapter",
+            "store_stock": 10,
+            "warehouse_stock": 20,
+            "reorder_point": 22,
+            "last_updated": "2024-06-14T10:14:00"
+          },
+          {
+            "sku": "0842776103815",
+            "name": "Logitech MX Master 3 Mouse",
+            "store_stock": 9,
+            "warehouse_stock": 17,
+            "reorder_point": 18,
+            "last_updated": "2024-06-14T10:15:00"
+          },
+          {
+            "sku": "4055651095737",
+            "name": "Anker PowerCore 10000mAh",
+            "store_stock": 8,
+            "warehouse_stock": 16,
+            "reorder_point": 14,
+            "last_updated": "2024-06-14T10:16:00"
+          },
+          {
+            "sku": "819127023434",
+            "name": "TP-Link Wi-Fi Range Extender",
+            "store_stock": 5,
+            "warehouse_stock": 11,
+            "reorder_point": 12,
+            "last_updated": "2024-06-14T10:16:00"
+          },
+          {
+            "sku": "889842858743",
+            "name": "Microsoft Surface Pen",
+            "store_stock": 13,
+            "warehouse_stock": 22,
+            "reorder_point": 15,
+            "last_updated": "2024-06-14T10:17:00"
+          },
+          {
+            "sku": "0753759278984",
+            "name": "Garmin Venu 2S Smartwatch",
+            "store_stock": 11,
+            "warehouse_stock": 12,
+            "reorder_point": 17,
+            "last_updated": "2024-06-14T10:17:00"
+          },
+          {
+            "sku": "840006636294",
+            "name": "Bose SoundLink Flex",
+            "store_stock": 2,
+            "warehouse_stock": 9,
+            "reorder_point": 10,
+            "last_updated": "2024-06-14T10:16:00"
+          },
+          {
+            "sku": "616960436750",
+            "name": "Amazon Fire HD 8 Tablet",
+            "store_stock": 7,
+            "warehouse_stock": 15,
+            "reorder_point": 18,
+            "last_updated": "2024-06-14T10:15:00"
+          },
+          {
+            "sku": "745883824217",
+            "name": "Belkin 2-Port Wall Charger",
+            "store_stock": 12,
+            "warehouse_stock": 22,
+            "reorder_point": 20,
+            "last_updated": "2024-06-14T10:18:00"
+          },
+          {
+            "sku": "0813394032787",
+            "name": "Fitbit Inspire 3",
+            "store_stock": 9,
+            "warehouse_stock": 19,
+            "reorder_point": 15,
+            "last_updated": "2024-06-14T10:17:00"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.243Z",
+        "success": true
+      }
+    }
+  ]
+}

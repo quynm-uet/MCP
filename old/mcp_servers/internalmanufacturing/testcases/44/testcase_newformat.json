@@ -1,0 +1,352 @@
+{
+  "test_case_id": "TC-044",
+  "metadata": {
+    "audience": "Supplier Quality Engineer",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Analyze update on 8D status for supplier CAR-2025-117 - customer escalation risk",
+  "expected_high_level_answer": "CAR-2025-117 (Supplier: Acme Casting) 8D Status - D4 complete: Root cause = Mold temperature variance. D5 in progress: Permanent corrective action = PID controller upgrade. D6: Validation planned 06/07. PPAP resubmission due 06/14. Risk: Customer XYZ on allocation. Containment: 100% inspection at receiving (added $4.50/unit)",
+  "intent": "Supplier Quality Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "query_scm_suppliers",
+      "search_sharepoint_knowledge",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify CAR-2025-117 and 8D status analysis requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to retrieve corrective action request details and 8D status",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "corrective_action",
+            "car_number": "CAR-2025-117",
+            "include_8d_status": true,
+            "metrics": [
+              "root_cause",
+              "containment",
+              "corrective_actions"
+            ]
+          },
+          "response": {
+            "car_number": "CAR-2025-117",
+            "supplier": "Acme Casting",
+            "issue_date": "2025-05-28",
+            "severity": "high",
+            "customer_impact": "XYZ Corp on allocation",
+            "8d_status": {
+              "D1_team": "complete",
+              "D2_problem_description": "complete",
+              "D3_containment": {
+                "status": "complete",
+                "action": "100% inspection at receiving",
+                "cost_impact": "$4.50/unit",
+                "effectiveness": "No defects shipped since 05/30"
+              },
+              "D4_root_cause": {
+                "status": "complete",
+                "finding": "Mold temperature variance",
+                "details": "Temperature controller drift causing 15°C variation"
+              },
+              "D5_permanent_corrective": {
+                "status": "in_progress",
+                "action": "PID controller upgrade",
+                "completion_target": "06/10"
+              },
+              "D6_implementation": {
+                "status": "planned",
+                "validation_date": "06/07",
+                "trial_quantity": 500
+              },
+              "D7_prevention": {
+                "status": "pending"
+              },
+              "D8_closure": {
+                "status": "pending",
+                "ppap_due": "06/14"
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scm_suppliers to get supplier performance and risk assessment",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "get_supplier_status",
+            "supplier_name": "Acme Casting",
+            "include_quality_metrics": true,
+            "include_risk_assessment": true
+          },
+          "response": {
+            "supplier_id": "SUP-117",
+            "name": "Acme Casting",
+            "quality_rating": 82.3,
+            "recent_issues": 3,
+            "open_cars": 2,
+            "risk_assessment": {
+              "overall_risk": "high",
+              "customer_escalation": "likely",
+              "factors": [
+                "Multiple quality issues in 90 days",
+                "Key customer on allocation",
+                "Single source for critical component"
+              ]
+            },
+            "containment_cost_ytd": 47500,
+            "ppap_status": {
+              "last_submission": "2025-03-15",
+              "next_due": "2025-06-14",
+              "parts_affected": [
+                "CAST-4578",
+                "CAST-4579"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call search_sharepoint_knowledge to find similar issues and best practices",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "mold temperature variance corrective action casting",
+            "doc_type": "lessons_learned",
+            "limit": 3
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "Casting Temperature Control Best Practices",
+                "date": "2024-11-20",
+                "relevance_score": 0.92,
+                "key_points": [
+                  "PID controller calibration critical",
+                  "Weekly temperature logging recommended",
+                  "Thermocouple placement affects accuracy"
+                ]
+              },
+              {
+                "title": "CAR-2024-089 Lessons Learned",
+                "date": "2024-07-15",
+                "relevance_score": 0.88,
+                "summary": "Similar mold temperature issue resolved with controller upgrade and preventive maintenance schedule"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call manage_sap_production to check customer order impact and allocation status",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_customer_impact",
+            "customer": "XYZ Corp",
+            "material": "CAST-4578",
+            "check_allocation": true
+          },
+          "response": {
+            "customer": "XYZ Corp",
+            "allocation_status": "active",
+            "affected_orders": [
+              {
+                "order_number": "SO-2025-8934",
+                "quantity": 5000,
+                "due_date": "2025-06-20",
+                "status": "at_risk"
+              },
+              {
+                "order_number": "SO-2025-8967",
+                "quantity": 3000,
+                "due_date": "2025-06-27",
+                "status": "confirmed"
+              }
+            ],
+            "inventory_coverage": "12 days",
+            "alternative_suppliers": "none_qualified",
+            "escalation_level": "executive",
+            "mitigation": {
+              "containment_stock": 2500,
+              "inspection_capacity": "adequate",
+              "expedite_options": "air_freight_available"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize 8D status, supplier risk, and customer impact analysis",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "corrective_action",
+        "car_number": "CAR-2025-117",
+        "include_8d_status": true,
+        "metrics": [
+          "root_cause",
+          "containment",
+          "corrective_actions"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "car_number": "CAR-2025-117",
+        "supplier": "Acme Casting",
+        "issue_date": "2025-05-28",
+        "severity": "high",
+        "customer_impact": "XYZ Corp on allocation",
+        "8d_status": {
+          "D1_team": "complete",
+          "D2_problem_description": "complete",
+          "D3_containment": {
+            "status": "complete",
+            "action": "100% inspection at receiving",
+            "cost_impact": "$4.50/unit",
+            "effectiveness": "No defects shipped since 05/30"
+          },
+          "D4_root_cause": {
+            "status": "complete",
+            "finding": "Mold temperature variance",
+            "details": "Temperature controller drift causing 15°C variation"
+          },
+          "D5_permanent_corrective": {
+            "status": "in_progress",
+            "action": "PID controller upgrade",
+            "completion_target": "06/10"
+          },
+          "D6_implementation": {
+            "status": "planned",
+            "validation_date": "06/07",
+            "trial_quantity": 500
+          },
+          "D7_prevention": {
+            "status": "pending"
+          },
+          "D8_closure": {
+            "status": "pending",
+            "ppap_due": "06/14"
+          }
+        }
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "get_supplier_status",
+        "supplier_name": "Acme Casting",
+        "include_quality_metrics": true,
+        "include_risk_assessment": true
+      },
+      "response": {
+        "status": "success",
+        "supplier_id": "SUP-117",
+        "name": "Acme Casting",
+        "quality_rating": 82.3,
+        "recent_issues": 3,
+        "open_cars": 2,
+        "risk_assessment": {
+          "overall_risk": "high",
+          "customer_escalation": "likely",
+          "factors": [
+            "Multiple quality issues in 90 days",
+            "Key customer on allocation",
+            "Single source for critical component"
+          ]
+        },
+        "containment_cost_ytd": 47500,
+        "ppap_status": {
+          "last_submission": "2025-03-15",
+          "next_due": "2025-06-14",
+          "parts_affected": [
+            "CAST-4578",
+            "CAST-4579"
+          ]
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "mold temperature variance corrective action casting",
+        "doc_type": "lessons_learned",
+        "limit": 3
+      },
+      "response": {
+        "status": "success",
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "Casting Temperature Control Best Practices",
+            "date": "2024-11-20",
+            "relevance_score": 0.92,
+            "key_points": [
+              "PID controller calibration critical",
+              "Weekly temperature logging recommended",
+              "Thermocouple placement affects accuracy"
+            ]
+          },
+          {
+            "title": "CAR-2024-089 Lessons Learned",
+            "date": "2024-07-15",
+            "relevance_score": 0.88,
+            "summary": "Similar mold temperature issue resolved with controller upgrade and preventive maintenance schedule"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_customer_impact",
+        "customer": "XYZ Corp",
+        "material": "CAST-4578",
+        "check_allocation": true
+      },
+      "response": {
+        "status": "success",
+        "customer": "XYZ Corp",
+        "allocation_status": "active",
+        "affected_orders": [
+          {
+            "order_number": "SO-2025-8934",
+            "quantity": 5000,
+            "due_date": "2025-06-20",
+            "status": "at_risk"
+          },
+          {
+            "order_number": "SO-2025-8967",
+            "quantity": 3000,
+            "due_date": "2025-06-27",
+            "status": "confirmed"
+          }
+        ],
+        "inventory_coverage": "12 days",
+        "alternative_suppliers": "none_qualified",
+        "escalation_level": "executive",
+        "mitigation": {
+          "containment_stock": 2500,
+          "inspection_capacity": "adequate",
+          "expedite_options": "air_freight_available"
+        }
+      }
+    }
+  ]
+}

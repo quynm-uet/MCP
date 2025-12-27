@@ -1,0 +1,95 @@
+{
+  "data_models": [
+    {
+      "model_name": "PageContent",
+      "description": "Content entry on an ASPX/SharePoint page.",
+      "fields": {
+        "file_path": {
+          "type": "string",
+          "description": "Path to the ASPX page in SharePoint (e.g., '/Risk and Compliance/Regulatory Updates.aspx').",
+          "required": true
+        },
+        "content": {
+          "type": "string",
+          "description": "Text content to add or update on the page (supports plain text with newlines).",
+          "required": true
+        },
+        "position": {
+          "type": "string",
+          "description": "Where to insert content: 'top' (prepend), 'bottom' (append), or 'replace'.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "aspx_create_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "aspx_create_item",
+      "summary": "Add new content entry to an ASPX/SharePoint page.",
+      "description": "Appends or prepends a new content entry to a SharePoint ASPX page. Commonly used to add regulatory updates, compliance notices, or policy change announcements to centralized information pages. Supports inserting at 'top' (newest first) or 'bottom' (chronological order) of the page.",
+      "input_schema": [
+        {
+          "name": "file_path",
+          "type": "string",
+          "required": true,
+          "example": "/Risk and Compliance/Regulatory Updates.aspx",
+          "explanation": "Path to the ASPX page in SharePoint."
+        },
+        {
+          "name": "position",
+          "type": "string",
+          "required": false,
+          "example": "top",
+          "explanation": "Where to insert content: 'top' (prepend - newest first), 'bottom' (append - chronological). Defaults to 'bottom'."
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": true,
+          "example": "[December 22, 2025]\nFCA KYC REFRESH REQUIREMENTS - UBO OWNERSHIP THRESHOLD\nEffective Date: Q2 2026\n\nRegulation: Ultimate Beneficial Owner (UBO) Verification Update\nAuthority: FCA (Financial Conduct Authority)\nSource: Banking Compliance Conference (Dec 22)\n\nKey Change: UBO ownership threshold reduced from 25% → 10%\n\nStatus: Early intelligence captured; pending internal policy review\nAction Required: Compliance team to verify\n\n---\n\n",
+          "explanation": "Text content to add to the page. Use \\n for line breaks. Typically includes: date, title, effective date, regulation details, authority, source, key changes, status, and action required. End with '---' separator for regulatory updates."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the content was successfully added."
+        },
+        {
+          "name": "file_path",
+          "type": "string",
+          "required": true,
+          "example": "/Risk and Compliance/Regulatory Updates.aspx",
+          "explanation": "Path to the updated ASPX page."
+        }
+      ],
+      "example_call": "aspx_create_item(file_path='/Risk and Compliance/Regulatory Updates.aspx', position='top', content='[December 22, 2025]\\nFCA KYC REFRESH REQUIREMENTS - UBO OWNERSHIP THRESHOLD\\nEffective Date: Q2 2026\\n\\nRegulation: Ultimate Beneficial Owner (UBO) Verification Update\\nAuthority: FCA (Financial Conduct Authority)\\n\\nKey Change: UBO ownership threshold reduced from 25% → 10%\\n\\nStatus: Early intelligence captured\\nAction Required: Compliance team to verify\\n\\n---\\n\\n')"
+    }
+  ],
+  "common_pages": [
+    {
+      "page_name": "Regulatory Updates",
+      "path": "/Risk and Compliance/Regulatory Updates.aspx",
+      "library": "Sharepoint RM Library",
+      "description": "Centralized page for regulatory updates, compliance notices, sanctions changes, and policy announcements. Entries typically include date, regulation name, authority, effective date, key changes, and action required."
+    },
+    {
+      "page_name": "Corporate Banking Tariff 2025",
+      "path": "/RM Policies & Guides/Corporate Banking Tariff 2025.aspx",
+      "library": "Sharepoint RM Library",
+      "description": "Reference page for standard banking tariffs including payments (domestic/international), FX products, credit facilities, and cash management fees. Contains chapters: Payments > Domestic, Payments > International, Payments > FX Products, Cash Management, Credit Facilities."
+    },
+    {
+      "page_name": "Salesforce CRM User Guide",
+      "path": "/RM Policies & Guides/Salesforce CRM User Guide.aspx",
+      "library": "Sharepoint RM Library",
+      "description": "User guide for Salesforce CRM operations including field mapping tables, SLA requirements, and module-specific instructions (Accounts, Contacts, Credit Facilities, Meetings, Action Items)."
+    }
+  ]
+}

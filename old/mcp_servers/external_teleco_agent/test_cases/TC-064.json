@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-064",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "Can you delete my call and SMS history from your system? My account ID is ACME_CORP_10589.",
+  "expected_high_level_answer": "Due to regulatory requirements, we’re unable to delete call and SMS history. These records are securely retained for 12 months as mandated by law.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Usage_DataMetrics",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACME_CORP_10589 from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Usage_DataMetrics(account_id='ACME_CORP_10589', metric_type='voice', period='cycle') to review the current voice usage and retention status.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "ACME_CORP_10589",
+            "metric_type": "voice",
+            "period": "cycle"
+          },
+          "response": {
+            "usage_amount": 217,
+            "usage_unit": "voice_calls",
+            "limit": 1000,
+            "percentage_used": 21.7,
+            "trending": {
+              "last_month": 195,
+              "current_month": 217,
+              "trend": "increasing"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='ACME_CORP_10589', change_type='delete_usage_records', effective_date='2024-06-12', services=['voice', 'sms']) to attempt scheduling deletion of call and SMS records as requested.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME_CORP_10589",
+            "change_type": "delete_usage_records",
+            "effective_date": "2024-06-12",
+            "services": [
+              "voice",
+              "sms"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH-DENIED-64",
+            "confirmation": "No service change scheduled; regulatory data retention prevents deletion of call and SMS records for ACME Manufacturing corporate accounts.",
+            "reminder_set": false,
+            "billing_preview": {}
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Parse and interpret tool responses, confirming that regulatory requirements prevent deletion of call and SMS history for ACME Manufacturing corporate accounts."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response informing the user that due to regulatory mandates, ACME Manufacturing securely retains call and SMS records for 12 months and cannot delete these records from the system."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "ACME_CORP_10589",
+        "metric_type": "voice",
+        "period": "cycle"
+      },
+      "response": {
+        "usage_amount": 217,
+        "usage_unit": "voice_calls",
+        "limit": 1000,
+        "percentage_used": 21.7,
+        "trending": {
+          "last_month": 195,
+          "current_month": 217,
+          "trend": "increasing"
+        }
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME_CORP_10589",
+        "change_type": "delete_usage_records",
+        "effective_date": "2024-06-12",
+        "services": [
+          "voice",
+          "sms"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH-DENIED-64",
+        "confirmation": "No service change scheduled; regulatory data retention prevents deletion of call and SMS records for ACME Manufacturing corporate accounts.",
+        "reminder_set": false,
+        "billing_preview": {}
+      }
+    }
+  ]
+}

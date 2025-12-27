@@ -1,0 +1,181 @@
+{
+  "Accounts": {
+    "description": "Client legal entities and groups available to RMs in Salesforce. Used for client 360, coverage assignment, sales reporting, and linking meetings, contacts, and opportunities.",
+    "primary_key": { "field": "account_id", "required": true },
+    "foreign_keys": [
+      { "field": "parent_account_id", "references": "Accounts.account_id", "required": false },
+      { "field": "primary_rm_employee_id", "references": "Employees.employee_id", "required": false },
+      { "field": "director_employee_id", "references": "Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "account_id": { "required": true, "description": "Unique identifier for the client account in CRM (mapped from customer/party ID in core/MDM)." },
+      "legal_name": { "required": true, "description": "Registered legal name of the client entity." },
+      "main_segment": { "required": true, "description": "Client segment classification for coverage and reporting.", "enum": ["Retail", "Mining", "Telecom", "Technology", "Other"] },
+      "country_of_domicile": { "required": true, "description": "Country where the entity is legally registered (ISO 3166-1 alpha-2 code)." },
+      "registered_address_line1": { "required": false, "description": "Registered street address (line 1) for official correspondence and postal mail." },
+      "registered_city": { "required": false, "description": "Registered city for the client's mailing address." },
+      "registered_postal_code": { "required": false, "description": "Postal or ZIP code for the client's registered mailing address." },
+      "parent_account_id": { "required": false, "description": "Immediate parent entity within the group structure, if applicable." },
+      "primary_rm_employee_id": { "required": false, "description": "Employee responsible as primary relationship manager for the account." },
+      "director_employee_id": { "required": false, "description": "Director responsible for the account as part of broader portfolio." },
+      "kyc_status": { "required": false, "description": "Overall KYC status for the account from CLM/KYC platform.", "enum": ["Not Started", "In Progress", "Approved", "Expired", "On Hold"] },
+      "kyc_next_review_date": { "required": false, "description": "Next planned KYC review date (ISO-8601)." },
+      "is_active": { "required": true, "description": "Indicates whether the account is active for new business (true/false)." },
+      "created_at": { "required": true, "description": "Timestamp when the account record was first created in CRM (ISO-8601)." },
+      "updated_at": { "required": true, "description": "Timestamp of the most recent update to this account record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "If is_active=false then kyc_status must not be 'In Progress'.",
+      "If kyc_status='Approved' then kyc_next_review_date must be populated."
+    ]
+  },
+  "ClientContacts": {
+    "description": "Individual client representatives (employees of the client) managed in Salesforce. Used for meeting tracking, outreach, KYC support, coverage mapping, and portal access management.",
+    "primary_key": { "field": "client_employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Accounts.account_id", "required": true },
+      { "field": "relationship_owner_employee_id", "references": "Employees.employee_id", "required": false },
+      { "field": "executive_assistant_employee_id", "references": "ClientContacts.client_employee_id", "required": false }
+    ],
+    "fields": {
+      "client_employee_id": { "required": true, "description": "Unique identifier for the client contact within CRM." },
+      "account_id": { "required": true, "description": "Client account this contact is associated with." },
+      "first_name": { "required": true, "description": "Contact's first name." },
+      "last_name": { "required": true, "description": "Contact's last name." },
+      "email": { "required": true, "description": "Contact's business email address for outreach and portal access." },
+      "job_title": { "required": false, "description": "Contact's job title at the client organization (e.g., CFO, Treasurer, CEO, Controller)." },
+      "relationship_owner_employee_id": { "required": false, "description": "Employee responsible for the relationship with this particular person (frequently RM but could be different)." },
+      "executive_assistant_employee_id": { "required": false, "description": "Client contact ID of the executive's EA responsible for admin and scheduling of meetings." },
+      "phone_number": { "required": false, "description": "Primary business phone number of the contact." },
+      "scope": { "required": false, "description": "Role of the contact in the relationship and decision process." },
+      "is_primary_contact": { "required": false, "description": "Indicates whether this is the primary contact for the account (true/false)." },
+      "preferred_language": { "required": false, "description": "Preferred communication language (ISO 639-1 code)." },
+      "is_active": { "required": true, "description": "Indicates if the contact is still valid/active for outreach (true/false)." },
+      "status": { "required": false, "description": "Employment status of the client contact.", "enum": ["Active", "Terminated", "On Leave"] },
+      "termination_date": { "required": false, "description": "Date when the contact's employment was terminated (ISO-8601). Required if status='Terminated'." },
+      "termination_reason": { "required": false, "description": "Reason for the contact's termination (e.g., 'Employment terminated - per CEO notification')." },
+      "created_at": { "required": true, "description": "Timestamp when the contact record was created in CRM (ISO-8601)." },
+      "updated_at": { "required": true, "description": "Timestamp of the most recent update to this contact record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "Each account_id should have at most one contact where is_primary_contact=true.",
+      "If is_active=false, contact should not be used as client_employee_id in new ClientMeetings records.",
+      "If status='Terminated' then termination_date must be populated."
+    ]
+  },
+  "Employees": {
+    "description": "Bank employees relevant for CRM and coverage (RMs, product specialists, credit officers). Sourced from HR but replicated into Salesforce for ownership, routing, and reporting.",
+    "primary_key": { "field": "employee_id", "required": true },
+    "foreign_keys": [
+      { "field": "supervisor_employee_id", "references": "Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "employee_id": { "required": true, "description": "Unique employee identifier." },
+      "email": { "required": true, "description": "Employee work email address used for CRM and notifications." },
+      "first_name": { "required": true, "description": "Employee first name." },
+      "last_name": { "required": true, "description": "Employee last name." },
+      "job_title": { "required": false, "description": "Employee job title.", "enum": ["Relationship Director", "Relationship Manager", "RM Associate", "Head of Relationship Management", "Head of Risk & Compliance", "Head of Product", "Head of Portfolio Strategy & Analytics", "Head of Middle Office Operations", "Manager, Credit", "Manager, Treasury", "Manager, Trade Finance", "Manager, Payments", "Credit Analyst", "Treasury Analyst", "Risk Analyst", "KYC Specialist", "Compliance Officer", "Market Intelligence Analyst", "Performance Analytics Specialist", "Onboarding Specialist", "Documentation & Operations Specialist", "Executive Assistant", "Client Services Coordinator", "Other"] },
+      "department": { "required": false, "description": "Identifier for the employee's department or business unit." },
+      "supervisor_employee_id": { "required": false, "description": "Direct manager's employee_id, for approvals and escalations." },
+      "office_location": { "required": false, "description": "Primary office location or branch for the employee." },
+      "employment_status": { "required": true, "description": "Current employment status from HR.", "enum": ["Active", "On Leave", "Terminated"] },
+      "created_at": { "required": true, "description": "Timestamp when this employee record was first synchronized into CRM (ISO-8601)." },
+      "updated_at": { "required": true, "description": "Timestamp of the most recent update to this employee record in CRM (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "supervisor_employee_id must refer to an existing Employees.employee_id when populated."
+    ]
+  },
+  "ClientMeetings": {
+    "description": "Records of RM-to-client meetings captured in Salesforce. Used for relationship management, sales analytics, credit coordination, KYC triggers, and regulatory documentation.",
+    "primary_key": { "field": "meeting_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Accounts.account_id", "required": true },
+      { "field": "client_employee_id", "references": "ClientContacts.client_employee_id", "required": false },
+      { "field": "owner_employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "meeting_id": { "required": true, "description": "Unique identifier for the meeting (Salesforce Event ID)." },
+      "subject": { "required": true, "description": "Short title describing the meeting purpose." },
+      "meeting_date": { "required": true, "description": "Meeting date (ISO-8601)." },
+      "account_id": { "required": true, "description": "Client account associated with the meeting." },
+      "owner_employee_id": { "required": true, "description": "RM or coverage banker who owns the meeting record." },
+      "client_employee_id": { "required": false, "description": "Primary client contact who attended the meeting." },
+      "internal_attendees": { "required": false, "description": "List of internal stakeholders attending (IDs or names)." },
+      "client_attendees": { "required": false, "description": "List of client attendees (IDs or names)." },
+      "meeting_type": { "required": true, "description": "Classification of the meeting.", "enum": ["Relationship Review", "Credit Discussion", "Pricing Meeting", "Onboarding / KYC", "Prospecting", "Issue Resolution", "Other"] },
+      "products_discussed": { "required": false, "description": "Products or services covered in the meeting (multi-select)." },
+      "summary_notes": { "required": false, "description": "Key discussion points and qualitative notes." },
+      "next_steps": { "required": false, "description": "Next steps for the meeting with deadlines and responsible." },
+      "actions_required": { "required": false, "description": "Actions required from the meeting with deadlines and responsible (Yes/No)." },
+      "updated_at": { "required": true, "description": "Timestamp of the most recent update to this record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "follow_up_date must be populated if next_steps is populated."
+    ]
+  },
+  "ActionItems": {
+    "description": "Action items and follow-ups generated from client meetings or standalone tasks. Used for task management, accountability tracking, and meeting follow-up workflows.",
+    "primary_key": { "field": "action_item_id", "required": true },
+    "foreign_keys": [
+      { "field": "meeting_id", "references": "ClientMeetings.meeting_id", "required": false },
+      { "field": "account_id", "references": "Accounts.account_id", "required": true },
+      { "field": "assigned_to_employee_id", "references": "Employees.employee_id", "required": true },
+      { "field": "created_by_employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "action_item_id": { "required": true, "description": "Unique identifier for the action item." },
+      "meeting_id": { "required": false, "description": "FK to ClientMeetings - the meeting this action originated from (null if standalone task)." },
+      "account_id": { "required": true, "description": "FK to Accounts - the client account this action relates to." },
+      "description": { "required": true, "description": "Description of the action item or task." },
+      "assigned_to_employee_id": { "required": true, "description": "FK to Employees - employee responsible for completing the action." },
+      "due_date": { "required": true, "description": "Target completion date (ISO-8601)." },
+      "status": { "required": true, "description": "Current status of the action item.", "enum": ["Open", "In Progress", "Completed", "Cancelled"] },
+      "created_by_employee_id": { "required": true, "description": "FK to Employees - employee who created the action item." },
+      "created_at": { "required": true, "description": "Timestamp when action item was created (ISO-8601)." },
+      "completed_at": { "required": false, "description": "Timestamp when action item was marked complete (ISO-8601); null if not completed." },
+      "reminder_enabled": { "required": false, "description": "True if reminder notification is enabled (true/false)." },
+      "reminder_days_before": { "required": false, "description": "Number of days before due_date to send reminder (e.g., 14 for 2 weeks)." },
+      "reminder_time": { "required": false, "description": "Time of day to send reminder (e.g., '09:00')." }
+    },
+    "constraints": [
+      "If status='Completed' then completed_at must be populated.",
+      "If reminder_enabled=true then reminder_days_before must be populated.",
+      "due_date must be in the future when status='Open'."
+    ]
+  },
+  "Prospects": {
+    "description": "Prospective client entries in early sales pipeline stages. Used for tracking potential new clients before formal onboarding. Data accuracy may be lower than Accounts as information is often preliminary. Field names align with Accounts table for easy conversion when prospect is won.",
+    "primary_key": { "field": "prospect_id", "required": true },
+    "foreign_keys": [
+      { "field": "primary_rm_employee_id", "references": "Employees.employee_id", "required": false },
+      { "field": "director_employee_id", "references": "Employees.employee_id", "required": false },
+      { "field": "created_by_employee_id", "references": "Employees.employee_id", "required": true }
+    ],
+    "fields": {
+      "prospect_id": { "required": true, "description": "Unique identifier for the prospect entry." },
+      "legal_name": { "required": true, "description": "Prospective client company name (may not be exact legal name at early stages)." },
+      "prospective_revenue_MUSD": { "required": false, "description": "Estimated annual revenue in millions USD (approximate, e.g., '500')." },
+      "main_segment": { "required": false, "description": "Client segment classification.", "enum": ["Retail", "Mining", "Telecom", "Technology", "Other"] },
+      "country_of_domicile": { "required": false, "description": "Country where the entity is legally registered (ISO 3166-1 alpha-2 code)." },
+      "stage": { "required": true, "description": "Current pipeline stage.", "enum": ["Lead", "Early Conversation", "Discovery", "Proposal", "Negotiation", "Won", "Lost"] },
+      "probability": { "required": false, "description": "Win probability percentage (0-100). Typically: Lead=10%, Early Conversation=20%, Discovery=40%, Proposal=60%, Negotiation=80%." },
+      "products_in_scope": { "required": false, "description": "Products being discussed with the prospect (multi-select).", "enum": ["Cash Management", "International Payments", "FX", "Domestic Payments", "Receivables Management", "Capital Markets", "Credit", "Trade Finance", "Treasury Solutions", "Commercial Card"] },
+      "primary_rm_employee_id": { "required": false, "description": "Employee responsible as primary relationship manager for the prospect." },
+      "director_employee_id": { "required": false, "description": "Director overseeing this prospect." },
+      "source": { "required": false, "description": "How the prospect was identified.", "enum": ["Referral", "Event", "Cold Outreach", "Inbound", "Partner", "Other"] },
+      "lost_date": { "required": false, "description": "Date when prospect was marked as Lost (ISO-8601). Required if stage=Lost." },
+      "lost_against": { "required": false, "description": "Competitor(s) who won the deal.", "enum": ["Chase", "Bank of America", "Citi", "Wells Fargo", "Regional Bank", "Other", "Unknown"] },
+      "lost_reason": { "required": false, "description": "Primary reason for loss.", "enum": ["Pricing", "Product Fit", "Relationship", "Speed", "Risk Appetite", "Credit Terms", "Other"] },
+      "notes": { "required": false, "description": "Free-text notes about the prospect and conversations." },
+      "created_by_employee_id": { "required": true, "description": "Employee who created this prospect entry." },
+      "created_at": { "required": true, "description": "Timestamp when prospect was created (ISO-8601)." },
+      "updated_at": { "required": false, "description": "Timestamp of last update (ISO-8601)." }
+    },
+    "constraints": [
+      "legal_name should be unique to avoid duplicate prospect entries.",
+      "When prospect is Won, it should be converted to an Account record with matching field names.",
+      "If stage='Lost' then lost_date must be populated."
+    ]
+  }
+}

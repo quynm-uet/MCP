@@ -1,0 +1,70 @@
+{
+  "tool_name": "Modify_Appointment",
+  "input_json_schema": {
+    "member_id": "string",
+    "appointment_id": "string",
+    "action": "string",
+    "new_datetime": "string",
+    "reason": "string",
+    "provider_id": "string",
+    "context": {
+      "type": "string",
+      "comment": "string"
+    }
+  },
+  "output_json_schema": {
+    "status": "string",
+    "confirmation_id": "string",
+    "appointment_id": "string",
+    "new_datetime": "string",
+    "cancellation_policy": "object",
+    "details": "object",
+    "message": "string",
+    "error": "object"
+  },
+  "test_cases": [
+    {
+      "tool_name": "Modify_Appointment",
+      "test_case_id": "TC-012",
+      "input": {
+        "member_id": "mem-19324",
+        "appointment_id": "apt-48217-drm",
+        "action": "cancel",
+        "new_datetime": null,
+        "reason": "Need to cancel dermatology appointment",
+        "provider_id": null,
+        "context": {
+          "type": "user_request",
+          "comment": "Cancel my dermatology appointment next week"
+        }
+      },
+      "output": {
+        "status": "failed",
+        "confirmation_id": null,
+        "appointment_id": "apt-48217-drm",
+        "new_datetime": null,
+        "cancellation_policy": {
+          "window_hours": 48,
+          "fee_amount": 50,
+          "fee_currency": "USD",
+          "contact_number": "1-800-UHC-CARE",
+          "online_cancellation_allowed": false,
+          "policy_link": "https://www.uhc.com/member-resources/appointments/cancellation-policy"
+        },
+        "details": {
+          "appointment_type": "Dermatology",
+          "scheduled_for": "2024-06-19T10:30:00-05:00",
+          "provider_name": "Dr. Samantha Lee, MD",
+          "location": "UHC Dermatology Center, 234 Wellness Way, Springfield, IL 62704",
+          "member_id": "mem-19324",
+          "status": "scheduled"
+        },
+        "message": "Online cancellation is not allowed for this dermatology appointment because it is within 48 hours. Please call 1-800-UHC-CARE to cancel and avoid a $50 late cancellation fee.",
+        "error": {
+          "code": "CANCELLATION_WINDOW_EXCEEDED",
+          "description": "Appointment is within 48-hour cancellation window; online cancellation not permitted."
+        }
+      }
+    }
+  ]
+}

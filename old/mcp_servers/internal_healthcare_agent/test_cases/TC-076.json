@@ -1,0 +1,84 @@
+{
+  "test_case_id": "TC-076",
+  "metadata": {
+    "audience": "Compliance Officer",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Verify that patient MRN 9090909, who has recently been diagnosed with heart failure, has an active Heart Failure Disease Management care plan. If not, initiate or update it, and log this compliance check.",
+  "expected_high_level_answer": "Heart Failure Care Plan Compliance Check & Update - MRN 9090909  CARE PLAN STATUS: - Care Plan ID: CP-HF-909 - Status: Active - Service: Heart Failure Disease Management - Effective Date: 2025-06-10 - Compliance Status: Compliant (Active plan found)  COMPLIANCE CHECK LOGGED: - Log ID: COMPLIANCE-2025-001 - Type: Care_Plan_Compliance_Check - Description: Heart Failure Disease Management care plan compliance verified for MRN 9090909. - Severity: Low - Reported Date: 2025-06-19 - Assigned To: Compliance Audit Team",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Epic_CarePlan",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient MRN 9090909 and requested care plan type (\"Heart Failure Disease Management\") from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Epic_CarePlan(patient_id='9090909', service='Heart Failure Disease Management', frequency='as per protocol') to verify the existence and status of the care plan, updating or initiating it if necessary.",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "9090909",
+            "service": "Heart Failure Disease Management",
+            "frequency": "as per protocol",
+            "provider": null
+          },
+          "response": {
+            "care_plan_id": "CP-HF-909",
+            "status": "Active",
+            "effective_date": "2025-06-10"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='Care_Plan_Compliance_Check', description='Heart Failure Disease Management care plan compliance verified for MRN"
+      },
+      {
+        "step_number": 4,
+        "description": "9090909.', severity='Low') to log the compliance check."
+      },
+      {
+        "step_number": 5,
+        "description": "4. Compile and return a comprehensive summary that includes the care plan's status and the logged compliance check."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "9090909",
+        "service": "Heart Failure Disease Management",
+        "frequency": "as per protocol",
+        "provider": null
+      },
+      "response": {
+        "care_plan_id": "CP-HF-909",
+        "status": "Active",
+        "effective_date": "2025-06-10"
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "Care_Plan_Compliance_Check",
+        "description": "Heart Failure Disease Management care plan compliance verified for MRN 9090909.",
+        "severity": "low"
+      },
+      "response": {
+        "incident_id": "COMPLIANCE-2025-001",
+        "created_date": "2025-06-19T10:18:00Z",
+        "assigned_to": "Compliance Audit Team",
+        "type": "Care_Plan_Compliance_Check",
+        "severity": "low",
+        "description": "Heart Failure Disease Management care plan compliance verified for MRN 9090909."
+      }
+    }
+  ]
+}

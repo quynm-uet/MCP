@@ -1,0 +1,173 @@
+{
+  "test_case_id": "TC-081",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Quality Assurance"
+  },
+  "user_prompt": "Retrieve Certificate of Analysis for product SKU-123 from last week",
+  "expected_high_level_answer": "Certificate of Analysis retrieved for SKU-123 (Batch B-2024-0513). Test results are within specification limits. CPK is 1.45, defect rate 2.2%. Top defects: Dimensional (45%), Surface (30%). Process is stable with no out-of-control points.",
+  "intent": "Quality Assurance",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_qms_quality",
+      "analyze_quality_data",
+      "analyze_spc_trends"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_qms_quality to retrieve quality documentation",
+        "tool_call": {
+          "tool": "analyze_qms_quality",
+          "parameters": {
+            "product_id": "SKU-123",
+            "date_range": "last_7_days",
+            "analysis_type": "certificate_of_analysis"
+          },
+          "response": {
+            "batch_id": "B-2024-0513",
+            "test_lab": "LIMS Lab #3",
+            "results": "Within specification limits",
+            "certificate_available": true,
+            "document_path": "/quality/coa/B-2024-0513.pdf"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data for detailed quality metrics",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "product_id": "SKU-123",
+            "date_range": "last_7_days",
+            "metrics": [
+              "defects",
+              "cpk"
+            ],
+            "analysis_type": "defect_analysis"
+          },
+          "response": {
+            "defect_rate": 2.2,
+            "cpk": 1.45,
+            "ppk": 1.38,
+            "top_defects": [
+              {
+                "type": "Dimensional",
+                "percentage": 45,
+                "count": 23
+              },
+              {
+                "type": "Surface",
+                "percentage": 30,
+                "count": 15
+              }
+            ],
+            "trend": "Improving"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_spc_trends to perform statistical process control analysis",
+        "tool_call": {
+          "tool": "analyze_spc_trends",
+          "parameters": {
+            "product_id": "SKU-123",
+            "process_id": "PROC-001"
+          },
+          "response": {
+            "process_capability": {
+              "cpk": 1.45,
+              "cp": 1.52
+            },
+            "control_limits": {
+              "ucl": 10.5,
+              "lcl": 9.5,
+              "mean": 10.0
+            },
+            "out_of_control_points": 0,
+            "trend_detected": false
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_qms_quality",
+      "parameters": {
+        "product_id": "SKU-123",
+        "date_range": "last_7_days",
+        "analysis_type": "certificate_of_analysis"
+      },
+      "response": {
+        "batch_id": "B-2024-0513",
+        "test_lab": "LIMS Lab #3",
+        "results": "Within specification limits",
+        "certificate_available": true,
+        "document_path": "/quality/coa/B-2024-0513.pdf"
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "product_id": "SKU-123",
+        "date_range": "last_7_days",
+        "metrics": [
+          "defects",
+          "cpk"
+        ],
+        "analysis_type": "defect_analysis"
+      },
+      "response": {
+        "defect_rate": 2.2,
+        "cpk": 1.45,
+        "ppk": 1.38,
+        "top_defects": [
+          {
+            "type": "Dimensional",
+            "percentage": 45,
+            "count": 23
+          },
+          {
+            "type": "Surface",
+            "percentage": 30,
+            "count": 15
+          }
+        ],
+        "trend": "Improving"
+      }
+    },
+    {
+      "tool": "analyze_spc_trends",
+      "parameters": {
+        "product_id": "SKU-123",
+        "process_id": "PROC-001"
+      },
+      "response": {
+        "process_capability": {
+          "cpk": 1.45,
+          "cp": 1.52
+        },
+        "control_limits": {
+          "ucl": 10.5,
+          "lcl": 9.5,
+          "mean": 10.0
+        },
+        "out_of_control_points": 0,
+        "trend_detected": false
+      }
+    }
+  ]
+}

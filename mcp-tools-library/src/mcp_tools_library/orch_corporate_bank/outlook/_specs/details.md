@@ -1,0 +1,2 @@
+- Copy tools and data from mcp-tools-library/src/mcp_tools_library/internal_retail/outlook
+- Ensure that the implementation contains all fields from mcp-tools-library/src/mcp_tools_library/orch_corporate_bank/outlook/Outlook_DB.json

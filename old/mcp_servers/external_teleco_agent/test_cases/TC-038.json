@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-038",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "Why have I been on hold for 45 minutes? This is ridiculous - I'm calling about my account CUST-21754923 and I need help now!",
+  "expected_high_level_answer": "Connecting you to priority queue. Current position: 3. Estimated wait: 2 minutes. Callback option available.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Initiate_Callback_Request",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Acknowledge and empathize with the user regarding the extended 45-minute hold time on the phone."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='CUST-21754923', action='add', service_id='PRIORITY_SUPPORT', effective_date='2024-06-25') to activate Priority Support for the customer, ensuring expedited assistance for telecom services.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "CUST-21754923",
+            "action": "add",
+            "service_id": "PRIORITY_SUPPORT",
+            "effective_date": "2024-06-25"
+          },
+          "response": {
+            "confirmation_id": "PSUP-34982348",
+            "status": "success",
+            "effective_date": "2024-06-25",
+            "billing_impact": 19.99
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Initiate_Callback_Request(customer_id='CUST-21754923', channel='phone', time_preference='ASAP', reason='Long hold time; escalate to priority support') to place the customer in a high-priority callback queue.",
+        "tool_call": {
+          "tool": "Initiate_Callback_Request",
+          "parameters": {
+            "customer_id": "CUST-21754923",
+            "channel": "phone",
+            "time_preference": "ASAP",
+            "reason": "Long hold time; escalate to priority support"
+          },
+          "response": {
+            "callback_id": "CB-8723615",
+            "scheduled_time": "2024-06-25T15:43:00Z",
+            "status": "queued"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and communicate a response to the user, informing them of their priority support activation, current queue position (3), estimated wait time (2 minutes), and the availability of a callback option with confirmation details."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "CUST-21754923",
+        "action": "add",
+        "service_id": "PRIORITY_SUPPORT",
+        "effective_date": "2024-06-25"
+      },
+      "response": {
+        "confirmation_id": "PSUP-34982348",
+        "status": "success",
+        "effective_date": "2024-06-25",
+        "billing_impact": 19.99
+      }
+    },
+    {
+      "tool": "Initiate_Callback_Request",
+      "parameters": {
+        "customer_id": "CUST-21754923",
+        "channel": "phone",
+        "time_preference": "ASAP",
+        "reason": "Long hold time; escalate to priority support"
+      },
+      "response": {
+        "callback_id": "CB-8723615",
+        "scheduled_time": "2024-06-25T15:43:00Z",
+        "status": "queued"
+      }
+    }
+  ]
+}

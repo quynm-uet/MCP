@@ -1,0 +1,210 @@
+{
+  "test_case_id": "TC-124",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Service Plan Lookup"
+  },
+  "user_prompt": "Customer CUST-7789 is on the line, wants to upgrade from their residential plan. Send them a list of our business plans for the Miami area with static IP options.",
+  "expected_high_level_answer": "Found two matching plans: 'Business Pro 500' and 'Business Gigafiber'. Details have been sent to customer's email.",
+  "intent": "Service Plan Lookup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Search_ProductCatalog_Plans",
+      "Send_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'CUST-7789' and requirement for business internet plans with static IP options in the Miami area from the user's prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-7789', include_services=True, include_billing=True) to retrieve the customer's profile and existing service information.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Search_ProductCatalog_Plans(customer_type='business', features=['static IP'], region='Miami') to find business internet plans available in Miami that include static IP features.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Send_Notification(customer_id='CUST-7789', template='sla_report', data={'report_url': 'https://portal.metrocitytelecom.com/customer/CUST-7789/plans/business-offers-miami'}) to send the list of relevant business plans to the customer's email.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response confirming that two matching plans ('Business Pro 500' and 'Business Gigafiber') were found and details have been sent to the customer\u2019s email.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "CUST-7789",
+            "include_services": true,
+            "include_billing": true
+          },
+          "response": {
+            "customer": {
+              "id": "CUST-7789",
+              "name": "Sandra Mendez",
+              "email": "sandra.mendez@email.com",
+              "services": [
+                {
+                  "type": "Residential Fiber 200",
+                  "status": "active"
+                }
+              ],
+              "balance": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Search_ProductCatalog_Plans with the provided parameters.",
+        "tool_call": {
+          "tool": "Search_ProductCatalog_Plans",
+          "parameters": {
+            "customer_type": "business",
+            "features": [
+              "static IP"
+            ],
+            "region": "Miami"
+          },
+          "response": {
+            "plans": [
+              {
+                "id": "BP500-MIA",
+                "name": "Business Pro 500",
+                "price": 129.99,
+                "features": [
+                  "500 Mbps symmetric speed",
+                  "Static IPv4 Address included",
+                  "24/7 Business Support",
+                  "Priority repair",
+                  "Miami metro coverage",
+                  "No data caps"
+                ]
+              },
+              {
+                "id": "BGF1000-MIA",
+                "name": "Business Gigafiber",
+                "price": 199.99,
+                "features": [
+                  "1000 Mbps symmetric speed",
+                  "Static IPv4 and IPv6 Address options",
+                  "Dedicated account manager",
+                  "Miami area fiber optic",
+                  "Service Level Agreement (SLA)",
+                  "Advanced DDoS protection"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Send_Notification with the provided parameters.",
+        "tool_call": {
+          "tool": "Send_Notification",
+          "parameters": {
+            "customer_id": "CUST-7789",
+            "template": "sla_report",
+            "data": {
+              "report_url": "https://portal.metrocitytelecom.com/customer/CUST-7789/plans/business-offers-miami"
+            }
+          },
+          "response": {
+            "status": "sent",
+            "message_id": "notif-telecom-4567821"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-7789",
+        "include_services": true,
+        "include_billing": true
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-7789",
+          "name": "Sandra Mendez",
+          "email": "sandra.mendez@email.com",
+          "services": [
+            {
+              "type": "Residential Fiber 200",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "business",
+        "features": [
+          "static IP"
+        ],
+        "region": "Miami"
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "BP500-MIA",
+            "name": "Business Pro 500",
+            "price": 129.99,
+            "features": [
+              "500 Mbps symmetric speed",
+              "Static IPv4 Address included",
+              "24/7 Business Support",
+              "Priority repair",
+              "Miami metro coverage",
+              "No data caps"
+            ]
+          },
+          {
+            "id": "BGF1000-MIA",
+            "name": "Business Gigafiber",
+            "price": 199.99,
+            "features": [
+              "1000 Mbps symmetric speed",
+              "Static IPv4 and IPv6 Address options",
+              "Dedicated account manager",
+              "Miami area fiber optic",
+              "Service Level Agreement (SLA)",
+              "Advanced DDoS protection"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Send_Notification",
+      "parameters": {
+        "customer_id": "CUST-7789",
+        "template": "sla_report",
+        "data": {
+          "report_url": "https://portal.metrocitytelecom.com/customer/CUST-7789/plans/business-offers-miami"
+        }
+      },
+      "response": {
+        "status": "sent",
+        "message_id": "notif-telecom-4567821"
+      }
+    }
+  ]
+}

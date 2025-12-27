@@ -1,0 +1,136 @@
+{
+  "test_case_id": "TC-079",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "What’s the current status of my replacement device order?",
+  "expected_high_level_answer": "Replacement device is in transit via DHL. ETA: Friday 2 PM. Tracking #: 2345678901.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Order_Status",
+      "Get_Device_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Query_Order_Status(order_id='ORD-987654', include_tracking=True) to retrieve the current status and tracking details of the user's ACME replacement device order.",
+        "tool_call": {
+          "tool": "Query_Order_Status",
+          "parameters": {
+            "order_id": "ORD-987654",
+            "customer_id": null,
+            "include_tracking": true
+          },
+          "response": {
+            "order_status": "Shipped",
+            "items": [
+              {
+                "item_name": "ACME Replacement Device Model ZX5",
+                "quantity": 1,
+                "serial_number": "ACME-ZX5-20240612022"
+              }
+            ],
+            "tracking_info": {
+              "carrier": "DHL",
+              "tracking_number": "2345678901",
+              "tracking_url": "https://www.dhl.com/global-en/home/tracking.html?tracking-id=2345678901",
+              "current_location": "DHL Distribution Center - Chicago",
+              "status": "In Transit"
+            },
+            "estimated_delivery": "2024-06-14"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='358240051234999', check_type='settings', device_id='ACME-ZX5-20240612022') to obtain the latest status of the replacement device being shipped.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "358240051234999",
+            "check_type": "settings",
+            "device_id": "ACME-ZX5-20240612022"
+          },
+          "response": {
+            "connection_status": "offline",
+            "last_seen": "2024-06-12T16:45:12Z",
+            "configuration": {
+              "device_model": "ACME Replacement Device Model ZX5",
+              "serial_number": "ACME-ZX5-20240612022",
+              "firmware_version": "ZX5-FW-2.1.4",
+              "activation_status": "pending_delivery",
+              "sim_status": "not_inserted"
+            },
+            "diagnostics": [
+              {
+                "test": "factory_test",
+                "result": "pass",
+                "timestamp": "2024-06-12T10:30:00Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose a response summarizing the replacement device's shipping status, DHL tracking information, current location, and estimated delivery time for the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Order_Status",
+      "parameters": {
+        "order_id": "ORD-987654",
+        "customer_id": null,
+        "include_tracking": true
+      },
+      "response": {
+        "order_status": "Shipped",
+        "items": [
+          {
+            "item_name": "ACME Replacement Device Model ZX5",
+            "quantity": 1,
+            "serial_number": "ACME-ZX5-20240612022"
+          }
+        ],
+        "tracking_info": {
+          "carrier": "DHL",
+          "tracking_number": "2345678901",
+          "tracking_url": "https://www.dhl.com/global-en/home/tracking.html?tracking-id=2345678901",
+          "current_location": "DHL Distribution Center - Chicago",
+          "status": "In Transit"
+        },
+        "estimated_delivery": "2024-06-14"
+      }
+    },
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "358240051234999",
+        "check_type": "settings",
+        "device_id": "ACME-ZX5-20240612022"
+      },
+      "response": {
+        "connection_status": "offline",
+        "last_seen": "2024-06-12T16:45:12Z",
+        "configuration": {
+          "device_model": "ACME Replacement Device Model ZX5",
+          "serial_number": "ACME-ZX5-20240612022",
+          "firmware_version": "ZX5-FW-2.1.4",
+          "activation_status": "pending_delivery",
+          "sim_status": "not_inserted"
+        },
+        "diagnostics": [
+          {
+            "test": "factory_test",
+            "result": "pass",
+            "timestamp": "2024-06-12T10:30:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "test_case_id": "TC-095",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Installation Scheduling"
+  },
+  "user_prompt": "I have a new business customer in the Boston region signing up for our '10G Fiber Connect' service which includes the HW-FIBERGATEWAY-10G router. Before I book a date, confirm if we're ready to proceed on our end. Check the BOS-WH-01 warehouse for the required equipment.",
+  "expected_high_level_answer": "The '10G Fiber Connect' plan is available for business customers in the Boston region. However, the 'BOS-WH-01' warehouse is currently out of stock of the required 'HW-FIBERGATEWAY-10G' router. Scheduling cannot proceed until inventory is replenished.",
+  "intent": "Installation Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProductCatalog_Plans",
+      "Query_SAP_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse from the user prompt that a new business customer in the Boston region is requesting the '10G Fiber Connect' service, which includes the 'FiberGateway-10G' router.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductCatalog_Plans(customer_type='business', features=['10G Fiber', 'Boston Metro Region'], region='Boston') to confirm plan availability and included hardware.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_SAP_Inventory(material_id='HW-FIBERGATEWAY-10G', warehouse='BOS-WH-01', include_reserved=True) to check current inventory of the 'FiberGateway-10G' router at the Boston warehouse.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize the plan and inventory results to confirm service availability and report any stock constraints preventing scheduling.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Search_ProductCatalog_Plans with the provided parameters.",
+        "tool_call": {
+          "tool": "Search_ProductCatalog_Plans",
+          "parameters": {
+            "customer_type": "business",
+            "features": [
+              "10G Fiber",
+              "Boston Metro Region"
+            ],
+            "region": "Boston"
+          },
+          "response": {
+            "plans": [
+              {
+                "id": "PLN-10GFIBER-BIZ-NE",
+                "name": "10G Fiber Connect - Business",
+                "price": 1200,
+                "features": [
+                  "10 Gigabit Symmetrical Fiber Internet",
+                  "Managed Installation",
+                  "SLA: 99.99% Uptime",
+                  "24/7 Business Support",
+                  "Includes FiberGateway-10G router",
+                  "Available Boston Metro Region"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "HW-FIBERGATEWAY-10G",
+            "warehouse": "BOS-WH-01",
+            "include_reserved": true
+          },
+          "response": {
+            "inventory": {
+              "material_id": "HW-FIBERGATEWAY-10G",
+              "available": 0,
+              "reserved": 0,
+              "location": "BOS-WH-01",
+              "reorder_point": 5
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "business",
+        "features": [
+          "10G Fiber",
+          "Boston Metro Region"
+        ],
+        "region": "Boston"
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "PLN-10GFIBER-BIZ-NE",
+            "name": "10G Fiber Connect - Business",
+            "price": 1200,
+            "features": [
+              "10 Gigabit Symmetrical Fiber Internet",
+              "Managed Installation",
+              "SLA: 99.99% Uptime",
+              "24/7 Business Support",
+              "Includes FiberGateway-10G router",
+              "Available Boston Metro Region"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "HW-FIBERGATEWAY-10G",
+        "warehouse": "BOS-WH-01",
+        "include_reserved": true
+      },
+      "response": {
+        "inventory": {
+          "material_id": "HW-FIBERGATEWAY-10G",
+          "available": 0,
+          "reserved": 0,
+          "location": "BOS-WH-01",
+          "reorder_point": 5
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-096",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "I lost my phone with device ID ACME-MFG-DEV-88372. Can you suspend service and help start insurance claim? My account is ACME-CUST-02471.",
+  "expected_high_level_answer": "Line suspended and insurance claim pre-filled. Please confirm address for device replacement.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Device_Protection",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse lost device report from user request (device_id='ACME-MFG-DEV-88372', damage_type='lost', claim_check=True)."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Device_Protection(device_id='ACME-MFG-DEV-88372', damage_type='lost', claim_check=True) to confirm active protection and claim eligibility.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "ACME-MFG-DEV-88372",
+            "damage_type": "lost",
+            "claim_check": true
+          },
+          "response": {
+            "protection_active": true,
+            "coverage_type": "full replacement",
+            "deductible": 100,
+            "claim_eligibility": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='ACME-CUST-02471', change_type='suspend', effective_date='2024-06-07', services=['Wireless Plan']) to immediately suspend service for the lost device.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME-CUST-02471",
+            "change_type": "suspend",
+            "effective_date": "2024-06-07",
+            "services": [
+              "Wireless Plan"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH-498211",
+            "confirmation": "Service line for device ID ACME-MFG-DEV-88372 suspended effective immediately per lost device report.",
+            "reminder_set": true,
+            "billing_preview": {
+              "next_invoice_adjustment": -23.75,
+              "service_fee_changes": [
+                {
+                  "service": "Wireless Plan",
+                  "change": "Suspended",
+                  "effective_date": "2024-06-07"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming suspension and pre-filling insurance claim. Request user to confirm address for device replacement in accordance with ACME Manufacturing procedures."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "ACME-MFG-DEV-88372",
+        "damage_type": "lost",
+        "claim_check": true
+      },
+      "response": {
+        "protection_active": true,
+        "coverage_type": "full replacement",
+        "deductible": 100,
+        "claim_eligibility": true
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME-CUST-02471",
+        "change_type": "suspend",
+        "effective_date": "2024-06-07",
+        "services": [
+          "Wireless Plan"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH-498211",
+        "confirmation": "Service line for device ID ACME-MFG-DEV-88372 suspended effective immediately per lost device report.",
+        "reminder_set": true,
+        "billing_preview": {
+          "next_invoice_adjustment": -23.75,
+          "service_fee_changes": [
+            {
+              "service": "Wireless Plan",
+              "change": "Suspended",
+              "effective_date": "2024-06-07"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

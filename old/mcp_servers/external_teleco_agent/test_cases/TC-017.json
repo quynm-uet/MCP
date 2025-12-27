@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-017",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "I'm going to Mexico next week what are my options?",
+  "expected_high_level_answer": "Mexico included in your plan! Unlimited talk/text and 5GB high-speed data. No action needed.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Query_Network_Coverage"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify destination \"Mexico\" and confirm user's planned travel."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Catalog_AddOns(service_type='international', category='roaming') to retrieve available international roaming options for ACME Manufacturing mobile plans.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "international",
+            "category": "roaming",
+            "name": null
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "int-roam-mx-001",
+                "price": 0.0,
+                "description": "Mexico is included in your ACME Manufacturing mobile plan. You have unlimited talk and text, plus 5GB of high-speed data while in Mexico. No extra roaming add-on required.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Network_Coverage(address='Mexico') to check mobile network coverage and quality in the destination area.",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "address": "Mexico"
+          },
+          "response": {
+            "coverage_available": true,
+            "signal_strength": "Good (-85 dBm)",
+            "network_types": [
+              "4G",
+              "LTE"
+            ],
+            "tower_distance": 0.9
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming that ACME Manufacturing’s mobile plan includes Mexico with unlimited talk, text, and 5GB high-speed data, and that no further action is required."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "international",
+        "category": "roaming",
+        "name": null
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "int-roam-mx-001",
+            "price": 0.0,
+            "description": "Mexico is included in your ACME Manufacturing mobile plan. You have unlimited talk and text, plus 5GB of high-speed data while in Mexico. No extra roaming add-on required.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "address": "Mexico"
+      },
+      "response": {
+        "coverage_available": true,
+        "signal_strength": "Good (-85 dBm)",
+        "network_types": [
+          "4G",
+          "LTE"
+        ],
+        "tower_distance": 0.9
+      }
+    }
+  ]
+}

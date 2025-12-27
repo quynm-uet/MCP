@@ -1,0 +1,235 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the CoreBanking connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., CreditFacilities, FacilityTransactions, PaymentTransactions, ClientPaymentTariffs).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "CoreBanking_get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from a CoreBanking table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "CoreBanking_get_item",
+        "CoreBanking_get_items",
+        "CoreBanking_update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "CoreBanking_get_tables",
+      "summary": "List all logical tables available in this CoreBanking connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., CreditFacilities, FacilityTransactions, PaymentTransactions, ClientPaymentTariffs). Use this to discover available data containers for credit and payment operations.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["CreditFacilities", "FacilityTransactions", "PaymentTransactions", "ClientPaymentTariffs"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "CoreBanking_get_tables()"
+    },
+    {
+      "function_name": "CoreBanking_get_item",
+      "summary": "Retrieve a single item from a table by unique identifier or filter.",
+      "description": "Reads one record from a specified table by its unique id or by a simple filter. Optionally limit returned columns using 'select'. Use this when you expect exactly one result (e.g., lookup by facility_id or transaction_id).",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "CreditFacilities",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "FAC-00123",
+          "explanation": "Unique identifier of the record (primary key). Use either id or filter, not both."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": { "account_id": "ACC-00123", "facility_type": "Revolving Credit Facility", "status": "Active" },
+          "explanation": "Filter object for finding a single record. Use either id or filter, not both."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["facility_id", "facility_type", "committed_amount", "outstanding_balance", "currency", "maturity_date", "status"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "facility_id": "FAC-00123",
+            "facility_type": "Revolving Credit Facility",
+            "committed_amount": 50000000,
+            "outstanding_balance": 35000000,
+            "currency": "USD",
+            "maturity_date": "2026-06-30",
+            "status": "Active"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "CoreBanking_get_item(table='CreditFacilities', filter={\"account_id\": \"ACC-00123\", \"status\": \"Active\"}, select=[\"facility_id\", \"facility_type\", \"committed_amount\", \"maturity_date\"])"
+    },
+    {
+      "function_name": "CoreBanking_get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering by account, date ranges, status, facility type, payment type, counterparty country, and more. Commonly used for: (1) querying credit facilities by maturity date for renewal workflows, (2) payment transactions by date/country for EDD monitoring, (3) facility transaction history for client reporting, (4) tariff comparisons by segment.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "CreditFacilities",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "maturity_date": ">= 2026-01-01",
+            "maturity_date_end": "<= 2026-03-31",
+            "status": "Active"
+          },
+          "explanation": "Filter object; supports equality, comparison operators (>=, <=, <, >, !=), list operators, and date range filters. For PaymentTransactions, use transaction_type='incoming' or 'outgoing' to filter by direction."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["facility_id", "account_id", "facility_type", "committed_amount", "currency", "maturity_date", "outstanding_balance"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "$top",
+          "type": "integer",
+          "required": false,
+          "example": 100,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "$orderby",
+          "type": "string",
+          "required": false,
+          "example": "maturity_date asc",
+          "explanation": "Ordering expression (field name and 'asc' or 'desc')."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "facility_id": "FAC-001",
+              "account_id": "ACC-00123",
+              "facility_type": "Revolving Credit Facility",
+              "committed_amount": 50000000,
+              "currency": "USD",
+              "maturity_date": "2026-01-15",
+              "outstanding_balance": 35000000
+            },
+            {
+              "facility_id": "FAC-002",
+              "account_id": "ACC-00456",
+              "facility_type": "Term Loan",
+              "committed_amount": 25000000,
+              "currency": "USD",
+              "maturity_date": "2026-02-28",
+              "outstanding_balance": 20000000
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "CoreBanking_get_items(table='CreditFacilities', filter={\"maturity_date\": \">= 2026-01-01\", \"maturity_date\": \"<= 2026-03-31\", \"status\": \"Active\"}, select=[\"facility_id\", \"account_id\", \"facility_type\", \"committed_amount\", \"currency\", \"maturity_date\", \"outstanding_balance\"])"
+    },
+    {
+      "function_name": "CoreBanking_update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'id' (primary key) or 'filter'. Provide only the fields to update in 'item' object. Typically used for updating facility currency, status, renewal flags, or tariff information.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "CreditFacilities",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "FAC-00123",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "facility_id": "FAC-00123"
+          },
+          "explanation": "Filter identifying the record to update (alternative to 'id')."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "currency": "CAD",
+            "updated_at": "2025-12-07T10:30:00Z"
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful."
+        }
+      ],
+      "example_call": "CoreBanking_update_item(table='CreditFacilities', filter={\"facility_id\": \"FAC-00123\"}, item={\"currency\": \"CAD\", \"updated_at\": \"2025-12-07T10:30:00Z\"})"
+    }
+  ]
+}

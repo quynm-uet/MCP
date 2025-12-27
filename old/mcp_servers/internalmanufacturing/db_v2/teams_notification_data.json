@@ -1,0 +1,532 @@
+{
+  "channels": {
+    "email": {
+      "type": "Email",
+      "enabled": true,
+      "smtp_server": "smtp.company.com",
+      "from_address": "manufacturing-alerts@company.com"
+    },
+    "teams": {
+      "type": "Microsoft Teams",
+      "enabled": true,
+      "webhook_url": "https://company.webhook.office.com/webhookb2/...",
+      "default_channel": "Manufacturing Alerts"
+    },
+    "sms": {
+      "type": "SMS",
+      "enabled": true,
+      "provider": "Twilio",
+      "from_number": "+1234567890"
+    },
+    "webhook": {
+      "type": "Webhook",
+      "enabled": true,
+      "endpoints": [
+        "https://api.company.com/notifications",
+        "https://monitoring.company.com/alerts"
+      ]
+    }
+  },
+  "notification_templates": {
+    "equipment_down": {
+      "title": "🔴 Equipment Down Alert",
+      "color": "FF0000",
+      "fields": [
+        "equipment",
+        "location",
+        "impact",
+        "eta"
+      ],
+      "priority": "critical"
+    },
+    "quality_alert": {
+      "title": "⚠️ Quality Alert",
+      "color": "FFA500",
+      "fields": [
+        "product",
+        "issue",
+        "quantity_affected",
+        "action_required"
+      ],
+      "priority": "high"
+    },
+    "schedule_change": {
+      "title": "📅 Schedule Update",
+      "color": "0078D4",
+      "fields": [
+        "line",
+        "change_type",
+        "new_schedule",
+        "affected_orders"
+      ],
+      "priority": "medium"
+    },
+    "maintenance_reminder": {
+      "title": "🔧 Maintenance Reminder",
+      "color": "00AA00",
+      "fields": [
+        "equipment",
+        "maintenance_type",
+        "due_date",
+        "assigned_to"
+      ],
+      "priority": "medium"
+    },
+    "safety_incident": {
+      "title": "🚨 Safety Incident",
+      "color": "FF0000",
+      "fields": [
+        "location",
+        "type",
+        "severity",
+        "response_required"
+      ],
+      "priority": "critical"
+    },
+    "cost_alert": {
+      "title": "💰 Cost Alert",
+      "color": "FF6600",
+      "fields": [
+        "cost_category",
+        "variance",
+        "investigation_required",
+        "escalated_to"
+      ],
+      "priority": "high"
+    }
+  },
+  "escalation_rules": {
+    "equipment_down": {
+      "initial_alert": "immediate",
+      "escalation_1": {
+        "time": 15,
+        "to": "supervisor"
+      },
+      "escalation_2": {
+        "time": 30,
+        "to": "manager"
+      },
+      "escalation_3": {
+        "time": 60,
+        "to": "director"
+      }
+    },
+    "safety_incident": {
+      "initial_alert": "immediate",
+      "escalation_1": {
+        "time": 5,
+        "to": "ehs_manager"
+      },
+      "escalation_2": {
+        "time": 15,
+        "to": "plant_manager"
+      },
+      "escalation_3": {
+        "time": 30,
+        "to": "executive_team"
+      }
+    }
+  },
+  "priority_routing": {
+    "critical": {
+      "channels": ["teams", "email", "sms"],
+      "recipients": [
+        "plant-manager@company.com",
+        "operations-director@company.com",
+        "+1234567890"
+      ]
+    },
+    "high": {
+      "channels": ["teams", "email"],
+      "recipients": [
+        "production-supervisor@company.com",
+        "maintenance-lead@company.com"
+      ]
+    },
+    "medium": {
+      "channels": ["teams"],
+      "recipients": [
+        "production-team@company.com"
+      ]
+    },
+    "low": {
+      "channels": ["email"],
+      "recipients": [
+        "manufacturing-notifications@company.com"
+      ]
+    }
+  },
+  "recent_notifications": [
+    {
+      "id": "MSG-2025-0890",
+      "channel": "teams",
+      "type": "safety_incident",
+      "timestamp": "2025-01-15T09:14:00Z",
+      "incident_id": "EHS-2025-0662",
+      "location": "Chemical Storage Area A",
+      "severity": "medium",
+      "description": "Oil spill detected with VOC spike and floor slip hazard",
+      "recipients": 5,
+      "delivered": 5,
+      "read_by": 5,
+      "acknowledged_by": 4,
+      "escalated_to": [
+        "ehs-manager@company.com",
+        "environmental-team@company.com",
+        "facility-manager@company.com"
+      ],
+      "notification_details": {
+        "title": "🚨 Environmental Incident - Oil Spill at Chemical Storage Area A",
+        "color": "FF4500",
+        "urgent": true,
+        "fields": {
+          "incident_id": "EHS-2025-0662",
+          "location": "Chemical Storage Area A",
+          "type": "Oil Spill",
+          "spill_volume": "15-20 gallons",
+          "containment_status": "Contained",
+          "voc_reading": "45.8 mg/m³ (Threshold: 35.0 mg/m³)",
+          "slip_hazard": "Active - Friction coefficient: 0.12",
+          "response_team": "Environmental Response Team A",
+          "rca_required": "Yes",
+          "epa_reportable": "No"
+        }
+      }
+    },
+    {
+      "id": "NOTIF-EHS-2025-047",
+      "channel": "teams",
+      "type": "safety_incident",
+      "timestamp": "2025-01-15T11:15:00Z",
+      "incident_id": "EHS-2025-047",
+      "location": "Furnace-2",
+      "severity": "medium",
+      "description": "Operator heat exhaustion - medical support dispatched",
+      "recipients": 12,
+      "delivered": 12,
+      "read_by": 11,
+      "acknowledged_by": 8,
+      "escalated_to": [
+        "hrbp@company.com",
+        "ehs-manager@company.com", 
+        "plant-manager@company.com"
+      ],
+      "notification_details": {
+        "title": "🚨 Safety Incident - Heat Exhaustion at Furnace-2",
+        "color": "FF6B00",
+        "urgent": true,
+        "fields": {
+          "incident_id": "EHS-2025-047",
+          "location": "Furnace-2",
+          "type": "Heat Exhaustion", 
+          "employee": "emp_198",
+          "medical_status": "Stable - transported to clinic",
+          "response_team": "EMS dispatched",
+          "hrbp_notified": "Yes - 11:15 AM",
+          "workers_comp": "WC-2025-0023"
+        }
+      }
+    },
+    {
+      "id": "NOTIF20250611150626123456",
+      "channel": "teams",
+      "type": "equipment_down",
+      "timestamp": "2025-06-11T15:06:26",
+      "recipients": 5,
+      "delivered": 5,
+      "read_by": 4,
+      "acknowledged_by": 2
+    },
+    {
+      "id": "NOTIF20250611130545789012",
+      "channel": "email",
+      "type": "schedule_change",
+      "timestamp": "2025-06-11T13:05:45",
+      "recipients": 12,
+      "delivered": 12,
+      "read_by": 10
+    },
+    {
+      "id": "MSG-2025-0445",
+      "channel": "teams",
+      "type": "hr_safety_escalation",
+      "timestamp": "2025-01-15T17:30:00Z",
+      "employee_id": "E4827",
+      "employee_name": "Martinez, Carlos",
+      "escalation_reason": "Multiple safety violations",
+      "incident_count": 2,
+      "incidents": ["INC-1912", "INC-1962"],
+      "description": "Employee E4827 involved in 2 safety incidents within 30 days - escalation required",
+      "recipients": 3,
+      "delivered": 3,
+      "read_by": 3,
+      "acknowledged_by": 2,
+      "escalated_to": [
+        "ehs-manager@company.com",
+        "hrbp@company.com",
+        "supervisor-015@company.com"
+      ],
+      "notification_details": {
+        "title": "🚨 HR Safety Escalation - Repeat Offender Alert",
+        "color": "FF0000",
+        "urgent": true,
+        "fields": {
+          "employee_id": "E4827",
+          "employee_name": "Martinez, Carlos",
+          "incident_count": "2 incidents in 30 days",
+          "incidents": "INC-1912 (PPE violation), INC-1962 (LOTO violation)",
+          "violation_pattern": "Safety procedure non-compliance",
+          "escalation_trigger": "Multiple violations within policy timeframe",
+          "recommended_actions": "Formal disciplinary review, comprehensive retraining, PIP consideration",
+          "next_steps": "Schedule disciplinary meeting within 48 hours"
+        }
+      }
+    },
+    {
+      "id": "MSG-2025-0556",
+      "channel": "teams",
+      "type": "production_schedule_update",
+      "timestamp": "2025-06-05T16:30:00Z",
+      "line_id": "LINE-04",
+      "changeover_details": {
+        "scheduled_time": "2025-06-06T07:00:00Z",
+        "next_product": "SKU-56789",
+        "estimated_duration_hours": 2.5
+      },
+      "description": "Line 4 changeover scheduled for tomorrow 7:00 AM - operators notified",
+      "recipients": 3,
+      "delivered": 3,
+      "read_by": 3,
+      "acknowledged_by": 3,
+      "operators_notified": ["OP-101", "OP-102", "OP-103"],
+      "notification_details": {
+        "title": "Line 4 Changeover Schedule Update",
+        "message": "Changeover now scheduled for 2025-06-06 07:00. Please prepare tooling and materials.",
+        "priority": "High",
+        "requires_acknowledgment": true,
+        "shift_lead_approved": true
+      },
+      "escalation_status": {
+        "escalated": false,
+        "escalation_required": false
+      }
+    },
+    {
+      "id": "MSG-2025-0891",
+      "channel": "teams",
+      "type": "maintenance_alert",
+      "timestamp": "2025-06-06T09:30:00Z",
+      "work_order_id": "WO-20823",
+      "equipment_id": "KAESER-67",
+      "equipment_name": "Kaeser BSD-67 Rotary Screw Compressor",
+      "alert_type": "vibration_alert",
+      "vibration_level": "6.1 mm/s",
+      "root_cause_suspected": "misalignment",
+      "description": "High priority vibration alert detected on KAESER-67. Work order WO-20823 created for immediate inspection.",
+      "recipients": 4,
+      "delivered": 4,
+      "read_by": 3,
+      "acknowledged_by": 2,
+      "maintenance_team_notified": ["maintenance-team-b", "maintenance-supervisor", "reliability-engineer", "plant-manager"],
+      "notification_details": {
+        "title": "High Priority Vibration Alert - KAESER-67",
+        "message": "WO-20823 created for vibration 6.1mm/s on KAESER-67. Misalignment suspected.",
+        "priority": "High",
+        "requires_acknowledgment": true,
+        "immediate_action_required": true,
+        "color": "FF6600",
+        "fields": {
+          "equipment_id": "KAESER-67",
+          "vibration_level": "6.1 mm/s (exceeds ISO 10816-3 Zone C)",
+          "work_order": "WO-20823",
+          "suspected_cause": "Misalignment",
+          "recommended_action": "Immediate inspection and alignment check",
+          "assigned_team": "Maintenance Team B",
+          "scheduled_time": "2025-06-06T14:00:00Z"
+        }
+      },
+      "escalation_status": {
+        "escalated": true,
+        "escalation_reason": "high_vibration_threshold_exceeded",
+        "escalated_to": ["plant-manager", "reliability-engineer"]
+      }
+    },
+    {
+      "id": "MSG-2025-0892",
+      "channel": "slack_and_email",
+      "type": "cost_alert",
+      "timestamp": "2025-06-06T14:05:00Z",
+      "alert_id": "COST-2025-0892",
+      "cost_category": "tool_wear",
+      "severity": "high",
+      "description": "Monthly production cost exceeded standard by ₹4L (+5.1%) - Tool wear overrun detected",
+      "recipients": 4,
+      "delivered": 4,
+      "read_by": 4,
+      "acknowledged_by": 2,
+      "escalated_to": [
+        "finance.head@company.com",
+        "operations.head@company.com"
+      ],
+      "notification_details": {
+        "title": "💰 Monthly Production Cost Alert - Tool Wear Overrun",
+        "color": "FF6600",
+        "urgent": true,
+        "fields": {
+          "alert_id": "COST-2025-0892",
+          "total_cost": "₹8.23M",
+          "standard_cost": "₹7.83M",
+          "variance": "+5.1% (₹4.0L)",
+          "primary_driver": "Tool wear cost overrun",
+          "tool_wear_variance": "₹0.4L (+5.1%)",
+          "investigation_required": "Yes",
+          "root_causes": [
+            "Excessive cutting speeds beyond recommended parameters",
+            "Poor coolant quality affecting tool life",
+            "Operator training gaps on tool optimization"
+          ]
+        },
+        "slack_notifications": [
+          {
+            "channel": "#finance-alerts",
+            "recipient": "Finance Head",
+            "message_id": "SLACK-2025-0892-F"
+          },
+          {
+            "channel": "#operations-alerts",
+            "recipient": "Operations Head", 
+            "message_id": "SLACK-2025-0892-O"
+          }
+        ],
+        "email_notifications": [
+          {
+            "recipient": "finance.head@company.com",
+            "subject": "Monthly Production Cost Alert - Tool Wear Overrun",
+            "message_id": "EMAIL-2025-0892-F"
+          },
+          {
+            "recipient": "operations.head@company.com",
+            "subject": "Monthly Production Cost Alert - Tool Wear Overrun",
+            "message_id": "EMAIL-2025-0892-O"
+          }
+        ]
+      }
+    }
+  ],
+  "teams_notification": {
+    "status": "success",
+    "notification_sent": true,
+    "recipients_notified": 8,
+    "channels": ["safety_incidents", "hr_escalations"],
+    "timestamp": "2025-06-06T14:30:00Z"
+  },
+  "daily_kpi_alerts": {
+    "status": "success",
+    "notification_sent": true,
+    "schedule": "daily_6am",
+    "recipients": [
+      "shift-lead-day@company.com",
+      "shift-lead-evening@company.com", 
+      "shift-lead-night@company.com",
+      "production-supervisor@company.com",
+      "operations-manager@company.com"
+    ],
+    "recipients_count": 5,
+    "channels": ["teams", "email"],
+    "teams_channel": "Production KPIs",
+    "message_type": "dashboard_alert",
+    "last_sent": "2025-01-15T06:00:00Z",
+    "next_scheduled": "2025-01-16T06:00:00Z",
+    "template": "daily_kpi_summary",
+    "dashboard_link": "https://powerbi.internal/dashboard/plant-level-kpis",
+    "message_id": "MSG-2025-0158"
+  },
+  "MSG-2025-0890": {
+    "message_id": "MSG-2025-0890",
+    "timestamp": "2025-01-12T10:15:00Z",
+    "channel": "Manufacturing Alerts",
+    "sender": "EHS System",
+    "message_type": "incident_notification",
+    "priority": "High",
+    "subject": "EHS Incident Created - Oil Spill at Chemical Storage Area A",
+    "body": "EHS Incident EHS-2025-0662 has been created for an oil spill incident at Chemical Storage Area A. Estimated 15-20 gallons of hydraulic oil released due to hydraulic crane fitting failure. Environmental response team has been notified and containment actions are in progress.",
+    "recipients": [
+      {
+        "name": "Environmental Response Team",
+        "email": "env-response@company.com",
+        "notification_method": "teams_mention"
+      },
+      {
+        "name": "Facility Manager",
+        "email": "facility.manager@company.com",
+        "notification_method": "teams_message"
+      },
+      {
+        "name": "EHS Coordinator",
+        "email": "ehs.coordinator@company.com",
+        "notification_method": "teams_mention"
+      },
+      {
+        "name": "Operations Manager",
+        "email": "ops.manager@company.com",
+        "notification_method": "teams_message"
+      }
+    ],
+    "delivery_status": "delivered",
+    "read_status": {
+      "Environmental Response Team": "read",
+      "Facility Manager": "read",
+      "EHS Coordinator": "read",
+      "Operations Manager": "unread"
+    },
+    "related_incident": "EHS-2025-0662",
+    "follow_up_required": true
+  },
+  "MSG-2025-0234": {
+    "message_id": "MSG-2025-0234",
+    "timestamp": "2025-01-12T14:30:00Z",
+    "channel": "Quality Alerts",
+    "sender": "Quality Management System",
+    "message_type": "quality_alert",
+    "priority": "High",
+    "subject": "Quality Alert: Part B0012 Cpk Below Threshold",
+    "body": "🚨 QUALITY ALERT 🚨\n\n**Part Number:** B0012 (Precision machined housing)\n**Issue:** Cpk values have dropped below 1.0 threshold\n**Last 3 Cpk Values:** 1.03 → 0.98 → 0.94\n**Alert ID:** QA-2025-0156\n\n**Root Cause:** Tool replacement impact on CNC-03 (Tool ID: TOOL-4589-HSS)\n**Machine:** CNC-03\n**Operator:** J.Martinez\n\n**Immediate Actions Taken:**\n• 100% inspection implemented\n• Process engineer review initiated\n• SPC shows wider spread post-tool replacement\n\n**Next Steps:**\n• Tool offset optimization\n• Machine warm-up procedure revision\n• Operator training on new tooling\n\n**Status:** Under investigation",
+    "recipients": [
+      {
+        "name": "Quality Head",
+        "email": "quality.head@company.com",
+        "notification_method": "teams_mention"
+      },
+      {
+        "name": "Process Engineer",
+        "email": "process.engineer@company.com",
+        "notification_method": "teams_message"
+      },
+      {
+        "name": "Production Manager",
+        "email": "production.manager@company.com",
+        "notification_method": "teams_message"
+      },
+      {
+        "name": "Manufacturing Engineer",
+        "email": "mfg.engineer@company.com",
+        "notification_method": "teams_message"
+      }
+    ],
+    "delivery_status": "delivered",
+    "read_status": {
+      "Quality Head": "read",
+      "Process Engineer": "read",
+      "Production Manager": "unread",
+      "Manufacturing Engineer": "unread"
+    },
+    "related_alert": "QA-2025-0156",
+    "spc_trend": {
+      "process_spread": "increased_post_tool_replacement",
+      "sigma_level": "degraded_from_4.2_to_3.1",
+      "recommendation": "notify_quality_head_immediately"
+    },
+    "follow_up_required": true,
+    "escalation_level": "immediate"
+  }
+}

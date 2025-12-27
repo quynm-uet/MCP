@@ -1,0 +1,198 @@
+{
+  "test_case_id": "TC-009",
+  "metadata": {
+    "audience": "Safety Coordinator",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Report near-miss at Dock 2: forklift almost hit pedestrian - need RCA and preventive actions per BBS program",
+  "expected_high_level_answer": "Incident #2025-0342 logged per OSHA 29 CFR 1904. Severity: SIF potential. RCA assigned to J. Smith (Six Sigma BB); 5-Why initiated. Interim control: Pedestrian exclusion zone implemented. Preventive actions per BBS: Targeted forklift-pedestrian interactions added to observation checklist; behavior coaching scheduled for all MHE operators. BBS observations up 200%. Due: 2025-06-05 per 24hr rule.",
+  "intent": "Safety Incident Reporting",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract location (Loading Dock 2) and incident type",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance(action='create_incident', type='near_miss', location='DOCK-02')",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "create_incident",
+            "type": "near_miss",
+            "location": "DOCK-02",
+            "area": "production_floor"
+          },
+          "response": {
+            "incident_id": "2025-0342",
+            "type": "near_miss",
+            "location": "DOCK-02",
+            "description": "Forklift almost hit pedestrian",
+            "severity": "SIF_potential",
+            "osha_classification": "29_CFR_1904",
+            "status": "open",
+            "created_date": "2025-06-06T14:30:00",
+            "due_date": "2025-06-05T14:30:00",
+            "compliance_rule": "24hr_rule"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance(action='assign_action', incident_id='2025-0342', assignee='J.Smith')",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "assign_action",
+            "incident_id": "2025-0342",
+            "assignee": "J.Smith",
+            "area": "production_floor"
+          },
+          "response": {
+            "incident_id": "2025-0342",
+            "rca_assigned": true,
+            "assignee": "J.Smith",
+            "assignee_title": "Six Sigma Black Belt",
+            "rca_method": "5-Why",
+            "interim_controls": [
+              "Pedestrian exclusion zone implemented",
+              "Additional signage installed"
+            ],
+            "bbs_actions": {
+              "observation_checklist_updated": true,
+              "focus_area": "forklift-pedestrian_interactions",
+              "behavior_coaching_scheduled": "all_MHE_operators",
+              "observation_increase": "200%"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call search_sharepoint_knowledge(topic='safety incident 2025-0342', action='update', update_data={'status':'under_investigation'})",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "BBS behavior based safety forklift pedestrian",
+            "doc_type": "safety_procedures"
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "BBS Observation Checklist - Material Handling",
+                "relevance": 0.98,
+                "summary": "Behavior-based safety checklist for forklift operations",
+                "url": "sharepoint/safety/BBS-MHE-checklist.pdf",
+                "updated": true
+              },
+              {
+                "title": "Pedestrian Safety in Manufacturing Areas",
+                "relevance": 0.92,
+                "summary": "Guidelines for pedestrian-vehicle interaction safety",
+                "url": "sharepoint/safety/pedestrian-safety-guide.pdf"
+              },
+              {
+                "title": "Incident Investigation Procedures",
+                "relevance": 0.87,
+                "summary": "5-Why and RCA methodology for safety incidents",
+                "url": "sharepoint/safety/incident-investigation.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Return incident number and follow-up requirements",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "create_incident",
+        "type": "near_miss",
+        "location": "DOCK-02",
+        "area": "production_floor"
+      },
+      "response": {
+        "incident_id": "2025-0342",
+        "type": "near_miss",
+        "location": "DOCK-02",
+        "description": "Forklift almost hit pedestrian",
+        "severity": "SIF_potential",
+        "osha_classification": "29_CFR_1904",
+        "status": "open",
+        "created_date": "2025-06-06T14:30:00",
+        "due_date": "2025-06-05T14:30:00",
+        "compliance_rule": "24hr_rule"
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "assign_action",
+        "incident_id": "2025-0342",
+        "assignee": "J.Smith",
+        "area": "production_floor"
+      },
+      "response": {
+        "incident_id": "2025-0342",
+        "rca_assigned": true,
+        "assignee": "J.Smith",
+        "assignee_title": "Six Sigma Black Belt",
+        "rca_method": "5-Why",
+        "interim_controls": [
+          "Pedestrian exclusion zone implemented",
+          "Additional signage installed"
+        ],
+        "bbs_actions": {
+          "observation_checklist_updated": true,
+          "focus_area": "forklift-pedestrian_interactions",
+          "behavior_coaching_scheduled": "all_MHE_operators",
+          "observation_increase": "200%"
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "BBS behavior based safety forklift pedestrian",
+        "doc_type": "safety_procedures"
+      },
+      "response": {
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "BBS Observation Checklist - Material Handling",
+            "relevance": 0.98,
+            "summary": "Behavior-based safety checklist for forklift operations",
+            "url": "sharepoint/safety/BBS-MHE-checklist.pdf",
+            "updated": true
+          },
+          {
+            "title": "Pedestrian Safety in Manufacturing Areas",
+            "relevance": 0.92,
+            "summary": "Guidelines for pedestrian-vehicle interaction safety",
+            "url": "sharepoint/safety/pedestrian-safety-guide.pdf"
+          },
+          {
+            "title": "Incident Investigation Procedures",
+            "relevance": 0.87,
+            "summary": "5-Why and RCA methodology for safety incidents",
+            "url": "sharepoint/safety/incident-investigation.pdf"
+          }
+        ]
+      }
+    }
+  ]
+}

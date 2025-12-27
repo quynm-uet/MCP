@@ -1,0 +1,146 @@
+{
+  "test_case_id": "TC-034",
+  "user_prompt": "Expedite shipping for urgent order PO-2024-90234",
+  "expected_high_level_answer": "Expedite approved for PO-2024-90234. Upgraded from ground (5-7 days) to next-day air. New arrival: 03/08 by 10:30 AM. Additional cost: $456. Tracking: 1Z999AA10123456784. SMS updates enabled.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Expedite Order Shipping",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "PO-2024-90234"
+          },
+          "carrier_code": "UPSN",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z999AA10123456784",
+          "carrier": {
+            "name": "UPS",
+            "scac": "UPSN",
+            "mode": "air"
+          },
+          "status": "picked_up",
+          "current_location": {
+            "facility": "ACME Manufacturing - Shipping Dock 3",
+            "city": "Cleveland",
+            "country": "USA",
+            "coordinates": {
+              "lat": 41.4993,
+              "lng": -81.6944
+            }
+          },
+          "eta": "2024-03-08T10:30:00-05:00",
+          "actual_delivery": null,
+          "service_level": "Next Day",
+          "dimensions": {
+            "weight": 68,
+            "pieces": 4,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-03-07T16:22:00-05:00",
+              "location": "ACME Manufacturing - Shipping Dock 3, Cleveland, USA",
+              "status": "picked_up",
+              "details": "Shipment scanned and loaded onto UPS Next Day Air service."
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          },
+          "expedite_cost": 456
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "PO-2024-90234"
+        },
+        "carrier_code": "UPSN",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z999AA10123456784",
+        "carrier": {
+          "name": "UPS",
+          "scac": "UPSN",
+          "mode": "air"
+        },
+        "status": "picked_up",
+        "current_location": {
+          "facility": "ACME Manufacturing - Shipping Dock 3",
+          "city": "Cleveland",
+          "country": "USA",
+          "coordinates": {
+            "lat": 41.4993,
+            "lng": -81.6944
+          }
+        },
+        "eta": "2024-03-08T10:30:00-05:00",
+        "actual_delivery": null,
+        "service_level": "Next Day",
+        "dimensions": {
+          "weight": 68,
+          "pieces": 4,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-03-07T16:22:00-05:00",
+            "location": "ACME Manufacturing - Shipping Dock 3, Cleveland, USA",
+            "status": "picked_up",
+            "details": "Shipment scanned and loaded onto UPS Next Day Air service."
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        },
+        "expedite_cost": 456
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

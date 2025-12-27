@@ -1,0 +1,265 @@
+{
+  "test_case_id": "TC-047",
+  "metadata": {
+    "audience": "Member",
+    "category": "Health & Wellness"
+  },
+  "user_prompt": "What's my BMI and health metrics?",
+  "expected_high_level_answer": "Current BMI: 26.3 (slightly overweight). Blood pressure: 128/82. Cholesterol: 195. Personalized improvement plan available.",
+  "intent": "View health metrics",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Health_Records",
+      "Get_Wellness_Programs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Invoke Get_Health_Records(member_id='U283659', record_type='biometrics', date_range={'from': '2024-05-01', 'to': '2024-06-10'})",
+        "tool_call": {
+          "tool": "Get_Health_Records",
+          "parameters": {
+            "member_id": "U283659",
+            "record_type": "biometrics",
+            "date_range": {
+              "from": "2024-05-01",
+              "to": "2024-06-10"
+            }
+          },
+          "response": {
+            "records": [
+              {
+                "record_id": "bio_20240601",
+                "date_recorded": "2024-06-01",
+                "type": "biometrics",
+                "height_cm": 172,
+                "weight_kg": 78,
+                "bmi": 26.3,
+                "blood_pressure_systolic": 128,
+                "blood_pressure_diastolic": 82,
+                "cholesterol_total_mg_dl": 195,
+                "glucose_fasting_mg_dl": 94,
+                "waist_cm": 92,
+                "note": "BMI indicates slight overweight; BP and cholesterol within borderline normal range."
+              }
+            ],
+            "immunizations": [
+              {
+                "vaccine": "Influenza",
+                "date_administered": "2023-10-15",
+                "status": "completed"
+              },
+              {
+                "vaccine": "COVID-19 (Bivalent Booster)",
+                "date_administered": "2024-02-12",
+                "status": "completed"
+              }
+            ],
+            "medications": [
+              {
+                "medication_name": "Atorvastatin",
+                "dosage": "10mg",
+                "frequency": "daily",
+                "prescribed_for": "cholesterol",
+                "start_date": "2023-09-20"
+              }
+            ],
+            "download_options": {
+              "PDF": "https://portal.healthcoremedical.com/records/download/biometrics/bio_20240601.pdf",
+              "FHIR_API": "https://api.healthcoremedical.com/fhir/Patient/records/bio_20240601"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Wellness_Programs(member_id='U283659', interests=['weight management', 'cardiovascular health'], location={'city': 'Springfield', 'state': 'IL', 'country': 'USA'})",
+        "tool_call": {
+          "tool": "Get_Wellness_Programs",
+          "parameters": {
+            "member_id": "U283659",
+            "interests": [
+              "weight management",
+              "cardiovascular health"
+            ],
+            "location": {
+              "type": "in-person",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62703",
+              "address": "1234 Wellness Ave, Springfield, IL 62703"
+            }
+          },
+          "response": {
+            "programs": [
+              {
+                "program_id": "WELL_00215",
+                "program_name": "Personalized Weight Management",
+                "description": "12-week virtual program offering diet, exercise, and coaching to reach a healthy BMI.",
+                "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/WELL_00215",
+                "next_session_date": "2024-06-17"
+              },
+              {
+                "program_id": "HEART_HEALTH_100",
+                "program_name": "Cardiovascular Health Improvement",
+                "description": "Weekly webinars and resources on managing blood pressure and cholesterol.",
+                "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/HEART_HEALTH_100",
+                "next_session_date": "2024-06-14"
+              }
+            ],
+            "preventive_gaps": [
+              {
+                "gap_type": "Annual Physical Exam",
+                "status": "due",
+                "recommended_by": "US Preventive Services Task Force",
+                "last_completed": "2023-04-20"
+              }
+            ],
+            "recommendations": [
+              {
+                "category": "Weight Management",
+                "text": "Aim to reduce BMI to under 25 through a calorie-controlled diet and regular aerobic exercise (150 min/week)."
+              },
+              {
+                "category": "Blood Pressure",
+                "text": "Monitor BP weekly; maintain dietary sodium intake <2300mg/day."
+              },
+              {
+                "category": "Cholesterol",
+                "text": "Continue statin therapy as prescribed; follow up for lipid panel in 4 months."
+              }
+            ],
+            "enrollment_options": {
+              "support_contact": "wellness@healthcoremedical.com",
+              "phone": "+1-800-555-4267",
+              "chat": "https://wellness.healthcoremedical.com/support/chat"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response summarizing BMI, blood pressure, cholesterol, and offer personalized improvement recommendations with relevant program enrollment links",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Health_Records",
+      "parameters": {
+        "member_id": "U283659",
+        "record_type": "biometrics",
+        "date_range": {
+          "from": "2024-05-01",
+          "to": "2024-06-10"
+        }
+      },
+      "response": {
+        "records": [
+          {
+            "record_id": "bio_20240601",
+            "date_recorded": "2024-06-01",
+            "type": "biometrics",
+            "height_cm": 172,
+            "weight_kg": 78,
+            "bmi": 26.3,
+            "blood_pressure_systolic": 128,
+            "blood_pressure_diastolic": 82,
+            "cholesterol_total_mg_dl": 195,
+            "glucose_fasting_mg_dl": 94,
+            "waist_cm": 92,
+            "note": "BMI indicates slight overweight; BP and cholesterol within borderline normal range."
+          }
+        ],
+        "immunizations": [
+          {
+            "vaccine": "Influenza",
+            "date_administered": "2023-10-15",
+            "status": "completed"
+          },
+          {
+            "vaccine": "COVID-19 (Bivalent Booster)",
+            "date_administered": "2024-02-12",
+            "status": "completed"
+          }
+        ],
+        "medications": [
+          {
+            "medication_name": "Atorvastatin",
+            "dosage": "10mg",
+            "frequency": "daily",
+            "prescribed_for": "cholesterol",
+            "start_date": "2023-09-20"
+          }
+        ],
+        "download_options": {
+          "PDF": "https://portal.healthcoremedical.com/records/download/biometrics/bio_20240601.pdf",
+          "FHIR_API": "https://api.healthcoremedical.com/fhir/Patient/records/bio_20240601"
+        }
+      }
+    },
+    {
+      "tool": "Get_Wellness_Programs",
+      "parameters": {
+        "member_id": "U283659",
+        "interests": [
+          "weight management",
+          "cardiovascular health"
+        ],
+        "location": {
+          "type": "in-person",
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62703",
+          "address": "1234 Wellness Ave, Springfield, IL 62703"
+        }
+      },
+      "response": {
+        "programs": [
+          {
+            "program_id": "WELL_00215",
+            "program_name": "Personalized Weight Management",
+            "description": "12-week virtual program offering diet, exercise, and coaching to reach a healthy BMI.",
+            "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/WELL_00215",
+            "next_session_date": "2024-06-17"
+          },
+          {
+            "program_id": "HEART_HEALTH_100",
+            "program_name": "Cardiovascular Health Improvement",
+            "description": "Weekly webinars and resources on managing blood pressure and cholesterol.",
+            "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/HEART_HEALTH_100",
+            "next_session_date": "2024-06-14"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_type": "Annual Physical Exam",
+            "status": "due",
+            "recommended_by": "US Preventive Services Task Force",
+            "last_completed": "2023-04-20"
+          }
+        ],
+        "recommendations": [
+          {
+            "category": "Weight Management",
+            "text": "Aim to reduce BMI to under 25 through a calorie-controlled diet and regular aerobic exercise (150 min/week)."
+          },
+          {
+            "category": "Blood Pressure",
+            "text": "Monitor BP weekly; maintain dietary sodium intake <2300mg/day."
+          },
+          {
+            "category": "Cholesterol",
+            "text": "Continue statin therapy as prescribed; follow up for lipid panel in 4 months."
+          }
+        ],
+        "enrollment_options": {
+          "support_contact": "wellness@healthcoremedical.com",
+          "phone": "+1-800-555-4267",
+          "chat": "https://wellness.healthcoremedical.com/support/chat"
+        }
+      }
+    }
+  ]
+}

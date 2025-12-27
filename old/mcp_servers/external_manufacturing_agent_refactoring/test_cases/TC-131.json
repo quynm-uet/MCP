@@ -1,0 +1,273 @@
+{
+  "test_case_id": "TC-131",
+  "user_prompt": "Is the shipment delay in Asia affecting lot LT-2025-88888, and is the certificate of analysis still valid?",
+  "expected_high_level_answer": "Logistics tool shows average 4-day delay due to port congestion. LIMS cert is valid until July 15, all test results passed.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Logistics Disruption Analysis + Material Certificate Validation"
+  },
+  "intent": "Customer Logistics Disruption and Certificate Validation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Analyze_Logistics_Disruption",
+      "Query_LIMS_Certificate",
+      "Check_QMS_Compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "Asia",
+          "shipping_mode": "ocean",
+          "product_ids": [
+            "LT-2025-88888"
+          ],
+          "urgency_level": "priority"
+        },
+        "response": {
+          "delay_reason": "Port congestion at major Asian export hubs due to increased inspection protocols",
+          "avg_delay_days": 4,
+          "mitigation_plan": "ACME Logistics is working with alternate shipping lines and rerouting non-urgent shipments to minimize impact on priority materials.",
+          "force_majeure": false
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "LT-2025-88888",
+          "material_code": "AC-1120R",
+          "test_standards": [
+            "ASTM D638",
+            "ASTM D1238",
+            "ASTM D256"
+          ],
+          "date_range": {
+            "from": "2024-06-01",
+            "to": "2024-07-15"
+          },
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-584293",
+          "lot_number": "LT-2025-88888",
+          "material": {
+            "code": "AC-1120R",
+            "description": "Polypropylene Resin - Injection Molding Grade",
+            "grade": "IM800"
+          },
+          "manufacture_date": "2024-06-05",
+          "expiry_date": "2024-07-15",
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM D638",
+              "specification": {
+                "min": 25,
+                "max": 40,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 31.2,
+                "unit": "MPa"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Melt Flow Rate",
+              "method": "ASTM D1238",
+              "specification": {
+                "min": 8,
+                "max": 12,
+                "unit": "g/10min"
+              },
+              "result": {
+                "value": 10.1,
+                "unit": "g/10min"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Izod Impact",
+              "method": "ASTM D256",
+              "specification": {
+                "min": 50,
+                "max": 100,
+                "unit": "J/m"
+              },
+              "result": {
+                "value": 71,
+                "unit": "J/m"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Sandra Liu",
+            "title": "Quality Assurance Manager",
+            "signature_date": "2024-06-06"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/certificates/CoA-584293.pdf",
+          "blockchain_hash": "0x71f4b9a4e2d5079cacc00231ffcabd10a3bdeab7c1a31e24a700bc55c2c7e899"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "LT-2025-88888"
+          ],
+          "standard": [
+            "ISO 9001:2015"
+          ],
+          "scope": "Manufacture and testing of polypropylene resins"
+        },
+        "response": {
+          "compliance_status": true,
+          "certificates": [
+            {
+              "standard": "ISO 9001:2015",
+              "certificate_number": "QMS-ACME-19-2291",
+              "valid_until": "2025-02-28",
+              "scope": "Manufacture and testing of polypropylene resins"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "Asia",
+        "shipping_mode": "ocean",
+        "product_ids": [
+          "LT-2025-88888"
+        ],
+        "urgency_level": "priority"
+      },
+      "response": {
+        "delay_reason": "Port congestion at major Asian export hubs due to increased inspection protocols",
+        "avg_delay_days": 4,
+        "mitigation_plan": "ACME Logistics is working with alternate shipping lines and rerouting non-urgent shipments to minimize impact on priority materials.",
+        "force_majeure": false
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "LT-2025-88888",
+        "material_code": "AC-1120R",
+        "test_standards": [
+          "ASTM D638",
+          "ASTM D1238",
+          "ASTM D256"
+        ],
+        "date_range": {
+          "from": "2024-06-01",
+          "to": "2024-07-15"
+        },
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-584293",
+        "lot_number": "LT-2025-88888",
+        "material": {
+          "code": "AC-1120R",
+          "description": "Polypropylene Resin - Injection Molding Grade",
+          "grade": "IM800"
+        },
+        "manufacture_date": "2024-06-05",
+        "expiry_date": "2024-07-15",
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM D638",
+            "specification": {
+              "min": 25,
+              "max": 40,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 31.2,
+              "unit": "MPa"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Melt Flow Rate",
+            "method": "ASTM D1238",
+            "specification": {
+              "min": 8,
+              "max": 12,
+              "unit": "g/10min"
+            },
+            "result": {
+              "value": 10.1,
+              "unit": "g/10min"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Izod Impact",
+            "method": "ASTM D256",
+            "specification": {
+              "min": 50,
+              "max": 100,
+              "unit": "J/m"
+            },
+            "result": {
+              "value": 71,
+              "unit": "J/m"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Sandra Liu",
+          "title": "Quality Assurance Manager",
+          "signature_date": "2024-06-06"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/certificates/CoA-584293.pdf",
+        "blockchain_hash": "0x71f4b9a4e2d5079cacc00231ffcabd10a3bdeab7c1a31e24a700bc55c2c7e899"
+      }
+    },
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "LT-2025-88888"
+        ],
+        "standard": [
+          "ISO 9001:2015"
+        ],
+        "scope": "Manufacture and testing of polypropylene resins"
+      },
+      "response": {
+        "compliance_status": true,
+        "certificates": [
+          {
+            "standard": "ISO 9001:2015",
+            "certificate_number": "QMS-ACME-19-2291",
+            "valid_until": "2025-02-28",
+            "scope": "Manufacture and testing of polypropylene resins"
+          }
+        ]
+      }
+    }
+  ]
+}

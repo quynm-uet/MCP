@@ -1,0 +1,156 @@
+{
+  "data_models": [
+    {
+      "model_name": "Document",
+      "description": "A Word document that can be created, filled, or saved.",
+      "fields": {
+        "file_path": {
+          "type": "string",
+          "description": "Full path to the Word document in SharePoint or local storage.",
+          "required": true
+        },
+        "content": {
+          "type": "string",
+          "description": "Document content (text, HTML, or structured data).",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "Word_form_fill",
+        "Word_template_fill",
+        "Word_save_as"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "Word_form_fill",
+      "summary": "Fill form fields or placeholders in an existing Word document template.",
+      "description": "Populates specified fields/placeholders in a Word document template with provided values. Commonly used for filling account opening forms, client intake forms, and standardized templates with dynamic data from CRM or other sources.",
+      "input_schema": [
+        {
+          "name": "template_path",
+          "type": "string",
+          "required": true,
+          "example": "Templates/Account Opening Form Template.docx",
+          "explanation": "Path to the Word template file in SharePoint."
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": true,
+          "example": {
+            "Legal Name": "TechCorp Industries Inc.",
+            "Main Segment": "Technology",
+            "Country of Domicile": "US",
+            "Primary RM": "John Smith",
+            "Director": "Jane Doe",
+            "KYC Status": "Approved",
+            "Date": "2025-12-07"
+          },
+          "explanation": "Key-value pairs where keys are field/placeholder names and values are the content to insert."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "filled_document",
+          "type": "Document",
+          "required": true,
+          "example": {
+            "file_path": "Templates/Account Opening Form Template.docx",
+            "status": "filled"
+          },
+          "explanation": "The filled document object, ready for saving."
+        }
+      ],
+      "example_call": "Word_form_fill(template_path='Templates/Account Opening Form Template.docx', fields={\"Legal Name\": \"TechCorp Industries Inc.\", \"Main Segment\": \"Technology\", \"Country of Domicile\": \"US\", \"Primary RM\": \"John Smith\"})"
+    },
+    {
+      "function_name": "Word_template_fill",
+      "summary": "Fill a specific section of a Word template with structured data.",
+      "description": "Populates a designated section of a Word document template with field values. Supports filling specific sections like 'Credit Memo Template' within larger documents. Used for credit memos, proposals, and multi-section documents.",
+      "input_schema": [
+        {
+          "name": "file_path",
+          "type": "string",
+          "required": true,
+          "example": "/Credit Committees/Credit Committee 12-01-2026/BurgerCo_Credit_Memo_Draft.docx",
+          "explanation": "Path to the Word document file."
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "required": false,
+          "example": "Credit Memo Template",
+          "explanation": "Optional section name to fill within the document."
+        },
+        {
+          "name": "fields",
+          "type": "object",
+          "required": true,
+          "example": {
+            "Credit Committee Date": "January 12, 2026",
+            "Client Name": "BurgerCo",
+            "Facility Type": "Revolving Credit Facility",
+            "Committed Amount": "$50,000,000",
+            "Purpose": "Working capital and acquisition financing",
+            "Risk Rating": "BBB+"
+          },
+          "explanation": "Key-value pairs where keys are field names and values are the content to insert."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "filled_document",
+          "type": "Document",
+          "required": true,
+          "example": {
+            "file_path": "/Credit Committees/Credit Committee 12-01-2026/BurgerCo_Credit_Memo_Draft.docx",
+            "section": "Credit Memo Template",
+            "status": "filled"
+          },
+          "explanation": "The filled document object."
+        }
+      ],
+      "example_call": "Word_template_fill(file_path='/Credit Committees/Credit Committee 12-01-2026/BurgerCo_Credit_Memo_Draft.docx', section='Credit Memo Template', fields={\"Credit Committee Date\": \"January 12, 2026\", \"Client Name\": \"BurgerCo\", \"Facility Type\": \"Revolving Credit Facility\"})"
+    },
+    {
+      "function_name": "Word_save_as",
+      "summary": "Save a Word document to a specified path.",
+      "description": "Saves an in-memory or filled Word document to a new location in SharePoint. Used after filling forms or templates to persist the document in the appropriate client folder or archive location.",
+      "input_schema": [
+        {
+          "name": "file",
+          "type": "Document",
+          "required": true,
+          "example": "filled_form_from_previous_step",
+          "explanation": "The document object to save (typically from Word_form_fill or Word_template_fill output)."
+        },
+        {
+          "name": "file_path",
+          "type": "string",
+          "required": true,
+          "example": "Sharepoint RM Library/Clients/TechCorp/Account Opening Form - TechCorp.docx",
+          "explanation": "Destination path where the document should be saved."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "saved_path",
+          "type": "string",
+          "required": true,
+          "example": "Sharepoint RM Library/Clients/TechCorp/Account Opening Form - TechCorp.docx",
+          "explanation": "The path where the document was saved."
+        },
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the save operation was successful."
+        }
+      ],
+      "example_call": "Word_save_as(file=filled_form_from_Rk5, file_path='Sharepoint RM Library/Clients/TechCorp/Account Opening Form - TechCorp.docx')"
+    }
+  ]
+}

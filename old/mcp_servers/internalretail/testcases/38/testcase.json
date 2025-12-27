@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-038",
+  "metadata": {
+    "audience": "Facilities Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Schedule quarterly elevator inspection for freight elevator",
+  "expected_high_level_answer": "Inspection scheduled: December 8, 9 AM with ThyssenKrupp (vendor #VND-4837). Certificate expires 12/15. 4-hour downtime expected. Notice posted for receiving team.",
+  "intent": "Schedule Inspection",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Check_Compliance_Regulations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse equipment ID (FRT-ELEV-02) and inspection details (quarterly freight elevator inspection at Receiving Dock, Midtown Distribution Center; vendor: ThyssenKrupp; certificate expiration: 2024-12-15; estimated downtime: 4 hours; notify receiving team).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='FRT-ELEV-02', issue_description='Quarterly inspection for freight elevator. Schedule with ThyssenKrupp; certificate expires 2024-12-15. Estimated downtime 4 hours. Notify receiving team of outage at least 48 hours prior.', priority='normal', location='Receiving Dock, Midtown Distribution Center, ACME Retail').",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "FRT-ELEV-02",
+            "issue_description": "Quarterly inspection for freight elevator. Schedule with ThyssenKrupp; certificate expires 2024-12-15. Estimated downtime 4 hours. Notify receiving team of outage at least 48 hours prior.",
+            "priority": "normal",
+            "location": "Receiving Dock, Midtown Distribution Center, ACME Retail"
+          },
+          "response": {
+            "ticket_id": "INSP-8947",
+            "status": "Scheduled",
+            "technician_assigned": "ThyssenKrupp Elevator Services (technician: Maria Lenz)",
+            "eta": "CURRENT_TIMESTAMP_PLUS_2_DAYS",
+            "instructions": "Quarterly inspection for freight elevator at Receiving Dock, scheduled Dec 8 at 9:00 AM. Estimated duration: 4 hours. Certificate expires 2024-12-15. Please ensure elevator access is clear and post downtime notice to receiving team 48 hours in advance.",
+            "vendor": "ThyssenKrupp",
+            "vendor_id": "VND-4837",
+            "location": "Receiving Dock, Midtown Distribution Center, ACME Retail",
+            "equipment_id": "FRT-ELEV-02",
+            "certificate_expires": "2024-12-15",
+            "timestamp": "CURRENT_TIMESTAMP"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='safety', category='elevator_inspection', effective_date='2024-11-30').",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "safety",
+            "category": "elevator_inspection",
+            "effective_date": "2024-11-30"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "NYC Freight Elevator Safety Inspection Requirements",
+                "requirements": [
+                  "Quarterly inspection by licensed vendor required",
+                  "Inspection certificate must be valid and posted",
+                  "Operational test to last minimum 4 hours",
+                  "Post inspection/downtime notice to receiving team 48 hours in advance",
+                  "Inspection results to be logged in facility safety records"
+                ],
+                "last_updated": "2023-11-20",
+                "document_url": "https://compliance.acmeretail.com/docs/elevator-safety-nyc-2023.pdf"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with scheduled inspection date (Dec 8, 9 AM), vendor details (ThyssenKrupp, vendor #VND-4837), certificate expiry (12/15), 4-hour downtime, and posted notice requirement for the receiving team, in line with compliance documentation (https://compliance.acmeretail.com/docs/elevator-safety-nyc-2023.pdf).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "FRT-ELEV-02",
+        "issue_description": "Quarterly inspection for freight elevator. Schedule with ThyssenKrupp; certificate expires 2024-12-15. Estimated downtime 4 hours. Notify receiving team of outage at least 48 hours prior.",
+        "priority": "normal",
+        "location": "Receiving Dock, Midtown Distribution Center, ACME Retail"
+      },
+      "response": {
+        "ticket_id": "INSP-8947",
+        "status": "Scheduled",
+        "technician_assigned": "ThyssenKrupp Elevator Services (technician: Maria Lenz)",
+        "eta": "CURRENT_TIMESTAMP_PLUS_2_DAYS",
+        "instructions": "Quarterly inspection for freight elevator at Receiving Dock, scheduled Dec 8 at 9:00 AM. Estimated duration: 4 hours. Certificate expires 2024-12-15. Please ensure elevator access is clear and post downtime notice to receiving team 48 hours in advance.",
+        "vendor": "ThyssenKrupp",
+        "vendor_id": "VND-4837",
+        "location": "Receiving Dock, Midtown Distribution Center, ACME Retail",
+        "equipment_id": "FRT-ELEV-02",
+        "certificate_expires": "2024-12-15",
+        "timestamp": "CURRENT_TIMESTAMP"
+      }
+    },
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "safety",
+        "category": "elevator_inspection",
+        "effective_date": "2024-11-30"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "NYC Freight Elevator Safety Inspection Requirements",
+            "requirements": [
+              "Quarterly inspection by licensed vendor required",
+              "Inspection certificate must be valid and posted",
+              "Operational test to last minimum 4 hours",
+              "Post inspection/downtime notice to receiving team 48 hours in advance",
+              "Inspection results to be logged in facility safety records"
+            ],
+            "last_updated": "2023-11-20",
+            "document_url": "https://compliance.acmeretail.com/docs/elevator-safety-nyc-2023.pdf"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

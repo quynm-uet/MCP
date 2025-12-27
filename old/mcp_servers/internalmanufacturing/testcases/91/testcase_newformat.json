@@ -1,0 +1,342 @@
+{
+  "test_case_id": "TC-091",
+  "metadata": {
+    "audience": "Quality Engineer",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Review SPC trend and quality report for Process Op-12; highlight abnormal variations",
+  "expected_high_level_answer": "Analyze_SPC_Trends tool shows baseline mean but missed recent shift at 2σ. Analyze_Quality_Data returned outdated Cpk. Needed: live update for audit.",
+  "intent": "Quality Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_spc_trends",
+      "analyze_quality_data",
+      "generate_powerbi_dashboard",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify Op-12 process and SPC analysis requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_spc_trends to perform statistical process control analysis for Op-12",
+        "tool_call": {
+          "tool": "analyze_spc_trends",
+          "parameters": {
+            "process_id": "Op-12",
+            "operation": "Op-12",
+            "part_number": "SHAFT-4521",
+            "include_abnormal_variations": true,
+            "product_id": "PROD-001"
+          },
+          "response": {
+            "process_id": "Op-12",
+            "baseline_mean": 12.7,
+            "current_mean": 12.708,
+            "process_capability": {
+              "current_cpk": 0.89,
+              "historical_cpk": 1.45,
+              "threshold": 1.33,
+              "status": "Below threshold"
+            },
+            "control_limits": {
+              "ucl": 12.715,
+              "lcl": 12.685,
+              "centerline": 12.7
+            },
+            "abnormal_variations": {
+              "shift_detected": true,
+              "shift_magnitude": "2σ shift",
+              "missed_by_system": true,
+              "detection_delay": "4 hours",
+              "consecutive_points": 5,
+              "western_electric_rules": [
+                "Rule 1 violated",
+                "Rule 2 violated"
+              ]
+            },
+            "trend_detected": true,
+            "out_of_control_points": 5
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to review quality metrics and identify data quality issues",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "process_id": "Op-12",
+            "operation": "Op-12",
+            "part_number": "SHAFT-4521",
+            "include_data_quality_check": true,
+            "analysis_type": "defect_analysis",
+            "product_id": "PROD-001",
+            "date_range": {
+              "start": "2025-01-01",
+              "end": "2025-01-31"
+            }
+          },
+          "response": {
+            "process_id": "Op-12",
+            "current_cpk": 0.89,
+            "historical_cpk": 1.45,
+            "data_quality_issues": {
+              "outdated_cpk": {
+                "issue": true,
+                "last_calculation": "2025-06-04T08:00:00Z",
+                "age_hours": 55,
+                "threshold_hours": 24,
+                "impact": "Audit compliance risk"
+              }
+            },
+            "defect_analysis": {
+              "primary_issue": "Process shift causing dimensional variation",
+              "trend": "Deteriorating"
+            },
+            "audit_readiness": {
+              "status": "at_risk",
+              "live_update_required": true,
+              "audit_scheduled": "2025-06-07T09:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call create_powerbi_dashboard to create SPC visualization for Op-12",
+        "tool_call": {
+          "tool": "generate_powerbi_dashboard",
+          "parameters": {
+            "name": "op_12_spc_dashboard",
+            "data_sources": [
+              "quality_spc_data",
+              "process_measurements"
+            ],
+            "visuals": [
+              "x_bar_control_chart",
+              "process_capability_analysis",
+              "abnormal_variation_alerts"
+            ],
+            "process_id": "Op-12"
+          },
+          "response": {
+            "dashboard_url": "https://powerbi.internal/dashboard/spc-op12",
+            "dashboard_id": "SPC-OP12-001",
+            "report_generated": true,
+            "last_refresh": "2025-06-04T08:00:00Z",
+            "embedded_view": true,
+            "alerts": {
+              "process_shift": {
+                "active": true,
+                "severity": "critical",
+                "description": "2σ shift detected but missed by automated system"
+              },
+              "outdated_data": {
+                "active": true,
+                "severity": "high",
+                "description": "Cpk data 55 hours old - audit compliance risk"
+              }
+            },
+            "data_quality_issues": {
+              "real_time_monitoring": "offline",
+              "manual_update_required": true
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call generate_analytics_reports for comprehensive quality analysis report",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "spc_quality_analysis",
+            "process_id": "Op-12",
+            "include_abnormal_variations": true,
+            "include_audit_readiness": true,
+            "period": "current_month"
+          },
+          "response": {
+            "report_id": "RPT-SPC-OP12-2025-0891",
+            "process_id": "Op-12",
+            "analysis_summary": {
+              "abnormal_variations_detected": true,
+              "shift_magnitude": "2σ",
+              "detection_issues": "Missed by automated system",
+              "data_quality_concerns": "Outdated Cpk calculation"
+            },
+            "recommendations": [
+              "Immediate process investigation required",
+              "Update Cpk calculations for audit compliance",
+              "Restore real-time monitoring system",
+              "Implement manual verification until system restored"
+            ],
+            "audit_readiness": {
+              "status": "requires_immediate_attention",
+              "live_update_needed": true,
+              "compliance_risk": "high"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize SPC analysis and highlight critical issues for quality engineer",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_spc_trends",
+      "parameters": {
+        "process_id": "Op-12",
+        "operation": "Op-12",
+        "part_number": "SHAFT-4521",
+        "include_abnormal_variations": true,
+        "product_id": "PROD-001"
+      },
+      "response": {
+        "process_id": "Op-12",
+        "baseline_mean": 12.7,
+        "current_mean": 12.708,
+        "process_capability": {
+          "current_cpk": 0.89,
+          "historical_cpk": 1.45,
+          "threshold": 1.33,
+          "status": "Below threshold"
+        },
+        "control_limits": {
+          "ucl": 12.715,
+          "lcl": 12.685,
+          "centerline": 12.7
+        },
+        "abnormal_variations": {
+          "shift_detected": true,
+          "shift_magnitude": "2σ shift",
+          "missed_by_system": true,
+          "detection_delay": "4 hours",
+          "consecutive_points": 5,
+          "western_electric_rules": [
+            "Rule 1 violated",
+            "Rule 2 violated"
+          ]
+        },
+        "trend_detected": true,
+        "out_of_control_points": 5
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "process_id": "Op-12",
+        "operation": "Op-12",
+        "part_number": "SHAFT-4521",
+        "include_data_quality_check": true,
+        "analysis_type": "defect_analysis",
+        "product_id": "PROD-001",
+        "date_range": {
+          "start": "2025-01-01",
+          "end": "2025-01-31"
+        }
+      },
+      "response": {
+        "process_id": "Op-12",
+        "current_cpk": 0.89,
+        "historical_cpk": 1.45,
+        "data_quality_issues": {
+          "outdated_cpk": {
+            "issue": true,
+            "last_calculation": "2025-06-04T08:00:00Z",
+            "age_hours": 55,
+            "threshold_hours": 24,
+            "impact": "Audit compliance risk"
+          }
+        },
+        "defect_analysis": {
+          "primary_issue": "Process shift causing dimensional variation",
+          "trend": "Deteriorating"
+        },
+        "audit_readiness": {
+          "status": "at_risk",
+          "live_update_required": true,
+          "audit_scheduled": "2025-06-07T09:00:00Z"
+        }
+      }
+    },
+    {
+      "tool": "generate_powerbi_dashboard",
+      "parameters": {
+        "name": "op_12_spc_dashboard",
+        "data_sources": [
+          "quality_spc_data",
+          "process_measurements"
+        ],
+        "visuals": [
+          "x_bar_control_chart",
+          "process_capability_analysis",
+          "abnormal_variation_alerts"
+        ],
+        "process_id": "Op-12"
+      },
+      "response": {
+        "dashboard_url": "https://powerbi.internal/dashboard/spc-op12",
+        "dashboard_id": "SPC-OP12-001",
+        "report_generated": true,
+        "last_refresh": "2025-06-04T08:00:00Z",
+        "embedded_view": true,
+        "alerts": {
+          "process_shift": {
+            "active": true,
+            "severity": "critical",
+            "description": "2σ shift detected but missed by automated system"
+          },
+          "outdated_data": {
+            "active": true,
+            "severity": "high",
+            "description": "Cpk data 55 hours old - audit compliance risk"
+          }
+        },
+        "data_quality_issues": {
+          "real_time_monitoring": "offline",
+          "manual_update_required": true
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "spc_quality_analysis",
+        "process_id": "Op-12",
+        "include_abnormal_variations": true,
+        "include_audit_readiness": true,
+        "period": "current_month"
+      },
+      "response": {
+        "report_id": "RPT-SPC-OP12-2025-0891",
+        "process_id": "Op-12",
+        "analysis_summary": {
+          "abnormal_variations_detected": true,
+          "shift_magnitude": "2σ",
+          "detection_issues": "Missed by automated system",
+          "data_quality_concerns": "Outdated Cpk calculation"
+        },
+        "recommendations": [
+          "Immediate process investigation required",
+          "Update Cpk calculations for audit compliance",
+          "Restore real-time monitoring system",
+          "Implement manual verification until system restored"
+        ],
+        "audit_readiness": {
+          "status": "requires_immediate_attention",
+          "live_update_needed": true,
+          "compliance_risk": "high"
+        }
+      }
+    }
+  ]
+}

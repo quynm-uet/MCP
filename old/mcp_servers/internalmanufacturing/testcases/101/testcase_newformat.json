@@ -1,0 +1,247 @@
+{
+  "test_case_id": "TC-101",
+  "metadata": {
+    "audience": "Production Planner",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Why is Batch 48290 not showing in MES even though SAP shows it's confirmed?",
+  "expected_high_level_answer": "SAP: Order 48290 released. MES not synced—update pending from middleware. Recommend checking OPC-UA listener service",
+  "intent": "Production Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "get_mes_production_data",
+      "get_azure_iot_analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify specific batch number 48290 and investigate SAP-MES sync discrepancy",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Check SAP production status for Batch 48290 to verify confirmation and release status",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_order_status",
+            "order_id": "48290",
+            "include_sync_status": true
+          },
+          "response": {
+            "order_id": "48290",
+            "product": "SKU-78901",
+            "quantity": 2500,
+            "status": "Released",
+            "confirmation_status": "Confirmed",
+            "line": "LINE-02",
+            "release_time": "2025-01-15T18:45:00Z",
+            "confirmed_time": "2025-01-15T19:10:00Z",
+            "mes_sync_status": "pending",
+            "middleware_status": {
+              "last_sync_attempt": "2025-01-15T19:12:00Z",
+              "sync_status": "failed",
+              "error_code": "OPC_UA_TIMEOUT",
+              "retry_count": 3,
+              "next_retry": "2025-01-15T19:22:00Z"
+            },
+            "opc_ua_listener": {
+              "service_status": "degraded",
+              "connection_status": "intermittent",
+              "recommended_action": "restart_service"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Check MES production data for LINE-02 to confirm batch 48290 is missing and review sync diagnostics",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-02",
+            "include_sync_status": true,
+            "check_missing_orders": true,
+            "equipment_id": "EQ-001",
+            "timeframe": "current_shift",
+            "metrics": [
+              "production",
+              "efficiency"
+            ]
+          },
+          "response": {
+            "line_id": "LINE-02",
+            "current_orders": [],
+            "pending_sync": [],
+            "sync_status": {
+              "last_successful_sync": "2025-01-15T18:30:00Z",
+              "last_sync_attempt": "2025-01-15T19:12:00Z",
+              "sync_failures": 3,
+              "middleware_connection": "intermittent",
+              "opc_ua_listener_status": "degraded"
+            },
+            "missing_from_sap_sync": [
+              {
+                "batch_number": "48290",
+                "sap_status": "Released/Confirmed",
+                "mes_status": "Not Visible",
+                "sync_issue": "OPC-UA timeout during sync attempt",
+                "last_sync_attempt": "2025-01-15T19:12:00Z"
+              }
+            ],
+            "oee": 78.2,
+            "availability": 85.5,
+            "performance": 91.2,
+            "quality": 99.1
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Check middleware and OPC-UA listener diagnostics to identify root cause and resolution steps",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "system_diagnostics",
+            "system": "opc_ua_listener",
+            "include_recommendations": true,
+            "equipment_id": "EQ-001"
+          },
+          "response": {
+            "system": "opc_ua_listener",
+            "service_name": "SAP-MES-OPC-Listener",
+            "status": "degraded",
+            "last_heartbeat": "2025-01-15T19:08:00Z",
+            "connection_status": "intermittent",
+            "error_log": [
+              {
+                "timestamp": "2025-01-15T19:12:00Z",
+                "error": "OPC_UA_TIMEOUT",
+                "batch_affected": "48290",
+                "retry_count": 3
+              }
+            ],
+            "root_cause": "OPC-UA listener service experiencing intermittent connectivity issues",
+            "recommended_actions": [
+              "Restart OPC-UA listener service",
+              "Check network connectivity to SAP",
+              "Verify middleware queue status",
+              "Monitor next sync attempt at 19:22"
+            ],
+            "impact": "Batch 48290 sync blocked, production planning affected"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize SAP confirmation, MES absence, and middleware diagnostics to provide troubleshooting guidance",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_order_status",
+        "order_id": "48290",
+        "include_sync_status": true
+      },
+      "response": {
+        "order_id": "48290",
+        "product": "SKU-78901",
+        "quantity": 2500,
+        "status": "Released",
+        "confirmation_status": "Confirmed",
+        "line": "LINE-02",
+        "release_time": "2025-01-15T18:45:00Z",
+        "confirmed_time": "2025-01-15T19:10:00Z",
+        "mes_sync_status": "pending",
+        "middleware_status": {
+          "last_sync_attempt": "2025-01-15T19:12:00Z",
+          "sync_status": "failed",
+          "error_code": "OPC_UA_TIMEOUT",
+          "retry_count": 3,
+          "next_retry": "2025-01-15T19:22:00Z"
+        },
+        "opc_ua_listener": {
+          "service_status": "degraded",
+          "connection_status": "intermittent",
+          "recommended_action": "restart_service"
+        }
+      }
+    },
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-02",
+        "include_sync_status": true,
+        "check_missing_orders": true,
+        "equipment_id": "EQ-001",
+        "timeframe": "current_shift",
+        "metrics": [
+          "production",
+          "efficiency"
+        ]
+      },
+      "response": {
+        "line_id": "LINE-02",
+        "current_orders": [],
+        "pending_sync": [],
+        "sync_status": {
+          "last_successful_sync": "2025-01-15T18:30:00Z",
+          "last_sync_attempt": "2025-01-15T19:12:00Z",
+          "sync_failures": 3,
+          "middleware_connection": "intermittent",
+          "opc_ua_listener_status": "degraded"
+        },
+        "missing_from_sap_sync": [
+          {
+            "batch_number": "48290",
+            "sap_status": "Released/Confirmed",
+            "mes_status": "Not Visible",
+            "sync_issue": "OPC-UA timeout during sync attempt",
+            "last_sync_attempt": "2025-01-15T19:12:00Z"
+          }
+        ],
+        "oee": 78.2,
+        "availability": 85.5,
+        "performance": 91.2,
+        "quality": 99.1
+      }
+    },
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "system_diagnostics",
+        "system": "opc_ua_listener",
+        "include_recommendations": true,
+        "equipment_id": "EQ-001"
+      },
+      "response": {
+        "system": "opc_ua_listener",
+        "service_name": "SAP-MES-OPC-Listener",
+        "status": "degraded",
+        "last_heartbeat": "2025-01-15T19:08:00Z",
+        "connection_status": "intermittent",
+        "error_log": [
+          {
+            "timestamp": "2025-01-15T19:12:00Z",
+            "error": "OPC_UA_TIMEOUT",
+            "batch_affected": "48290",
+            "retry_count": 3
+          }
+        ],
+        "root_cause": "OPC-UA listener service experiencing intermittent connectivity issues",
+        "recommended_actions": [
+          "Restart OPC-UA listener service",
+          "Check network connectivity to SAP",
+          "Verify middleware queue status",
+          "Monitor next sync attempt at 19:22"
+        ],
+        "impact": "Batch 48290 sync blocked, production planning affected"
+      }
+    }
+  ]
+}

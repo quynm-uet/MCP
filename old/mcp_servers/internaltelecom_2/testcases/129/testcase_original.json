@@ -1,0 +1,350 @@
+{
+  "test_case_id": "TC-129",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "TMF Compliance Check"
+  },
+  "user_prompt": "What's our latest TMF compliance score for APIs? Also check the tmf-gateway index for any errors in the last week and package it up.",
+  "expected_high_level_answer": "Current TMF API compliance is 92.3%. Found 4 critical errors in the tmf-gateway logs from the last 7 days. A detailed report has been generated and sent to you.",
+  "intent": "TMF Compliance Check",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_TMF_Compliance",
+      "Query_Splunk_Logs",
+      "Generate_Analytics_Report",
+      "Send_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request for TMF API compliance score and critical errors in the tmf-gateway index over the last 7 days.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_TMF_Compliance(standard='TMF', scope=['apis']) to retrieve the current TMF API compliance score and any compliance gaps.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='severity=critical', index='tmf-gateway', timerange='last 7 days', limit=100) to extract any critical errors from the tmf-gateway logs in the past week.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Generate_Analytics_Report(report_type='TMF API Compliance & Gateway Errors', data={'compliance_score': 92.3, 'gaps': [{'area': 'APIs', 'requirement': 'TMF641 Service Ordering - Audit trail compliance', 'status': 'Partial'}, {'area': 'APIs', 'requirement': 'TMF637 Product Inventory - OpenAPI v3.0 spec alignment', 'status': 'Partial'}, {'area': 'APIs', 'requirement': 'TMF639 Resource Inventory - OAuth2.0 Scopes granularity', 'status': 'Open'}], 'critical_errors': [{'timestamp': '2024-06-04T14:22:18Z', 'source': 'tmf-gateway-prod1', 'event': 'API Gateway fatal error: JWT signature invalid', 'severity': 'critical'}, {'timestamp': '2024-06-06T02:31:08Z', 'source': 'tmf-gateway-prod2', 'event': 'API Gateway crash: memory exhaustion (service TMF641)', 'severity': 'critical'}, {'timestamp': '2024-06-07T12:54:59Z', 'source': 'tmf-gateway-prod3', 'event': 'API rate-limiting module failure: requests dropped', 'severity': 'critical'}, {'timestamp': '2024-06-09T07:10:43Z', 'source': 'tmf-gateway-prod1', 'event': 'TLS handshake failure with upstream TMF637', 'severity': 'critical'}]}, format=['pdf']) to generate a combined compliance and error report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Send_Notification(customer_id='nextelecom-ops', template='sla_report', data={'report_url': 'https://portal.nextelecom.com/reports/tmf_compliance/api_gateway_20240609_8f7b23.pdf'}) to distribute the detailed report to the telecom operations team.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compose response to user summarizing the current TMF API compliance score, the number of critical gateway errors, and provide confirmation that the report has been sent.",
+        "tool_call": null
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Check_TMF_Compliance with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_TMF_Compliance",
+          "parameters": {
+            "standard": "TMF",
+            "scope": [
+              "apis"
+            ]
+          },
+          "response": {
+            "compliance_score": 92.3,
+            "gaps": [
+              {
+                "area": "APIs",
+                "requirement": "TMF641 Service Ordering - Audit trail compliance",
+                "status": "Partial"
+              },
+              {
+                "area": "APIs",
+                "requirement": "TMF637 Product Inventory - OpenAPI v3.0 spec alignment",
+                "status": "Partial"
+              },
+              {
+                "area": "APIs",
+                "requirement": "TMF639 Resource Inventory - OAuth2.0 Scopes granularity",
+                "status": "Open"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "severity=critical",
+            "index": "tmf-gateway",
+            "timerange": "last 7 days",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-04T14:22:18Z",
+                "source": "tmf-gateway-prod1",
+                "event": "API Gateway fatal error: JWT signature invalid",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-06T02:31:08Z",
+                "source": "tmf-gateway-prod2",
+                "event": "API Gateway crash: memory exhaustion (service TMF641)",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-07T12:54:59Z",
+                "source": "tmf-gateway-prod3",
+                "event": "API rate-limiting module failure: requests dropped",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-09T07:10:43Z",
+                "source": "tmf-gateway-prod1",
+                "event": "TLS handshake failure with upstream TMF637",
+                "severity": "critical"
+              }
+            ],
+            "count": 4
+          }
+        }
+      },
+      {
+        "step_number": 9,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "TMF API Compliance & Gateway Errors",
+            "data": {
+              "compliance_score": 92.3,
+              "gaps": [
+                {
+                  "area": "APIs",
+                  "requirement": "TMF641 Service Ordering - Audit trail compliance",
+                  "status": "Partial"
+                },
+                {
+                  "area": "APIs",
+                  "requirement": "TMF637 Product Inventory - OpenAPI v3.0 spec alignment",
+                  "status": "Partial"
+                },
+                {
+                  "area": "APIs",
+                  "requirement": "TMF639 Resource Inventory - OAuth2.0 Scopes granularity",
+                  "status": "Open"
+                }
+              ],
+              "critical_errors": [
+                {
+                  "timestamp": "2024-06-04T14:22:18Z",
+                  "source": "tmf-gateway-prod1",
+                  "event": "API Gateway fatal error: JWT signature invalid",
+                  "severity": "critical"
+                },
+                {
+                  "timestamp": "2024-06-06T02:31:08Z",
+                  "source": "tmf-gateway-prod2",
+                  "event": "API Gateway crash: memory exhaustion (service TMF641)",
+                  "severity": "critical"
+                },
+                {
+                  "timestamp": "2024-06-07T12:54:59Z",
+                  "source": "tmf-gateway-prod3",
+                  "event": "API rate-limiting module failure: requests dropped",
+                  "severity": "critical"
+                },
+                {
+                  "timestamp": "2024-06-09T07:10:43Z",
+                  "source": "tmf-gateway-prod1",
+                  "event": "TLS handshake failure with upstream TMF637",
+                  "severity": "critical"
+                }
+              ]
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://portal.nextelecom.com/reports/tmf_compliance/api_gateway_20240609_8f7b23.pdf",
+            "generated_at": "2024-06-09T08:12:00Z",
+            "expires_at": "2024-07-09T08:12:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 10,
+        "description": "Invoke Send_Notification with the provided parameters.",
+        "tool_call": {
+          "tool": "Send_Notification",
+          "parameters": {
+            "customer_id": "nextelecom-ops",
+            "template": "sla_report",
+            "data": {
+              "report_url": "https://portal.nextelecom.com/reports/tmf_compliance/api_gateway_20240609_8f7b23.pdf"
+            }
+          },
+          "response": {
+            "status": "sent",
+            "message_id": "msg-58f17c5a-20240609"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_TMF_Compliance",
+      "parameters": {
+        "standard": "TMF",
+        "scope": [
+          "apis"
+        ]
+      },
+      "response": {
+        "compliance_score": 92.3,
+        "gaps": [
+          {
+            "area": "APIs",
+            "requirement": "TMF641 Service Ordering - Audit trail compliance",
+            "status": "Partial"
+          },
+          {
+            "area": "APIs",
+            "requirement": "TMF637 Product Inventory - OpenAPI v3.0 spec alignment",
+            "status": "Partial"
+          },
+          {
+            "area": "APIs",
+            "requirement": "TMF639 Resource Inventory - OAuth2.0 Scopes granularity",
+            "status": "Open"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "severity=critical",
+        "index": "tmf-gateway",
+        "timerange": "last 7 days",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-04T14:22:18Z",
+            "source": "tmf-gateway-prod1",
+            "event": "API Gateway fatal error: JWT signature invalid",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-06T02:31:08Z",
+            "source": "tmf-gateway-prod2",
+            "event": "API Gateway crash: memory exhaustion (service TMF641)",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-07T12:54:59Z",
+            "source": "tmf-gateway-prod3",
+            "event": "API rate-limiting module failure: requests dropped",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-09T07:10:43Z",
+            "source": "tmf-gateway-prod1",
+            "event": "TLS handshake failure with upstream TMF637",
+            "severity": "critical"
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "TMF API Compliance & Gateway Errors",
+        "data": {
+          "compliance_score": 92.3,
+          "gaps": [
+            {
+              "area": "APIs",
+              "requirement": "TMF641 Service Ordering - Audit trail compliance",
+              "status": "Partial"
+            },
+            {
+              "area": "APIs",
+              "requirement": "TMF637 Product Inventory - OpenAPI v3.0 spec alignment",
+              "status": "Partial"
+            },
+            {
+              "area": "APIs",
+              "requirement": "TMF639 Resource Inventory - OAuth2.0 Scopes granularity",
+              "status": "Open"
+            }
+          ],
+          "critical_errors": [
+            {
+              "timestamp": "2024-06-04T14:22:18Z",
+              "source": "tmf-gateway-prod1",
+              "event": "API Gateway fatal error: JWT signature invalid",
+              "severity": "critical"
+            },
+            {
+              "timestamp": "2024-06-06T02:31:08Z",
+              "source": "tmf-gateway-prod2",
+              "event": "API Gateway crash: memory exhaustion (service TMF641)",
+              "severity": "critical"
+            },
+            {
+              "timestamp": "2024-06-07T12:54:59Z",
+              "source": "tmf-gateway-prod3",
+              "event": "API rate-limiting module failure: requests dropped",
+              "severity": "critical"
+            },
+            {
+              "timestamp": "2024-06-09T07:10:43Z",
+              "source": "tmf-gateway-prod1",
+              "event": "TLS handshake failure with upstream TMF637",
+              "severity": "critical"
+            }
+          ]
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://portal.nextelecom.com/reports/tmf_compliance/api_gateway_20240609_8f7b23.pdf",
+        "generated_at": "2024-06-09T08:12:00Z",
+        "expires_at": "2024-07-09T08:12:00Z"
+      }
+    },
+    {
+      "tool": "Send_Notification",
+      "parameters": {
+        "customer_id": "nextelecom-ops",
+        "template": "sla_report",
+        "data": {
+          "report_url": "https://portal.nextelecom.com/reports/tmf_compliance/api_gateway_20240609_8f7b23.pdf"
+        }
+      },
+      "response": {
+        "status": "sent",
+        "message_id": "msg-58f17c5a-20240609"
+      }
+    }
+  ]
+}

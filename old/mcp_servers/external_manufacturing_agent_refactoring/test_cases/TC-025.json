@@ -1,0 +1,353 @@
+{
+  "test_case_id": "TC-025",
+  "user_prompt": "What's real-time inventory for my allocated SKUs?",
+  "expected_high_level_answer": "Real-time inventory for allocated SKUs: SKU-1234: 4,567 units; SKU-5678: 2,341 units; SKU-9012: 8,923 units. Total value: $567,890. 3 SKUs below reorder point. Suggested replenishment order: $125,000",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Check Real-time Inventory",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_WMS_Inventory",
+      "Update_Dynamics_Pricing",
+      "Get_SAP_OrderStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "SKU-1234",
+            "SKU-5678",
+            "SKU-9012"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "SKU-1234",
+              "gtin": "01234567890123",
+              "description": "ACME Servo Motor AX-200",
+              "available_qty": 4567,
+              "reserved_qty": 220,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-44822",
+                  "qty": 2000,
+                  "eta": "2024-07-04"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME-Dallas-DC",
+                  "zone": "Z3",
+                  "bin": "BIN-56A",
+                  "qty": 3200,
+                  "lot_number": "LOT-AX200-20240611"
+                },
+                {
+                  "warehouse": "ACME-Dallas-DC",
+                  "zone": "Z1",
+                  "bin": "BIN-18B",
+                  "qty": 1367,
+                  "lot_number": "LOT-AX200-20240525"
+                }
+              ],
+              "reorder_point": 5000,
+              "safety_stock": 800,
+              "abc_class": "A"
+            },
+            {
+              "sku": "SKU-5678",
+              "gtin": "09876543210987",
+              "description": "ACME PLC Controller CLX-500",
+              "available_qty": 2341,
+              "reserved_qty": 670,
+              "quarantine_qty": 50,
+              "incoming": [
+                {
+                  "po_number": "PO-44790",
+                  "qty": 1000,
+                  "eta": "2024-06-29"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME-Houston-DC",
+                  "zone": "Q2",
+                  "bin": "BIN-23C",
+                  "qty": 1800,
+                  "lot_number": "LOT-CLX500-20240530"
+                },
+                {
+                  "warehouse": "ACME-Houston-DC",
+                  "zone": "Q4",
+                  "bin": "BIN-99A",
+                  "qty": 541,
+                  "lot_number": "LOT-CLX500-20240610"
+                }
+              ],
+              "reorder_point": 2500,
+              "safety_stock": 500,
+              "abc_class": "B"
+            },
+            {
+              "sku": "SKU-9012",
+              "gtin": "00112233445566",
+              "description": "ACME Sensor Array SN-330",
+              "available_qty": 8923,
+              "reserved_qty": 400,
+              "quarantine_qty": 0,
+              "incoming": [],
+              "locations": [
+                {
+                  "warehouse": "ACME-Chicago-DC",
+                  "zone": "A1",
+                  "bin": "BIN-03D",
+                  "qty": 8923,
+                  "lot_number": "LOT-SN330-20240614"
+                }
+              ],
+              "reorder_point": 9000,
+              "safety_stock": 1200,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "customer_id": "ACME-00644",
+          "currency": "USD",
+          "discount_rate": 0,
+          "effective_date": "2024-06-23",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "unit_price",
+            "extended_value"
+          ],
+          "message": "Unit pricing and extended value updated for allocated SKUs based on real-time counts.",
+          "timestamp": "2024-06-23T15:41:12Z"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "RO-23657",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "RO-23657",
+          "status": "new",
+          "creation_date": "2024-06-23T15:41:14Z",
+          "items": [
+            {
+              "sku": "SKU-1234",
+              "quantity": 2500,
+              "unit_price": 19.25,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-5678",
+              "quantity": 1200,
+              "unit_price": 38.5,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-9012",
+              "quantity": 1000,
+              "unit_price": 43.5,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "SKU-1234",
+          "SKU-5678",
+          "SKU-9012"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "SKU-1234",
+            "gtin": "01234567890123",
+            "description": "ACME Servo Motor AX-200",
+            "available_qty": 4567,
+            "reserved_qty": 220,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-44822",
+                "qty": 2000,
+                "eta": "2024-07-04"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME-Dallas-DC",
+                "zone": "Z3",
+                "bin": "BIN-56A",
+                "qty": 3200,
+                "lot_number": "LOT-AX200-20240611"
+              },
+              {
+                "warehouse": "ACME-Dallas-DC",
+                "zone": "Z1",
+                "bin": "BIN-18B",
+                "qty": 1367,
+                "lot_number": "LOT-AX200-20240525"
+              }
+            ],
+            "reorder_point": 5000,
+            "safety_stock": 800,
+            "abc_class": "A"
+          },
+          {
+            "sku": "SKU-5678",
+            "gtin": "09876543210987",
+            "description": "ACME PLC Controller CLX-500",
+            "available_qty": 2341,
+            "reserved_qty": 670,
+            "quarantine_qty": 50,
+            "incoming": [
+              {
+                "po_number": "PO-44790",
+                "qty": 1000,
+                "eta": "2024-06-29"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME-Houston-DC",
+                "zone": "Q2",
+                "bin": "BIN-23C",
+                "qty": 1800,
+                "lot_number": "LOT-CLX500-20240530"
+              },
+              {
+                "warehouse": "ACME-Houston-DC",
+                "zone": "Q4",
+                "bin": "BIN-99A",
+                "qty": 541,
+                "lot_number": "LOT-CLX500-20240610"
+              }
+            ],
+            "reorder_point": 2500,
+            "safety_stock": 500,
+            "abc_class": "B"
+          },
+          {
+            "sku": "SKU-9012",
+            "gtin": "00112233445566",
+            "description": "ACME Sensor Array SN-330",
+            "available_qty": 8923,
+            "reserved_qty": 400,
+            "quarantine_qty": 0,
+            "incoming": [],
+            "locations": [
+              {
+                "warehouse": "ACME-Chicago-DC",
+                "zone": "A1",
+                "bin": "BIN-03D",
+                "qty": 8923,
+                "lot_number": "LOT-SN330-20240614"
+              }
+            ],
+            "reorder_point": 9000,
+            "safety_stock": 1200,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "customer_id": "ACME-00644",
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-23",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "unit_price",
+          "extended_value"
+        ],
+        "message": "Unit pricing and extended value updated for allocated SKUs based on real-time counts.",
+        "timestamp": "2024-06-23T15:41:12Z"
+      }
+    },
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "RO-23657",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "RO-23657",
+        "status": "new",
+        "creation_date": "2024-06-23T15:41:14Z",
+        "items": [
+          {
+            "sku": "SKU-1234",
+            "quantity": 2500,
+            "unit_price": 19.25,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-5678",
+            "quantity": 1200,
+            "unit_price": 38.5,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-9012",
+            "quantity": 1000,
+            "unit_price": 43.5,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    }
+  ]
+}

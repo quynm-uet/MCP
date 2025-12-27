@@ -1,0 +1,154 @@
+{
+  "test_case_id": "TC-036",
+  "metadata": {
+    "audience": "Member Advocate",
+    "category": "Member Services Support"
+  },
+  "user_prompt": "New patient needs Spanish-speaking PCP within 5 miles of 33166 - find schedule for closest doctor for February 8, 2024",
+  "expected_high_level_answer": "Spanish-Speaking PCPs - ZIP 33166 (Miami) Found 4 providers within 5 miles:  1. Dr. Carlos Rodriguez    Distance: 1.2 miles    Miami Family Health Center    New patients: Yes  Quality score: 4.3/5.0  2. Dr. Maria Gonzalez      Distance: 2.8 miles    Kendall Medical Associates    New patients: Yes Quality score: 4.6/5.0  3. Dr. Juan Martinez    Distance: 3.5 miles    Coral Gables Primary Care    New patients: Limited Quality score: 4.5/5.0  4. Dr. Ana Silva    Distance: 4.1 miles    Westchester Medical Group    New patients: Yes Quality score: 4.4/5.0. Dr. Carlos Rodriguez is the closest doctor and has an appointment available on February 8, 2024 at 9:30 AM",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProviderDirectory_Providers",
+      "Get_Epic_ProviderSchedule"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract key information from the user request: Member needs a Spanish-speaking Primary Care Provider (PCP) within 5 miles of ZIP code"
+      },
+      {
+        "step_number": 2,
+        "description": "33166."
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Search_ProviderDirectory_Providers(specialty='primary_care', zip='33166', radius=5, accepting='new_patients', language='spanish') to find Spanish-speaking PCPs accepting new patients within the specified area.",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "primary_care",
+            "zip": "33166",
+            "radius": 5,
+            "accepting": "new_patients",
+            "language": "spanish"
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "PCP-RODRIGUEZ-33166",
+                "name": "Dr. Carlos Rodriguez",
+                "distance": 1.2,
+                "quality_score": 4.3
+              },
+              {
+                "provider_id": "pcp002",
+                "name": "Dr. Maria Gonzalez",
+                "distance": 2.8,
+                "quality_score": 4.6
+              },
+              {
+                "provider_id": "pcp003",
+                "name": "Dr. Juan Martinez",
+                "distance": 3.5,
+                "quality_score": 4.5
+              },
+              {
+                "provider_id": "pcp004",
+                "name": "Dr. Ana Silva",
+                "distance": 4.1,
+                "quality_score": 4.4
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Epic_ProviderSchedule(provider_id='PCP-RODRIGUEZ-33166', date='2024-02-08') to retrieve the next available new patient appointment for Dr. Carlos Rodriguez.",
+        "tool_call": {
+          "tool": "Get_Epic_ProviderSchedule",
+          "parameters": {
+            "provider_id": "PCP-RODRIGUEZ-33166",
+            "date": "2024-02-08",
+            "location_id": null
+          },
+          "response": {
+            "appointments": [
+              {
+                "time": "2024-02-08T09:30:00",
+                "patient_mrn": null,
+                "type": "new_patient",
+                "duration": 30,
+                "provider_id": "PCP-RODRIGUEZ-33166"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compile and present a list to the user of Spanish-speaking PCPs within 5 miles of ZIP code 33166, including provider name, distance, clinic name, new patient availability with appointment date, and quality score."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "primary_care",
+        "zip": "33166",
+        "radius": 5,
+        "accepting": "new_patients",
+        "language": "spanish"
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "PCP-RODRIGUEZ-33166",
+            "name": "Dr. Carlos Rodriguez",
+            "distance": 1.2,
+            "quality_score": 4.3
+          },
+          {
+            "provider_id": "pcp002",
+            "name": "Dr. Maria Gonzalez",
+            "distance": 2.8,
+            "quality_score": 4.6
+          },
+          {
+            "provider_id": "pcp003",
+            "name": "Dr. Juan Martinez",
+            "distance": 3.5,
+            "quality_score": 4.5
+          },
+          {
+            "provider_id": "pcp004",
+            "name": "Dr. Ana Silva",
+            "distance": 4.1,
+            "quality_score": 4.4
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Epic_ProviderSchedule",
+      "parameters": {
+        "provider_id": "PCP-RODRIGUEZ-33166",
+        "date": "2024-02-08",
+        "location_id": null
+      },
+      "response": {
+        "appointments": [
+          {
+            "time": "2024-02-08T09:30:00",
+            "patient_mrn": null,
+            "type": "new_patient",
+            "duration": 30,
+            "provider_id": "PCP-RODRIGUEZ-33166"
+          }
+        ]
+      }
+    }
+  ]
+}

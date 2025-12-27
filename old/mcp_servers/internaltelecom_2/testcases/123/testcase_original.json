@@ -1,0 +1,450 @@
+{
+  "test_case_id": "TC-123",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "We got an alert for user E-12345 accessing the CRM at 2 AM. Pull their CRM access logs from the security index from last night and confirm their department.",
+  "expected_high_level_answer": "User E-12345 from the 'Billing Adjustments' team accessed 15 customer records between 2:05 and 2:15 AM. A report has been generated and sent.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Query_HR_Records",
+      "Generate_Analytics_Report",
+      "Send_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user ID \"E-12345\" and the timeframe (from 2024-06-18T18:00:00Z to 2024-06-19T06:00:00Z) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='user=E-12345 AND source=crm.telconet.com AND event=*viewed customer record*', index='security', timerange='2024-06-18T18:00:00Z to 2024-06-19T06:00:00Z', limit=50) to retrieve CRM access activity.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=['E-12345'], include_skills=True, include_certs=True) to confirm user department and relevant details.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Generate_Analytics_Report(report_type='CRM_Access_Audit', data={'employee_id': 'E-12345', 'employee_name': 'Janet Lin', 'department': 'Billing Adjustments', 'accessed_records': ['CUST-1023445', 'CUST-1023377', 'CUST-1023012', 'CUST-1023554', 'CUST-1023220', 'CUST-1023448', 'CUST-1023178', 'CUST-1023222', 'CUST-1023169', 'CUST-1023241', 'CUST-1023099', 'CUST-1023041', 'CUST-1023503', 'CUST-1023002', 'CUST-1023188'], 'timeframe': '2024-06-19T02:05:14Z to 2024-06-19T02:14:57Z', 'event_count': 15, 'source': 'crm.telconet.com'}, format=['pdf']) to generate an audit report of the activity.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Send_Notification(customer_id='TELCONET-SECURITY', template='sla_report', data={'report_url': 'https://intranet.telconet.com/security/reports/audit/E-12345-CRM-20240619.pdf'}) to notify the security team with the report link.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Compose the response summarizing that user E-12345 from Billing Adjustments accessed 15 customer records between 2:05 and 2:15 AM, and that an audit report has been generated and sent.",
+        "tool_call": null
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "user=E-12345 AND source=crm.telconet.com AND event=*viewed customer record*",
+            "index": "security",
+            "timerange": "2024-06-18T18:00:00Z to 2024-06-19T06:00:00Z",
+            "limit": 50
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-19T02:05:14Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023445",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:06:03Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023377",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:06:45Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023012",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:07:19Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023554",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:07:51Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023220",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:08:13Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023448",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:09:06Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023178",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:09:42Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023222",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:10:05Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023169",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:10:41Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023241",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:11:21Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023099",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:12:07Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023041",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:12:34Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023503",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:13:29Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023002",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-19T02:14:57Z",
+                "source": "crm.telconet.com",
+                "event": "User E-12345 viewed customer record CUST-1023188",
+                "severity": "info"
+              }
+            ],
+            "count": 15
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "E-12345"
+            ],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "E-12345",
+                "name": "Janet Lin",
+                "skills": [
+                  "Billing Adjustment",
+                  "CRM Systems",
+                  "Customer Escalations"
+                ],
+                "certifications": [
+                  {
+                    "name": "Certified Telecom Billing Specialist",
+                    "expiry": "2026-04-30"
+                  },
+                  {
+                    "name": "CRM Platform Security Fundamentals",
+                    "expiry": "2025-12-01"
+                  }
+                ],
+                "department": "Billing Adjustments"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 9,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "CRM_Access_Audit",
+            "data": {
+              "employee_id": "E-12345",
+              "employee_name": "Janet Lin",
+              "department": "Billing Adjustments",
+              "accessed_records": [
+                "CUST-1023445",
+                "CUST-1023377",
+                "CUST-1023012",
+                "CUST-1023554",
+                "CUST-1023220",
+                "CUST-1023448",
+                "CUST-1023178",
+                "CUST-1023222",
+                "CUST-1023169",
+                "CUST-1023241",
+                "CUST-1023099",
+                "CUST-1023041",
+                "CUST-1023503",
+                "CUST-1023002",
+                "CUST-1023188"
+              ],
+              "timeframe": "2024-06-19T02:05:14Z to 2024-06-19T02:14:57Z",
+              "event_count": 15,
+              "source": "crm.telconet.com"
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://intranet.telconet.com/security/reports/audit/E-12345-CRM-20240619.pdf",
+            "generated_at": "2024-06-19T02:21:02Z",
+            "expires_at": "2024-07-19T02:21:02Z"
+          }
+        }
+      },
+      {
+        "step_number": 10,
+        "description": "Invoke Send_Notification with the provided parameters.",
+        "tool_call": {
+          "tool": "Send_Notification",
+          "parameters": {
+            "customer_id": "TELCONET-SECURITY",
+            "template": "sla_report",
+            "data": {
+              "report_url": "https://intranet.telconet.com/security/reports/audit/E-12345-CRM-20240619.pdf"
+            }
+          },
+          "response": {
+            "status": "sent",
+            "message_id": "MSG-9723412291"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "user=E-12345 AND source=crm.telconet.com AND event=*viewed customer record*",
+        "index": "security",
+        "timerange": "2024-06-18T18:00:00Z to 2024-06-19T06:00:00Z",
+        "limit": 50
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-19T02:05:14Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023445",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:06:03Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023377",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:06:45Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023012",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:07:19Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023554",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:07:51Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023220",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:08:13Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023448",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:09:06Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023178",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:09:42Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023222",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:10:05Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023169",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:10:41Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023241",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:11:21Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023099",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:12:07Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023041",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:12:34Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023503",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:13:29Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023002",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-19T02:14:57Z",
+            "source": "crm.telconet.com",
+            "event": "User E-12345 viewed customer record CUST-1023188",
+            "severity": "info"
+          }
+        ],
+        "count": 15
+      }
+    },
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "E-12345"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "E-12345",
+            "name": "Janet Lin",
+            "skills": [
+              "Billing Adjustment",
+              "CRM Systems",
+              "Customer Escalations"
+            ],
+            "certifications": [
+              {
+                "name": "Certified Telecom Billing Specialist",
+                "expiry": "2026-04-30"
+              },
+              {
+                "name": "CRM Platform Security Fundamentals",
+                "expiry": "2025-12-01"
+              }
+            ],
+            "department": "Billing Adjustments"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "CRM_Access_Audit",
+        "data": {
+          "employee_id": "E-12345",
+          "employee_name": "Janet Lin",
+          "department": "Billing Adjustments",
+          "accessed_records": [
+            "CUST-1023445",
+            "CUST-1023377",
+            "CUST-1023012",
+            "CUST-1023554",
+            "CUST-1023220",
+            "CUST-1023448",
+            "CUST-1023178",
+            "CUST-1023222",
+            "CUST-1023169",
+            "CUST-1023241",
+            "CUST-1023099",
+            "CUST-1023041",
+            "CUST-1023503",
+            "CUST-1023002",
+            "CUST-1023188"
+          ],
+          "timeframe": "2024-06-19T02:05:14Z to 2024-06-19T02:14:57Z",
+          "event_count": 15,
+          "source": "crm.telconet.com"
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://intranet.telconet.com/security/reports/audit/E-12345-CRM-20240619.pdf",
+        "generated_at": "2024-06-19T02:21:02Z",
+        "expires_at": "2024-07-19T02:21:02Z"
+      }
+    },
+    {
+      "tool": "Send_Notification",
+      "parameters": {
+        "customer_id": "TELCONET-SECURITY",
+        "template": "sla_report",
+        "data": {
+          "report_url": "https://intranet.telconet.com/security/reports/audit/E-12345-CRM-20240619.pdf"
+        }
+      },
+      "response": {
+        "status": "sent",
+        "message_id": "MSG-9723412291"
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "test_case_id": "TC-079",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "We got an alert for an unauthorized config change on router CORE-ATL-03 that happened around 2 AM last night (June 13, 2024). Find out who was on the L3 NOC shift then, and immediately push the 'failsafe-v2' config profile to that device to lock it down.",
+  "expected_high_level_answer": "The 'failsafe-v2' config has been applied to CORE-ATL-03 (Transaction ID: cf-881-x). According to the schedule, Chuck Norris was the L3 NOC on duty from midnight to 8 AM. Splunk logs confirm a configuration commit was initiated from his terminal during that time.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Configure_Network_Element",
+      "Get_Workforce_Schedule",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the device ID (CORE-ATL-03), the configuration profile to be applied (failsafe-v2), and the timeframe of the incident (\"around 2 AM last night\") from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Configure_Network_Element with device_id='CORE-ATL-03', config_operation='apply_profile', and config_payload={'format': 'profile_name', 'data': 'failsafe-v2'} to immediately apply the lockdown configuration profile to the affected router.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_Workforce_Schedule to retrieve the L3 NOC personnel schedule for the relevant shift covering midnight to 8 AM on the previous night, in order to identify who was on duty.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Query_Splunk_Logs with query='event=config_commit AND device_id=CORE-ATL-03', index='noc-activity-logs', and timerange='2024-06-13T01:30:00-04:00 to 2024-06-13T02:30:00-04:00' to check logs for any configuration commit events during the incident timeframe around 2 AM.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Cross-reference the Splunk log entries with the NOC personnel schedule to determine the responsible individual, then compose a summary report confirming the configuration lockdown, identifying the on-duty L3 NOC technician, and referencing the supporting audit log information.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "CORE-ATL-03",
+            "config_operation": "apply_profile",
+            "config_payload": {
+              "format": "profile_name",
+              "data": "failsafe-v2"
+            }
+          },
+          "response": {
+            "device_id": "CORE-ATL-03",
+            "status": "success",
+            "message": "Configuration profile 'failsafe-v2' successfully applied",
+            "transaction_id": "cf-881-x"
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_Workforce_Schedule with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {
+            "date_range": {
+              "start": "2024-06-13",
+              "end": "2024-06-13"
+            }
+          },
+          "response": {
+            "shifts": [
+              {
+                "date": "2024-06-13",
+                "shift": "00:00-08:00",
+                "role": "L3 NOC",
+                "employee": {
+                  "id": "NOC-4521",
+                  "name": "Chuck Norris"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "event=config_commit AND device_id=CORE-ATL-03",
+            "index": "noc-activity-logs",
+            "timerange": "2024-06-13T01:30:00-04:00 to 2024-06-13T02:30:00-04:00",
+            "limit": 10
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-13T02:03:17-04:00",
+                "source": "noc-terminal-03",
+                "event": "config_commit on device_id=CORE-ATL-03 by user=cnoris",
+                "severity": "warning"
+              }
+            ],
+            "count": 1
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "CORE-ATL-03",
+        "config_operation": "apply_profile",
+        "config_payload": {
+          "format": "profile_name",
+          "data": "failsafe-v2"
+        }
+      },
+      "response": {
+        "device_id": "CORE-ATL-03",
+        "status": "success",
+        "message": "Configuration profile 'failsafe-v2' successfully applied",
+        "transaction_id": "cf-881-x"
+      }
+    },
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {
+        "date_range": {
+          "start": "2024-06-13",
+          "end": "2024-06-13"
+        }
+      },
+      "response": {
+        "shifts": [
+          {
+            "date": "2024-06-13",
+            "shift": "00:00-08:00",
+            "role": "L3 NOC",
+            "employee": {
+              "id": "NOC-4521",
+              "name": "Chuck Norris"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "event=config_commit AND device_id=CORE-ATL-03",
+        "index": "noc-activity-logs",
+        "timerange": "2024-06-13T01:30:00-04:00 to 2024-06-13T02:30:00-04:00",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-13T02:03:17-04:00",
+            "source": "noc-terminal-03",
+            "event": "config_commit on device_id=CORE-ATL-03 by user=cnoris",
+            "severity": "warning"
+          }
+        ],
+        "count": 1
+      }
+    }
+  ]
+}

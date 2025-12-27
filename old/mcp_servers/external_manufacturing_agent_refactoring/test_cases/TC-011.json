@@ -1,0 +1,264 @@
+{
+  "test_case_id": "TC-011",
+  "user_prompt": "Is part MFG-9834 RoHS 3 and REACH compliant?",
+  "expected_high_level_answer": "Yes, MFG-9834 is fully RoHS 3 (2015/863/EU) compliant. Lead <1000ppm, Cadmium <100ppm, all phthalates <1000ppm. REACH SVHC compliant per latest candidate list. Certificate #RH-2024-445. Also meets Conflict Minerals (Dodd-Frank 1502).",
+  "meta": {
+    "audience": "Partner",
+    "category": "Product Information"
+  },
+  "intent": "Verify Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_QMS_Compliance",
+      "Query_PLM_Specifications"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "MFG-9834"
+          ],
+          "standard": [
+            "RoHS 3",
+            "REACH"
+          ],
+          "scope": "ACME Manufacturing Facility 2"
+        },
+        "response": {
+          "compliance_status": true,
+          "certificates": [
+            {
+              "standard": "RoHS 3 (2015/863/EU)",
+              "certificate_number": "RH-2024-445",
+              "valid_until": "2025-06-30",
+              "scope": "Lead <1000ppm, Cadmium <100ppm, all phthalates <1000ppm; ACME Manufacturing Facility 2"
+            },
+            {
+              "standard": "REACH (SVHC 240 candidate list)",
+              "certificate_number": "RC-2024-198",
+              "valid_until": "2025-06-30",
+              "scope": "SVHC content below threshold; ACME Manufacturing Facility 2"
+            },
+            {
+              "standard": "Conflict Minerals (Dodd-Frank 1502)",
+              "certificate_number": "CM-2024-077",
+              "valid_until": "2025-06-30",
+              "scope": "Tin, Tantalum, Tungsten, Gold are conflict-free (CMRT 6.31); ACME supply chain"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "MFG-9834",
+          "revision": "C",
+          "spec_category": "material",
+          "include_bom": false,
+          "cad_format": "PDF"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "MFG-9834",
+              "revision": "C",
+              "description": "Precision contact pin, gold-plated, RoHS & REACH compliant",
+              "specifications": {
+                "dimensions": {
+                  "length": 28.4,
+                  "width": 2.5,
+                  "height": 2.5,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 0.5,
+                  "unit": "g"
+                },
+                "material": {
+                  "grade": "CuZn36Pb3 (CW603N) gold plated",
+                  "finish": "Electroplated Au, 2µm over Ni",
+                  "hardness": "85 HB"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "Pin diameter",
+                      "tolerance": "±0.01"
+                    }
+                  ]
+                },
+                "mtbf": 1500000,
+                "operating_temp": {
+                  "min": -40,
+                  "max": 125,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/docs/datasheets/MFG-9834_revC.pdf",
+                  "revision": "C",
+                  "release_date": "2024-02-15"
+                },
+                {
+                  "type": "test_report",
+                  "url": "https://intranet.acme-mfg.com/certificates/RH-2024-445.pdf",
+                  "revision": "C",
+                  "release_date": "2024-03-22"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS 3 (2015/863/EU)",
+                  "status": "compliant",
+                  "certificate": "RH-2024-445"
+                },
+                {
+                  "standard": "REACH",
+                  "status": "compliant",
+                  "certificate": "RC-2024-198"
+                },
+                {
+                  "standard": "Conflict Minerals",
+                  "status": "compliant",
+                  "certificate": "CM-2024-077"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "MFG-9834"
+        ],
+        "standard": [
+          "RoHS 3",
+          "REACH"
+        ],
+        "scope": "ACME Manufacturing Facility 2"
+      },
+      "response": {
+        "compliance_status": true,
+        "certificates": [
+          {
+            "standard": "RoHS 3 (2015/863/EU)",
+            "certificate_number": "RH-2024-445",
+            "valid_until": "2025-06-30",
+            "scope": "Lead <1000ppm, Cadmium <100ppm, all phthalates <1000ppm; ACME Manufacturing Facility 2"
+          },
+          {
+            "standard": "REACH (SVHC 240 candidate list)",
+            "certificate_number": "RC-2024-198",
+            "valid_until": "2025-06-30",
+            "scope": "SVHC content below threshold; ACME Manufacturing Facility 2"
+          },
+          {
+            "standard": "Conflict Minerals (Dodd-Frank 1502)",
+            "certificate_number": "CM-2024-077",
+            "valid_until": "2025-06-30",
+            "scope": "Tin, Tantalum, Tungsten, Gold are conflict-free (CMRT 6.31); ACME supply chain"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "MFG-9834",
+        "revision": "C",
+        "spec_category": "material",
+        "include_bom": false,
+        "cad_format": "PDF"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "MFG-9834",
+            "revision": "C",
+            "description": "Precision contact pin, gold-plated, RoHS & REACH compliant",
+            "specifications": {
+              "dimensions": {
+                "length": 28.4,
+                "width": 2.5,
+                "height": 2.5,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 0.5,
+                "unit": "g"
+              },
+              "material": {
+                "grade": "CuZn36Pb3 (CW603N) gold plated",
+                "finish": "Electroplated Au, 2µm over Ni",
+                "hardness": "85 HB"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "Pin diameter",
+                    "tolerance": "±0.01"
+                  }
+                ]
+              },
+              "mtbf": 1500000,
+              "operating_temp": {
+                "min": -40,
+                "max": 125,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/docs/datasheets/MFG-9834_revC.pdf",
+                "revision": "C",
+                "release_date": "2024-02-15"
+              },
+              {
+                "type": "test_report",
+                "url": "https://intranet.acme-mfg.com/certificates/RH-2024-445.pdf",
+                "revision": "C",
+                "release_date": "2024-03-22"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS 3 (2015/863/EU)",
+                "status": "compliant",
+                "certificate": "RH-2024-445"
+              },
+              {
+                "standard": "REACH",
+                "status": "compliant",
+                "certificate": "RC-2024-198"
+              },
+              {
+                "standard": "Conflict Minerals",
+                "status": "compliant",
+                "certificate": "CM-2024-077"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

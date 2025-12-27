@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-068",
+  "metadata": {
+    "audience": "Billing Specialist",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "For high-cost claim #CLM-2025-9999 for patient MRN 101010, verify its status, retrieve the associated prior authorization details, and assess if the authorized service aligns with the billed service",
+  "expected_high_level_answer": "Claim & Authorization Alignment Report - CLM-2025-9999 CLAIM DETAILS: - Claim ID: CLM-2025-9999 - Status: Pending Adjudication - Submitted Date: 2025-06-15 - Billed Amount: $15,000.00 - Billed Service: Complex Spinal Surgery (CPT 22861) ASSOCIATED AUTHORIZATION DETAILS: - Authorization ID: PA-2025-SPINE-001 - Status: Approved - Authorized Service: Spinal Surgery (CPT 22861) - Valid through: 2025-12-31 - Units Approved: 1 ALIGNMENT ASSESSMENT: - Billed service (Complex Spinal Surgery CPT 22861) aligns with Authorized Service (Spinal Surgery CPT 22861). - Claim is currently Pending Adjudication, authorization is Approved and Valid. - Overall Alignment: MATCHED. Claim can proceed with adjudication.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Facets_ClaimStatus",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse claim ID CLM-2025-9999 and patient MRN 101010 from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-9999', include_history=False) to retrieve the claim status and details.",
+        "tool_call": {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-9999",
+            "include_history": false
+          },
+          "response": {
+            "status": "Pending Adjudication",
+            "submitted_date": "2025-06-15",
+            "adjudication_date": null,
+            "amount": 15000.0,
+            "claim_id": "CLM-2025-9999",
+            "related_auth_id": "PA-2025-SPINE-001"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2025-SPINE-001', include_clinical=False) to retrieve associated prior authorization information.",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2025-SPINE-001",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Spinal Surgery (CPT 22861)",
+              "valid_through": "2025-12-31",
+              "units_approved": 1,
+              "related_claims": [
+                "CLM-2025-9999"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compare the billed service on the claim with the authorized service to assess alignment."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose a Claim & Authorization Alignment Report summarizing the claim status, authorization details, and the alignment assessment for the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Facets_ClaimStatus",
+      "parameters": {
+        "claim_id": "CLM-2025-9999",
+        "include_history": false
+      },
+      "response": {
+        "status": "Pending Adjudication",
+        "submitted_date": "2025-06-15",
+        "adjudication_date": null,
+        "amount": 15000.0,
+        "claim_id": "CLM-2025-9999",
+        "related_auth_id": "PA-2025-SPINE-001"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "PA-2025-SPINE-001",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "Approved",
+          "service": "Spinal Surgery (CPT 22861)",
+          "valid_through": "2025-12-31",
+          "units_approved": 1,
+          "related_claims": [
+            "CLM-2025-9999"
+          ]
+        }
+      }
+    }
+  ]
+}

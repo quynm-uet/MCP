@@ -1,0 +1,174 @@
+{
+  "test_case_id": "TC-062",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "I’m getting a SIM card error on my Android phone.",
+  "expected_high_level_answer": "We’ve refreshed your SIM registration. Please restart your phone. If the error continues, you may visit a nearby service center for assistance.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse IMEI 359876543210123 and device ID ACME-Droid-XT200-asmith from user query."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='359876543210123', check_type='health').",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "359876543210123",
+            "check_type": "health"
+          },
+          "response": {
+            "connection_status": "SIM_ERROR",
+            "last_seen": "2024-06-17T10:43:21Z",
+            "configuration": {
+              "imei": "359876543210123",
+              "sim_status": "unregistered",
+              "network_operator": "ACME_MFG_CORP",
+              "device_model": "ACME-Droid XT200",
+              "user_id": "asmith@acme-mfg.com"
+            },
+            "diagnostics": [
+              {
+                "check": "SIM card recognized",
+                "result": "fail",
+                "details": "Device unable to register SIM with ACME network."
+              },
+              {
+                "check": "Device last activity",
+                "result": "2024-06-17T10:43:12Z",
+                "details": "Device attempted to connect but failed due to SIM error."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='ACME-Droid-XT200-asmith', test_type='apn_settings').",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "ACME-Droid-XT200-asmith",
+            "test_type": "apn_settings"
+          },
+          "response": {
+            "test_results": [
+              {
+                "test_name": "APN Configuration",
+                "status": "pass"
+              },
+              {
+                "test_name": "Network Signal",
+                "status": "pass"
+              }
+            ],
+            "issues_found": [
+              {
+                "issue_type": "sim_registration",
+                "description": "SIM card not registered on network",
+                "severity": "medium"
+              }
+            ],
+            "recommendations": [
+              {
+                "action": "SIM registration has been refreshed on the network."
+              },
+              {
+                "action": "Restart the device to complete registration."
+              },
+              {
+                "action": "If SIM error persists after reboot, visit the nearest ACME Manufacturing Service Center for assistance",
+                "url": "https://intranet.acme-mfg.com/support/locations"
+              }
+            ],
+            "test_id": "NDI-20240617-8492"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response to the user: Inform that SIM registration has been refreshed on the ACME network, advise to restart the device, and, if the error persists, suggest visiting the nearest ACME Manufacturing Service Center (https://intranet.acme-mfg.com/support/locations) for further assistance."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "359876543210123",
+        "check_type": "health"
+      },
+      "response": {
+        "connection_status": "SIM_ERROR",
+        "last_seen": "2024-06-17T10:43:21Z",
+        "configuration": {
+          "imei": "359876543210123",
+          "sim_status": "unregistered",
+          "network_operator": "ACME_MFG_CORP",
+          "device_model": "ACME-Droid XT200",
+          "user_id": "asmith@acme-mfg.com"
+        },
+        "diagnostics": [
+          {
+            "check": "SIM card recognized",
+            "result": "fail",
+            "details": "Device unable to register SIM with ACME network."
+          },
+          {
+            "check": "Device last activity",
+            "result": "2024-06-17T10:43:12Z",
+            "details": "Device attempted to connect but failed due to SIM error."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "ACME-Droid-XT200-asmith",
+        "test_type": "apn_settings"
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "APN Configuration",
+            "status": "pass"
+          },
+          {
+            "test_name": "Network Signal",
+            "status": "pass"
+          }
+        ],
+        "issues_found": [
+          {
+            "issue_type": "sim_registration",
+            "description": "SIM card not registered on network",
+            "severity": "medium"
+          }
+        ],
+        "recommendations": [
+          {
+            "action": "SIM registration has been refreshed on the network."
+          },
+          {
+            "action": "Restart the device to complete registration."
+          },
+          {
+            "action": "If SIM error persists after reboot, visit the nearest ACME Manufacturing Service Center for assistance",
+            "url": "https://intranet.acme-mfg.com/support/locations"
+          }
+        ],
+        "test_id": "NDI-20240617-8492"
+      }
+    }
+  ]
+}

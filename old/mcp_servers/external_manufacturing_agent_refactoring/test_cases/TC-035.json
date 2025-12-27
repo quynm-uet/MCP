@@ -1,0 +1,439 @@
+{
+  "test_case_id": "TC-035",
+  "user_prompt": "Material certification for aerospace application per AS9100D?",
+  "expected_high_level_answer": "Aerospace certification package: AS9100D:2016 certified (cert #AS-2023-1245). Nadcap accredited for heat treatment (AC7102) and NDT (AC7114). Materials per AMS 2750F pyrometry. First article inspection per AS9102B. DFARS 252.225-7009 compliant. C of C includes melt source traceability.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Product Information"
+  },
+  "intent": "Verify Aerospace Certification",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_QMS_Compliance",
+      "Query_PLM_Specifications",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "ACM-AERO-2213"
+          ],
+          "standard": [
+            "AS9100D",
+            "AS9120"
+          ],
+          "scope": "aerospace"
+        },
+        "response": {
+          "compliance_status": true,
+          "certificates": [
+            {
+              "standard": "AS9100D:2016",
+              "certificate_number": "AS-2023-1245",
+              "valid_until": "2025-07-14",
+              "scope": "Design and manufacture of aerospace structural components"
+            },
+            {
+              "standard": "AS9120B:2016",
+              "certificate_number": "AS-2023-1278",
+              "valid_until": "2025-07-14",
+              "scope": "Stockist/distributor of aerospace raw materials"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "ACM-AERO-2213",
+          "revision": "D",
+          "spec_category": "material",
+          "include_bom": false,
+          "cad_format": "PDF"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "ACM-AERO-2213",
+              "revision": "D",
+              "description": "Aerospace grade titanium forging (structural bracket)",
+              "specifications": {
+                "dimensions": {
+                  "length": 350.0,
+                  "width": 140.0,
+                  "height": 56.0,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 7.3,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "AMS4928 (Ti-6Al-4V)",
+                  "finish": "Shot peened, anodized per MIL-A-8625 Type II, Cl 1",
+                  "hardness": "32 HRC"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "mounting hole Ø15 mm",
+                      "tolerance": "±0.005"
+                    }
+                  ]
+                },
+                "mtbf": 52000,
+                "operating_temp": {
+                  "min": -55,
+                  "max": 260,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/engineering/drawings/ACM-AERO-2213-RevD.pdf",
+                  "revision": "D",
+                  "release_date": "2024-03-21"
+                },
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/specs/AMS4928-2024.pdf",
+                  "revision": "2024",
+                  "release_date": "2024-01-16"
+                },
+                {
+                  "type": "test_report",
+                  "url": "https://intranet.acme-mfg.com/qc/first_article/AS9102B_FAI_ACM-AERO-2213.pdf",
+                  "revision": "D",
+                  "release_date": "2024-05-19"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "Nadcap AC7102",
+                  "status": "compliant",
+                  "certificate": "ND-2024-9982"
+                },
+                {
+                  "standard": "Nadcap AC7114",
+                  "status": "compliant",
+                  "certificate": "ND-2024-8134"
+                },
+                {
+                  "standard": "AMS 2750F",
+                  "status": "compliant",
+                  "certificate": "PYR-2024-3558"
+                },
+                {
+                  "standard": "DFARS 252.225-7009",
+                  "status": "compliant",
+                  "certificate": "DF-2024-4521"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "23TIV641",
+          "material_code": "TI-6AL-4V",
+          "test_standards": [
+            "ASTM E8/E8M",
+            "ASTM E18",
+            "ASTM E539"
+          ],
+          "date_range": {
+            "from": "2024-05-01",
+            "to": "2024-05-12"
+          },
+          "include_raw_data": true
+        },
+        "response": {
+          "certificate_id": "CoA-324281",
+          "lot_number": "23TIV641",
+          "material": {
+            "code": "TI-6AL-4V",
+            "description": "Titanium Alloy, Aerospace Grade",
+            "grade": "AMS4928"
+          },
+          "manufacture_date": "2024-05-09",
+          "expiry_date": null,
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM E8/E8M",
+              "specification": {
+                "min": 895,
+                "max": null,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 930,
+                "unit": "MPa"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Hardness",
+              "method": "ASTM E18",
+              "specification": {
+                "min": 30,
+                "max": 36,
+                "unit": "HRC"
+              },
+              "result": {
+                "value": 32,
+                "unit": "HRC"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Chemical Composition",
+              "method": "ASTM E539",
+              "specification": {
+                "min": null,
+                "max": null,
+                "unit": ""
+              },
+              "result": {
+                "value": null,
+                "unit": ""
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "K. Fernandez",
+            "title": "Quality Manager",
+            "signature_date": "2024-05-12"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/certs/CoA-324281.pdf",
+          "blockchain_hash": "0xa1d22c8e52bf0c7d4f78eaf5a50bf3e8d8df6f9f5c6789120cefa6512b9145c8"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "ACM-AERO-2213"
+        ],
+        "standard": [
+          "AS9100D",
+          "AS9120"
+        ],
+        "scope": "aerospace"
+      },
+      "response": {
+        "compliance_status": true,
+        "certificates": [
+          {
+            "standard": "AS9100D:2016",
+            "certificate_number": "AS-2023-1245",
+            "valid_until": "2025-07-14",
+            "scope": "Design and manufacture of aerospace structural components"
+          },
+          {
+            "standard": "AS9120B:2016",
+            "certificate_number": "AS-2023-1278",
+            "valid_until": "2025-07-14",
+            "scope": "Stockist/distributor of aerospace raw materials"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "ACM-AERO-2213",
+        "revision": "D",
+        "spec_category": "material",
+        "include_bom": false,
+        "cad_format": "PDF"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "ACM-AERO-2213",
+            "revision": "D",
+            "description": "Aerospace grade titanium forging (structural bracket)",
+            "specifications": {
+              "dimensions": {
+                "length": 350.0,
+                "width": 140.0,
+                "height": 56.0,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 7.3,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "AMS4928 (Ti-6Al-4V)",
+                "finish": "Shot peened, anodized per MIL-A-8625 Type II, Cl 1",
+                "hardness": "32 HRC"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "mounting hole Ø15 mm",
+                    "tolerance": "±0.005"
+                  }
+                ]
+              },
+              "mtbf": 52000,
+              "operating_temp": {
+                "min": -55,
+                "max": 260,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/engineering/drawings/ACM-AERO-2213-RevD.pdf",
+                "revision": "D",
+                "release_date": "2024-03-21"
+              },
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/specs/AMS4928-2024.pdf",
+                "revision": "2024",
+                "release_date": "2024-01-16"
+              },
+              {
+                "type": "test_report",
+                "url": "https://intranet.acme-mfg.com/qc/first_article/AS9102B_FAI_ACM-AERO-2213.pdf",
+                "revision": "D",
+                "release_date": "2024-05-19"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "Nadcap AC7102",
+                "status": "compliant",
+                "certificate": "ND-2024-9982"
+              },
+              {
+                "standard": "Nadcap AC7114",
+                "status": "compliant",
+                "certificate": "ND-2024-8134"
+              },
+              {
+                "standard": "AMS 2750F",
+                "status": "compliant",
+                "certificate": "PYR-2024-3558"
+              },
+              {
+                "standard": "DFARS 252.225-7009",
+                "status": "compliant",
+                "certificate": "DF-2024-4521"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "23TIV641",
+        "material_code": "TI-6AL-4V",
+        "test_standards": [
+          "ASTM E8/E8M",
+          "ASTM E18",
+          "ASTM E539"
+        ],
+        "date_range": {
+          "from": "2024-05-01",
+          "to": "2024-05-12"
+        },
+        "include_raw_data": true
+      },
+      "response": {
+        "certificate_id": "CoA-324281",
+        "lot_number": "23TIV641",
+        "material": {
+          "code": "TI-6AL-4V",
+          "description": "Titanium Alloy, Aerospace Grade",
+          "grade": "AMS4928"
+        },
+        "manufacture_date": "2024-05-09",
+        "expiry_date": null,
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM E8/E8M",
+            "specification": {
+              "min": 895,
+              "max": null,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 930,
+              "unit": "MPa"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Hardness",
+            "method": "ASTM E18",
+            "specification": {
+              "min": 30,
+              "max": 36,
+              "unit": "HRC"
+            },
+            "result": {
+              "value": 32,
+              "unit": "HRC"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Chemical Composition",
+            "method": "ASTM E539",
+            "specification": {
+              "min": null,
+              "max": null,
+              "unit": ""
+            },
+            "result": {
+              "value": null,
+              "unit": ""
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "K. Fernandez",
+          "title": "Quality Manager",
+          "signature_date": "2024-05-12"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/certs/CoA-324281.pdf",
+        "blockchain_hash": "0xa1d22c8e52bf0c7d4f78eaf5a50bf3e8d8df6f9f5c6789120cefa6512b9145c8"
+      }
+    }
+  ]
+}

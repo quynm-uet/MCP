@@ -1,0 +1,319 @@
+[
+  {
+    "function_name": "claims.create_fnol",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Create a First Notice of Loss claim record.",
+    "description": "Creates a new claim in the claims system with all initial incident details and flags.",
+    "input_schema": [
+      {
+        "name": "policy_id",
+        "type": "string",
+        "required": true,
+        "example": "POL-0012345678"
+      },
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false,
+        "example": "VEH-00012345"
+      },
+      {
+        "name": "vehicle_vin",
+        "type": "string",
+        "required": false,
+        "example": "1HGCM82633A123456"
+      },
+      {
+        "name": "driver_id",
+        "type": "string",
+        "required": false,
+        "example": "DRV-00012345"
+      },
+      {
+        "name": "date_of_loss",
+        "type": "string",
+        "required": true,
+        "example": "2025-01-14"
+      },
+      {
+        "name": "loss_location",
+        "type": "string",
+        "required": true,
+        "example": "Los Angeles, CA"
+      },
+      {
+        "name": "claim_type",
+        "type": "enum.claim_type",
+        "required": true,
+        "example": "Collision – Multi-Vehicle"
+      },
+      {
+        "name": "severity",
+        "type": "enum.claim_severity",
+        "required": true,
+        "example": "Moderate"
+      },
+      {
+        "name": "siu_flag",
+        "type": "enum.siu_flag",
+        "required": false,
+        "example": "None"
+      },
+      {
+        "name": "unlisted_driver_flag",
+        "type": "boolean",
+        "required": false,
+        "example": false
+      },
+      {
+        "name": "has_bodily_injury",
+        "type": "boolean",
+        "required": false,
+        "example": false
+      },
+      {
+        "name": "police_report_required",
+        "type": "boolean",
+        "required": false,
+        "example": false
+      },
+      {
+        "name": "police_report_number",
+        "type": "string",
+        "required": false,
+        "example": "2025-12345"
+      },
+      {
+        "name": "other_party_name",
+        "type": "string",
+        "required": false,
+        "example": "Jane Doe"
+      },
+      {
+        "name": "other_party_phone",
+        "type": "string",
+        "required": false,
+        "example": "555-123-4567"
+      },
+      {
+        "name": "other_party_insurance",
+        "type": "string",
+        "required": false,
+        "example": "State Farm"
+      }
+    ],
+    "output_schema": [
+      {
+        "name": "claim_id",
+        "type": "string",
+        "required": true,
+        "explanation": "The newly created claim identifier (CLM-##########)."
+      },
+      {
+        "name": "claim_stage",
+        "type": "enum.claim_stage",
+        "required": true,
+        "explanation": "Initial stage, will be 'Open – Initial Review'."
+      }
+    ],
+    "status_codes": [
+      {
+        "code": 201,
+        "meaning": "Claim created successfully."
+      },
+      {
+        "code": 400,
+        "meaning": "Invalid input data."
+      },
+      {
+        "code": 404,
+        "meaning": "Policy or vehicle not found."
+      }
+    ],
+    "example_call": "claims.create_fnol(policy_id='POL-0012345678', vehicle_id='VEH-00012345', date_of_loss='2025-01-14', loss_location='Los Angeles, CA', claim_type='Collision – Multi-Vehicle', severity='Moderate')",
+    "call_instructions": "Use after verifying policy status, vehicle coverage, and determining claim type from user's description.",
+    "implementation_instructions": "Mock: Generate new CLM-########## id. Create claim record with claim_stage='Open – Initial Review'. All other fields from inputs."
+  },
+  {
+    "function_name": "claims.get_policy_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Get all claims associated with a policy.",
+    "description": "Returns a list of all claims filed on the policy, useful for history checks and fraud detection.",
+    "input_schema": [
+      {
+        "name": "policy_id",
+        "type": "string",
+        "required": true,
+        "example": "POL-0012345678"
+      },
+      {
+        "name": "months_back",
+        "type": "integer",
+        "required": false,
+        "example": 24
+      }
+    ],
+    "output_schema": [
+      {
+        "name": "claims",
+        "type": "array",
+        "required": true,
+        "explanation": "List of claim objects with id, date_of_loss, claim_type, claim_stage, severity, created_date."
+      },
+      {
+        "name": "total_count",
+        "type": "integer",
+        "required": true,
+        "explanation": "Total number of claims in the period."
+      }
+    ],
+    "status_codes": [
+      {
+        "code": 200,
+        "meaning": "Claims retrieved (may be empty)."
+      },
+      {
+        "code": 404,
+        "meaning": "Policy not found."
+      }
+    ],
+    "example_call": "claims.get_policy_claims(policy_id='POL-0012345678', months_back=24)",
+    "call_instructions": "Use to check claim history. Set months_back to filter to recent claims (e.g., 24 for fraud checks).",
+    "implementation_instructions": "Mock: Query claims table by policy_id. If months_back provided, filter by created_date field."
+  },
+  {
+    "function_name": "claims.get_vehicle_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Get claims for a specific vehicle.",
+    "description": "Returns all claims associated with a particular vehicle, used to check for open claims before vehicle removal.",
+    "input_schema": [
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": true,
+        "example": "VEH-00012345"
+      },
+      {
+        "name": "open_only",
+        "type": "boolean",
+        "required": false,
+        "example": true
+      }
+    ],
+    "output_schema": [
+      {
+        "name": "claims",
+        "type": "array",
+        "required": true,
+        "explanation": "List of claim objects associated with this vehicle."
+      },
+      {
+        "name": "has_open_claims",
+        "type": "boolean",
+        "required": true,
+        "explanation": "Whether any claims are in an open stage."
+      }
+    ],
+    "status_codes": [
+      {
+        "code": 200,
+        "meaning": "Claims retrieved."
+      },
+      {
+        "code": 404,
+        "meaning": "Vehicle not found."
+      }
+    ],
+    "example_call": "claims.get_vehicle_claims(vehicle_id='VEH-00012345', open_only=true)",
+    "call_instructions": "Use before removing a vehicle to check for blocking open claims.",
+    "implementation_instructions": "Mock: Query claims table by vehicle_id. If open_only=true, filter to claim_stage starting with 'Open'. Set has_open_claims based on result."
+  },
+  {
+    "function_name": "claims.get_driver_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Get claims where a specific driver was the driver at loss.",
+    "description": "Returns claims where the specified driver was driving at the time of the incident.",
+    "input_schema": [
+      {
+        "name": "driver_id",
+        "type": "string",
+        "required": true,
+        "example": "DRV-00012345"
+      },
+      {
+        "name": "open_only",
+        "type": "boolean",
+        "required": false,
+        "example": true
+      }
+    ],
+    "output_schema": [
+      {
+        "name": "claims",
+        "type": "array",
+        "required": true,
+        "explanation": "List of claim objects where this driver was at loss."
+      },
+      {
+        "name": "has_open_claims",
+        "type": "boolean",
+        "required": true,
+        "explanation": "Whether any claims are in an open stage."
+      }
+    ],
+    "status_codes": [
+      {
+        "code": 200,
+        "meaning": "Claims retrieved."
+      },
+      {
+        "code": 404,
+        "meaning": "Driver not found."
+      }
+    ],
+    "example_call": "claims.get_driver_claims(driver_id='DRV-00012345', open_only=true)",
+    "call_instructions": "Use before removing a driver to check for blocking open claims.",
+    "implementation_instructions": "Mock: Query claims table by driver_id. If open_only=true, filter to claim_stage starting with 'Open'. Set has_open_claims based on result."
+  },
+  {
+    "function_name": "claims.check_open_major_claims",
+    "app": "Claims Management System (Guidewire ClaimsCenter)",
+    "summary": "Check if policy has any open claims with major severity.",
+    "description": "Specifically checks for the presence of open major-severity claims, which affects billing arrangement eligibility.",
+    "input_schema": [
+      {
+        "name": "policy_id",
+        "type": "string",
+        "required": true,
+        "example": "POL-0012345678"
+      }
+    ],
+    "output_schema": [
+      {
+        "name": "has_major_claim",
+        "type": "boolean",
+        "required": true,
+        "explanation": "Whether an open major-severity claim exists."
+      },
+      {
+        "name": "major_claim_count",
+        "type": "integer",
+        "required": true,
+        "explanation": "Count of open major-severity claims."
+      }
+    ],
+    "status_codes": [
+      {
+        "code": 200,
+        "meaning": "Check completed."
+      },
+      {
+        "code": 404,
+        "meaning": "Policy not found."
+      }
+    ],
+    "example_call": "claims.check_open_major_claims(policy_id='POL-0012345678')",
+    "call_instructions": "Use when evaluating billing arrangement eligibility to check for major claim restrictions.",
+    "implementation_instructions": "Mock: Query claims table by policy_id where claim_stage starts with 'Open' AND severity='Major'. Return count and boolean."
+  }
+]

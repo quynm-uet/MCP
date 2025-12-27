@@ -1,0 +1,197 @@
+{
+  "test_case_id": "TC-030",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Network Capacity Planning"
+  },
+  "user_prompt": "Check structural analysis for tower GT-8A-405 for additional 5G equipment load",
+  "expected_high_level_answer": "Current load: 78% capacity. Additional 5G RRUs: +12% load. Within safety margin. Wind rating: OK to 140mph",
+  "intent": "Network Capacity Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Run_ML_Forecast"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower ID 'GT-8A-405' and identify the analysis request for additional 5G equipment load.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='tower_id:GT-8A-405 AND event_type:load_analysis', index='tower_monitoring', timerange='last 90 days', limit=100) to retrieve recent structural load metrics and any historical anomalies for the tower.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Run_ML_Forecast(model='capacity_forecast', location='GT-8A-405', historical_months=6, forecast_months=1) to simulate future structural load including the impact of the additional 5G RRUs.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Combine historical load data and forecast results to determine if the additional equipment will keep the structural load within safe operating margins (<90%) and confirm wind rating compliance.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose final response indicating current and projected load, safety margin status, and wind rating verification for tower GT-8A-405.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "tower_id:GT-8A-405 AND event_type:load_analysis",
+            "index": "tower_monitoring",
+            "timerange": "last 90 days",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-10T08:47:12Z",
+                "source": "tower_monitoring_system",
+                "event": "Load Analysis - Routine Inspection",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-06-05T14:23:51Z",
+                "source": "tower_monitoring_system",
+                "event": "Structural Load: Current utilization at 78% capacity, max safe load 90%",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-05-27T12:55:40Z",
+                "source": "engineering.audit_team",
+                "event": "Wind rating verified to 140mph - GT-8A-405",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-05-15T09:18:19Z",
+                "source": "tower_monitoring_system",
+                "event": "No anomalies detected in load sensors",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-04-30T10:02:14Z",
+                "source": "tower_monitoring_system",
+                "event": "Load Analysis - Monthly Automated Report",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-04-30T10:00:06Z",
+                "source": "tower_monitoring_system",
+                "event": "Structural Load: 77% utilization, safe threshold 90%",
+                "severity": "info"
+              }
+            ],
+            "count": 6
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Run_ML_Forecast with the provided parameters.",
+        "tool_call": {
+          "tool": "Run_ML_Forecast",
+          "parameters": {
+            "model": "capacity_forecast",
+            "location": "GT-8A-405",
+            "historical_months": 6,
+            "forecast_months": 1
+          },
+          "response": {
+            "forecast": [
+              {
+                "month": "2024-07",
+                "predicted_load": 90,
+                "confidence_interval": [
+                  0.88,
+                  0.92
+                ],
+                "recommendation": "Additional 5G RRU load (+12%) results in total forecasted structural load at 90%. Remains within the safe margin (<90%) for short-term; recommend quarterly review if any further equipment is added. Wind tolerance unchanged at 140mph as per engineering audit."
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "tower_id:GT-8A-405 AND event_type:load_analysis",
+        "index": "tower_monitoring",
+        "timerange": "last 90 days",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-10T08:47:12Z",
+            "source": "tower_monitoring_system",
+            "event": "Load Analysis - Routine Inspection",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-06-05T14:23:51Z",
+            "source": "tower_monitoring_system",
+            "event": "Structural Load: Current utilization at 78% capacity, max safe load 90%",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-05-27T12:55:40Z",
+            "source": "engineering.audit_team",
+            "event": "Wind rating verified to 140mph - GT-8A-405",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-05-15T09:18:19Z",
+            "source": "tower_monitoring_system",
+            "event": "No anomalies detected in load sensors",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-04-30T10:02:14Z",
+            "source": "tower_monitoring_system",
+            "event": "Load Analysis - Monthly Automated Report",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-04-30T10:00:06Z",
+            "source": "tower_monitoring_system",
+            "event": "Structural Load: 77% utilization, safe threshold 90%",
+            "severity": "info"
+          }
+        ],
+        "count": 6
+      }
+    },
+    {
+      "tool": "Run_ML_Forecast",
+      "parameters": {
+        "model": "capacity_forecast",
+        "location": "GT-8A-405",
+        "historical_months": 6,
+        "forecast_months": 1
+      },
+      "response": {
+        "forecast": [
+          {
+            "month": "2024-07",
+            "predicted_load": 90,
+            "confidence_interval": [
+              0.88,
+              0.92
+            ],
+            "recommendation": "Additional 5G RRU load (+12%) results in total forecasted structural load at 90%. Remains within the safe margin (<90%) for short-term; recommend quarterly review if any further equipment is added. Wind tolerance unchanged at 140mph as per engineering audit."
+          }
+        ]
+      }
+    }
+  ]
+}

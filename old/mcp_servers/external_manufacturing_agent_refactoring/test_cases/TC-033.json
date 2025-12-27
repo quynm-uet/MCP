@@ -1,0 +1,80 @@
+{
+  "test_case_id": "TC-033",
+  "user_prompt": "Request special payment terms for large order",
+  "expected_high_level_answer": "Special terms approved for order >$500K: Net 60 (standard Net 30), 2% early payment discount if paid within 10 days. 50% deposit waived based on credit history. Terms reference: SPT-2024-0845",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Account Management"
+  },
+  "intent": "Arrange Special Payment Terms",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Dynamics_Pricing",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "currency": "USD",
+          "discount_rate": 2,
+          "effective_date": "2024-06-10",
+          "customer_id": "distributor_001",
+          "apply_credit_limit": true,
+          "credit_limit": 1000000
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "payment_terms: Net 60",
+            "early_payment_discount: 2% within 10 days",
+            "deposit_requirement: waived",
+            "credit_history_evaluation: passed",
+            "terms_reference: SPT-2024-0845"
+          ],
+          "message": "Special payment terms applied for distributor order exceeding $500,000. Net 60 days granted, 2% discount for early payment within 10 days, 50% deposit waived based on excellent credit history. Reference: SPT-2024-0845. See documentation at https://intranet.acme-mfg.com/terms/SPT-2024-0845.pdf",
+          "timestamp": "2024-06-10T15:45:00Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "currency": "USD",
+        "discount_rate": 2,
+        "effective_date": "2024-06-10",
+        "customer_id": "distributor_001",
+        "apply_credit_limit": true,
+        "credit_limit": 1000000
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "payment_terms: Net 60",
+          "early_payment_discount: 2% within 10 days",
+          "deposit_requirement: waived",
+          "credit_history_evaluation: passed",
+          "terms_reference: SPT-2024-0845"
+        ],
+        "message": "Special payment terms applied for distributor order exceeding $500,000. Net 60 days granted, 2% discount for early payment within 10 days, 50% deposit waived based on excellent credit history. Reference: SPT-2024-0845. See documentation at https://intranet.acme-mfg.com/terms/SPT-2024-0845.pdf",
+        "timestamp": "2024-06-10T15:45:00Z"
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

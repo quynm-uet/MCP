@@ -1,0 +1,799 @@
+name: Run TBox Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      external_id:
+        description: 'External identifier for the workflow run'
+        required: true
+        type: string
+      input_json:
+        description: 'JSON string containing parameters for TBox Runner execution'
+        required: true
+        type: string
+
+jobs:
+  id:
+    name: Workflow ID Provider
+    runs-on: depot-ubuntu-24.04
+    steps:
+      - name: ${{ github.event.inputs.external_id }}
+        run: echo "run identifier ${{ inputs.external_id }}"
+
+  tbox_runner:
+    name: TBox Runner
+    runs-on: depot-ubuntu-24.04-4
+    environment: ${{ github.ref == 'refs/heads/main' && 'main' || startsWith(github.ref, 'refs/heads/prestable/') && 'prestable' || null }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            jq \
+            git \
+            git-lfs
+          
+          echo "✓ System dependencies installed"
+
+      - name: Setup uv
+        uses: toloka-partners/actions/setup-uv@v1
+        with:
+          azure_devops_token: ${{ secrets.AZURE_DEVOPS_TOKEN }}
+
+      - name: Configure Git for Private Repositories
+        run: |
+          # Configure git to use GitHub token for private repos
+          git config --global credential.helper store
+          echo "https://x-access-token:${{ secrets.PROJECT_GITHUB_TOKEN }}@github.com" > ~/.git-credentials
+          git config --global url.https://github.com/.insteadOf ssh://git@github.com/
+          git config --global url.https://github.com/.insteadOf git@github.com:
+          
+          echo "✓ Git configured for private repositories"
+
+      - name: Install mcp_core and mcp-tools-library
+        run: |
+          echo "Installing mcp_core package..."
+          cd ${{ github.workspace }}/mcp_core
+          uv pip install --system .
+          echo "✓ mcp_core installed"
+          
+          echo "Installing mcp-tools-library package..."
+          cd ${{ github.workspace }}/mcp-tools-library
+          uv pip install --system .
+          echo "✓ mcp-tools-library installed"
+
+      - name: Install tbox_runner
+        working-directory: tbox_runner
+        run: |
+          echo "Installing tbox_runner package..."
+          
+          # Replace SSH URLs with HTTPS in pyproject.toml and uv.lock
+          sed -i 's|ssh://git@github.com/|https://github.com/|g' pyproject.toml
+          sed -i 's|ssh://git@github.com/|https://github.com/|g' uv.lock
+          
+          # Install package (Azure DevOps already configured via setup-uv)
+          uv sync --frozen
+          uv pip install --system .
+          
+          echo "✓ tbox_runner installed"
+          
+          # Verify installations
+          echo "Verifying installed commands..."
+          which tbox-runner
+          which calculate-stats-json
+          which tb
+          
+          echo "✓ All commands available"
+
+      - name: Parse Input JSON
+        id: parse_json
+        run: |
+          echo "Parsing and validating input JSON..."
+          
+          # Create a temporary file with the JSON input to handle multiline/special characters safely
+          cat > input.json << 'EOF'
+          ${{ inputs.input_json }}
+          EOF
+          
+          # Validate JSON syntax
+          if ! jq empty input.json 2>/dev/null; then
+            echo "::error::Invalid JSON syntax in input_json"
+            echo "JSON content:"
+            cat input.json
+            exit 1
+          fi
+          
+          echo "JSON syntax is valid, extracting all parameters..."
+          
+          # Extract simple parameters (no special characters expected)
+          echo "MONDAY_SUBITEM_ID=$(jq -r '.monday_subitem_id // ""' input.json)" >> $GITHUB_ENV
+          echo "PROJECT_ID=$(jq -r '.project_id // ""' input.json)" >> $GITHUB_ENV
+          echo "SERVER_NAME=$(jq -r '.server_name // ""' input.json)" >> $GITHUB_ENV
+          echo "CONFIG=$(jq -r '.config // "toloka_mlhub"' input.json)" >> $GITHUB_ENV
+          echo "REPEAT=$(jq -r '.repeat // 1' input.json)" >> $GITHUB_ENV
+          echo "ENABLE_USER_LLM=$(jq -r '.enable_user_llm // true' input.json)" >> $GITHUB_ENV
+          
+          # Extract complex parameters using multiline format to handle special characters
+          {
+            echo 'TEST_CASE_PROMPT<<EOF'
+            jq -r '.test_case_prompt // ""' input.json
+            echo 'EOF'
+          } >> $GITHUB_ENV
+          
+          {
+            echo 'TEST_CASE_USER_CONTEXT<<EOF'
+            jq -r '.test_case_user_context // ""' input.json
+            echo 'EOF'
+          } >> $GITHUB_ENV
+          
+          {
+            echo 'DATA_PATCH<<EOF'
+            jq -r '.data_patch // "{}"' input.json
+            echo 'EOF'
+          } >> $GITHUB_ENV
+          
+          {
+            echo 'GOLDEN_TEST_CASE<<EOF'
+            jq -r '.golden_test_case // "{}"' input.json
+            echo 'EOF'
+          } >> $GITHUB_ENV
+          
+          {
+            echo 'RUBRICS<<EOF'
+            jq -r '.rubrics // "{}"' input.json
+            echo 'EOF'
+          } >> $GITHUB_ENV
+          
+          echo "✓ All JSON parameters extracted and set as environment variables"
+          
+          # Save formatted input JSON for summary
+          jq '.' input.json > "${{ github.workspace }}/input_formatted.json"
+          echo "✓ Saved formatted input JSON for summary"
+          
+          # Cleanup temporary file
+          rm -f input.json
+
+      - name: Generate MLHub API Key
+        id: generate_mlhub_api_key
+        if: env.CONFIG == 'toloka_mlhub'
+        uses: toloka-partners/actions/generate-mlhub-api-key@v1
+        with:
+          monday_subitem_id: ${{ env.MONDAY_SUBITEM_ID }}
+          project_id: ${{ env.PROJECT_ID }}
+          mlhub_jwt_secret_key: ${{ secrets.MLHUB_JWT_SECRET_KEY }}
+
+      - name: Set MLHub API Key Environment Variable
+        if: env.CONFIG == 'toloka_mlhub'
+        run: |
+          # The action outputs the API key, set it as environment variable
+          API_KEY="${{ steps.generate_mlhub_api_key.outputs.api_key }}"
+          
+          if [ -z "$API_KEY" ]; then
+            echo "::error::Failed to get API key from MLHub action output"
+            exit 1
+          fi
+          
+          echo "✓ MLHub API key retrieved successfully"
+          
+          # Set the API key as a masked output and environment variable for next step
+          echo "::add-mask::$API_KEY"
+          echo "API_KEY=$API_KEY" >> $GITHUB_ENV
+
+      - name: Generate MS LLM Proxy JWT Token
+        id: generate_ms_llm_proxy_jwt
+        if: env.CONFIG == 'ms_llm_proxy'
+        run: |
+          echo "Generating JWT token for ms_llm_proxy..."
+          
+          # Generate JWT token using the MS_LLM_PROXY_JWT_SECRET_KEY
+          API_KEY_OUTPUT=$(generate-ms-llm-proxy-jwt-key 2>&1)
+          API_KEY_EXIT_CODE=$?
+          
+          if [ $API_KEY_EXIT_CODE -ne 0 ]; then
+            echo "::error::Failed to generate MS LLM Proxy JWT key (exit code: $API_KEY_EXIT_CODE)"
+            echo "::error::Output: $API_KEY_OUTPUT"
+            exit 1
+          fi
+          
+          # Parse the API key from unified <LLM_API_KEY>{key}</LLM_API_KEY> format
+          API_KEY=$(echo "$API_KEY_OUTPUT" | grep -o '<LLM_API_KEY>.*</LLM_API_KEY>' | sed 's/<LLM_API_KEY>//g' | sed 's/<\/LLM_API_KEY>//g')
+          
+          if [ -z "$API_KEY" ]; then
+            echo "::error::Failed to parse API key from output: $API_KEY_OUTPUT"
+            exit 1
+          fi
+          
+          echo "✓ JWT token generated successfully for ms_llm_proxy"
+          
+          # Set the API key as a masked output and environment variable for next step
+          echo "::add-mask::$API_KEY"
+          echo "API_KEY=$API_KEY" >> $GITHUB_ENV
+        env:
+          MS_LLM_PROXY_JWT_SECRET_KEY: ${{ secrets.MS_LLM_PROXY_JWT_SECRET_KEY }}
+
+      - name: Set Constants and Paths
+        id: set_constants
+        run: |
+          # Set constant paths as environment variables (relative to workspace)
+          echo "OUTPUT_PATH=${{ github.workspace }}/output.jsonl" >> $GITHUB_ENV
+          echo "MCP_SERVER_LOGS_PATH=${{ github.workspace }}/mcp_server.logs" >> $GITHUB_ENV
+          echo "WORK_DIR=${{ github.workspace }}/tbox_runner" >> $GITHUB_ENV
+          
+          echo "✓ Set constant paths as environment variables"
+
+      - name: Generate Configuration Files
+        id: generate_config
+        working-directory: tbox_runner
+        run: |
+          echo "Creating configuration files with parsed JSON parameters..."
+          
+          # Validate that required parameters are available
+          if [ -z "$SERVER_NAME" ] || [ -z "$TEST_CASE_PROMPT" ]; then
+            echo "::error::Missing required parameters: server_name and test_case_prompt must be provided in input_json"
+            exit 1
+          fi
+          
+          # Determine config file name and template based on CONFIG parameter
+          if [ "$CONFIG" = "toloka_mlhub" ]; then
+            CONFIG_FILE="toloka_mlhub.yaml"
+            TEMPLATE_FILE="toloka_mlhub_example.yaml"
+            echo "Creating toloka_mlhub.yaml configuration..."
+          elif [ "$CONFIG" = "ms_llm_proxy" ]; then
+            CONFIG_FILE="ms_llm_proxy.yaml"
+            TEMPLATE_FILE="ms_llm_proxy_example.yaml"
+            echo "Creating ms_llm_proxy.yaml configuration..."
+          else
+            echo "::error::Invalid config value: $CONFIG"
+            exit 1
+          fi
+          
+          # Copy the example file and replace API key placeholders
+          cp "config/$TEMPLATE_FILE" "config/$CONFIG_FILE"
+          
+          # Replace the API key placeholder with the actual generated key
+          sed -i 's|api_key: ".*"|api_key: "'"$API_KEY"'"|g' "config/$CONFIG_FILE"
+          
+          echo "✓ Created $CONFIG_FILE with API key"
+          
+          echo "Creating test_case.json configuration..."
+          
+          # Use jq to construct the JSON properly, handling multiline strings and special characters
+          jq -n \
+            --arg server_name "$SERVER_NAME" \
+            --arg config_path "${{ github.workspace }}/tbox_runner/config/$CONFIG_FILE" \
+            --arg output_path "$OUTPUT_PATH" \
+            --arg mcp_server_logs_path "$MCP_SERVER_LOGS_PATH" \
+            --arg test_case_prompt "$TEST_CASE_PROMPT" \
+            --arg test_case_user_context "$TEST_CASE_USER_CONTEXT" \
+            --argjson data_patch "$DATA_PATCH" \
+            --argjson golden_test_case "$GOLDEN_TEST_CASE" \
+            --argjson rubrics "$RUBRICS" \
+            --argjson repeat "$REPEAT" \
+            --argjson enable_user_llm "$ENABLE_USER_LLM" \
+            --arg mcp_servers_dir "${{ github.workspace }}/mcp_servers" \
+            --arg adhoc_dataset_dir "${{ github.workspace }}/tbox_runner/adhoc_dataset" \
+            '{
+              "server_name": $server_name,
+              "config_path": $config_path,
+              "output_path": $output_path,
+              "mcp_server_logs_path": $mcp_server_logs_path,
+              "test_case_prompt": $test_case_prompt,
+              "test_case_user_context": $test_case_user_context,
+              "data_patch": $data_patch,
+              "golden_test_case": $golden_test_case,
+              "rubrics": $rubrics,
+              "repeat": $repeat,
+              "enable_user_llm": $enable_user_llm,
+              "mcp_servers_dir": $mcp_servers_dir,
+              "adhoc_dataset_dir": $adhoc_dataset_dir
+            }' > test_case.json
+          
+          echo "✓ Created test_case.json configuration"
+          
+          echo "Generated test_case.json:"
+          cat test_case.json
+
+      - name: Install MCP Server
+        run: |
+          echo "Installing MCP server for: $SERVER_NAME"
+          
+          # Always install from external_retail_server_v3 directory
+          # The server supports multiple domains via MCP_DOMAIN environment variable
+          SERVER_DIR="external_retail_server_v3"
+          
+          # Check if server directory exists
+          if [ ! -d "${{ github.workspace }}/mcp_servers/$SERVER_DIR" ]; then
+            echo "::error::MCP server directory not found: mcp_servers/$SERVER_DIR"
+            exit 1
+          fi
+          
+          # Install the MCP server package
+          cd ${{ github.workspace }}/mcp_servers/$SERVER_DIR
+          uv pip install --system .
+          
+          echo "✓ MCP server $SERVER_DIR installed (configured for $SERVER_NAME)"
+          
+          # Verify the server entry point is available
+          # Extract the script name from pyproject.toml (e.g., "external-retail-server" or similar)
+          if [ -f "pyproject.toml" ]; then
+            echo "Server pyproject.toml found, checking for entry points..."
+            # Try to find the main_stdio entry point in pyproject.toml
+            if grep -q "main_stdio" pyproject.toml; then
+              echo "✓ Found main_stdio entry point in pyproject.toml"
+            fi
+          fi
+
+      - name: Generate Typesense API Key
+        id: generate_typesense_key
+        run: |
+          echo "Generating Typesense API key..."
+          
+          # Generate random API key for this session
+          TYPESENSE_API_KEY=$(openssl rand -hex 16)
+          
+          if [ -z "$TYPESENSE_API_KEY" ]; then
+            echo "::error::Failed to generate Typesense API key"
+            exit 1
+          fi
+          
+          echo "✓ Typesense API key generated successfully"
+          
+          # Mask the key in logs
+          echo "::add-mask::$TYPESENSE_API_KEY"
+          
+          # Set as environment variable for subsequent steps
+          echo "TYPESENSE_API_KEY=$TYPESENSE_API_KEY" >> $GITHUB_ENV
+
+      - name: Start Typesense Server
+        run: |
+          echo "Starting Typesense server..."
+          
+          # Clean up any existing Typesense data to ensure fresh start
+          if [ -d "${{ github.workspace }}/typesense-data" ]; then
+            echo "Removing existing Typesense data directory..."
+            rm -rf ${{ github.workspace }}/typesense-data
+            echo "✓ Old Typesense data removed"
+          fi
+          
+          # Create fresh data directory for Typesense
+          mkdir -p ${{ github.workspace }}/typesense-data
+          echo "✓ Fresh Typesense data directory created"
+          
+          # Start Typesense in background
+          docker run -d \
+            --name typesense \
+            -p 8108:8108 \
+            -v ${{ github.workspace }}/typesense-data:/data \
+            typesense/typesense:29.0 \
+            --data-dir /data \
+            --api-key=$TYPESENSE_API_KEY \
+            --enable-cors
+          
+          echo "✓ Typesense container started"
+          
+          # Wait for Typesense to be ready
+          echo "Waiting for Typesense to be ready..."
+          for i in {1..30}; do
+            if curl -s http://localhost:8108/health > /dev/null 2>&1; then
+              echo "✓ Typesense health endpoint responding (attempt $i/30)"
+              break
+            fi
+            if [ $i -eq 30 ]; then
+              echo "::error::Typesense health endpoint failed to respond within 30 seconds"
+              docker logs typesense
+              exit 1
+            fi
+            echo "  Health check attempt $i/30: waiting..."
+            sleep 1
+          done
+          
+          echo "Waiting for Typesense to be fully initialized for collection operations..."
+          sleep 5  # Give it a few extra seconds after health check
+          
+          for i in {1..20}; do
+            # Try to list collections as a readiness test
+            if curl -s -H "X-TYPESENSE-API-KEY: $TYPESENSE_API_KEY" \
+               http://localhost:8108/collections > /dev/null 2>&1; then
+              echo "✓ Typesense is fully ready (collections endpoint accessible)"
+              break
+            fi
+            if [ $i -eq 20 ]; then
+              echo "::warning::Typesense collections endpoint not responding after 20 attempts, proceeding anyway..."
+              echo "This may cause initialization delays in the MCP server."
+              break
+            fi
+            echo "  Collections readiness check $i/20: waiting..."
+            sleep 1
+          done
+          
+          echo "✓ Typesense initialization complete"
+
+      - name: Run TBox Runner (Initial)
+        id: run_tbox
+        working-directory: tbox_runner
+        env:
+          TYPESENSE_HOST: localhost
+          TYPESENSE_PORT: 8108
+          TYPESENSE_COLLECTION: knowledge_base
+          TYPESENSE_API_KEY: ${{ env.TYPESENSE_API_KEY }}
+        run: |
+          echo "Starting TBox Runner execution..."
+          
+          echo "Typesense configuration:"
+          echo "  Host: $TYPESENSE_HOST"
+          echo "  Port: $TYPESENSE_PORT"
+          echo "  Collection: $TYPESENSE_COLLECTION"
+          echo "  API Key: ${TYPESENSE_API_KEY:0:8}... (masked)"
+          
+          echo "Running: tbox-runner test_case.json"
+          
+          tbox-runner test_case.json
+          
+          # Save initial output for potential retry
+          if [ -f "$OUTPUT_PATH" ]; then
+            cp "$OUTPUT_PATH" "${OUTPUT_PATH}.round1"
+            echo "✓ Saved initial output to ${OUTPUT_PATH}.round1"
+          fi
+
+      - name: Retry Loop with Merge (Up to 5 rounds)
+        id: retry_loop
+        if: always() && steps.run_tbox.outcome == 'success'
+        working-directory: tbox_runner
+        env:
+          TYPESENSE_HOST: localhost
+          TYPESENSE_PORT: 8108
+          TYPESENSE_COLLECTION: knowledge_base
+          TYPESENSE_API_KEY: ${{ env.TYPESENSE_API_KEY }}
+        run: |
+          echo "==================================================================="
+          echo "Starting Retry Loop (max 5 rounds total including initial)"
+          echo "==================================================================="
+          echo ""
+          
+          MAX_ROUNDS=5
+          CURRENT_ROUND=1
+          
+          # Main retry loop
+          while [ $CURRENT_ROUND -lt $MAX_ROUNDS ]; do
+            echo "-------------------------------------------------------------------"
+            echo "Analysis after round $CURRENT_ROUND"
+            echo "-------------------------------------------------------------------"
+            
+            # Merge all existing round files
+            ROUND_FILES=()
+            for i in $(seq 1 $CURRENT_ROUND); do
+              if [ -f "${OUTPUT_PATH}.round${i}" ]; then
+                ROUND_FILES+=("${OUTPUT_PATH}.round${i}")
+              fi
+            done
+            
+            if [ ${#ROUND_FILES[@]} -eq 0 ]; then
+              echo "ERROR: No round files found!" >&2
+              exit 1
+            fi
+            
+            # Merge existing rounds into temporary file
+            echo "Merging ${#ROUND_FILES[@]} round file(s)..."
+            tbox-retry-merge "${ROUND_FILES[@]}" \
+              -o "${OUTPUT_PATH}.current" \
+              --max-successful "$REPEAT" \
+              --verbose
+            
+            # Analyze merged results
+            ANALYSIS=$(tbox-retry-analyze "${OUTPUT_PATH}.current" --desired-count "$REPEAT" 2>&1 || true)
+            echo "$ANALYSIS"
+            
+            # Parse analysis
+            SUCCESSFUL_RUNS=$(echo "$ANALYSIS" | grep "^SUCCESSFUL_RUNS=" | cut -d'=' -f2)
+            RETRY_COUNT=$(echo "$ANALYSIS" | grep "^RETRY_COUNT=" | cut -d'=' -f2)
+            NEEDS_RETRY=$(echo "$ANALYSIS" | grep "^NEEDS_RETRY=" | cut -d'=' -f2)
+            
+            echo ""
+            echo "Current status: $SUCCESSFUL_RUNS/$REPEAT successful runs"
+            
+            # Check if we have enough successful runs
+            if [ "$NEEDS_RETRY" != "true" ] || [ "$SUCCESSFUL_RUNS" -ge "$REPEAT" ]; then
+              echo "✅ SUCCESS: Have $SUCCESSFUL_RUNS successful runs (target: $REPEAT)"
+              cp "${OUTPUT_PATH}.current" "$OUTPUT_PATH"
+              break
+            fi
+            
+            # Prepare next retry round
+            CURRENT_ROUND=$((CURRENT_ROUND + 1))
+            echo ""
+            echo "==================================================================="
+            echo "Starting Retry Round $CURRENT_ROUND (running $REPEAT trajectories)"
+            echo "==================================================================="
+            echo ""
+            
+            # Create test case for retry - always run REPEAT (e.g., 10) trajectories
+            jq --argjson repeat "$REPEAT" \
+               --arg output_path "${OUTPUT_PATH}.round${CURRENT_ROUND}" \
+               '.repeat = $repeat | .output_path = $output_path' \
+               test_case.json > "test_case_retry_r${CURRENT_ROUND}.json"
+            
+            # Run retry
+            echo "Running: tbox-runner test_case_retry_r${CURRENT_ROUND}.json"
+            if ! tbox-runner "test_case_retry_r${CURRENT_ROUND}.json"; then
+              echo "⚠️ Retry round $CURRENT_ROUND had errors, but continuing..."
+            fi
+            
+            # Verify output was created
+            if [ -f "${OUTPUT_PATH}.round${CURRENT_ROUND}" ]; then
+              echo "✓ Retry round $CURRENT_ROUND output saved"
+            else
+              echo "⚠️ Retry round $CURRENT_ROUND output not found, stopping retry loop"
+              cp "${OUTPUT_PATH}.current" "$OUTPUT_PATH"
+              break
+            fi
+            
+            echo ""
+          done
+          
+          # Final merge if we hit max rounds
+          if [ $CURRENT_ROUND -eq $MAX_ROUNDS ]; then
+            echo "⚠️ Reached maximum retry rounds ($MAX_ROUNDS)"
+            
+            # Do final merge of all rounds
+            ROUND_FILES=()
+            for i in $(seq 1 $CURRENT_ROUND); do
+              if [ -f "${OUTPUT_PATH}.round${i}" ]; then
+                ROUND_FILES+=("${OUTPUT_PATH}.round${i}")
+              fi
+            done
+            
+            echo "Final merge of ${#ROUND_FILES[@]} round file(s)..."
+            tbox-retry-merge "${ROUND_FILES[@]}" \
+              -o "$OUTPUT_PATH" \
+              --max-successful "$REPEAT" \
+              --verbose
+          fi
+          
+          # Final analysis
+          echo ""
+          echo "==================================================================="
+          echo "Final Results Summary"
+          echo "==================================================================="
+          if [ -f "$OUTPUT_PATH" ]; then
+            tbox-retry-analyze "$OUTPUT_PATH" --desired-count "$REPEAT" || true
+          else
+            echo "ERROR: Final output file not found!" >&2
+            exit 1
+          fi
+
+      - name: Convert JSONL to JSON Array
+        if: always()
+        run: |
+          echo "Converting JSONL output to JSON array..."
+          
+          if [ -f "$OUTPUT_PATH" ]; then
+            echo "✓ Found JSONL output file: $OUTPUT_PATH"
+            
+            # Convert JSONL to JSON array using jq
+            # Read each line, parse as JSON, and collect into an array
+            jq -s '.' "$OUTPUT_PATH" > "${{ github.workspace }}/output.json"
+            
+            echo "✓ Converted JSONL to JSON array in output.json"
+          else
+            echo "⚠️ Output file $OUTPUT_PATH not found"
+            echo "[]" > "${{ github.workspace }}/output.json"
+          fi
+
+      - name: Upload output.json to Azure Blob Storage
+        if: always()
+        uses: azure/CLI@v1
+        with:
+          inlineScript: |
+            # Generate unique blob name with timestamp and external_id
+            TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+            BLOB_NAME="output_${{ inputs.external_id }}_${TIMESTAMP}.json"
+            
+            echo "Uploading output.json to Azure Blob Storage..."
+            
+            # Upload to blob storage
+            az storage blob upload \
+              --account-name prodtlkdeliverytechfiles \
+              --account-key ${{ secrets.AZURE_STORAGE_KEY }} \
+              --container-name mcp-mock \
+              --name "$BLOB_NAME" \
+              --file "${{ github.workspace }}/output.json" \
+              --overwrite
+            
+            # Generate blob URL
+            BLOB_URL="https://prodtlkdeliverytechfiles.blob.core.windows.net/mcp-mock/$BLOB_NAME"
+            
+            echo "OUTPUT_BLOB_URL=$BLOB_URL" >> $GITHUB_ENV
+            echo "✓ Uploaded output.json to: $BLOB_URL"
+
+      - name: Calculate Statistics JSON
+        if: always()
+        run: |
+          echo "Calculating statistics from JSONL output..."
+          
+          if [ -f "$OUTPUT_PATH" ]; then
+            echo "✓ Found JSONL output file: $OUTPUT_PATH"
+            
+            # Calculate stats using our new CLI command and save to stats.json
+            calculate-stats-json "$OUTPUT_PATH" --pretty > "${{ github.workspace }}/stats.json"
+            
+            echo "✓ Generated statistics JSON in stats.json"
+            
+            # Show a preview of the stats
+            echo "Statistics summary:"
+            head -20 "${{ github.workspace }}/stats.json"
+          else
+            echo "⚠️ Output file $OUTPUT_PATH not found, no stats JSON will be uploaded"
+          fi
+
+      - name: Generate Results JSON with Rubrics
+        if: always()
+        run: |
+          echo "Generating results.json with rubric results..."
+          
+          if [ -f "${{ github.workspace }}/output.json" ]; then
+            echo "✓ Found output.json file"
+            
+            # Generate results.json with rubric results and output URL
+            generate-results-json "${{ github.workspace }}/output.json" \
+              --pretty \
+              --output-url "${OUTPUT_BLOB_URL:-}" \
+              -o "${{ github.workspace }}/results.json"
+            
+            echo "✓ Generated results.json"
+            
+            # Show a preview of the results
+            echo "Results preview:"
+            head -30 "${{ github.workspace }}/results.json"
+          else
+            echo "⚠️ Output file output.json not found, no results.json will be generated"
+          fi
+
+      - name: Upload Output Artifact (JSON)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: output
+          path: ${{ github.workspace }}/output.json
+          if-no-files-found: warn
+
+      - name: Upload Statistics Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stats
+          path: ${{ github.workspace }}/stats.json
+          if-no-files-found: warn
+
+      - name: Upload Results Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: ${{ github.workspace }}/results.json
+          if-no-files-found: warn
+
+      - name: Upload MCP Server Logs Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp_server_logs
+          path: ${{ env.MCP_SERVER_LOGS_PATH }}
+          if-no-files-found: warn
+
+      - name: Stop Typesense Server
+        if: always()
+        run: |
+          echo "Stopping Typesense server..."
+          
+          # Stop and remove Typesense container
+          if docker ps -a | grep -q typesense; then
+            docker stop typesense || true
+            docker rm typesense || true
+            echo "✓ Typesense container stopped and removed"
+          else
+            echo "⚠️ Typesense container not found"
+          fi
+          
+      - name: Generate Workflow Summary
+        if: always()
+        run: |
+          echo "# TBox Runner Execution Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Execution Status
+          echo "## 📊 Execution Status" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.run_tbox.outcome }}" == "success" ]; then
+            echo "✅ **Status:** Successfully completed" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ **Status:** Failed or cancelled" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Configuration Parameters
+          echo "## ⚙️ Configuration Parameters" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Parameter | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| **MONDAY_SUBITEM_ID** | \`${{ env.MONDAY_SUBITEM_ID }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **PROJECT_ID** | \`${{ env.PROJECT_ID }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **SERVER_NAME** | \`${{ env.SERVER_NAME }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **CONFIG** | \`${{ env.CONFIG }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **REPEAT** | \`${{ env.REPEAT }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **ENABLE_USER_LLM** | \`${{ env.ENABLE_USER_LLM }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Output Blob URL
+          echo "## 🔗 Output Files" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ -n "${OUTPUT_BLOB_URL:-}" ]; then
+            echo "📁 **Output JSON:** [$OUTPUT_BLOB_URL]($OUTPUT_BLOB_URL)" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Output blob URL not available" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+                    
+          # Input JSON
+          if [ -f "${{ github.workspace }}/input_formatted.json" ]; then
+            echo "## 📥 Input JSON" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "<details>" >> $GITHUB_STEP_SUMMARY
+            echo "<summary>Click to expand input JSON</summary>" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat "${{ github.workspace }}/input_formatted.json" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "</details>" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Results Summary
+          if [ -f "${{ github.workspace }}/results.json" ]; then
+            echo "## 🎯 Rubric Results" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "<details>" >> $GITHUB_STEP_SUMMARY
+            echo "<summary>Click to expand rubric results</summary>" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat "${{ github.workspace }}/results.json" >> $GITHUB_STEP_SUMMARY
+            echo '' >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "</details>" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Test Case Configuration
+          if [ -f "${{ github.workspace }}/tbox_runner/test_case.json" ]; then
+            echo "## 📝 Test Case Configuration" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "<details>" >> $GITHUB_STEP_SUMMARY
+            echo "<summary>Click to expand test case configuration</summary>" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat "${{ github.workspace }}/tbox_runner/test_case.json" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "</details>" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Artifacts
+          echo "## 📦 Artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "The following artifacts are available for download:" >> $GITHUB_STEP_SUMMARY
+          echo "- 📄 \`output.json\` - Full output data" >> $GITHUB_STEP_SUMMARY
+          echo "- 📊 \`stats.json\` - Statistics summary" >> $GITHUB_STEP_SUMMARY
+          echo "- 🎯 \`results.json\` - Rubric results" >> $GITHUB_STEP_SUMMARY
+          echo "- 📋 \`mcp_server_logs\` - MCP server logs" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          echo "✓ Workflow summary generated"

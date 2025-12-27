@@ -1,0 +1,100 @@
+{
+  "test_case_id": "TC-081",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "Is my ACME SecurePhone Pro 2023 (IMEI: 354984096172349) still under protection plan coverage?",
+  "expected_high_level_answer": "Your device is covered under GreenTel Protect until Dec 2025. Screen repair deductible: $29.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Device_Protection",
+      "Get_Device_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract device IMEI 354984096172349 from ACME Manufacturing's asset records based on the user's request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Device_Protection(device_id='354984096172349', claim_check=False) to verify if the device is currently under a protection plan and review coverage details.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "354984096172349",
+            "damage_type": null,
+            "claim_check": false
+          },
+          "response": {
+            "protection_active": true,
+            "coverage_type": "GreenTel Protect",
+            "deductible": 29,
+            "claim_eligibility": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Device_Status(imei='354984096172349', check_type='settings') to confirm the device is online and assigned to ACME Manufacturing, and retrieve any additional configuration or ownership details.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "354984096172349",
+            "check_type": "settings"
+          },
+          "response": {
+            "connection_status": "online",
+            "last_seen": "2024-06-06T10:47:00Z",
+            "configuration": {
+              "device_owner": "ACME Manufacturing",
+              "assigned_user": "john.doe@acme-mfg.com",
+              "model": "ACME SecurePhone Pro 2023",
+              "imei": "354984096172349"
+            },
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response to the user summarizing the protection coverage status, including plan type, deductible, and coverage end date for the device assigned to ACME Manufacturing."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "354984096172349",
+        "damage_type": null,
+        "claim_check": false
+      },
+      "response": {
+        "protection_active": true,
+        "coverage_type": "GreenTel Protect",
+        "deductible": 29,
+        "claim_eligibility": true
+      }
+    },
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "354984096172349",
+        "check_type": "settings"
+      },
+      "response": {
+        "connection_status": "online",
+        "last_seen": "2024-06-06T10:47:00Z",
+        "configuration": {
+          "device_owner": "ACME Manufacturing",
+          "assigned_user": "john.doe@acme-mfg.com",
+          "model": "ACME SecurePhone Pro 2023",
+          "imei": "354984096172349"
+        },
+        "diagnostics": []
+      }
+    }
+  ]
+}

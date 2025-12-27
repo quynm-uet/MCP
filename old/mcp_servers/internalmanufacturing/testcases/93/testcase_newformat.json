@@ -1,0 +1,184 @@
+{
+  "test_case_id": "TC-093",
+  "metadata": {
+    "audience": "Quality Manager",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Provide top defect types for PN-3287 and show Cpk trends from SPC analyzer for last 7 days",
+  "expected_high_level_answer": "PN-3287 defects: 1. Pin misalignment, 2. BGA solder voids, 3. Pad lift. Cpk (Op20): 1.08 trending up (+0.12 over 7 days). No intervention needed currently.",
+  "intent": "Quality Control",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "analyze_spc_trends"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify part number PN-3287 and requirements for defect analysis and Cpk trends",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to get top defect types for PN-3287 over last 7 days",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "part_number": "PN-3287",
+            "analysis_type": "defect_analysis",
+            "date_range": "last_7_days",
+            "include_top_defects": true,
+            "product_id": "PROD-001"
+          },
+          "response": {
+            "part_number": "PN-3287",
+            "description": "PCB Assembly - High-Density BGA Package",
+            "analysis_period": "last_7_days",
+            "total_defects": 47,
+            "total_units": 2150,
+            "defect_rate": "2.19%",
+            "top_defects": [
+              {
+                "rank": 1,
+                "type": "Pin misalignment",
+                "count": 18,
+                "percentage": 38.3,
+                "root_cause": "BGA placement accuracy drift"
+              },
+              {
+                "rank": 2,
+                "type": "BGA solder voids",
+                "count": 15,
+                "percentage": 31.9,
+                "root_cause": "Reflow profile optimization needed"
+              },
+              {
+                "rank": 3,
+                "type": "Pad lift",
+                "count": 9,
+                "percentage": 19.1,
+                "root_cause": "PCB substrate quality variation"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_spc_trends to get Cpk trends for PN-3287 Op20 operation over last 7 days",
+        "tool_call": {
+          "tool": "analyze_spc_trends",
+          "parameters": {
+            "part_number": "PN-3287",
+            "operation": "Op20",
+            "analysis_type": "cpk_trend",
+            "date_range": "last_7_days",
+            "include_trend_analysis": true,
+            "product_id": "PROD-001",
+            "process_id": "PROC-001"
+          },
+          "response": {
+            "part_number": "PN-3287",
+            "operation": "Op20",
+            "operation_description": "BGA Placement and Reflow",
+            "current_cpk": 1.08,
+            "cpk_trend_7_days": {
+              "day_1": 0.96,
+              "day_2": 0.98,
+              "day_3": 1.01,
+              "day_4": 1.03,
+              "day_5": 1.05,
+              "day_6": 1.06,
+              "day_7": 1.08,
+              "trend_direction": "improving",
+              "trend_delta": "+0.12",
+              "trend_rate": "+0.02_per_day"
+            },
+            "intervention_needed": false,
+            "status": "Acceptable - trending up"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize defect analysis and Cpk trend data to provide comprehensive quality assessment",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "part_number": "PN-3287",
+        "analysis_type": "defect_analysis",
+        "date_range": "last_7_days",
+        "include_top_defects": true,
+        "product_id": "PROD-001"
+      },
+      "response": {
+        "part_number": "PN-3287",
+        "description": "PCB Assembly - High-Density BGA Package",
+        "analysis_period": "last_7_days",
+        "total_defects": 47,
+        "total_units": 2150,
+        "defect_rate": "2.19%",
+        "top_defects": [
+          {
+            "rank": 1,
+            "type": "Pin misalignment",
+            "count": 18,
+            "percentage": 38.3,
+            "root_cause": "BGA placement accuracy drift"
+          },
+          {
+            "rank": 2,
+            "type": "BGA solder voids",
+            "count": 15,
+            "percentage": 31.9,
+            "root_cause": "Reflow profile optimization needed"
+          },
+          {
+            "rank": 3,
+            "type": "Pad lift",
+            "count": 9,
+            "percentage": 19.1,
+            "root_cause": "PCB substrate quality variation"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_spc_trends",
+      "parameters": {
+        "part_number": "PN-3287",
+        "operation": "Op20",
+        "analysis_type": "cpk_trend",
+        "date_range": "last_7_days",
+        "include_trend_analysis": true,
+        "product_id": "PROD-001",
+        "process_id": "PROC-001"
+      },
+      "response": {
+        "part_number": "PN-3287",
+        "operation": "Op20",
+        "operation_description": "BGA Placement and Reflow",
+        "current_cpk": 1.08,
+        "cpk_trend_7_days": {
+          "day_1": 0.96,
+          "day_2": 0.98,
+          "day_3": 1.01,
+          "day_4": 1.03,
+          "day_5": 1.05,
+          "day_6": 1.06,
+          "day_7": 1.08,
+          "trend_direction": "improving",
+          "trend_delta": "+0.12",
+          "trend_rate": "+0.02_per_day"
+        },
+        "intervention_needed": false,
+        "status": "Acceptable - trending up"
+      }
+    }
+  ]
+}

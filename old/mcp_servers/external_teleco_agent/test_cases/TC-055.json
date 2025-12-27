@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-055",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "Pause all charges for 1 month due to travel. My account is ACME-40712 and I need to suspend Production Line Maintenance, Quality Assurance Monitoring, and Equipment Monitoring services starting June 10th, 2024.",
+  "expected_high_level_answer": "Your services have been temporarily suspended for 30 days. No charges will apply during this time. Services will automatically resume after the suspension period.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Schedule_Service_Change",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID 'ACME-40712', suspension start date '2024-06-10', duration (30 days), and affected services ['Production Line Maintenance', 'Quality Assurance Monitoring', 'Equipment Monitoring'] from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Schedule_Service_Change(account_id='ACME-40712', change_type='suspend', effective_date='2024-06-10', services=['Production Line Maintenance', 'Quality Assurance Monitoring', 'Equipment Monitoring'])",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME-40712",
+            "change_type": "suspend",
+            "effective_date": "2024-06-10",
+            "services": [
+              "Production Line Maintenance",
+              "Quality Assurance Monitoring",
+              "Equipment Monitoring"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH-ACME-20240610-PAUSE",
+            "confirmation": "Service suspension scheduled for ACME Manufacturing account ID ACME-40712. Suspension period: 2024-06-10 through 2024-07-09. No charges will accrue during this period.",
+            "reminder_set": true,
+            "billing_preview": {
+              "billing_period": "2024-06-10 to 2024-07-09",
+              "charges_suspended": true,
+              "estimated_savings": 1200.0,
+              "service_list": [
+                "Production Line Maintenance",
+                "Quality Assurance Monitoring",
+                "Equipment Monitoring"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-40712', action='modify', service_id='all', effective_date='2024-06-10')",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-40712",
+            "action": "modify",
+            "service_id": "all",
+            "effective_date": "2024-06-10"
+          },
+          "response": {
+            "confirmation_id": "CONF-ACME-20240610-SUSPEND",
+            "status": "suspended",
+            "effective_date": "2024-06-10",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming suspension of all listed services for 30 days, indicating that no charges will accrue during this period, and notifying that services will automatically resume on 2024-07-10."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME-40712",
+        "change_type": "suspend",
+        "effective_date": "2024-06-10",
+        "services": [
+          "Production Line Maintenance",
+          "Quality Assurance Monitoring",
+          "Equipment Monitoring"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH-ACME-20240610-PAUSE",
+        "confirmation": "Service suspension scheduled for ACME Manufacturing account ID ACME-40712. Suspension period: 2024-06-10 through 2024-07-09. No charges will accrue during this period.",
+        "reminder_set": true,
+        "billing_preview": {
+          "billing_period": "2024-06-10 to 2024-07-09",
+          "charges_suspended": true,
+          "estimated_savings": 1200.0,
+          "service_list": [
+            "Production Line Maintenance",
+            "Quality Assurance Monitoring",
+            "Equipment Monitoring"
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-40712",
+        "action": "modify",
+        "service_id": "all",
+        "effective_date": "2024-06-10"
+      },
+      "response": {
+        "confirmation_id": "CONF-ACME-20240610-SUSPEND",
+        "status": "suspended",
+        "effective_date": "2024-06-10",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "test_case_id": "TC-085",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Spectrum Management"
+  },
+  "user_prompt": "Something's wrong with tower DAL-C-012, packet loss is through the roof. Could be interference. Check the logs for noise floor alerts around there from the last 6 hours. If it's looking messy, see if you can fix it.",
+  "expected_high_level_answer": "Yes, the Splunk logs show persistent high noise floor alerts for tower DAL-C-012. I have successfully applied a new channel configuration to the device to mitigate the interference. The transaction was successful.",
+  "intent": "Spectrum Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Configure_Network_Element"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the device ID \"DAL-C-012\" and the user concern about interference and high packet loss from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs with query='source=\"tower.DAL-C-012.radio\" AND (\"Noise floor exceeds threshold\" OR \"Noise floor warning\")', index='network_alerts', timerange='last 6 hours', limit=100 to check for recent noise floor alerts for tower DAL-C-012.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Configure_Network_Element with device_id='DAL-C-012', config_operation='update_channel', and config_payload={'format': 'json', 'data': '{\"frequency\": \"3.62 GHz\", \"channel\": \"36U\", \"reason\": \"Mitigate interference due to persistent high noise floor\"}'} to update the radio channel configuration in order to mitigate the interference.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose and deliver a response confirming persistent high noise floor alerts were found in logs and that a new channel configuration has been applied successfully to tower DAL-C-012.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=\"tower.DAL-C-012.radio\" AND (\"Noise floor exceeds threshold\" OR \"Noise floor warning\")",
+            "index": "network_alerts",
+            "timerange": "last 6 hours",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-07T13:22:31Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor exceeds threshold: -89 dBm",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-07T14:05:16Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor warning: -87 dBm",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-07T14:59:48Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor exceeds threshold: -90 dBm",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-07T15:31:22Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor exceeds threshold: -91 dBm",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-07T16:08:09Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor warning: -88 dBm",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-07T16:49:33Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor exceeds threshold: -92 dBm",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-07T17:20:46Z",
+                "source": "tower.DAL-C-012.radio",
+                "event": "Noise floor exceeds threshold: -93 dBm",
+                "severity": "critical"
+              }
+            ],
+            "count": 7
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "DAL-C-012",
+            "config_operation": "update_channel",
+            "config_payload": {
+              "format": "json",
+              "data": "{\"frequency\": \"3.62 GHz\", \"channel\": \"36U\", \"reason\": \"Mitigate interference due to persistent high noise floor\"}"
+            }
+          },
+          "response": {
+            "device_id": "DAL-C-012",
+            "status": "success",
+            "message": "Channel configuration updated to mitigate high interference. Device operating on new frequency: 3.62 GHz (Channel 36U).",
+            "transaction_id": "TXN-20240607-154936DLT"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=\"tower.DAL-C-012.radio\" AND (\"Noise floor exceeds threshold\" OR \"Noise floor warning\")",
+        "index": "network_alerts",
+        "timerange": "last 6 hours",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-07T13:22:31Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor exceeds threshold: -89 dBm",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-07T14:05:16Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor warning: -87 dBm",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-07T14:59:48Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor exceeds threshold: -90 dBm",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-07T15:31:22Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor exceeds threshold: -91 dBm",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-07T16:08:09Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor warning: -88 dBm",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-07T16:49:33Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor exceeds threshold: -92 dBm",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-07T17:20:46Z",
+            "source": "tower.DAL-C-012.radio",
+            "event": "Noise floor exceeds threshold: -93 dBm",
+            "severity": "critical"
+          }
+        ],
+        "count": 7
+      }
+    },
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "DAL-C-012",
+        "config_operation": "update_channel",
+        "config_payload": {
+          "format": "json",
+          "data": "{\"frequency\": \"3.62 GHz\", \"channel\": \"36U\", \"reason\": \"Mitigate interference due to persistent high noise floor\"}"
+        }
+      },
+      "response": {
+        "device_id": "DAL-C-012",
+        "status": "success",
+        "message": "Channel configuration updated to mitigate high interference. Device operating on new frequency: 3.62 GHz (Channel 36U).",
+        "transaction_id": "TXN-20240607-154936DLT"
+      }
+    }
+  ]
+}

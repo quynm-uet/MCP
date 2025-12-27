@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-059",
+  "metadata": {
+    "audience": "Safety & Environment Manager",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Are VOC emissions within compliance this month?",
+  "expected_high_level_answer": "VOC emissions averaging 0.42 ppm (limit 0.5 ppm). All readings within EPA compliance limits. Peak reading 0.48 ppm on 2025-06-15.",
+  "intent": "Environmental Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scada_system_data",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call query_scada_system_data with (equipment='VOC_Sensor_Unit', parameter='VOC', time_range={'start':'2025-06-01','end':'2025-06-30'})",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment_id": "VOC-SENSOR-01",
+            "include_sensors": true,
+            "metrics": [
+              "temperature",
+              "pressure"
+            ]
+          },
+          "response": {
+            "equipment_status": "Running",
+            "sensor_readings": {
+              "temperature": 72.5,
+              "pressure": 145.2,
+              "vibration": 0.05,
+              "speed": 1200
+            },
+            "active_alarms": 1,
+            "alarm_details": [
+              {
+                "type": "Warning",
+                "description": "Sensor drift detected",
+                "timestamp": "2025-06-06T10:30:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance with (action='check_compliance', type='emission', parameter='VOC', time_range={'start':'2025-06-01','end':'2025-06-30'})",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "environmental_monitoring",
+            "standard": "EPA_regulations",
+            "area": "production_floor"
+          },
+          "response": {
+            "action": "environmental_monitoring",
+            "standard": "EPA_regulations",
+            "compliance_status": "compliant",
+            "voc_emissions": {
+              "monthly_avg": 0.42,
+              "limit": 0.5,
+              "unit": "ppm",
+              "peak_reading": 0.48,
+              "peak_date": "2025-06-15"
+            },
+            "permit_status": "active",
+            "next_reporting": "2025-07-01",
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compare actual VOC levels against threshold values from regulatory standards",
+        "tool_call": {}
+      },
+      {
+        "step_number": 4,
+        "description": "Report compliance status, with alerts or incidents if levels exceeded",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "VOC-SENSOR-01",
+        "include_sensors": true,
+        "metrics": [
+          "temperature",
+          "pressure"
+        ]
+      },
+      "response": {
+        "equipment_status": "Running",
+        "sensor_readings": {
+          "temperature": 72.5,
+          "pressure": 145.2,
+          "vibration": 0.05,
+          "speed": 1200
+        },
+        "active_alarms": 1,
+        "alarm_details": [
+          {
+            "type": "Warning",
+            "description": "Sensor drift detected",
+            "timestamp": "2025-06-06T10:30:00"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "environmental_monitoring",
+        "standard": "EPA_regulations",
+        "area": "production_floor"
+      },
+      "response": {
+        "action": "environmental_monitoring",
+        "standard": "EPA_regulations",
+        "compliance_status": "compliant",
+        "voc_emissions": {
+          "monthly_avg": 0.42,
+          "limit": 0.5,
+          "unit": "ppm",
+          "peak_reading": 0.48,
+          "peak_date": "2025-06-15"
+        },
+        "permit_status": "active",
+        "next_reporting": "2025-07-01",
+        "status": "success"
+      }
+    }
+  ]
+}

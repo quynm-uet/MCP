@@ -1,0 +1,212 @@
+{
+  "test_case_id": "TC-105",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Service Plan Lookup"
+  },
+  "user_prompt": "A customer CUST-451 is looking for an upgrade. What new business fiber plans with over 500Mbps are available in their Dallas region?",
+  "expected_high_level_answer": "Found two plans in Dallas: 'Business Fiber 1G' and 'Business Fiber 2.5G'. Logged ticket INC0123465 for the sales team to prepare a formal quote.",
+  "intent": "Service Plan Lookup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Search_ProductCatalog_Plans",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'CUST-451' and request criteria (business fiber upgrades with >500Mbps bandwidth in Dallas region) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-451', include_services=True, include_billing=True) to retrieve the customer's account details, active services, and billing status.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Search_ProductCatalog_Plans(customer_type='business', features=['fiber', 'bandwidth>500Mbps'], region='Dallas') to identify available business fiber plans in Dallas offering over 500Mbps bandwidth.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P3', description='Request to provide a formal quote for available business fiber upgrades (over 500Mbps) for customer TechNova Solutions LLC (CUST-451) in Dallas. Customer currently has Business Fiber 300Mbps. Found eligible plans: Business Fiber 1G and Business Fiber 2.5G.', assignment_group='Sales Team - Dallas', affected_ci=['Business Fiber 1G - Dallas', 'Business Fiber 2.5G - Dallas']) to assign the opportunity to the sales team and initiate the quoting process.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the qualifying fiber plans for TechNova Solutions LLC and provide the ServiceNow ticket number for reference.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "CUST-451",
+            "include_services": true,
+            "include_billing": true
+          },
+          "response": {
+            "customer": {
+              "id": "CUST-451",
+              "name": "TechNova Solutions LLC",
+              "services": [
+                {
+                  "type": "Business Fiber 300Mbps",
+                  "status": "active"
+                }
+              ],
+              "balance": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Search_ProductCatalog_Plans with the provided parameters.",
+        "tool_call": {
+          "tool": "Search_ProductCatalog_Plans",
+          "parameters": {
+            "customer_type": "business",
+            "features": [
+              "fiber",
+              "bandwidth>500Mbps"
+            ],
+            "region": "Dallas"
+          },
+          "response": {
+            "plans": [
+              {
+                "id": "BIZFIB-1G-DAL",
+                "name": "Business Fiber 1G",
+                "price": 399.99,
+                "features": [
+                  "Symmetrical 1Gbps bandwidth",
+                  "99.99% uptime SLA",
+                  "24/7 Priority Business Support",
+                  "Static IPv4 Address",
+                  "Dallas Region"
+                ]
+              },
+              {
+                "id": "BIZFIB-2.5G-DAL",
+                "name": "Business Fiber 2.5G",
+                "price": 699.99,
+                "features": [
+                  "Symmetrical 2.5Gbps bandwidth",
+                  "99.99% uptime SLA",
+                  "24/7 Priority Business Support",
+                  "5 Static IPv4 Addresses",
+                  "Dallas Region"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P3",
+            "description": "Request to provide a formal quote for available business fiber upgrades (over 500Mbps) for customer TechNova Solutions LLC (CUST-451) in Dallas. Customer currently has Business Fiber 300Mbps. Found eligible plans: Business Fiber 1G and Business Fiber 2.5G.",
+            "assignment_group": "Sales Team - Dallas",
+            "affected_ci": [
+              "Business Fiber 1G - Dallas",
+              "Business Fiber 2.5G - Dallas"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123465",
+            "status": "created",
+            "assigned_to": "Sales Team - Dallas"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-451",
+        "include_services": true,
+        "include_billing": true
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-451",
+          "name": "TechNova Solutions LLC",
+          "services": [
+            {
+              "type": "Business Fiber 300Mbps",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "business",
+        "features": [
+          "fiber",
+          "bandwidth>500Mbps"
+        ],
+        "region": "Dallas"
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "BIZFIB-1G-DAL",
+            "name": "Business Fiber 1G",
+            "price": 399.99,
+            "features": [
+              "Symmetrical 1Gbps bandwidth",
+              "99.99% uptime SLA",
+              "24/7 Priority Business Support",
+              "Static IPv4 Address",
+              "Dallas Region"
+            ]
+          },
+          {
+            "id": "BIZFIB-2.5G-DAL",
+            "name": "Business Fiber 2.5G",
+            "price": 699.99,
+            "features": [
+              "Symmetrical 2.5Gbps bandwidth",
+              "99.99% uptime SLA",
+              "24/7 Priority Business Support",
+              "5 Static IPv4 Addresses",
+              "Dallas Region"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P3",
+        "description": "Request to provide a formal quote for available business fiber upgrades (over 500Mbps) for customer TechNova Solutions LLC (CUST-451) in Dallas. Customer currently has Business Fiber 300Mbps. Found eligible plans: Business Fiber 1G and Business Fiber 2.5G.",
+        "assignment_group": "Sales Team - Dallas",
+        "affected_ci": [
+          "Business Fiber 1G - Dallas",
+          "Business Fiber 2.5G - Dallas"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123465",
+        "status": "created",
+        "assigned_to": "Sales Team - Dallas"
+      }
+    }
+  ]
+}

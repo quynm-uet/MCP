@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-024",
+  "metadata": {
+    "audience": "Cashier",
+    "category": "Order Processing"
+  },
+  "user_prompt": "How do I process a tax-exempt purchase for customer with ID TE-8947382?",
+  "expected_high_level_answer": "Tax-exempt ID TE-8947382 verified (City Schools). Apply code 'TAXEX' before scanning. Requires manager override. Customer must sign exemption certificate.",
+  "intent": "Tax-Exempt Processing",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions",
+      "Check_Compliance_Regulations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tax-exempt customer ID TE-8947382 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'tax_exempt_id': 'TE-8947382'}, date_range={'validation': True}, store_id='2145', include_voids=False) to verify tax-exempt status and review recent transaction history for City Schools.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "tax_exempt_id": "TE-8947382"
+            },
+            "date_range": {
+              "validation": true
+            },
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN-2748391",
+                "amount": 529.99,
+                "payment_type": "Purchase Order",
+                "timestamp": "2024-06-17T14:32:15",
+                "flags": [
+                  "TAX_EXEMPT",
+                  "MANAGER_OVERRIDE_REQUIRED",
+                  "EXEMPT_ID_VERIFIED"
+                ],
+                "customer_id": "TE-8947382",
+                "organization": "City Schools"
+              },
+              {
+                "trans_id": "TXN-2748392",
+                "amount": 1387.25,
+                "payment_type": "Credit Card",
+                "timestamp": "2024-06-03T11:05:08",
+                "flags": [
+                  "TAX_EXEMPT",
+                  "EXEMPT_ID_VERIFIED"
+                ],
+                "customer_id": "TE-8947382",
+                "organization": "City Schools"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.252Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='tax', category='exemption', effective_date='2024-11-30') to retrieve current retail requirements for processing tax-exempt purchases.",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "tax",
+            "category": "exemption",
+            "effective_date": "2024-11-30"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "Tax Exemption Processing",
+                "requirements": [
+                  "Apply code TAXEX to initiate tax-exempt transaction",
+                  "Manager override required for all tax-exempt sales",
+                  "Obtain customer signature on exemption certificate (form TX-EX-21)",
+                  "Retain signed certificate copy for 3 years in store records",
+                  "Validate exemption ID with customer organization (City Schools)"
+                ],
+                "last_updated": "2024-11-30",
+                "document_url": "intranet.mega-retail.com/compliance/tax/tax_exemption_processing_2024.pdf"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.252Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response summarizing the verified tax-exempt status, required code application ('TAXEX'), need for manager override, and obtainment of customer signature on exemption certificate (form TX-EX-21), referencing compliance documentation at intranet.mega-retail.com/compliance/tax/tax_exemption_processing_2024.pdf.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "tax_exempt_id": "TE-8947382"
+        },
+        "date_range": {
+          "validation": true
+        },
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN-2748391",
+            "amount": 529.99,
+            "payment_type": "Purchase Order",
+            "timestamp": "2024-06-17T14:32:15",
+            "flags": [
+              "TAX_EXEMPT",
+              "MANAGER_OVERRIDE_REQUIRED",
+              "EXEMPT_ID_VERIFIED"
+            ],
+            "customer_id": "TE-8947382",
+            "organization": "City Schools"
+          },
+          {
+            "trans_id": "TXN-2748392",
+            "amount": 1387.25,
+            "payment_type": "Credit Card",
+            "timestamp": "2024-06-03T11:05:08",
+            "flags": [
+              "TAX_EXEMPT",
+              "EXEMPT_ID_VERIFIED"
+            ],
+            "customer_id": "TE-8947382",
+            "organization": "City Schools"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.252Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "tax",
+        "category": "exemption",
+        "effective_date": "2024-11-30"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "Tax Exemption Processing",
+            "requirements": [
+              "Apply code TAXEX to initiate tax-exempt transaction",
+              "Manager override required for all tax-exempt sales",
+              "Obtain customer signature on exemption certificate (form TX-EX-21)",
+              "Retain signed certificate copy for 3 years in store records",
+              "Validate exemption ID with customer organization (City Schools)"
+            ],
+            "last_updated": "2024-11-30",
+            "document_url": "intranet.mega-retail.com/compliance/tax/tax_exemption_processing_2024.pdf"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.252Z",
+        "success": true
+      }
+    }
+  ]
+}

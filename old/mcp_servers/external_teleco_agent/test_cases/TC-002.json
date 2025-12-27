@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-002",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "I want to add Disney+ to my plan",
+  "expected_high_level_answer": "Disney+ bundle ($15/month) has been added. First month free. Effective next billing cycle.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse service name \"Disney+\" from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Catalog_AddOns(service_type='streaming', name='Disney+') to retrieve Disney+ bundle details and verify eligibility for ACME Manufacturing employee account.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "streaming",
+            "name": "Disney+",
+            "category": null
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "DISNEY_PLUS_BUNDLE",
+                "price": 15.0,
+                "description": "Disney+ streaming bundle including access to Disney, Pixar, Marvel, and National Geographic content. Available as an add-on for ACME Manufacturing employee accounts. First month free promotional offer.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-EMP-20231215-0893', action='add', service_id='DISNEY_PLUS_BUNDLE', effective_date='2024-07-01') to add Disney+ to the user’s plan with the specified terms.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-EMP-20231215-0893",
+            "action": "add",
+            "service_id": "DISNEY_PLUS_BUNDLE",
+            "effective_date": "2024-07-01"
+          },
+          "response": {
+            "confirmation_id": "ACME-ADD-20240612-4512",
+            "status": "success",
+            "effective_date": "2024-07-01",
+            "billing_impact": 15.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming addition of Disney+ bundle ($15/month), first month free, effective next billing cycle for ACME Manufacturing account."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "streaming",
+        "name": "Disney+",
+        "category": null
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "DISNEY_PLUS_BUNDLE",
+            "price": 15.0,
+            "description": "Disney+ streaming bundle including access to Disney, Pixar, Marvel, and National Geographic content. Available as an add-on for ACME Manufacturing employee accounts. First month free promotional offer.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-EMP-20231215-0893",
+        "action": "add",
+        "service_id": "DISNEY_PLUS_BUNDLE",
+        "effective_date": "2024-07-01"
+      },
+      "response": {
+        "confirmation_id": "ACME-ADD-20240612-4512",
+        "status": "success",
+        "effective_date": "2024-07-01",
+        "billing_impact": 15.0
+      }
+    }
+  ]
+}

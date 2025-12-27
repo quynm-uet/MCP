@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-083",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "My number transfer failed again. Can you tell me what went wrong? My phone number is +15551230099, current carrier is ACME, and my account number is ACME-ACC-785412. My device IMEI is 359876542110223.",
+  "expected_high_level_answer": "Port request failed due to mismatch in account name. Please contact previous provider to update records.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Port_Eligibility",
+      "Get_Device_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse phone number +15551230099, current carrier \"ACME\", and account number \"ACME-ACC-785412\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Port_Eligibility(phone_number='+15551230099', current_carrier='ACME', account_number='ACME-ACC-785412')",
+        "tool_call": {
+          "tool": "Check_Port_Eligibility",
+          "parameters": {
+            "phone_number": "+15551230099",
+            "current_carrier": "ACME",
+            "account_number": "ACME-ACC-785412"
+          },
+          "response": {
+            "eligible": false,
+            "carrier_code": "ACME",
+            "port_type": "wireless",
+            "estimated_time": "unavailable"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Device_Status(imei='359876542110223', check_type='settings')",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "359876542110223",
+            "check_type": "settings"
+          },
+          "response": {
+            "connection_status": "active",
+            "last_seen": "2024-06-18T09:31:24Z",
+            "configuration": {
+              "carrier_profile": "ACME Mobile",
+              "porting_status": "rejected",
+              "account_name_on_file": "ACME Manufacturing Group",
+              "submitted_account_name": "ACME Mfg Group"
+            },
+            "diagnostics": [
+              {
+                "timestamp": "2024-06-18T09:30:11Z",
+                "code": "PORT_ERR_101",
+                "description": "Account name mismatch with current carrier records"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response explaining that the port request failed due to an account name mismatch (\"ACME Mfg Group\" vs \"ACME Manufacturing Group\") with the current carrier, and advise contacting ACME Mobile to update their records."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Port_Eligibility",
+      "parameters": {
+        "phone_number": "+15551230099",
+        "current_carrier": "ACME",
+        "account_number": "ACME-ACC-785412"
+      },
+      "response": {
+        "eligible": false,
+        "carrier_code": "ACME",
+        "port_type": "wireless",
+        "estimated_time": "unavailable"
+      }
+    },
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "359876542110223",
+        "check_type": "settings"
+      },
+      "response": {
+        "connection_status": "active",
+        "last_seen": "2024-06-18T09:31:24Z",
+        "configuration": {
+          "carrier_profile": "ACME Mobile",
+          "porting_status": "rejected",
+          "account_name_on_file": "ACME Manufacturing Group",
+          "submitted_account_name": "ACME Mfg Group"
+        },
+        "diagnostics": [
+          {
+            "timestamp": "2024-06-18T09:30:11Z",
+            "code": "PORT_ERR_101",
+            "description": "Account name mismatch with current carrier records"
+          }
+        ]
+      }
+    }
+  ]
+}

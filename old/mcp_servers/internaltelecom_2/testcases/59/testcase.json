@@ -1,0 +1,163 @@
+{
+  "test_case_id": "TC-059",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "An unauthorized access was attempted on 'edge-router-SFO-03'. Please search the 'auth' index for login failures from the last hour. If you find multiple failed attempts from the same IP address, apply the 'ACL_block_IP' configuration to block that IP.",
+  "expected_high_level_answer": "I found multiple login failure events from IP 192.168.1.100 in the 'auth' index for 'edge-router-SFO-03' (4 failed attempts within the last hour). The 'ACL_block_IP' configuration has been successfully applied to block this IP address. Transaction ID: trx_98765.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Configure_Network_Element"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract device ID ('edge-router-SFO-03'), log index ('auth'), and configuration action ('ACL_block_IP') from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs to search for recent login failures on the specified device.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Analyze the Splunk results to identify if multiple failed logins are coming from the same IP address.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "If multiple failures from the same IP are confirmed, invoke Configure_Network_Element to block that IP address.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing the detected events, the IP blocked, and the transaction ID.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=\"edge-router-SFO-03\" AND (\"Failed login attempt\" OR \"authentication failure\" OR \"invalid credentials\" OR \"user not recognized\")",
+            "index": "auth",
+            "timerange": "last 1 hour",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-10T13:10:45Z",
+                "source": "edge-router-SFO-03",
+                "event": "Failed login attempt from 192.168.1.100: authentication failure",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T13:15:09Z",
+                "source": "edge-router-SFO-03",
+                "event": "Failed login attempt from 192.168.1.100: user not recognized",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-10T13:20:30Z",
+                "source": "edge-router-SFO-03",
+                "event": "Failed login attempt from 192.168.1.100: authentication failure",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-10T13:25:44Z",
+                "source": "edge-router-SFO-03",
+                "event": "Failed login attempt from 192.168.1.100: invalid credentials",
+                "severity": "warning"
+              }
+            ],
+            "count": 4
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "edge-router-SFO-03",
+            "config_operation": "ACL_block_IP",
+            "config_payload": {
+              "format": "json",
+              "data": "{\"action\": \"deny\", \"src_ip\": \"192.168.1.100\", \"description\": \"Automated block for multiple failed login attempts\"}"
+            }
+          },
+          "response": {
+            "device_id": "edge-router-SFO-03",
+            "status": "success",
+            "message": "ACL rule to block IP 192.168.1.100 applied successfully",
+            "transaction_id": "trx_98765"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=\"edge-router-SFO-03\" AND (\"Failed login attempt\" OR \"authentication failure\" OR \"invalid credentials\" OR \"user not recognized\")",
+        "index": "auth",
+        "timerange": "last 1 hour",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-10T13:10:45Z",
+            "source": "edge-router-SFO-03",
+            "event": "Failed login attempt from 192.168.1.100: authentication failure",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T13:15:09Z",
+            "source": "edge-router-SFO-03",
+            "event": "Failed login attempt from 192.168.1.100: user not recognized",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-10T13:20:30Z",
+            "source": "edge-router-SFO-03",
+            "event": "Failed login attempt from 192.168.1.100: authentication failure",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-10T13:25:44Z",
+            "source": "edge-router-SFO-03",
+            "event": "Failed login attempt from 192.168.1.100: invalid credentials",
+            "severity": "warning"
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "edge-router-SFO-03",
+        "config_operation": "ACL_block_IP",
+        "config_payload": {
+          "format": "json",
+          "data": "{\"action\": \"deny\", \"src_ip\": \"192.168.1.100\", \"description\": \"Automated block for multiple failed login attempts\"}"
+        }
+      },
+      "response": {
+        "device_id": "edge-router-SFO-03",
+        "status": "success",
+        "message": "ACL rule to block IP 192.168.1.100 applied successfully",
+        "transaction_id": "trx_98765"
+      }
+    }
+  ]
+}

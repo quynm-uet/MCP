@@ -1,0 +1,130 @@
+{
+  "test_case_id": "TC-003",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Why was my prescription claim CLM-4598832 denied?",
+  "expected_high_level_answer": "Your claim for Enbrel was denied due to prior authorization requirements. I've initiated the PA process with your provider. Reference #PA-2024-5621.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_Status",
+      "Create_Prior_Auth"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Claims_Status(claim_id='CLM-4598832', member_id='M112345678') to check the status and reason for denial of the prescription claim.",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "CLM-4598832",
+            "member_id": "M112345678"
+          },
+          "response": {
+            "status": "Denied",
+            "last_updated": "2024-06-27T10:12:45Z",
+            "expected_completion": null,
+            "amount_billed": 4987.34,
+            "amount_approved": 0.0,
+            "denial_reason": "Prior authorization required for Enbrel 50mg weekly as per plan policy."
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Detect from the claim status response that prior authorization is required for Enbrel 50mg weekly as per plan policy."
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Prior_Auth(    member_id='M112345678',    service_details={      'medication': 'Enbrel',      'dosage': '50mg weekly',      'diagnosis_code': 'M06.9',      'prescription_date': '2024-06-25'    },    provider_info={      'provider_name': 'Dr. Sarah Patel',      'provider_npi': '1639285710',      'facility_name': 'HealthSure Rheumatology Clinic',      'facility_id': 'HSR-2201'    } ) to initiate the prior authorization process.",
+        "tool_call": {
+          "tool": "Create_Prior_Auth",
+          "parameters": {
+            "member_id": "M112345678",
+            "service_details": {
+              "medication": "Enbrel",
+              "dosage": "50mg weekly",
+              "diagnosis_code": "M06.9",
+              "prescription_date": "2024-06-25"
+            },
+            "provider_info": {
+              "provider_name": "Dr. Sarah Patel",
+              "provider_npi": "1639285710",
+              "facility_name": "HealthSure Rheumatology Clinic",
+              "facility_id": "HSR-2201"
+            }
+          },
+          "response": {
+            "auth_number": "PA-2024-5621",
+            "status": "Initiated",
+            "requirements": [
+              "Provider chart notes indicating diagnosis",
+              "Documentation of previous therapies tried and failed",
+              "Completed Enbrel prescription form"
+            ],
+            "timeline": {
+              "submission_date": "2024-06-27",
+              "expected_decision_date": "2024-07-02"
+            },
+            "tracking_url": "https://providerportal.healthsure.com/priorauth/PA-2024-5621"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response to the user with the denial reason, the initiation of the prior authorization, the reference number (PA-2024-5621), next required documentation, expected decision date (2024-07-02), and provide the tracking URL: https://providerportal.healthsure.com/priorauth/PA-2024-5621."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "CLM-4598832",
+        "member_id": "M112345678"
+      },
+      "response": {
+        "status": "Denied",
+        "last_updated": "2024-06-27T10:12:45Z",
+        "expected_completion": null,
+        "amount_billed": 4987.34,
+        "amount_approved": 0.0,
+        "denial_reason": "Prior authorization required for Enbrel 50mg weekly as per plan policy."
+      }
+    },
+    {
+      "tool": "Create_Prior_Auth",
+      "parameters": {
+        "member_id": "M112345678",
+        "service_details": {
+          "medication": "Enbrel",
+          "dosage": "50mg weekly",
+          "diagnosis_code": "M06.9",
+          "prescription_date": "2024-06-25"
+        },
+        "provider_info": {
+          "provider_name": "Dr. Sarah Patel",
+          "provider_npi": "1639285710",
+          "facility_name": "HealthSure Rheumatology Clinic",
+          "facility_id": "HSR-2201"
+        }
+      },
+      "response": {
+        "auth_number": "PA-2024-5621",
+        "status": "Initiated",
+        "requirements": [
+          "Provider chart notes indicating diagnosis",
+          "Documentation of previous therapies tried and failed",
+          "Completed Enbrel prescription form"
+        ],
+        "timeline": {
+          "submission_date": "2024-06-27",
+          "expected_decision_date": "2024-07-02"
+        },
+        "tracking_url": "https://providerportal.healthsure.com/priorauth/PA-2024-5621"
+      }
+    }
+  ]
+}

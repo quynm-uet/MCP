@@ -1,0 +1,156 @@
+{
+  "test_case_id": "TC-011",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "Can you show me the unlimited family plans you offer?",
+  "expected_high_level_answer": "Our Family Unlimited plan includes 4 lines for $160/month. It comes with 5G hotspot access, Disney+, and free international texting. Want to switch or see more options?",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify that the user is requesting information about ACME Manufacturing’s family unlimited mobile plans."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Catalog_AddOns(service_type='data', category='family_plans') to retrieve all available family unlimited plan options.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "category": "family_plans"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "acme_family_unlimited_4line",
+                "price": 160.0,
+                "description": "ACME Family Unlimited Plan: Includes 4 lines with unlimited 5G data, hotspot access, Disney+ streaming, and free international texting. Designed for ACME Manufacturing families and teams with high connectivity needs.",
+                "eligibility": true
+              },
+              {
+                "service_id": "acme_family_unlimited_3line",
+                "price": 130.0,
+                "description": "ACME Family Unlimited Plan: 3 lines with unlimited 5G data, hotspot, Disney+, and international texting.",
+                "eligibility": true
+              },
+              {
+                "service_id": "acme_family_unlimited_5line",
+                "price": 190.0,
+                "description": "ACME Family Unlimited Plan: 5 lines with all unlimited features, hotspot, Disney+, and free international texting.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Billing_CurrentInvoice(account_id='ACME-ACC-0001', billing_cycle='current') to review the user's current monthly mobile service charges for comparison.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-ACC-0001",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-2024-06-12345",
+            "amount_due": 210.0,
+            "due_date": "2024-06-20",
+            "balance": 210.0,
+            "charges": [
+              {
+                "description": "ACME Single Unlimited (2 lines)",
+                "amount": 120.0
+              },
+              {
+                "description": "International Calling Add-On",
+                "amount": 30.0
+              },
+              {
+                "description": "Data Hotspot Add-On",
+                "amount": 25.0
+              },
+              {
+                "description": "Device Protection Plan",
+                "amount": 35.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response summarizing the available ACME Family Unlimited plans, their features and pricing, and offer to assist with switching plans or exploring more options."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "category": "family_plans"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "acme_family_unlimited_4line",
+            "price": 160.0,
+            "description": "ACME Family Unlimited Plan: Includes 4 lines with unlimited 5G data, hotspot access, Disney+ streaming, and free international texting. Designed for ACME Manufacturing families and teams with high connectivity needs.",
+            "eligibility": true
+          },
+          {
+            "service_id": "acme_family_unlimited_3line",
+            "price": 130.0,
+            "description": "ACME Family Unlimited Plan: 3 lines with unlimited 5G data, hotspot, Disney+, and international texting.",
+            "eligibility": true
+          },
+          {
+            "service_id": "acme_family_unlimited_5line",
+            "price": 190.0,
+            "description": "ACME Family Unlimited Plan: 5 lines with all unlimited features, hotspot, Disney+, and free international texting.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-ACC-0001",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-2024-06-12345",
+        "amount_due": 210.0,
+        "due_date": "2024-06-20",
+        "balance": 210.0,
+        "charges": [
+          {
+            "description": "ACME Single Unlimited (2 lines)",
+            "amount": 120.0
+          },
+          {
+            "description": "International Calling Add-On",
+            "amount": 30.0
+          },
+          {
+            "description": "Data Hotspot Add-On",
+            "amount": 25.0
+          },
+          {
+            "description": "Device Protection Plan",
+            "amount": 35.0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "test_case_id": "TC-077",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Billing Dispute Resolution"
+  },
+  "user_prompt": "A high-value client, C-101-A, called very unhappy about their bill for last month, claiming they paid for service quality they didn't receive. Find out if their complaint has merit and send a notification for them?",
+  "expected_high_level_answer": "Analysis confirms that customer C-101-A experienced a 4-hour period of degraded latency last month, falling below their SLA target. Their invoice for that period was $5,500. A customer notification has been sent acknowledging the issue and including a pre-approved SLA credit recommendation.",
+  "intent": "Billing Dispute Resolution",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Billing_System",
+      "Query_NetworkMetrics_KPI",
+      "Send_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'C-101-A' and billing period 2024-06-01 to 2024-06-30 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Billing_System(customer_id='C-101-A', query_type='invoice_details', date_range={'start': '2024-06-01', 'end': '2024-06-30'}).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='C-101-A', metrics=['latency', 'packet_loss', 'jitter', 'uptime'], period='2024-06').",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Send_Notification(customer_id='C-101-A', template='sla_report', data={'report_url': 'https://portal.telecomxnet.com/reports/sla/C-101-A/2024-06'}).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize the findings to confirm SLA breach, compose and send a response acknowledging the issue and recommending an SLA credit.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "C-101-A",
+            "query_type": "invoice_details",
+            "date_range": {
+              "start": "2024-06-01",
+              "end": "2024-06-30"
+            }
+          },
+          "response": {
+            "customer_id": "C-101-A",
+            "details": {
+              "invoices": [
+                {
+                  "id": "INV-20240601-5500",
+                  "date": "2024-06-01",
+                  "amount": 5500
+                }
+              ],
+              "payments": [
+                {
+                  "id": "PAY-20240602-5500",
+                  "date": "2024-06-02",
+                  "amount": 5500
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_NetworkMetrics_KPI with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_NetworkMetrics_KPI",
+          "parameters": {
+            "customer_id": "C-101-A",
+            "metrics": [
+              "latency",
+              "packet_loss",
+              "jitter",
+              "uptime"
+            ],
+            "period": "2024-06"
+          },
+          "response": {
+            "metrics": [
+              {
+                "name": "latency",
+                "value": 95.2,
+                "unit": "ms",
+                "sla_target": 50,
+                "compliant": false
+              },
+              {
+                "name": "latency_degraded_period_hours",
+                "value": 4,
+                "unit": "hours",
+                "sla_target": 0,
+                "compliant": false
+              },
+              {
+                "name": "packet_loss",
+                "value": 0.2,
+                "unit": "%",
+                "sla_target": 0.1,
+                "compliant": true
+              },
+              {
+                "name": "jitter",
+                "value": 3.4,
+                "unit": "ms",
+                "sla_target": 5,
+                "compliant": true
+              },
+              {
+                "name": "uptime",
+                "value": 99.95,
+                "unit": "%",
+                "sla_target": 99.99,
+                "compliant": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Send_Notification with the provided parameters.",
+        "tool_call": {
+          "tool": "Send_Notification",
+          "parameters": {
+            "customer_id": "C-101-A",
+            "template": "sla_report",
+            "data": {
+              "report_url": "https://portal.telecomxnet.com/reports/sla/C-101-A/2024-06"
+            }
+          },
+          "response": {
+            "status": "sent",
+            "message_id": "NTF-20240603-9587"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "C-101-A",
+        "query_type": "invoice_details",
+        "date_range": {
+          "start": "2024-06-01",
+          "end": "2024-06-30"
+        }
+      },
+      "response": {
+        "customer_id": "C-101-A",
+        "details": {
+          "invoices": [
+            {
+              "id": "INV-20240601-5500",
+              "date": "2024-06-01",
+              "amount": 5500
+            }
+          ],
+          "payments": [
+            {
+              "id": "PAY-20240602-5500",
+              "date": "2024-06-02",
+              "amount": 5500
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "C-101-A",
+        "metrics": [
+          "latency",
+          "packet_loss",
+          "jitter",
+          "uptime"
+        ],
+        "period": "2024-06"
+      },
+      "response": {
+        "metrics": [
+          {
+            "name": "latency",
+            "value": 95.2,
+            "unit": "ms",
+            "sla_target": 50,
+            "compliant": false
+          },
+          {
+            "name": "latency_degraded_period_hours",
+            "value": 4,
+            "unit": "hours",
+            "sla_target": 0,
+            "compliant": false
+          },
+          {
+            "name": "packet_loss",
+            "value": 0.2,
+            "unit": "%",
+            "sla_target": 0.1,
+            "compliant": true
+          },
+          {
+            "name": "jitter",
+            "value": 3.4,
+            "unit": "ms",
+            "sla_target": 5,
+            "compliant": true
+          },
+          {
+            "name": "uptime",
+            "value": 99.95,
+            "unit": "%",
+            "sla_target": 99.99,
+            "compliant": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Send_Notification",
+      "parameters": {
+        "customer_id": "C-101-A",
+        "template": "sla_report",
+        "data": {
+          "report_url": "https://portal.telecomxnet.com/reports/sla/C-101-A/2024-06"
+        }
+      },
+      "response": {
+        "status": "sent",
+        "message_id": "NTF-20240603-9587"
+      }
+    }
+  ]
+}

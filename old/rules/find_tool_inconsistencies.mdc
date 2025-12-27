@@ -1,0 +1,89 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+
+# Tool Schema Inconsistency Finder
+
+## Purpose
+This rule validates that input and output schemas for tools are consistent across all test case calls in the JSON files. It compares actual usage against the expected schemas defined in `tool_catalog.tsv`.
+
+## Process
+
+### 1. Read Tool Definition
+- Load the tool catalog from `{AGENT_PATH}/test_cases/tools/tool_catalog.tsv` or `{AGENT_PATH}/tools/tool_catalog.tsv`
+- Extract the expected input and output schemas for the target tool
+- Parse the JSON schema definitions to understand required and optional fields
+
+### 2. Read Tool Test Cases
+- Load the tool test cases from `{AGENT_PATH}/test_cases/tools/{TOOL_NAME}.json` or `{AGENT_PATH}/tools/{TOOL_NAME}.json`
+- Each file contains an array of test cases with actual input/output examples
+
+### 3. Analyze Inconsistencies
+For each test case in the JSON file:
+
+#### Input Schema Validation:
+- Check if all required fields from the catalog are present
+- Identify any extra fields not defined in the catalog
+- Verify field types match the expected types
+- Note if optional fields are consistently used or omitted
+
+#### Output Schema Validation:
+- Check if all fields from the catalog are present (outputs should be complete)
+- Identify any missing fields (these need to be filled)
+- Identify any extra fields not defined in the catalog
+- Verify field types match the expected types
+- Ensure array structures are consistent
+
+### 4. Generate Report
+Create a file `{TOOL_NAME}_inconsistencies.md` with:
+- Summary of inconsistencies found
+- Detailed list of issues by test case ID
+- Recommendations for fixes
+- Pattern analysis (e.g., if certain fields are consistently missing)
+
+## Schema Interpretation Rules
+
+### Input Parameters:
+- If a parameter is omitted in some test cases, it's likely optional
+- All parameters defined in the catalog should appear in at least one test case
+- Extra parameters not in the catalog indicate either:
+  - The catalog needs updating
+  - The test case has an error
+
+### Output Parameters:
+- All fields defined in the catalog should appear in every output
+- Missing fields indicate incomplete test data that needs to be filled
+- Extra fields may indicate catalog needs updating
+
+## Example Usage
+
+To analyze a specific tool:
+1. Set `AGENT_PATH` to the agent directory (e.g., "external_teleco_agent", "internal_healthcare_agent", "external_manufacturing_agent")
+2. Set `TOOL_NAME` to the tool you want to analyze (e.g., "Get_Catalog_AddOns")
+3. Run the analysis comparing the JSON test cases against the TSV catalog
+4. Review the generated `{AGENT_PATH}/test_cases/tools/{TOOL_NAME}_inconsistencies.md` file (or `{AGENT_PATH}/tools/{TOOL_NAME}_inconsistencies.md` if tools were there)
+5. Fix inconsistencies by either:
+   - Updating test cases to match the catalog
+   - Updating the catalog to reflect actual usage
+   - Adding missing output fields to test cases
+
+## Supported Agent Paths
+
+This rule works with any agent that follows the standard structure:
+- `external_teleco_agent/`
+- `internal_healthcare_agent/`
+- `external_manufacturing_agent/`
+- `externalretail/`
+- `internalmanufacturing/`
+- Any other agent with the structure: `{AGENT_PATH}/test_cases/tools/` or `{AGENT_PATH}/tools/`
+
+## Implementation Notes
+
+The analysis should handle:
+- Nested objects in schemas
+- Array types with consistent element structures
+- Optional vs required field detection
+- Type validation (string, number, boolean, date, datetime, array, object)
+- Special cases like null values for optional fields

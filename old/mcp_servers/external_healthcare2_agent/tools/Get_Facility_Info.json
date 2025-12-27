@@ -1,0 +1,1445 @@
+{
+  "tool_name": "Get_Facility_Info",
+  "tool_metadata": {
+    "purpose": "Get facility information and metrics",
+    "connector_type": "Healthcare Analytics Platform",
+    "input_schema": {
+      "facility_id": "string",
+      "facility_name": "string"
+    },
+    "output_schema": {
+      "facility_details": "object",
+      "ratings": "object",
+      "wait_times": "object",
+      "services": "array",
+      "emergency_services": "boolean"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-103",
+      "input": {
+        "facility_id": null,
+        "facility_name": "City Hospital"
+      },
+      "output": {
+        "facility_details": {
+          "facility_id": "CH001",
+          "facility_name": "City Hospital",
+          "departments": [
+            {
+              "name": "Radiology",
+              "hours": {
+                "monday": "07:00-20:00",
+                "tuesday": "07:00-20:00",
+                "wednesday": "07:00-20:00",
+                "thursday": "07:00-20:00",
+                "friday": "07:00-20:00",
+                "saturday": null,
+                "sunday": null
+              },
+              "location": {
+                "building": "Main",
+                "floor": 2,
+                "room": "201-210"
+              }
+            }
+          ]
+        },
+        "ratings": {
+          "overall": 4.7,
+          "reviews_count": 250
+        },
+        "wait_times": {
+          "average_minutes": 20
+        },
+        "services": [
+          "X-ray",
+          "MRI",
+          "CT Scan",
+          "Ultrasound",
+          "Mammography"
+        ],
+        "emergency_services": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-103",
+        "metadata": {
+          "audience": "Subscriber",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Check City Hospital radiology hours and compare provider ratings.",
+        "expected_high_level_answer": "Radiology open Mon–Fri 7 AM–8 PM. Top provider: Dr. Smith, 4.8/5 (80% engagement).",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Facility_Info",
+            "Search_Provider_Directory"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract facility name \"City Hospital\" and department \"Radiology\" from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Facility_Info(facility_name='City Hospital') to retrieve the facility ID and radiology department details.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": null,
+                  "facility_name": "City Hospital"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "CH001",
+                    "facility_name": "City Hospital",
+                    "departments": [
+                      {
+                        "name": "Radiology",
+                        "hours": {
+                          "monday": "07:00-20:00",
+                          "tuesday": "07:00-20:00",
+                          "wednesday": "07:00-20:00",
+                          "thursday": "07:00-20:00",
+                          "friday": "07:00-20:00",
+                          "saturday": null,
+                          "sunday": null
+                        },
+                        "location": {
+                          "building": "Main",
+                          "floor": 2,
+                          "room": "201-210"
+                        }
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "overall": 4.7,
+                    "reviews_count": 250
+                  },
+                  "wait_times": {
+                    "average_minutes": 20
+                  },
+                  "services": [
+                    "X-ray",
+                    "MRI",
+                    "CT Scan",
+                    "Ultrasound",
+                    "Mammography"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Search_Provider_Directory(specialty='Radiology', location={'facility_id': 'CH001'}, filters={'include_ratings': True}) to obtain provider ratings and engagement scores.",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Radiology",
+                  "location": {
+                    "facility_id": "CH001"
+                  },
+                  "filters": {
+                    "include_ratings": true
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1589234567",
+                      "name": "Dr. Emily Smith",
+                      "specialties": [
+                        "Radiology",
+                        "Diagnostic Imaging"
+                      ],
+                      "location": {
+                        "facility_id": "CH001",
+                        "department": "Radiology",
+                        "room": "205"
+                      },
+                      "availability": {
+                        "monday": "08:00-18:00",
+                        "tuesday": "08:00-18:00",
+                        "wednesday": "08:00-18:00",
+                        "thursday": "08:00-18:00",
+                        "friday": "08:00-17:00"
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "reviews_count": 120,
+                        "engagement": 0.8
+                      }
+                    },
+                    {
+                      "npi": "1489123456",
+                      "name": "Dr. Michael Lee",
+                      "specialties": [
+                        "Radiology",
+                        "Interventional Radiology"
+                      ],
+                      "location": {
+                        "facility_id": "CH001",
+                        "department": "Radiology",
+                        "room": "208"
+                      },
+                      "availability": {
+                        "monday": "09:00-17:00",
+                        "tuesday": "09:00-17:00",
+                        "wednesday": "09:00-17:00",
+                        "thursday": "09:00-17:00",
+                        "friday": "09:00-17:00"
+                      },
+                      "ratings": {
+                        "average": 4.5,
+                        "reviews_count": 80,
+                        "engagement": 0.65
+                      }
+                    },
+                    {
+                      "npi": "1378945612",
+                      "name": "Dr. Anita Patel",
+                      "specialties": [
+                        "Radiology"
+                      ],
+                      "location": {
+                        "facility_id": "CH001",
+                        "department": "Radiology",
+                        "room": "209"
+                      },
+                      "availability": {
+                        "monday": "07:00-15:00",
+                        "tuesday": "07:00-15:00",
+                        "wednesday": "07:00-15:00",
+                        "thursday": "07:00-15:00",
+                        "friday": "07:00-15:00"
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "reviews_count": 60,
+                        "engagement": 0.72
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response summarizing City Hospital radiology department hours and comparing provider ratings."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": null,
+              "facility_name": "City Hospital"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "CH001",
+                "facility_name": "City Hospital",
+                "departments": [
+                  {
+                    "name": "Radiology",
+                    "hours": {
+                      "monday": "07:00-20:00",
+                      "tuesday": "07:00-20:00",
+                      "wednesday": "07:00-20:00",
+                      "thursday": "07:00-20:00",
+                      "friday": "07:00-20:00",
+                      "saturday": null,
+                      "sunday": null
+                    },
+                    "location": {
+                      "building": "Main",
+                      "floor": 2,
+                      "room": "201-210"
+                    }
+                  }
+                ]
+              },
+              "ratings": {
+                "overall": 4.7,
+                "reviews_count": 250
+              },
+              "wait_times": {
+                "average_minutes": 20
+              },
+              "services": [
+                "X-ray",
+                "MRI",
+                "CT Scan",
+                "Ultrasound",
+                "Mammography"
+              ],
+              "emergency_services": true
+            }
+          },
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Radiology",
+              "location": {
+                "facility_id": "CH001"
+              },
+              "filters": {
+                "include_ratings": true
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1589234567",
+                  "name": "Dr. Emily Smith",
+                  "specialties": [
+                    "Radiology",
+                    "Diagnostic Imaging"
+                  ],
+                  "location": {
+                    "facility_id": "CH001",
+                    "department": "Radiology",
+                    "room": "205"
+                  },
+                  "availability": {
+                    "monday": "08:00-18:00",
+                    "tuesday": "08:00-18:00",
+                    "wednesday": "08:00-18:00",
+                    "thursday": "08:00-18:00",
+                    "friday": "08:00-17:00"
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "reviews_count": 120,
+                    "engagement": 0.8
+                  }
+                },
+                {
+                  "npi": "1489123456",
+                  "name": "Dr. Michael Lee",
+                  "specialties": [
+                    "Radiology",
+                    "Interventional Radiology"
+                  ],
+                  "location": {
+                    "facility_id": "CH001",
+                    "department": "Radiology",
+                    "room": "208"
+                  },
+                  "availability": {
+                    "monday": "09:00-17:00",
+                    "tuesday": "09:00-17:00",
+                    "wednesday": "09:00-17:00",
+                    "thursday": "09:00-17:00",
+                    "friday": "09:00-17:00"
+                  },
+                  "ratings": {
+                    "average": 4.5,
+                    "reviews_count": 80,
+                    "engagement": 0.65
+                  }
+                },
+                {
+                  "npi": "1378945612",
+                  "name": "Dr. Anita Patel",
+                  "specialties": [
+                    "Radiology"
+                  ],
+                  "location": {
+                    "facility_id": "CH001",
+                    "department": "Radiology",
+                    "room": "209"
+                  },
+                  "availability": {
+                    "monday": "07:00-15:00",
+                    "tuesday": "07:00-15:00",
+                    "wednesday": "07:00-15:00",
+                    "thursday": "07:00-15:00",
+                    "friday": "07:00-15:00"
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "reviews_count": 60,
+                    "engagement": 0.72
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-097",
+      "input": {
+        "facility_id": "KIMCLIN001",
+        "facility_name": "Kim Cardiology Clinic"
+      },
+      "output": {
+        "facility_details": {
+          "facility_id": "KIMCLIN001",
+          "facility_name": "Kim Cardiology Clinic",
+          "address": {
+            "street": "5400 Wilshire Blvd",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip": "90036"
+          },
+          "phone": "(323) 555-7211",
+          "hours": {
+            "monday": "08:00-18:00",
+            "tuesday": "08:00-18:00",
+            "wednesday": "08:00-18:00",
+            "thursday": "08:00-18:00",
+            "friday": "08:00-18:00",
+            "saturday": null,
+            "sunday": null
+          },
+          "last_hours_update": "2024-06-14T09:13:00Z"
+        },
+        "ratings": {
+          "google": 4.7,
+          "yelp": 4.9,
+          "healthgrades": 4.8
+        },
+        "wait_times": {
+          "average_minutes": 17
+        },
+        "services": [
+          "Cardiac Consultation",
+          "Echocardiography",
+          "Stress Testing",
+          "Holter Monitoring",
+          "Electrocardiogram (ECG)"
+        ],
+        "emergency_services": false
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-097",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Verify Dr. Kim’s cardiology credentials and check her clinic hours.",
+        "expected_high_level_answer": "Dr. Kim is board-certified in cardiology, with a valid medical license through 2027.Her clinic is open Monday to Friday, 8:00 AM to 6:00 PM. Credentials verified in 4 seconds; last updated 10 hours ago.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Provider_Details",
+            "Get_Facility_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse Dr. Kim's provider ID (1649365872) from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Provider_Details(provider_id='1649365872', include_quality_metrics=True) to verify Dr. Kim’s cardiology credentials.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "1649365872",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "name": "Dr. Hyun J. Kim",
+                    "specialty": "Cardiology",
+                    "board_certifications": [
+                      {
+                        "certification": "American Board of Internal Medicine - Cardiology",
+                        "certified_since": "2015-10-20",
+                        "valid_through": "2027-12-31"
+                      }
+                    ],
+                    "medical_license": {
+                      "license_number": "CA492837",
+                      "state": "California",
+                      "status": "Active",
+                      "issue_date": "2014-06-15",
+                      "expiration_date": "2027-12-31"
+                    },
+                    "npi": "1649365872",
+                    "affiliated_facilities": [
+                      {
+                        "facility_id": "KIMCLIN001",
+                        "facility_name": "Kim Cardiology Clinic"
+                      }
+                    ],
+                    "last_credential_verification": {
+                      "verified_on": "2024-06-14T05:43:12Z",
+                      "verification_duration_seconds": 4
+                    }
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "plans": [
+                      "Blue Shield PPO",
+                      "Aetna Managed Choice",
+                      "UnitedHealthcare Gold"
+                    ]
+                  },
+                  "quality_metrics": {
+                    "patient_satisfaction_score": 94,
+                    "average_rating": 4.8,
+                    "readmission_rate": 2.1
+                  },
+                  "languages": [
+                    "English",
+                    "Korean",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Facility_Info(facility_id='KIMCLIN001', facility_name='Kim Cardiology Clinic') to retrieve the clinic’s operating hours.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": "KIMCLIN001",
+                  "facility_name": "Kim Cardiology Clinic"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "KIMCLIN001",
+                    "facility_name": "Kim Cardiology Clinic",
+                    "address": {
+                      "street": "5400 Wilshire Blvd",
+                      "city": "Los Angeles",
+                      "state": "CA",
+                      "zip": "90036"
+                    },
+                    "phone": "(323) 555-7211",
+                    "hours": {
+                      "monday": "08:00-18:00",
+                      "tuesday": "08:00-18:00",
+                      "wednesday": "08:00-18:00",
+                      "thursday": "08:00-18:00",
+                      "friday": "08:00-18:00",
+                      "saturday": null,
+                      "sunday": null
+                    },
+                    "last_hours_update": "2024-06-14T09:13:00Z"
+                  },
+                  "ratings": {
+                    "google": 4.7,
+                    "yelp": 4.9,
+                    "healthgrades": 4.8
+                  },
+                  "wait_times": {
+                    "average_minutes": 17
+                  },
+                  "services": [
+                    "Cardiac Consultation",
+                    "Echocardiography",
+                    "Stress Testing",
+                    "Holter Monitoring",
+                    "Electrocardiogram (ECG)"
+                  ],
+                  "emergency_services": false
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with Dr. Kim’s credentials and her clinic hours."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1649365872",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "name": "Dr. Hyun J. Kim",
+                "specialty": "Cardiology",
+                "board_certifications": [
+                  {
+                    "certification": "American Board of Internal Medicine - Cardiology",
+                    "certified_since": "2015-10-20",
+                    "valid_through": "2027-12-31"
+                  }
+                ],
+                "medical_license": {
+                  "license_number": "CA492837",
+                  "state": "California",
+                  "status": "Active",
+                  "issue_date": "2014-06-15",
+                  "expiration_date": "2027-12-31"
+                },
+                "npi": "1649365872",
+                "affiliated_facilities": [
+                  {
+                    "facility_id": "KIMCLIN001",
+                    "facility_name": "Kim Cardiology Clinic"
+                  }
+                ],
+                "last_credential_verification": {
+                  "verified_on": "2024-06-14T05:43:12Z",
+                  "verification_duration_seconds": 4
+                }
+              },
+              "network_status": {
+                "in_network": true,
+                "plans": [
+                  "Blue Shield PPO",
+                  "Aetna Managed Choice",
+                  "UnitedHealthcare Gold"
+                ]
+              },
+              "quality_metrics": {
+                "patient_satisfaction_score": 94,
+                "average_rating": 4.8,
+                "readmission_rate": 2.1
+              },
+              "languages": [
+                "English",
+                "Korean",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          },
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": "KIMCLIN001",
+              "facility_name": "Kim Cardiology Clinic"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "KIMCLIN001",
+                "facility_name": "Kim Cardiology Clinic",
+                "address": {
+                  "street": "5400 Wilshire Blvd",
+                  "city": "Los Angeles",
+                  "state": "CA",
+                  "zip": "90036"
+                },
+                "phone": "(323) 555-7211",
+                "hours": {
+                  "monday": "08:00-18:00",
+                  "tuesday": "08:00-18:00",
+                  "wednesday": "08:00-18:00",
+                  "thursday": "08:00-18:00",
+                  "friday": "08:00-18:00",
+                  "saturday": null,
+                  "sunday": null
+                },
+                "last_hours_update": "2024-06-14T09:13:00Z"
+              },
+              "ratings": {
+                "google": 4.7,
+                "yelp": 4.9,
+                "healthgrades": 4.8
+              },
+              "wait_times": {
+                "average_minutes": 17
+              },
+              "services": [
+                "Cardiac Consultation",
+                "Echocardiography",
+                "Stress Testing",
+                "Holter Monitoring",
+                "Electrocardiogram (ECG)"
+              ],
+              "emergency_services": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-004",
+      "input": {
+        "facility_id": "MG-ER-01983",
+        "facility_name": "Mercy General ER"
+      },
+      "output": {
+        "facility_details": {
+          "facility_id": "MG-ER-01983",
+          "facility_name": "Mercy General ER",
+          "address": "1400 Mercy Drive, Sacramento, CA 95819",
+          "phone": "(916) 555-0100",
+          "website": "https://www.mercygeneraler.org",
+          "department": "Emergency Room",
+          "network_status": "In-Network"
+        },
+        "ratings": {
+          "average_rating": 4.3,
+          "number_of_reviews": 182,
+          "source": "Healthgrades"
+        },
+        "wait_times": {
+          "average_wait_minutes": 32,
+          "last_updated": "2024-02-15T08:00:00Z"
+        },
+        "services": [
+          "Adult Emergency Care",
+          "Pediatric Emergency Care",
+          "Trauma Care",
+          "Cardiac Emergency",
+          "On-site Imaging",
+          "Laboratory Services"
+        ],
+        "emergency_services": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-004",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "Show me my EOB for the emergency room visit",
+        "expected_high_level_answer": "Here's your EOB for DOS 02/15/2024 at Mercy General ER. Total billed: $3, 250. Your responsibility: $150 copay. United Health paid: $3, 100.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_EOB",
+            "Get_Facility_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse the date of service (02/15/2024) and facility (Mercy General ER) from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_EOB(member_id='UHC1234567', date_range={'from': '2024-02-15', 'to': '2024-02-15'}, claim_id='EOB12345678') to retrieve the Explanation of Benefits for the emergency room visit.",
+              "tool_call": {
+                "tool": "Get_Claims_EOB",
+                "parameters": {
+                  "member_id": "UHC1234567",
+                  "date_range": {
+                    "from": "2024-02-15",
+                    "to": "2024-02-15"
+                  },
+                  "claim_id": "EOB12345678"
+                },
+                "response": {
+                  "eob_id": "EOB12345678",
+                  "total_billed": 3250.0,
+                  "member_responsibility": 150.0,
+                  "plan_paid": 3100.0,
+                  "service_details": [
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "99285",
+                      "description": "Emergency department visit, high severity",
+                      "billed_amount": 1750.0,
+                      "allowed_amount": 1700.0,
+                      "plan_paid": 1650.0,
+                      "member_responsibility": 50.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "80048",
+                      "description": "Basic metabolic panel",
+                      "billed_amount": 350.0,
+                      "allowed_amount": 340.0,
+                      "plan_paid": 340.0,
+                      "member_responsibility": 0.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "93005",
+                      "description": "Electrocardiogram, tracing only",
+                      "billed_amount": 150.0,
+                      "allowed_amount": 145.0,
+                      "plan_paid": 145.0,
+                      "member_responsibility": 0.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "71020",
+                      "description": "Chest x-ray, two views",
+                      "billed_amount": 350.0,
+                      "allowed_amount": 340.0,
+                      "plan_paid": 340.0,
+                      "member_responsibility": 0.0,
+                      "provider_name": "Mercy General ER"
+                    },
+                    {
+                      "service_date": "2024-02-15",
+                      "procedure_code": "A0999",
+                      "description": "Miscellaneous ambulance service (ER copay)",
+                      "billed_amount": 650.0,
+                      "allowed_amount": 625.0,
+                      "plan_paid": 625.0,
+                      "member_responsibility": 100.0,
+                      "provider_name": "Mercy General ER"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Facility_Info(facility_id='MG-ER-01983', facility_name='Mercy General ER') to gather additional information about the facility.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": "MG-ER-01983",
+                  "facility_name": "Mercy General ER"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "MG-ER-01983",
+                    "facility_name": "Mercy General ER",
+                    "address": "1400 Mercy Drive, Sacramento, CA 95819",
+                    "phone": "(916) 555-0100",
+                    "website": "https://www.mercygeneraler.org",
+                    "department": "Emergency Room",
+                    "network_status": "In-Network"
+                  },
+                  "ratings": {
+                    "average_rating": 4.3,
+                    "number_of_reviews": 182,
+                    "source": "Healthgrades"
+                  },
+                  "wait_times": {
+                    "average_wait_minutes": 32,
+                    "last_updated": "2024-02-15T08:00:00Z"
+                  },
+                  "services": [
+                    "Adult Emergency Care",
+                    "Pediatric Emergency Care",
+                    "Trauma Care",
+                    "Cardiac Emergency",
+                    "On-site Imaging",
+                    "Laboratory Services"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a summary response with key EOB financial details, including total billed, member responsibility, and plan payment, along with relevant facility information."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_EOB",
+            "parameters": {
+              "member_id": "UHC1234567",
+              "date_range": {
+                "from": "2024-02-15",
+                "to": "2024-02-15"
+              },
+              "claim_id": "EOB12345678"
+            },
+            "response": {
+              "eob_id": "EOB12345678",
+              "total_billed": 3250.0,
+              "member_responsibility": 150.0,
+              "plan_paid": 3100.0,
+              "service_details": [
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "99285",
+                  "description": "Emergency department visit, high severity",
+                  "billed_amount": 1750.0,
+                  "allowed_amount": 1700.0,
+                  "plan_paid": 1650.0,
+                  "member_responsibility": 50.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "80048",
+                  "description": "Basic metabolic panel",
+                  "billed_amount": 350.0,
+                  "allowed_amount": 340.0,
+                  "plan_paid": 340.0,
+                  "member_responsibility": 0.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "93005",
+                  "description": "Electrocardiogram, tracing only",
+                  "billed_amount": 150.0,
+                  "allowed_amount": 145.0,
+                  "plan_paid": 145.0,
+                  "member_responsibility": 0.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "71020",
+                  "description": "Chest x-ray, two views",
+                  "billed_amount": 350.0,
+                  "allowed_amount": 340.0,
+                  "plan_paid": 340.0,
+                  "member_responsibility": 0.0,
+                  "provider_name": "Mercy General ER"
+                },
+                {
+                  "service_date": "2024-02-15",
+                  "procedure_code": "A0999",
+                  "description": "Miscellaneous ambulance service (ER copay)",
+                  "billed_amount": 650.0,
+                  "allowed_amount": 625.0,
+                  "plan_paid": 625.0,
+                  "member_responsibility": 100.0,
+                  "provider_name": "Mercy General ER"
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": "MG-ER-01983",
+              "facility_name": "Mercy General ER"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "MG-ER-01983",
+                "facility_name": "Mercy General ER",
+                "address": "1400 Mercy Drive, Sacramento, CA 95819",
+                "phone": "(916) 555-0100",
+                "website": "https://www.mercygeneraler.org",
+                "department": "Emergency Room",
+                "network_status": "In-Network"
+              },
+              "ratings": {
+                "average_rating": 4.3,
+                "number_of_reviews": 182,
+                "source": "Healthgrades"
+              },
+              "wait_times": {
+                "average_wait_minutes": 32,
+                "last_updated": "2024-02-15T08:00:00Z"
+              },
+              "services": [
+                "Adult Emergency Care",
+                "Pediatric Emergency Care",
+                "Trauma Care",
+                "Cardiac Emergency",
+                "On-site Imaging",
+                "Laboratory Services"
+              ],
+              "emergency_services": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-008",
+      "input": {
+        "facility_id": "CH-001",
+        "facility_name": "City Hospital"
+      },
+      "output": {
+        "facility_details": {
+          "facility_id": "CH-001",
+          "facility_name": "City Hospital",
+          "address": "123 Main Street, Metro City, ST 12345",
+          "phone": "(555) 123-4567",
+          "website": "www.cityhospitalhealth.org",
+          "type": "General Acute Care Hospital"
+        },
+        "ratings": {
+          "overall_rating": 4.2,
+          "review_count": 2341,
+          "sources": [
+            {
+              "source_name": "HealthGrades",
+              "rating": 4.2,
+              "review_count": 1790
+            },
+            {
+              "source_name": "Google Reviews",
+              "rating": 4.3,
+              "review_count": 551
+            }
+          ]
+        },
+        "wait_times": {
+          "er_wait_time_minutes": 45,
+          "last_updated": "2024-06-05T09:30:00Z",
+          "notes": "Average wait for non-life-threatening emergencies"
+        },
+        "services": [
+          "Emergency Room",
+          "Cardiology",
+          "Neurology",
+          "Pediatrics",
+          "Oncology",
+          "Orthopedics",
+          "Radiology"
+        ],
+        "emergency_services": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-008",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Compare ratings between City Hospital and Regional Medical",
+        "expected_high_level_answer": "City Hospital: 4.2/5 (2, 341 reviews),  ER wait: 45min. Regional Medical: 4.6/5 (1, 897 reviews),  ER wait: 28min.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Facility_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse facility names \"City Hospital\" and \"Regional Medical\" from the user prompt"
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Facility_Info(facility_id='CH-001', facility_name='City Hospital')",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": "CH-001",
+                  "facility_name": "City Hospital"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "CH-001",
+                    "facility_name": "City Hospital",
+                    "address": "123 Main Street, Metro City, ST 12345",
+                    "phone": "(555) 123-4567",
+                    "website": "www.cityhospitalhealth.org",
+                    "type": "General Acute Care Hospital"
+                  },
+                  "ratings": {
+                    "overall_rating": 4.2,
+                    "review_count": 2341,
+                    "sources": [
+                      {
+                        "source_name": "HealthGrades",
+                        "rating": 4.2,
+                        "review_count": 1790
+                      },
+                      {
+                        "source_name": "Google Reviews",
+                        "rating": 4.3,
+                        "review_count": 551
+                      }
+                    ]
+                  },
+                  "wait_times": {
+                    "er_wait_time_minutes": 45,
+                    "last_updated": "2024-06-05T09:30:00Z",
+                    "notes": "Average wait for non-life-threatening emergencies"
+                  },
+                  "services": [
+                    "Emergency Room",
+                    "Cardiology",
+                    "Neurology",
+                    "Pediatrics",
+                    "Oncology",
+                    "Orthopedics",
+                    "Radiology"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Facility_Info(facility_id='RM-002', facility_name='Regional Medical')"
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compare and compose a response with overall ratings, review counts, and ER wait times for both facilities"
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": "CH-001",
+              "facility_name": "City Hospital"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "CH-001",
+                "facility_name": "City Hospital",
+                "address": "123 Main Street, Metro City, ST 12345",
+                "phone": "(555) 123-4567",
+                "website": "www.cityhospitalhealth.org",
+                "type": "General Acute Care Hospital"
+              },
+              "ratings": {
+                "overall_rating": 4.2,
+                "review_count": 2341,
+                "sources": [
+                  {
+                    "source_name": "HealthGrades",
+                    "rating": 4.2,
+                    "review_count": 1790
+                  },
+                  {
+                    "source_name": "Google Reviews",
+                    "rating": 4.3,
+                    "review_count": 551
+                  }
+                ]
+              },
+              "wait_times": {
+                "er_wait_time_minutes": 45,
+                "last_updated": "2024-06-05T09:30:00Z",
+                "notes": "Average wait for non-life-threatening emergencies"
+              },
+              "services": [
+                "Emergency Room",
+                "Cardiology",
+                "Neurology",
+                "Pediatrics",
+                "Oncology",
+                "Orthopedics",
+                "Radiology"
+              ],
+              "emergency_services": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-049",
+      "input": {
+        "facility_id": "RMC123",
+        "facility_name": "Regional Medical Center"
+      },
+      "output": {
+        "facility_details": {
+          "facility_id": "RMC123",
+          "facility_name": "Regional Medical Center",
+          "address": "1500 Regional Dr, Metro City, State 12345",
+          "trauma_level": "Level 1",
+          "operating_hours": "24/7",
+          "contact": {
+            "main_phone": "(555) 123-4567",
+            "er_phone": "(555) 123-4578"
+          },
+          "website": "https://rmc.metrohealth.org"
+        },
+        "ratings": {
+          "overall": 4.7,
+          "google": 4.5,
+          "healthgrades": 4.8,
+          "recent_patient_feedback": [
+            {
+              "date": "2024-05-29",
+              "comment": "Fast ER response, excellent trauma care."
+            },
+            {
+              "date": "2024-05-15",
+              "comment": "Highly skilled trauma team, life-saving service."
+            }
+          ]
+        },
+        "wait_times": {
+          "emergency_room": "15 minutes",
+          "trauma_center": "Immediate upon arrival"
+        },
+        "services": [
+          "Emergency Medicine",
+          "Trauma Surgery",
+          "Orthopedic Surgery",
+          "Cardiac Care",
+          "Radiology",
+          "Critical Care"
+        ],
+        "emergency_services": true
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-049",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Emergency - need hospital with trauma center",
+        "expected_high_level_answer": "Nearest Level 1 Trauma: Regional Medical Center (2.3 miles). Calling 911 recommended. ER wait time currently 15 minutes.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Emergency_Care",
+            "Get_Facility_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse user location and identify emergency type as trauma emergency from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Emergency_Care(location={'address': 'Current Location', 'city': 'Metro City', 'state': 'State', 'zip': '12345'}, care_type='trauma', urgency='emergency') to find the nearest trauma center.",
+              "tool_call": {
+                "tool": "Get_Emergency_Care",
+                "parameters": {
+                  "location": {
+                    "address": "Current Location",
+                    "city": "Metro City",
+                    "state": "State",
+                    "zip": "12345",
+                    "latitude": null,
+                    "longitude": null
+                  },
+                  "care_type": "trauma",
+                  "urgency": "emergency"
+                },
+                "response": {
+                  "facilities": [
+                    {
+                      "facility_id": "RMC123",
+                      "facility_name": "Regional Medical Center",
+                      "address": "1500 Regional Dr, Metro City, State 12345",
+                      "trauma_level": "Level 1",
+                      "distance_miles": 2.3,
+                      "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+                      "phone": "(555) 123-4567",
+                      "available_services": [
+                        "Trauma Care",
+                        "Emergency Room",
+                        "Surgery",
+                        "Critical Care"
+                      ]
+                    }
+                  ],
+                  "coverage_info": {
+                    "insurance_accepted": [
+                      "Aetna",
+                      "Blue Cross Blue Shield",
+                      "Cigna",
+                      "Medicare",
+                      "Medicaid"
+                    ],
+                    "service_area_zip_codes": [
+                      "12345",
+                      "12346",
+                      "12347"
+                    ]
+                  },
+                  "estimated_wait": {
+                    "Regional Medical Center": {
+                      "emergency_room": "15 minutes"
+                    }
+                  },
+                  "directions": {
+                    "from": "Current Location",
+                    "to": "1500 Regional Dr, Metro City, State 12345",
+                    "distance_miles": 2.3,
+                    "estimated_drive_time_minutes": 8,
+                    "recommended_route": [
+                      "Head north on Main St.",
+                      "Turn right onto Regional Dr.",
+                      "Arrive at Regional Medical Center."
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Facility_Info(facility_id='RMC123', facility_name='Regional Medical Center') to verify trauma level and get detailed facility information.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": "RMC123",
+                  "facility_name": "Regional Medical Center"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "RMC123",
+                    "facility_name": "Regional Medical Center",
+                    "address": "1500 Regional Dr, Metro City, State 12345",
+                    "trauma_level": "Level 1",
+                    "operating_hours": "24/7",
+                    "contact": {
+                      "main_phone": "(555) 123-4567",
+                      "er_phone": "(555) 123-4578"
+                    },
+                    "website": "https://rmc.metrohealth.org"
+                  },
+                  "ratings": {
+                    "overall": 4.7,
+                    "google": 4.5,
+                    "healthgrades": 4.8,
+                    "recent_patient_feedback": [
+                      {
+                        "date": "2024-05-29",
+                        "comment": "Fast ER response, excellent trauma care."
+                      },
+                      {
+                        "date": "2024-05-15",
+                        "comment": "Highly skilled trauma team, life-saving service."
+                      }
+                    ]
+                  },
+                  "wait_times": {
+                    "emergency_room": "15 minutes",
+                    "trauma_center": "Immediate upon arrival"
+                  },
+                  "services": [
+                    "Emergency Medicine",
+                    "Trauma Surgery",
+                    "Orthopedic Surgery",
+                    "Cardiac Care",
+                    "Radiology",
+                    "Critical Care"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response providing the nearest Level 1 Trauma Center details, estimated ER wait time, directions, and recommend calling"
+            },
+            {
+              "step_number": 5,
+              "description": "911."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Emergency_Care",
+            "parameters": {
+              "location": {
+                "address": "Current Location",
+                "city": "Metro City",
+                "state": "State",
+                "zip": "12345",
+                "latitude": null,
+                "longitude": null
+              },
+              "care_type": "trauma",
+              "urgency": "emergency"
+            },
+            "response": {
+              "facilities": [
+                {
+                  "facility_id": "RMC123",
+                  "facility_name": "Regional Medical Center",
+                  "address": "1500 Regional Dr, Metro City, State 12345",
+                  "trauma_level": "Level 1",
+                  "distance_miles": 2.3,
+                  "directions_url": "https://maps.healthnet.com/directions?to=RegionalMedicalCenter",
+                  "phone": "(555) 123-4567",
+                  "available_services": [
+                    "Trauma Care",
+                    "Emergency Room",
+                    "Surgery",
+                    "Critical Care"
+                  ]
+                }
+              ],
+              "coverage_info": {
+                "insurance_accepted": [
+                  "Aetna",
+                  "Blue Cross Blue Shield",
+                  "Cigna",
+                  "Medicare",
+                  "Medicaid"
+                ],
+                "service_area_zip_codes": [
+                  "12345",
+                  "12346",
+                  "12347"
+                ]
+              },
+              "estimated_wait": {
+                "Regional Medical Center": {
+                  "emergency_room": "15 minutes"
+                }
+              },
+              "directions": {
+                "from": "Current Location",
+                "to": "1500 Regional Dr, Metro City, State 12345",
+                "distance_miles": 2.3,
+                "estimated_drive_time_minutes": 8,
+                "recommended_route": [
+                  "Head north on Main St.",
+                  "Turn right onto Regional Dr.",
+                  "Arrive at Regional Medical Center."
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": "RMC123",
+              "facility_name": "Regional Medical Center"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "RMC123",
+                "facility_name": "Regional Medical Center",
+                "address": "1500 Regional Dr, Metro City, State 12345",
+                "trauma_level": "Level 1",
+                "operating_hours": "24/7",
+                "contact": {
+                  "main_phone": "(555) 123-4567",
+                  "er_phone": "(555) 123-4578"
+                },
+                "website": "https://rmc.metrohealth.org"
+              },
+              "ratings": {
+                "overall": 4.7,
+                "google": 4.5,
+                "healthgrades": 4.8,
+                "recent_patient_feedback": [
+                  {
+                    "date": "2024-05-29",
+                    "comment": "Fast ER response, excellent trauma care."
+                  },
+                  {
+                    "date": "2024-05-15",
+                    "comment": "Highly skilled trauma team, life-saving service."
+                  }
+                ]
+              },
+              "wait_times": {
+                "emergency_room": "15 minutes",
+                "trauma_center": "Immediate upon arrival"
+              },
+              "services": [
+                "Emergency Medicine",
+                "Trauma Surgery",
+                "Orthopedic Surgery",
+                "Cardiac Care",
+                "Radiology",
+                "Critical Care"
+              ],
+              "emergency_services": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

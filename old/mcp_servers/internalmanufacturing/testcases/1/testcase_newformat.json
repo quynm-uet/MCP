@@ -1,0 +1,227 @@
+{
+  "test_case_id": "TC-001",
+  "metadata": {
+    "audience": "Plant Manager",
+    "category": "Production Planning"
+  },
+  "user_prompt": "What's the current OEE for production line CELL-3? Also analyze the Six Big Losses and provide TPM recommendations for improvement.",
+  "expected_high_level_answer": "Cell 3 OEE is currently at 82.3% (Availability: 89.1%, Performance: 94.2%, Quality: 97.8%). Six Big Losses: Setup/Adjustment (4.2%), Minor Stops (3.1%), Reduced Speed (5.0%), Breakdown losses (2.5%), Production Rejects (2.2%), Startup Rejects (1.8%). Station B has sensor drift warning. Recommended TPM actions: SMED workshop for setup reduction, autonomous maintenance checklists, and sensor calibration schedule for Station B.",
+  "intent": "OEE Analysis and Improvement",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "query_scada_system_data",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract line identifier (Line 3) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data(line_id='CELL-3', timeframe='current', metrics=['oee','availability','performance'])",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "CELL-3",
+            "timeframe": "current",
+            "metrics": [
+              "oee",
+              "availability",
+              "performance",
+              "quality",
+              "six_big_losses"
+            ],
+            "analysis_type": "oee"
+          },
+          "response": {
+            "oee": 82.3,
+            "availability": 89.1,
+            "performance": 94.2,
+            "quality": 97.8,
+            "production_count": 1542,
+            "downtime_events": [
+              {
+                "reason": "Setup/Adjustment",
+                "duration_min": 12,
+                "frequency": 3
+              },
+              {
+                "reason": "Minor Stops",
+                "duration_min": 8,
+                "frequency": 7
+              }
+            ],
+            "current_product": "SKU-12345",
+            "shift": "Day Shift",
+            "six_big_losses": {
+              "breakdown_losses": 2.5,
+              "setup_adjustment": 4.2,
+              "minor_stops": 3.1,
+              "reduced_speed": 5.0,
+              "startup_rejects": 1.8,
+              "production_rejects": 2.2
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scada_system_data(equipment_id='CELL-3', include_sensors=true)",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment_id": "CELL-3",
+            "include_sensors": true
+          },
+          "response": {
+            "equipment_status": "Running",
+            "sensor_readings": {
+              "temperature": 72.5,
+              "pressure": 145.2,
+              "vibration": 0.05,
+              "speed": 1200
+            },
+            "active_alarms": 1,
+            "alarm_details": [
+              {
+                "type": "Warning",
+                "description": "Sensor drift detected at Station B",
+                "timestamp": "2025-06-06T10:30:00",
+                "location": "Station B"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call search_sharepoint_knowledge(query='TPM best practices OEE improvement', limit=5)",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "TPM best practices OEE improvement"
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "TPM Best Practices",
+                "relevance": 0.95,
+                "summary": "Autonomous maintenance implementation guide",
+                "url": "sharepoint/tpm-guide.pdf"
+              },
+              {
+                "title": "SMED Procedures",
+                "relevance": 0.88,
+                "summary": "Quick changeover techniques",
+                "url": "sharepoint/smed-procedures.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize current metrics with improvement recommendations",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "CELL-3",
+        "timeframe": "current",
+        "metrics": [
+          "oee",
+          "availability",
+          "performance",
+          "quality",
+          "six_big_losses"
+        ],
+        "analysis_type": "oee"
+      },
+      "response": {
+        "oee": 82.3,
+        "availability": 89.1,
+        "performance": 94.2,
+        "quality": 97.8,
+        "production_count": 1542,
+        "downtime_events": [
+          {
+            "reason": "Setup/Adjustment",
+            "duration_min": 12,
+            "frequency": 3
+          },
+          {
+            "reason": "Minor Stops",
+            "duration_min": 8,
+            "frequency": 7
+          }
+        ],
+        "current_product": "SKU-12345",
+        "shift": "Day Shift",
+        "six_big_losses": {
+          "breakdown_losses": 2.5,
+          "setup_adjustment": 4.2,
+          "minor_stops": 3.1,
+          "reduced_speed": 5.0,
+          "startup_rejects": 1.8,
+          "production_rejects": 2.2
+        }
+      }
+    },
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "CELL-3",
+        "include_sensors": true
+      },
+      "response": {
+        "equipment_status": "Running",
+        "sensor_readings": {
+          "temperature": 72.5,
+          "pressure": 145.2,
+          "vibration": 0.05,
+          "speed": 1200
+        },
+        "active_alarms": 1,
+        "alarm_details": [
+          {
+            "type": "Warning",
+            "description": "Sensor drift detected at Station B",
+            "timestamp": "2025-06-06T10:30:00",
+            "location": "Station B"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "TPM best practices OEE improvement"
+      },
+      "response": {
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "TPM Best Practices",
+            "relevance": 0.95,
+            "summary": "Autonomous maintenance implementation guide",
+            "url": "sharepoint/tpm-guide.pdf"
+          },
+          {
+            "title": "SMED Procedures",
+            "relevance": 0.88,
+            "summary": "Quick changeover techniques",
+            "url": "sharepoint/smed-procedures.pdf"
+          }
+        ]
+      }
+    }
+  ]
+}

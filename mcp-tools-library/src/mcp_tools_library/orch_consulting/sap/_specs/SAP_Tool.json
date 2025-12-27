@@ -1,0 +1,212 @@
+{
+  "connector_name": "SAP_FI",
+  "connector_description": "SAP FI (Finance & Accounting) connector for Northbridge Insight Partners financial operations. Provides typed, read-only access to project codes and client contract information using an OData-compatible query model (filter, select, orderby, top, skip). Core reference system for Workday time entry validation, expense allocation, project access control, and relationship management workflows.",
+
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the SAP FI connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of available table names (e.g., ProjectCodes, ClientContracts).",
+          "required": true
+        }
+      },
+      "used_in_functions": ["sap_get_tables"]
+    },
+
+    {
+      "model_name": "ProjectCode",
+      "description": "Typed project code record used for billing, time tracking validation, and project access control workflows.",
+      "fields": {
+        "project_code": {
+          "type": "string",
+          "description": "Unique project code identifier (e.g., PRJ-2025-001).",
+          "required": true
+        },
+        "project_name": {
+          "type": "string",
+          "description": "Descriptive project name.",
+          "required": true
+        },
+        "project_status": {
+          "type": "string",
+          "description": "Project lifecycle status (Proposal, Active, On Hold, Completed, Cancelled).",
+          "required": true
+        },
+        "project_partner_id": {
+          "type": "string",
+          "description": "Employee ID of the Partner who owns the project. Partner has ULTIMATE AUTHORITY over PTO approvals, expense decisions, access grants, and staffing overrides.",
+          "required": false
+        },
+        "project_end_date": {
+          "type": "string",
+          "description": "Project end date (ISO-8601). Required when project_status is Completed or Cancelled.",
+          "required": false
+        },
+        "azure_ad_group": {
+          "type": "string",
+          "description": "Azure AD security group associated with the project. Determines access to project folders and SharePoint sites.",
+          "required": false
+        }
+      },
+      "used_in_functions": ["sap_get_item", "sap_get_items"]
+    },
+
+    {
+      "model_name": "ClientContract",
+      "description": "Typed contract record linking clients to their associated projects. Used for conflict checks, stakeholder identification, and access governance.",
+      "fields": {
+        "contract_id": {
+          "type": "string",
+          "description": "Unique contract identifier (e.g., CONT-2025-001).",
+          "required": true
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Client identifier.",
+          "required": true
+        },
+        "client_name": {
+          "type": "string",
+          "description": "Client organization name.",
+          "required": true
+        },
+        "project_codes": {
+          "type": "array",
+          "item_type": "string",
+          "description": "List of project codes associated with this contract. May be null.",
+          "required": false
+        }
+      },
+      "used_in_functions": ["sap_get_item", "sap_get_items"]
+    }
+  ],
+
+  "tool_specifications": [
+    {
+      "function_name": "sap_get_item",
+      "summary": "Retrieve a single typed record from a specified SAP FI table.",
+      "description": "Reads exactly one typed record (ProjectCode or ClientContract) using its primary identifier. Used for time entry validation, expense allocation, conflict-of-interest checks, and project-level access determination. Read-only.",
+
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ProjectCodes",
+          "explanation": "Target table name (ProjectCodes or ClientContracts)."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "PRJ-2025-001",
+          "explanation": "Primary identifier of the record (project_code or contract_id)."
+        }
+      ],
+
+      "output_schema": [
+        {
+          "name": "item",
+          "type": ["ProjectCode", "ClientContract"],
+          "required": true,
+          "example": {
+            "project_code": "PRJ-2025-001",
+            "project_name": "TechCorp Digital Transformation",
+            "project_status": "Active",
+            "project_partner_id": "EMP-00555",
+            "project_end_date": "2026-03-31",
+            "azure_ad_group": "GRP-PRJ-2025-001"
+          },
+          "explanation": "Typed item returned from the table."
+        }
+      ],
+
+      "example_call": "sap_get_item(table='ProjectCodes', id='PRJ-2025-001')"
+    },
+
+    {
+      "function_name": "sap_get_items",
+      "summary": "Query typed records from a table using OData-compatible parameters.",
+      "description": "Performs a typed OData query over the SAP FI tables. Supports filtering, field selection, ordering, paging, and record limiting. Use to retrieve active projects, filter by Partner, fetch contract groups, or generate time-entry validation lists. Read-only.",
+
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "ProjectCodes",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "example": "project_status eq 'Active' and project_partner_id eq 'EMP-00555'",
+          "explanation": "OData filter expression. Supports eq, ne, gt, ge, lt, le, and/or boolean logic."
+        },
+        {
+          "name": "select",
+          "type": "string",
+          "required": false,
+          "example": "project_code,project_name",
+          "explanation": "Comma-separated field list. Primary keys are always included."
+        },
+        {
+          "name": "orderby",
+          "type": "string",
+          "required": false,
+          "example": "project_code desc",
+          "explanation": "Sort order using OData syntax ('asc' or 'desc')."
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 100,
+          "explanation": "Maximum number of records to return (default=1000, max=1000)."
+        },
+        {
+          "name": "skip",
+          "type": "integer",
+          "required": false,
+          "example": 10,
+          "explanation": "Number of records to skip for paging."
+        }
+      ],
+
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": ["ProjectCode", "ClientContract"],
+          "required": true,
+          "example": [
+            {
+              "project_code": "PRJ-2025-001",
+              "project_name": "TechCorp Digital Transformation",
+              "project_status": "Active",
+              "project_partner_id": "EMP-00555",
+              "project_end_date": "2026-03-31",
+              "azure_ad_group": "GRP-PRJ-2025-001"
+            },
+            {
+              "project_code": "PRJ-2025-007",
+              "project_name": "FinanceGlobal Cloud Migration",
+              "project_status": "Active",
+              "project_partner_id": "EMP-00555",
+              "project_end_date": "2026-06-30",
+              "azure_ad_group": "GRP-PRJ-2025-007"
+            }
+          ],
+          "explanation": "Typed array of matching records after applying filters, select projection, ordering, and paging."
+        }
+      ],
+
+      "example_call": "sap_get_items(table='ProjectCodes', filter=\"project_status eq 'Active' and project_partner_id eq 'EMP-00555'\", top=100)"
+    }
+  ]
+}

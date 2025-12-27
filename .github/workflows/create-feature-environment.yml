@@ -1,0 +1,187 @@
+name: Create Feature Environment (Simple)
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr-body:
+        description: "Pull Request body (optional)"
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  create-feature-environment:
+    name: Create Feature Environment
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Generate branch name and PR title
+        id: generate-names
+        run: |
+          # Generate UUID
+          UUID=$(uuidgen | tr '[:upper:]' '[:lower:]')
+          SHORT_UUID=$(echo "$UUID" | cut -d'-' -f1)
+          
+          # Generate branch name
+          BRANCH_NAME="feature-env/${UUID}"
+          
+          # Generate PR title
+          PR_TITLE="Feature Environment ${SHORT_UUID}"
+          
+          echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+          echo "pr_title=$PR_TITLE" >> $GITHUB_OUTPUT
+          echo "uuid=$UUID" >> $GITHUB_OUTPUT
+          echo "short_uuid=$SHORT_UUID" >> $GITHUB_OUTPUT
+          
+          echo "📝 Generated branch: $BRANCH_NAME"
+          echo "📝 Generated PR title: $PR_TITLE"
+
+      - name: Create and push branch
+        id: create-branch
+        run: |
+          BRANCH_NAME="${{ steps.generate-names.outputs.branch_name }}"
+          
+          # Create new branch
+          git checkout -b "$BRANCH_NAME"
+          
+          # Create a minimal change to allow PR creation
+          mkdir -p .github/tmp
+          echo "Branch created at $(date -u +"%Y-%m-%d %H:%M:%S UTC")" > .github/tmp/branch-info.txt
+          git add .github/tmp/branch-info.txt
+          git commit -m "chore: create feature environment branch"
+          
+          # Push branch
+          git push origin "$BRANCH_NAME"
+          
+          echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+
+      - name: Generate Codespace creation URL
+        id: generate-urls
+        run: |
+          BRANCH_NAME="${{ steps.create-branch.outputs.branch_name }}"
+          REPO="${{ github.repository }}"
+          
+          # URL to create Codespace
+          CODESPACE_CREATE_URL="https://github.com/$REPO/codespaces/new?hide_repo_select=true&ref=$BRANCH_NAME&machine=basicLinux32gb"
+          
+          echo "codespace_create_url=$CODESPACE_CREATE_URL" >> $GITHUB_OUTPUT
+          echo "✅ Generated Codespace creation URL"
+
+      - name: Create Pull Request
+        id: create-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_TITLE="${{ steps.generate-names.outputs.pr_title }}"
+          USER_PR_BODY="${{ github.event.inputs.pr-body }}"
+          BRANCH_NAME="${{ steps.create-branch.outputs.branch_name }}"
+          UUID="${{ steps.generate-names.outputs.uuid }}"
+          CODESPACE_CREATE_URL="${{ steps.generate-urls.outputs.codespace_create_url }}"
+          
+          # Create PR body with instructions
+          PR_BODY=$(cat <<EOF
+          ## 🚀 Feature Environment Ready
+          
+          Branch has been created for your feature environment!
+          
+          ### 📝 Environment Details
+          - **Branch**: \`$BRANCH_NAME\`
+          - **UUID**: \`$UUID\`
+          
+          ### 🖥️ Create Your Codespace
+          
+          Click the button below to create a Codespace for this branch:
+          
+          **[🚀 Create Codespace]($CODESPACE_CREATE_URL)**
+          
+          Or use GitHub CLI:
+          \`\`\`bash
+          gh codespace create --repo ${{ github.repository }} --branch $BRANCH_NAME --machine basicLinux32gb
+          \`\`\`
+          
+          ### 📚 What's Included
+          
+          Once your Codespace is created:
+          - ✅ **Server**: external_retail_server_v3 starts automatically
+          - ✅ **Port 8080**: Auto-forwarded (set to public in Ports tab)
+          - ✅ **Watchdog**: Monitors and restarts server automatically
+          
+          ### 🔗 After Codespace Creation
+          
+          1. Wait for the Codespace to start (~2-3 minutes)
+          2. The server will start automatically on port 8080
+          3. Go to the **Ports** tab in VS Code
+          4. Right-click port 8080 → **Port Visibility** → **Public**
+          5. Copy the forwarded URL (format: \`https://...-8080.app.github.dev\`)
+          
+          ### 📊 Access MCP Viewer
+          
+          After making port 8080 public, use this URL format:
+          \`\`\`
+          https://external-mock-mcp.toloka.cloud/mcp-viewer/?host=YOUR_CODESPACE_URL&mcp-path=%2Fexternal-retail-v3%2Fmcp%2F
+          \`\`\`
+          
+          Replace \`YOUR_CODESPACE_URL\` with your actual Codespace URL (URL-encoded).
+          
+          ### 💡 Tips
+          
+          - Check server status: \`./scripts/manage_server.sh status\`
+          - View logs: \`./scripts/manage_server.sh logs\`
+          - Restart server: \`./scripts/manage_server.sh restart\`
+          
+          ---
+          
+          ${USER_PR_BODY}
+          
+          *Codespace will be automatically deleted when this PR is closed*
+          EOF
+          )
+          
+          # Create PR
+          PR_URL=$(gh pr create \
+            --base main \
+            --head "$BRANCH_NAME" \
+            --title "$PR_TITLE" \
+            --body "$PR_BODY")
+          
+          PR_NUMBER=$(echo "$PR_URL" | grep -oP '\d+$')
+          
+          echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+          echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+          
+          echo "✅ Created PR #$PR_NUMBER: $PR_URL"
+
+      - name: Summary
+        run: |
+          echo "## ✅ Feature Environment Branch Created" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Auto-Generated Details" >> $GITHUB_STEP_SUMMARY
+          echo "- **PR Title**: ${{ steps.generate-names.outputs.pr_title }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch**: \`${{ steps.create-branch.outputs.branch_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **UUID**: \`${{ steps.generate-names.outputs.uuid }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
+          echo "1. Go to PR: ${{ steps.create-pr.outputs.pr_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "2. Click the 'Create Codespace' button in the PR description" >> $GITHUB_STEP_SUMMARY
+          echo "3. Wait for Codespace to start" >> $GITHUB_STEP_SUMMARY
+          echo "4. Server will start automatically on port 8080" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Quick Link" >> $GITHUB_STEP_SUMMARY
+          echo "- [Create Codespace](${{ steps.generate-urls.outputs.codespace_create_url }})" >> $GITHUB_STEP_SUMMARY
+          echo "- [View PR](${{ steps.create-pr.outputs.pr_url }})" >> $GITHUB_STEP_SUMMARY
+
+

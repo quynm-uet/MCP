@@ -1,0 +1,132 @@
+{
+  "test_case_id": "TC-067",
+  "metadata": {
+    "audience": "Pharmacist",
+    "category": "Medical Operation"
+  },
+  "user_prompt": "For patient MRN 1122334 on Commercial PPO plan, planning to start a new medication, Eliquis 5mg, check its formulary coverage and alert me to any potential drug interactions with their current medications (patient currently takes Aspirin).",
+  "expected_high_level_answer": "Medication Review - Eliquis 5mg for MRN 1122334 FORMULARY COVERAGE: - Drug: Eliquis 5mg - Plan: Commercial PPO - Formulary Tier: 2 - Copay: $35.00 - Prior Authorization: Not Required - Alternatives: Rivaroxaban (Xarelto) DRUG INTERACTION ALERT: - Severity: Moderate - Drugs: Eliquis, Aspirin - Clinical Impact: Increased risk of bleeding - Monitoring: Monitor for signs of bleeding, adjust dosage if necessary. PHARMACIST CONSIDERATIONS: - Eliquis is covered with a reasonable copay. - Important interaction with Aspirin noted: Advise patient on bleeding risks.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Formulary_Coverage",
+      "Check_FirstDatabank_Interactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient MRN (1122334), new medication (Eliquis 5mg), and insurance plan (Commercial PPO) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Formulary_Coverage(drug='Eliquis', strength='5mg', plan='Commercial PPO').",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "Eliquis",
+            "strength": "5mg",
+            "plan": "Commercial PPO"
+          },
+          "response": {
+            "tier": 2,
+            "copay": 35.0,
+            "prior_auth_required": false,
+            "alternatives": [
+              "Rivaroxaban (Xarelto)"
+            ],
+            "deductible_applies": true,
+            "plan": "Commercial PPO",
+            "drug": "Eliquis",
+            "strength": "5mg",
+            "formulary_status": "Preferred Brand",
+            "quantity_limit": "30-day supply",
+            "generic_available": false
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Identify current medications for MRN 1122334 (e.g., Aspirin)."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Check_FirstDatabank_Interactions(drugs=['Eliquis', 'Aspirin']).",
+        "tool_call": {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "Eliquis",
+              "Aspirin"
+            ],
+            "patient_factors": null
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "Moderate",
+                "drugs": [
+                  "Eliquis",
+                  "Aspirin"
+                ],
+                "clinical_impact": "Increased risk of bleeding",
+                "monitoring": "Monitor for signs of bleeding, adjust dosage if necessary."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compile a comprehensive medication review summarizing formulary coverage details, drug interaction alerts, and pharmacist considerations."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "Eliquis",
+        "strength": "5mg",
+        "plan": "Commercial PPO"
+      },
+      "response": {
+        "tier": 2,
+        "copay": 35.0,
+        "prior_auth_required": false,
+        "alternatives": [
+          "Rivaroxaban (Xarelto)"
+        ],
+        "deductible_applies": true,
+        "plan": "Commercial PPO",
+        "drug": "Eliquis",
+        "strength": "5mg",
+        "formulary_status": "Preferred Brand",
+        "quantity_limit": "30-day supply",
+        "generic_available": false
+      }
+    },
+    {
+      "tool": "Check_FirstDatabank_Interactions",
+      "parameters": {
+        "drugs": [
+          "Eliquis",
+          "Aspirin"
+        ],
+        "patient_factors": null
+      },
+      "response": {
+        "interactions": [
+          {
+            "severity": "Moderate",
+            "drugs": [
+              "Eliquis",
+              "Aspirin"
+            ],
+            "clinical_impact": "Increased risk of bleeding",
+            "monitoring": "Monitor for signs of bleeding, adjust dosage if necessary."
+          }
+        ]
+      }
+    }
+  ]
+}

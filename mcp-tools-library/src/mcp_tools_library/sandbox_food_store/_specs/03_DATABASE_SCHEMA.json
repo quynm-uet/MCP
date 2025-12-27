@@ -1,0 +1,477 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "Salesforce": ["cases", "accounts", "contacts", "assets", "work_orders"],
+    "Kronos": ["shift_schedules", "time_punches", "time_corrections"],
+    "SAP": ["deliveries", "inventory_levels"],
+    "ServiceChannel": ["vendors"],
+    "Workday": ["employees", "certifications"],
+    "NCR": ["pos_terminals"],
+    "Meraki": ["network_devices"],
+    "Food_Safety_System": ["temperature_logs", "product_dispositions"],
+    "Safety_System": ["safety_incidents"],
+    "Approval_System": ["approval_requests"],
+    "Knowledge_Base": ["kb_articles"]
+  },
+  "enums": {
+    "case_status": ["New", "In Progress", "On Hold", "Waiting on Customer", "Waiting on Vendor", "Escalated", "Resolved", "Closed"],
+    "case_priority": ["Critical", "High", "Medium", "Low"],
+    "case_type": ["Facilities & Equipment", "Retail IT & POS", "Supply Chain & Inventory", "HR & People Operations", "Safety & Compliance", "Store Operations Support"],
+    "case_origin": ["Portal", "Mobile", "Email", "Phone"],
+    "resolution_category": ["resolved_remotely", "vendor_repaired", "equipment_replaced", "workaround_provided", "information_provided", "escalated_to_vendor", "escalated_to_management", "denied", "duplicate", "cancelled"],
+    "store_ownership": ["company_operated", "licensed"],
+    "store_tier": ["flagship", "high_volume", "standard", "low_volume"],
+    "store_format": ["cafe", "drive_thru", "reserve", "express", "licensed"],
+    "region": ["north_america", "emea", "apac"],
+    "equipment_category": ["beverage_equipment", "refrigeration", "food_equipment", "building_systems", "pos_hardware", "network", "security", "other"],
+    "equipment_type": ["espresso_machine", "brewer", "blender", "refrigerator", "freezer", "ice_machine", "oven", "hvac", "pos_terminal", "card_reader", "receipt_printer", "router", "camera", "other"],
+    "equipment_criticality": ["critical", "high", "medium", "low"],
+    "warranty_status": ["in_warranty", "out_of_warranty", "extended_warranty", "not_applicable"],
+    "asset_status": ["Active", "Out of Service", "Retired"],
+    "approval_status": ["not_required", "pending_store_manager", "pending_district_manager", "pending_regional_director", "approved", "denied"],
+    "sla_tier": ["critical_4hr", "high_8hr", "medium_48hr", "low_5day"],
+    "incident_type": ["equipment_malfunction", "food_safety", "workplace_injury", "security_incident", "health_inspection", "environmental", "not_applicable"],
+    "schedule_request_type": ["shift_swap", "time_off", "availability_change", "coverage_request", "not_applicable"],
+    "employee_role": ["barista", "shift_supervisor", "store_manager", "district_manager", "regional_director"],
+    "work_order_status": ["New", "Dispatched", "Scheduled", "In Progress", "Completed", "Cancelled"],
+    "work_order_priority": ["Emergency", "Urgent", "Standard", "Scheduled"],
+    "work_order_type": ["repair", "replacement", "preventive_maintenance", "installation"],
+    "work_order_approval": ["not_required", "pending", "approved", "denied"],
+    "primary_tag": ["facilities_equipment", "retail_it_pos", "supply_chain", "hr_people_ops", "safety_compliance", "store_operations"],
+    "delivery_status": ["scheduled", "in_transit", "delivered", "partial", "missed", "cancelled"],
+    "delivery_issue_type": ["short_shipment", "damaged_product", "wrong_items", "late_delivery", "missed_delivery", "none"],
+    "time_correction_type": ["missed_clock_in", "missed_clock_out", "incorrect_time", "shift_swap"],
+    "time_correction_status": ["pending", "approved", "denied"],
+    "terminal_status": ["online", "offline", "error", "maintenance"],
+    "network_device_status": ["online", "offline", "degraded"],
+    "safety_incident_severity": ["near_miss", "minor", "moderate", "serious"],
+    "safety_incident_status": ["reported", "investigating", "resolved", "closed"],
+    "temperature_alert_status": ["active", "acknowledged", "resolved"],
+    "certification_type": ["food_handler", "barista_trainer", "shift_lead", "first_aid", "fire_safety"],
+    "certification_status": ["active", "expiring_soon", "expired"],
+    "approval_request_type": ["repair_cost", "equipment_replacement", "time_correction", "emergency_order", "priority_upgrade", "policy_exception", "capital_project"],
+    "vendor_service_type": ["espresso_service", "refrigeration", "hvac", "plumbing", "electrical", "pos_hardware", "network", "pest_control", "general_facilities"],
+    "employment_status": ["active", "inactive", "terminated", "on_leave"],
+    "credential_provisioning_status": ["not_started", "in_progress", "completed", "failed", "not_applicable"]
+  },
+  "id_conventions": {
+    "case_id": "500############",
+    "case_number": "00########",
+    "store_number": "STR-########",
+    "employee_id": "EMP-########",
+    "asset_tag": "AST-########",
+    "work_order_id": "WO-########",
+    "po_number": "PO-########",
+    "incident_id": "INC-########",
+    "approval_id": "APR-########",
+    "vendor_id": "VND-########",
+    "delivery_id": "DLV-########",
+    "correction_id": "COR-########",
+    "schedule_id": "SCH-########",
+    "article_id": "KB-########"
+  },
+  "tables": [
+    {
+      "name": "cases",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "case_number", "type": "string", "required": true},
+        {"name": "type", "type": "enum.case_type", "required": true},
+        {"name": "reason", "type": "string", "required": true},
+        {"name": "priority", "type": "enum.case_priority", "required": true, "default": "Medium"},
+        {"name": "status", "type": "enum.case_status", "required": true, "default": "New"},
+        {"name": "origin", "type": "enum.case_origin", "required": true, "default": "Portal"},
+        {"name": "contact_id", "type": "string", "required": true},
+        {"name": "account_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "equipment_asset_id", "type": "string", "required": false},
+        {"name": "store_down", "type": "boolean", "required": true, "default": false},
+        {"name": "vendor_required", "type": "boolean", "required": true, "default": false},
+        {"name": "vendor_dispatched", "type": "boolean", "required": true, "default": false},
+        {"name": "resolution_category", "type": "enum.resolution_category", "required": false},
+        {"name": "store_ownership", "type": "enum.store_ownership", "required": true},
+        {"name": "store_tier", "type": "enum.store_tier", "required": true},
+        {"name": "equipment_category", "type": "enum.equipment_category", "required": false},
+        {"name": "warranty_status", "type": "enum.warranty_status", "required": false},
+        {"name": "estimated_repair_cost", "type": "decimal", "required": false},
+        {"name": "approved_repair_cost", "type": "decimal", "required": false},
+        {"name": "approval_status", "type": "enum.approval_status", "required": false, "default": "not_required"},
+        {"name": "approver_id", "type": "string", "required": false},
+        {"name": "work_order_id", "type": "string", "required": false},
+        {"name": "sla_tier", "type": "enum.sla_tier", "required": false},
+        {"name": "incident_type", "type": "enum.incident_type", "required": false, "default": "not_applicable"},
+        {"name": "region", "type": "enum.region", "required": true},
+        {"name": "delivery_po_number", "type": "string", "required": false},
+        {"name": "time_punch_date", "type": "datetime", "required": false},
+        {"name": "schedule_request_type", "type": "enum.schedule_request_type", "required": false, "default": "not_applicable"},
+        {"name": "primary_tag", "type": "enum.primary_tag", "required": true},
+        {"name": "created_date", "type": "datetime", "required": true},
+        {"name": "closed_date", "type": "datetime", "required": false},
+        {"name": "pattern_incident_id", "type": "string", "required": false, "description": "Links related cases for multi-store pattern incidents. References parent case ID for regional incidents."}
+      ],
+      "indexes": [["case_number"], ["contact_id"], ["account_id"], ["status"], ["priority"], ["store_number"], ["pattern_incident_id"]]
+    },
+    {
+      "name": "accounts",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "account_number", "type": "string", "required": true},
+        {"name": "store_format", "type": "enum.store_format", "required": true},
+        {"name": "ownership_model", "type": "enum.store_ownership", "required": true},
+        {"name": "store_tier", "type": "enum.store_tier", "required": true},
+        {"name": "district", "type": "string", "required": true},
+        {"name": "region", "type": "enum.region", "required": true},
+        {"name": "operating_hours", "type": "string", "required": true},
+        {"name": "daily_transaction_volume", "type": "integer", "required": false},
+        {"name": "store_manager_id", "type": "string", "required": false},
+        {"name": "district_manager_id", "type": "string", "required": false},
+        {"name": "facilities_vendor_id", "type": "string", "required": false},
+        {"name": "hvac_vendor_id", "type": "string", "required": false},
+        {"name": "refrigeration_vendor_id", "type": "string", "required": false},
+        {"name": "last_health_inspection_date", "type": "datetime", "required": false},
+        {"name": "health_inspection_score", "type": "integer", "required": false}
+      ],
+      "indexes": [["account_number"], ["district"], ["region"], ["store_tier"]]
+    },
+    {
+      "name": "contacts",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "first_name", "type": "string", "required": true},
+        {"name": "last_name", "type": "string", "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "role", "type": "enum.employee_role", "required": true},
+        {"name": "store_id", "type": "string", "required": false},
+        {"name": "hire_date", "type": "datetime", "required": true},
+        {"name": "manager_id", "type": "string", "required": false}
+      ],
+      "indexes": [["email"], ["employee_id"], ["store_id"], ["role"]]
+    },
+    {
+      "name": "employees",
+      "sor": "Workday",
+      "fields": [
+        {"name": "employee_id", "type": "string", "pk": true, "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "first_name", "type": "string", "required": true},
+        {"name": "last_name", "type": "string", "required": true},
+        {"name": "role", "type": "enum.employee_role", "required": true},
+        {"name": "store_number", "type": "string", "required": false},
+        {"name": "hire_date", "type": "datetime", "required": true},
+        {"name": "manager_employee_id", "type": "string", "required": false},
+        {"name": "district_manager_employee_id", "type": "string", "required": false},
+        {"name": "employment_status", "type": "enum.employment_status", "required": true, "default": "active"},
+        {"name": "credential_provisioning_status", "type": "enum.credential_provisioning_status", "required": false, "default": "not_applicable", "description": "Tracks new hire system access provisioning status for POS, scheduling, and other systems."}
+      ],
+      "indexes": [["email"], ["store_number"], ["role"], ["manager_employee_id"], ["credential_provisioning_status"]]
+    },
+    {
+      "name": "certifications",
+      "sor": "Workday",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "certification_type", "type": "enum.certification_type", "required": true},
+        {"name": "status", "type": "enum.certification_status", "required": true},
+        {"name": "issue_date", "type": "datetime", "required": true},
+        {"name": "expiration_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["employee_id"], ["certification_type"], ["status"], ["expiration_date"]]
+    },
+    {
+      "name": "assets",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "serial_number", "type": "string", "required": false},
+        {"name": "asset_tag", "type": "string", "required": true},
+        {"name": "status", "type": "enum.asset_status", "required": true, "default": "Active"},
+        {"name": "account_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "equipment_type", "type": "enum.equipment_type", "required": true},
+        {"name": "equipment_category", "type": "enum.equipment_category", "required": true},
+        {"name": "manufacturer", "type": "string", "required": false},
+        {"name": "model_number", "type": "string", "required": false},
+        {"name": "install_date", "type": "datetime", "required": true},
+        {"name": "purchase_date", "type": "datetime", "required": true},
+        {"name": "warranty_expiration", "type": "datetime", "required": false},
+        {"name": "extended_warranty", "type": "boolean", "required": true, "default": false},
+        {"name": "last_service_date", "type": "datetime", "required": false},
+        {"name": "service_vendor_id", "type": "string", "required": false},
+        {"name": "criticality", "type": "enum.equipment_criticality", "required": true},
+        {"name": "age_months", "type": "integer", "required": false},
+        {"name": "total_service_calls", "type": "integer", "required": true, "default": 0}
+      ],
+      "indexes": [["asset_tag"], ["account_id"], ["store_number"], ["equipment_type"], ["status"]]
+    },
+    {
+      "name": "work_orders",
+      "sor": "Salesforce",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "case_id", "type": "string", "required": true},
+        {"name": "store_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "asset_id", "type": "string", "required": false},
+        {"name": "vendor_id", "type": "string", "required": true},
+        {"name": "status", "type": "enum.work_order_status", "required": true, "default": "New"},
+        {"name": "priority", "type": "enum.work_order_priority", "required": true},
+        {"name": "work_type", "type": "enum.work_order_type", "required": true},
+        {"name": "estimated_cost", "type": "decimal", "required": false},
+        {"name": "actual_cost", "type": "decimal", "required": false},
+        {"name": "scheduled_date", "type": "datetime", "required": false},
+        {"name": "completed_date", "type": "datetime", "required": false},
+        {"name": "approval_status", "type": "enum.work_order_approval", "required": true, "default": "not_required"},
+        {"name": "approved_by_id", "type": "string", "required": false},
+        {"name": "created_date", "type": "datetime", "required": true}
+      ],
+      "indexes": [["case_id"], ["store_id"], ["vendor_id"], ["status"], ["priority"]]
+    },
+    {
+      "name": "vendors",
+      "sor": "ServiceChannel",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "service_type", "type": "enum.vendor_service_type", "required": true},
+        {"name": "region", "type": "enum.region", "required": true},
+        {"name": "contact_phone", "type": "string", "required": true},
+        {"name": "emergency_phone", "type": "string", "required": false},
+        {"name": "sla_response_hours", "type": "integer", "required": true},
+        {"name": "is_active", "type": "boolean", "required": true, "default": true}
+      ],
+      "indexes": [["service_type"], ["region"], ["is_active"]]
+    },
+    {
+      "name": "deliveries",
+      "sor": "SAP",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "po_number", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "status", "type": "enum.delivery_status", "required": true},
+        {"name": "scheduled_date", "type": "datetime", "required": true},
+        {"name": "actual_delivery_date", "type": "datetime", "required": false},
+        {"name": "carrier", "type": "string", "required": false},
+        {"name": "tracking_number", "type": "string", "required": false},
+        {"name": "total_items", "type": "integer", "required": true},
+        {"name": "items_received", "type": "integer", "required": false},
+        {"name": "issue_type", "type": "enum.delivery_issue_type", "required": false, "default": "none"},
+        {"name": "credit_requested", "type": "boolean", "required": true, "default": false},
+        {"name": "credit_amount", "type": "decimal", "required": false}
+      ],
+      "indexes": [["po_number"], ["store_number"], ["status"], ["scheduled_date"]]
+    },
+    {
+      "name": "inventory_levels",
+      "sor": "SAP",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "product_sku", "type": "string", "required": true},
+        {"name": "product_name", "type": "string", "required": true},
+        {"name": "current_quantity", "type": "integer", "required": true},
+        {"name": "minimum_threshold", "type": "integer", "required": true},
+        {"name": "is_critical_item", "type": "boolean", "required": true, "default": false},
+        {"name": "days_supply", "type": "integer", "required": false},
+        {"name": "last_updated", "type": "datetime", "required": true}
+      ],
+      "indexes": [["store_number"], ["product_sku"], ["is_critical_item"]]
+    },
+    {
+      "name": "shift_schedules",
+      "sor": "Kronos",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "shift_date", "type": "datetime", "required": true},
+        {"name": "start_time", "type": "string", "required": true},
+        {"name": "end_time", "type": "string", "required": true},
+        {"name": "position", "type": "string", "required": true},
+        {"name": "is_scheduled", "type": "boolean", "required": true, "default": true}
+      ],
+      "indexes": [["employee_id"], ["store_number"], ["shift_date"]]
+    },
+    {
+      "name": "time_punches",
+      "sor": "Kronos",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "punch_date", "type": "datetime", "required": true},
+        {"name": "punch_in", "type": "string", "required": false},
+        {"name": "punch_out", "type": "string", "required": false},
+        {"name": "hours_worked", "type": "integer", "required": false}
+      ],
+      "indexes": [["employee_id"], ["punch_date"], ["store_number"]]
+    },
+    {
+      "name": "time_corrections",
+      "sor": "Kronos",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "employee_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "correction_date", "type": "datetime", "required": true},
+        {"name": "correction_type", "type": "enum.time_correction_type", "required": true},
+        {"name": "original_time", "type": "string", "required": false},
+        {"name": "correct_time", "type": "string", "required": true},
+        {"name": "reason", "type": "string", "required": true},
+        {"name": "status", "type": "enum.time_correction_status", "required": true, "default": "pending"},
+        {"name": "approver_id", "type": "string", "required": false},
+        {"name": "approved_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["employee_id"], ["store_number"], ["status"], ["correction_date"]]
+    },
+    {
+      "name": "pos_terminals",
+      "sor": "NCR",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "terminal_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "status", "type": "enum.terminal_status", "required": true, "default": "online"},
+        {"name": "software_version", "type": "string", "required": true},
+        {"name": "last_transaction", "type": "datetime", "required": false},
+        {"name": "card_reader_status", "type": "enum.terminal_status", "required": true, "default": "online"},
+        {"name": "receipt_printer_status", "type": "enum.terminal_status", "required": true, "default": "online"},
+        {"name": "scanner_status", "type": "enum.terminal_status", "required": true, "default": "online"}
+      ],
+      "indexes": [["terminal_id"], ["store_number"], ["status"]]
+    },
+    {
+      "name": "network_devices",
+      "sor": "Meraki",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "device_serial", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "device_type", "type": "string", "required": true},
+        {"name": "status", "type": "enum.network_device_status", "required": true, "default": "online"},
+        {"name": "uptime_hours", "type": "integer", "required": false},
+        {"name": "clients_connected", "type": "integer", "required": false},
+        {"name": "last_seen", "type": "datetime", "required": false}
+      ],
+      "indexes": [["device_serial"], ["store_number"], ["status"]]
+    },
+    {
+      "name": "temperature_logs",
+      "sor": "Food_Safety_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "asset_id", "type": "string", "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "timestamp", "type": "datetime", "required": true},
+        {"name": "current_temp_f", "type": "integer", "required": true},
+        {"name": "required_temp_min_f", "type": "integer", "required": true},
+        {"name": "required_temp_max_f", "type": "integer", "required": true},
+        {"name": "is_deviation", "type": "boolean", "required": true, "default": false},
+        {"name": "alert_status", "type": "enum.temperature_alert_status", "required": false},
+        {"name": "deviation_duration_minutes", "type": "integer", "required": false}
+      ],
+      "indexes": [["asset_id"], ["store_number"], ["timestamp"], ["is_deviation"]]
+    },
+    {
+      "name": "product_dispositions",
+      "sor": "Food_Safety_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "case_id", "type": "string", "required": false},
+        {"name": "disposition_date", "type": "datetime", "required": true},
+        {"name": "reason", "type": "string", "required": true},
+        {"name": "products_disposed", "type": "string", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "estimated_value", "type": "decimal", "required": false}
+      ],
+      "indexes": [["store_number"], ["disposition_date"], ["case_id"]]
+    },
+    {
+      "name": "safety_incidents",
+      "sor": "Safety_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "store_number", "type": "string", "required": true},
+        {"name": "case_id", "type": "string", "required": false},
+        {"name": "incident_type", "type": "enum.incident_type", "required": true},
+        {"name": "severity", "type": "enum.safety_incident_severity", "required": true},
+        {"name": "status", "type": "enum.safety_incident_status", "required": true, "default": "reported"},
+        {"name": "reporter_employee_id", "type": "string", "required": true},
+        {"name": "injured_employee_id", "type": "string", "required": false},
+        {"name": "incident_date", "type": "datetime", "required": true},
+        {"name": "workers_comp_initiated", "type": "boolean", "required": true, "default": false},
+        {"name": "police_report_number", "type": "string", "required": false, "description": "External police case/report number for security incidents (break-ins, burglaries, theft)."}
+      ],
+      "indexes": [["store_number"], ["incident_type"], ["status"], ["incident_date"]]
+    },
+    {
+      "name": "approval_requests",
+      "sor": "Approval_System",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "request_type", "type": "enum.approval_request_type", "required": true},
+        {"name": "requester_employee_id", "type": "string", "required": true},
+        {"name": "approver_employee_id", "type": "string", "required": true},
+        {"name": "case_id", "type": "string", "required": false},
+        {"name": "amount", "type": "decimal", "required": false},
+        {"name": "status", "type": "enum.approval_status", "required": true, "default": "pending_store_manager"},
+        {"name": "created_date", "type": "datetime", "required": true},
+        {"name": "decision_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["requester_employee_id"], ["approver_employee_id"], ["case_id"], ["status"]]
+    },
+    {
+      "name": "kb_articles",
+      "sor": "Knowledge_Base",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "title", "type": "string", "required": true},
+        {"name": "content", "type": "string", "required": true},
+        {"name": "tags", "type": "array<string>", "required": true}
+      ],
+      "indexes": [["title"], ["tags"]]
+    }
+  ],
+  "kb_articles_data": [
+    {
+      "id": "KB-0000001",
+      "title": "Equipment Error Code Reference Guide",
+      "content": "MASTRENA ESPRESSO MACHINE ERROR CODES:\n\nE1 Error: Water tank empty or not seated\n- Steps: 1) Check water tank level, 2) Remove and reseat tank firmly, 3) Wait 30 seconds, 4) If persists, check water line connection\n\nE3 Error: Grinder blockage\n- Steps: 1) Power off machine, 2) Empty bean hopper, 3) Remove grinder assembly, 4) Clear blockage with brush, 5) Reassemble and power on\n\nE5 Error: Brew unit not seated properly\n- Steps: 1) Power off machine, 2) Open service door, 3) Remove brew unit completely, 4) Clean and inspect gaskets, 5) Reseat firmly until click, 6) Power on\n\nE7 Error: Temperature sensor fault\n- Steps: 1) Power cycle machine, 2) Wait 10 minutes for system reset, 3) If persists, requires vendor technician\n\nREFRIGERATION ALARMS:\n- HI TEMP: Temperature exceeds 41°F - Check door seal, clear vents, verify compressor running\n- LO TEMP: Temperature below 32°F - Adjust thermostat, check for ice buildup\n- DOOR AJAR: Ensure door fully closed, check door gasket",
+      "tags": ["equipment", "error_code", "troubleshooting", "espresso", "refrigeration"]
+    },
+    {
+      "id": "KB-0000002",
+      "title": "Vendor Contact and Service Level Reference",
+      "content": "PRIMARY SERVICE VENDORS BY REGION:\n\nNORTH AMERICA:\n- Espresso Equipment: TechServ Coffee Solutions\n  Phone: 1-800-555-0101 | Emergency: 1-800-555-0102\n  SLA: Critical 4hr, Standard 24hr\n\n- Refrigeration: ColdChain Services\n  Phone: 1-800-555-0201 | Emergency: 1-800-555-0202\n  SLA: Critical 4hr, Standard 8hr\n\n- HVAC: ClimateControl Corp\n  Phone: 1-800-555-0301 | Emergency: 1-800-555-0302\n  SLA: Critical 8hr, Standard 48hr\n\n- POS/IT Hardware: RetailTech Support\n  Phone: 1-800-555-0401 | Emergency: 1-800-555-0402\n  SLA: Critical 4hr, Standard 24hr\n\nEMEA: Contact regional facilities manager for vendor assignments\nAPAC: Contact regional facilities manager for vendor assignments\n\nNote: For Store Down situations, always use emergency contact numbers.",
+      "tags": ["vendor", "contact", "sla", "emergency", "service"]
+    },
+    {
+      "id": "KB-0000003",
+      "title": "Food Safety Temperature Compliance Guide",
+      "content": "REFRIGERATION TEMPERATURE REQUIREMENTS:\n\nWalk-in Cooler: Must maintain 35-38°F (1.7-3.3°C)\n- Grace period if temp 41-45°F: 2 hours to correct\n- If temp exceeds 45°F OR deviation >4 hours: DISCARD all TCS (Time/Temperature Control for Safety) foods\n\nDisplay Case / Under-Counter Units: Must maintain 33-40°F\n- Grace period if temp 41-45°F: 2 hours to correct\n- If exceeds 4 hours: Discard TCS items\n\nFreezer: Must maintain 0°F (-18°C) or below\n- If temp rises above 10°F: Assess product quality\n- If temp rises above 32°F: Products must not be refrozen\n\nHot Holding (warming drawers): Must maintain 135°F (57°C) or above\n- If temp falls below 135°F: 2 hours to correct OR discard\n\nTCS FOODS requiring immediate disposal if temp violated:\n- Dairy products (milk, cream, cheese)\n- Prepared sandwiches and wraps\n- Cut fruits and vegetables\n- Opened syrups with dairy components\n\nDOCUMENTATION: All temperature deviations must be logged in Salesforce Case with incident_type = food_safety",
+      "tags": ["food_safety", "temperature", "compliance", "refrigeration", "tcs"]
+    },
+    {
+      "id": "KB-0000004",
+      "title": "Store Tier and Priority Matrix",
+      "content": "STORE TIER DEFINITIONS:\n\nFLAGSHIP: Reserve/Roastery locations, high-profile urban flagships\n- Daily transactions: 800+\n- Priority boost: All issues +1 priority level\n\nHIGH-VOLUME: Drive-thru and busy cafe locations\n- Daily transactions: 500-800\n- Priority boost: Critical equipment gets priority treatment\n\nSTANDARD: Typical cafe locations\n- Daily transactions: 200-500\n- Priority boost: None, standard handling\n\nLOW-VOLUME: Express and smaller locations\n- Daily transactions: Under 200\n- Priority boost: None, standard handling\n\nSLA RESPONSE TARGETS:\n| Store Tier | Critical Equipment | High Equipment | Medium Equipment |\n|------------|-------------------|----------------|------------------|\n| Flagship   | 2 hours           | 4 hours        | 24 hours         |\n| High-Volume| 4 hours           | 8 hours        | 48 hours         |\n| Standard   | 8 hours           | 24 hours       | 5 days           |\n| Low-Volume | 24 hours          | 48 hours       | 5 days           |\n\nNote: Store Down situations are always Critical priority regardless of tier.",
+      "tags": ["store_tier", "priority", "sla", "response_time", "flagship"]
+    },
+    {
+      "id": "KB-0000005",
+      "title": "Approval Authority Matrix",
+      "content": "REPAIR COST APPROVAL AUTHORITY:\n\n| Cost Range     | Barista/Shift Sup | Store Manager | District Manager | Regional Director |\n|----------------|-------------------|---------------|------------------|-------------------|\n| ≤$500          | SM approval req   | Auto-approve  | Auto-approve     | Auto-approve      |\n| $501-$2,500    | SM approval req   | Auto-approve  | Auto-approve     | Auto-approve      |\n| $2,501-$5,000  | DM approval req   | DM approval   | Auto-approve     | Auto-approve      |\n| $5,001-$10,000 | DM approval req   | DM approval   | Auto-approve     | Auto-approve      |\n| >$10,000       | RD approval req   | RD approval   | RD approval      | Auto-approve      |\n\nEQUIPMENT REPLACEMENT AUTHORITY:\n- Store Manager: Up to $2,500\n- District Manager: Up to $15,000\n- Regional Director: Up to $25,000\n- VP Operations: Over $25,000\n\nEMERGENCY OVERRIDE:\n- Store Down situations: Store Manager can authorize up to $1,000 emergency repair without pre-approval (must document within 24 hours)\n- Critical food safety: Auto-approve up to $2,500 to restore compliance\n\nNOTE: All approvals are logged in Salesforce with Approval_Status__c field updated accordingly.",
+      "tags": ["approval", "authority", "cost", "repair", "replacement"]
+    }
+  ]
+}
+

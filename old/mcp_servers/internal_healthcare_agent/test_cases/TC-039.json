@@ -1,0 +1,128 @@
+{
+  "test_case_id": "TC-039",
+  "metadata": {
+    "audience": "Clinical Pharmacist",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Flag potential drug interactions for patient (MRN-INR-421) on warfarin 5mg daily starting amiodarone 200mg daily. Update care plan to monitor drug interactions.",
+  "expected_high_level_answer": "Drug Interaction Alert - CRITICAL Patient: Current Drug 1: Warfarin Drug 2: Amiodarone (NEW) Interaction severity: MAJOR Clinical impact: Significantly increased INR and bleeding risk Mechanism: Amiodarone inhibits warfarin metabolism  Recommendations: • Reduce warfarin dose by 30-50% • Check INR within 3-5 days • Monitor INR weekly x 4 weeks • Then monthly once stable • Watch for bleeding signs • Patient education provided  Alert settings updated: Critical monitoring enabled",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_FirstDatabank_Interactions",
+      "Update_Epic_CarePlan"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract patient medication details (Warfarin, Amiodarone) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_FirstDatabank_Interactions(drugs=['Warfarin', 'Amiodarone']).",
+        "tool_call": {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "Warfarin",
+              "Amiodarone"
+            ],
+            "patient_factors": null
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "MAJOR",
+                "drugs": [
+                  "Warfarin",
+                  "Amiodarone"
+                ],
+                "clinical_impact": "Significantly increased INR and bleeding risk",
+                "mechanism": "Amiodarone inhibits warfarin metabolism",
+                "recommendations": [
+                  "Reduce warfarin dose by 30-50%",
+                  "Check INR within 3-5 days",
+                  "Monitor INR weekly x 4 weeks",
+                  "Then monthly once stable",
+                  "Watch for bleeding signs",
+                  "Patient education provided"
+                ],
+                "monitoring": "INR_weekly"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Epic_CarePlan(patient_id='MRN-INR-421', service='Drug interaction monitoring', frequency='weekly').",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "MRN-INR-421",
+            "service": "Drug interaction monitoring",
+            "frequency": "weekly",
+            "provider": null
+          },
+          "response": {
+            "care_plan_id": "CP-2025-ALERT-039",
+            "status": "updated",
+            "effective_date": "2024-06-16"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a comprehensive response summarizing the major drug interaction, clinical impact, monitoring recommendations, and updated alert settings for the patient's care plan."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_FirstDatabank_Interactions",
+      "parameters": {
+        "drugs": [
+          "Warfarin",
+          "Amiodarone"
+        ],
+        "patient_factors": null
+      },
+      "response": {
+        "interactions": [
+          {
+            "severity": "MAJOR",
+            "drugs": [
+              "Warfarin",
+              "Amiodarone"
+            ],
+            "clinical_impact": "Significantly increased INR and bleeding risk",
+            "mechanism": "Amiodarone inhibits warfarin metabolism",
+            "recommendations": [
+              "Reduce warfarin dose by 30-50%",
+              "Check INR within 3-5 days",
+              "Monitor INR weekly x 4 weeks",
+              "Then monthly once stable",
+              "Watch for bleeding signs",
+              "Patient education provided"
+            ],
+            "monitoring": "INR_weekly"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "MRN-INR-421",
+        "service": "Drug interaction monitoring",
+        "frequency": "weekly",
+        "provider": null
+      },
+      "response": {
+        "care_plan_id": "CP-2025-ALERT-039",
+        "status": "updated",
+        "effective_date": "2024-06-16"
+      }
+    }
+  ]
+}

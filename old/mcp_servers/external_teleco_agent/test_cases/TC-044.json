@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-044",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "I need to book an appointment at a support center in Shelbyville when they're not busy. Can you find me a good time this Friday, June 14th? My customer ID is customer_4521.",
+  "expected_high_level_answer": "I found the ACME Support Center on Tech Lane. I've booked you an appointment for 3:15 PM when wait times are typically under 1 minute. SMS reminder set.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Store_Locations",
+      "Create_Appointment_Booking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse the user's request to find support centers and book an appointment during low-traffic hours."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Store_Locations(area='Shelbyville', city='Shelbyville', services=['technical_assistance']) to find appropriate support centers.",
+        "tool_call": {
+          "tool": "Query_Store_Locations",
+          "parameters": {
+            "area": "Shelbyville",
+            "city": "Shelbyville",
+            "services": [
+              "technical_assistance"
+            ]
+          },
+          "response": {
+            "stores": [
+              {
+                "store_id": "ACME-TECH-CENTER-01",
+                "address": "ACME Manufacturing Support Center, 4500 Tech Lane, Shelbyville, IL 62565",
+                "hours": {
+                  "monday": "08:00-17:00",
+                  "tuesday": "08:00-17:00",
+                  "wednesday": "08:00-17:00",
+                  "thursday": "08:00-17:00",
+                  "friday": "08:00-17:00",
+                  "saturday": "09:00-13:00",
+                  "sunday": "Closed"
+                },
+                "services": [
+                  "technical_assistance",
+                  "phone_support",
+                  "order_status",
+                  "device_troubleshooting"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Appointment_Booking(store_id='ACME-TECH-CENTER-01', date='2024-06-14', time_preference='15:15', service_type='technical_assistance', customer_id='customer_4521') to book an appointment during a low-traffic time.",
+        "tool_call": {
+          "tool": "Create_Appointment_Booking",
+          "parameters": {
+            "store_id": "ACME-TECH-CENTER-01",
+            "date": "2024-06-14",
+            "time_preference": "15:15",
+            "service_type": "technical_assistance",
+            "customer_id": "customer_4521"
+          },
+          "response": {
+            "confirmation_number": "ACME-APPT-20240614-315PM-4521",
+            "appointment_time": "2024-06-14T15:15:00-05:00",
+            "store_details": {
+              "store_id": "ACME-TECH-CENTER-01",
+              "address": "ACME Manufacturing Support Center, 4500 Tech Lane, Springfield, IL 62701",
+              "services": [
+                "technical_assistance"
+              ],
+              "phone": "+1-217-555-0123"
+            },
+            "qr_code": "https://intranet.acme-mfg.com/appointments/qr/ACME-APPT-20240614-315PM-4521"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response with the appointment confirmation details, time when center is typically not busy, and SMS reminder setup."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Store_Locations",
+      "parameters": {
+        "area": "Shelbyville",
+        "city": "Shelbyville",
+        "services": [
+          "technical_assistance"
+        ]
+      },
+      "response": {
+        "stores": [
+          {
+            "store_id": "ACME-TECH-CENTER-01",
+            "address": "ACME Manufacturing Support Center, 4500 Tech Lane, Springfield, IL 62701",
+            "hours": {
+              "monday": "08:00-17:00",
+              "tuesday": "08:00-17:00",
+              "wednesday": "08:00-17:00",
+              "thursday": "08:00-17:00",
+              "friday": "08:00-17:00",
+              "saturday": "09:00-13:00",
+              "sunday": "Closed"
+            },
+            "services": [
+              "technical_assistance",
+              "phone_support",
+              "order_status",
+              "device_troubleshooting"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_Appointment_Booking",
+      "parameters": {
+        "store_id": "ACME-TECH-CENTER-01",
+        "date": "2024-06-14",
+        "time_preference": "15:15",
+        "service_type": "technical_assistance",
+        "customer_id": "customer_4521"
+      },
+      "response": {
+        "confirmation_number": "ACME-APPT-20240614-315PM-4521",
+        "appointment_time": "2024-06-14T15:15:00-05:00",
+        "store_details": {
+          "store_id": "ACME-TECH-CENTER-01",
+          "address": "ACME Manufacturing Support Center, 4500 Tech Lane, Springfield, IL 62701",
+          "services": [
+            "technical_assistance"
+          ],
+          "phone": "+1-217-555-0123"
+        },
+        "qr_code": "https://intranet.acme-mfg.com/appointments/qr/ACME-APPT-20240614-315PM-4521"
+      }
+    }
+  ]
+}

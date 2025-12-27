@@ -1,0 +1,116 @@
+{
+  "CreditFacilities": {
+    "description": "Credit facilities and lending products extended to corporate clients. Used for facility management, exposure monitoring, maturity tracking, covenant compliance, and renewal workflows.",
+    "primary_key": { "field": "facility_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true },
+      { "field": "product_manager_employee_id", "references": "Salesforce.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "facility_id": { "required": true, "description": "Unique identifier for the credit facility in core banking system." },
+      "account_id": { "required": true, "description": "Foreign key to Salesforce Accounts.account_id - client this facility belongs to." },
+      "facility_type": { "required": true, "description": "Type of credit facility.", "enum": ["Revolving Credit Facility", "Term Loan", "Bridge Loan", "Letter of Credit", "Standby LC", "Trade Finance Facility", "Working Capital Line", "Asset-Based Lending", "Other"] },
+      "committed_amount": { "required": true, "description": "Total committed facility amount in facility currency." },
+      "outstanding_balance": { "required": true, "description": "Current outstanding/drawn amount in facility currency." },
+      "available_balance": { "required": false, "description": "Available undrawn amount (calculated: committed_amount - outstanding_balance)." },
+      "currency": { "required": true, "description": "Facility currency (ISO 4217 code, e.g., USD, EUR, GBP, CAD)." },
+      "origination_date": { "required": true, "description": "Date when facility was originally established (ISO-8601)." },
+      "maturity_date": { "required": true, "description": "Facility expiration/maturity date (ISO-8601)." },
+      "interest_rate": { "required": false, "description": "Current interest rate (e.g., 'SOFR + 250bps' or '5.25%')." },
+      "status": { "required": true, "description": "Current facility status.", "enum": ["Active", "Expired", "Renewal In Progress", "Paid Off", "Defaulted", "Suspended"] },
+      "renewal_flag": { "required": false, "description": "Indicates if renewal process has been initiated (true/false)." },
+      "covenant_flag": { "required": false, "description": "Indicates if facility has financial covenants attached (true/false)." },
+      "covenant_package": { "required": false, "description": "Details of covenant package attached to facility (e.g., debt/EBITDA ratios, coverage requirements)." },
+      "security_type": { "required": false, "description": "Type of collateral/security.", "enum": ["Secured", "Unsecured", "Cash Secured", "Asset Backed", "Guaranteed"] },
+      "product_manager_employee_id": { "required": false, "description": "Product Manager responsible for this facility type (foreign key to Employees)." },
+      "created_at": { "required": true, "description": "Timestamp when facility was created in system (ISO-8601)." },
+      "updated_at": { "required": true, "description": "Timestamp of most recent update to facility record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "outstanding_balance must be <= committed_amount.",
+      "maturity_date must be >= origination_date.",
+      "If status='Active' then maturity_date must be in the future.",
+      "If renewal_flag=true then status should typically be 'Active' or 'Renewal In Progress'."
+    ]
+  },
+  "FacilityTransactions": {
+    "description": "Individual transactions (drawdowns, repayments, interest payments) on credit facilities. Used for transaction history, audit trails, cash flow analysis, and client reporting.",
+    "primary_key": { "field": "transaction_id", "required": true },
+    "foreign_keys": [
+      { "field": "facility_id", "references": "CoreBanking.CreditFacilities.facility_id", "required": true },
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true }
+    ],
+    "fields": {
+      "transaction_id": { "required": true, "description": "Unique identifier for the transaction." },
+      "facility_id": { "required": true, "description": "Foreign key to CreditFacilities - the facility this transaction belongs to." },
+      "account_id": { "required": true, "description": "Foreign key to Salesforce Accounts - client account." },
+      "transaction_date": { "required": true, "description": "Date when transaction occurred (ISO-8601)." },
+      "transaction_type": { "required": true, "description": "Type of transaction.", "enum": ["Drawdown", "Repayment", "Interest Payment", "Fee Payment", "Commitment Reduction", "Commitment Increase"] },
+      "amount_transaction_currency": { "required": true, "description": "Transaction amount in facility currency." },
+      "currency": { "required": true, "description": "Transaction currency (ISO 4217 code)." },
+      "outstanding_balance_after": { "required": true, "description": "Outstanding facility balance after this transaction." },
+      "reference_number": { "required": false, "description": "Bank reference number or wire transfer reference." },
+      "description": { "required": false, "description": "Transaction description or memo." },
+      "processed_by": { "required": false, "description": "Employee or system that processed the transaction." },
+      "created_at": { "required": true, "description": "Timestamp when transaction was recorded in system (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "transaction_date must be between facility origination_date and maturity_date.",
+      "For Drawdown transactions: outstanding_balance_after should increase.",
+      "For Repayment transactions: outstanding_balance_after should decrease."
+    ]
+  },
+  "PaymentTransactions": {
+    "description": "Individual payment transactions (incoming/outgoing wires, ACH, international transfers) processed for corporate clients. Used for payment analytics, volume tracking, transaction reporting, and EDD compliance monitoring. Filter by transaction_type='incoming' or 'outgoing' to query directional flows.",
+    "primary_key": { "field": "transaction_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true }
+    ],
+    "fields": {
+      "transaction_id": { "required": true, "description": "Unique identifier for the payment transaction." },
+      "account_id": { "required": true, "description": "Foreign key to Salesforce Accounts - client account initiating or receiving payment." },
+      "transaction_date": { "required": true, "description": "Date when payment was processed (ISO-8601)." },
+      "transaction_type": { "required": true, "description": "Direction of payment flow.", "enum": ["incoming", "outgoing"] },
+      "payment_method": { "required": true, "description": "Payment instrument used.", "enum": ["Wire", "ACH", "SWIFT", "SEPA", "Other"] },
+      "counterparty_type": { "required": true, "description": "Type of counterparty receiving/sending payment.", "enum": ["business", "individual", "government", "financial_institution"] },
+      "counterparty_country": { "required": false, "description": "Counterparty country (ISO 3166-1 alpha-2 code). Used for EDD jurisdiction screening." },
+      "amount_transaction_currency": { "required": true, "description": "Payment amount in transaction currency." },
+      "currency": { "required": true, "description": "Payment currency (ISO 4217 code, e.g., USD, EUR, GBP, CNY)." },
+      "amount_usd": { "required": true, "description": "Payment amount converted to USD at the date of transaction for reporting consistency." },
+      "reference_number": { "required": false, "description": "Bank reference number or payment reference." },
+      "created_at": { "required": true, "description": "Timestamp when payment transaction was recorded in system (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "amount_transaction_currency and amount_usd must be positive values.",
+      "If domestic payment then counterparty_country should match client's country_of_domicile from Accounts table.",
+          ]
+  },
+  "ClientPaymentTariffs": {
+    "description": "Negotiated payment tariff agreements for corporate clients. Stores individual pricing arrangements (percentage + fixed fee components) by payment type. Used for pricing benchmarking, fee income calculation, and tariff analysis.",
+    "primary_key": { "field": "tariff_id", "required": true },
+    "foreign_keys": [
+      { "field": "account_id", "references": "Salesforce.Accounts.account_id", "required": true },
+      { "field": "approved_by_employee_id", "references": "Salesforce.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "tariff_id": { "required": true, "description": "Unique identifier for the tariff agreement record." },
+      "account_id": { "required": true, "description": "Foreign key to Salesforce Accounts - client this tariff applies to. Join with Accounts to get legal_name and main_segment." },
+      "payment_type": { "required": true, "description": "Type of payment this tariff applies to.", "enum": ["incoming_wire_domestic", "outgoing_wire_domestic", "incoming_ach_domestic", "outgoing_ach_domestic", "incoming_wire_international", "outgoing_wire_international"] },
+      "tariff_pct": { "required": false, "description": "Percentage component of tariff (e.g., 0.05 for 0.05% of transaction amount)." },
+      "tariff_fixed_usd": { "required": false, "description": "Fixed fee component in USD per transaction." },
+      "effective_date": { "required": true, "description": "Date when this tariff became effective (ISO-8601)." },
+      "expiry_date": { "required": false, "description": "Date when this tariff expires (ISO-8601); null if no expiry." },
+      "status": { "required": true, "description": "Current status of tariff agreement.", "enum": ["Active", "Expired", "Superseded", "Pending"] },
+      "approved_by_employee_id": { "required": false, "description": "Product Manager who approved this individual tariff (foreign key to Employees)." },
+      "notes": { "required": false, "description": "Additional notes on tariff agreement (e.g., 'Volume discount applied', 'Strategic relationship pricing')." },
+      "created_at": { "required": true, "description": "Timestamp when tariff record was created (ISO-8601, system-generated)." },
+      "updated_at": { "required": true, "description": "Timestamp of most recent update to tariff record (ISO-8601, system-generated)." }
+    },
+    "constraints": [
+      "Each combination of (account_id, payment_type, effective_date) should be unique.",
+      "If status='Active' then expiry_date must be null or in the future.",
+      "tariff_pct must be between 0 and 1 (e.g., 0.0005 = 0.05%).",
+      "At least one of tariff_pct or tariff_fixed_usd must be populated."
+    ]
+  }
+}

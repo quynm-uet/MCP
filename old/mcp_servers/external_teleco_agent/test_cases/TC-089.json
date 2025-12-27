@@ -1,0 +1,120 @@
+{
+  "test_case_id": "TC-089",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "Can you show me the trade-in value for my past Pixel 6 order ORD-ACME-20231014-8971? My customer ID is ACME-EMP-1128.",
+  "expected_high_level_answer": "Pixel 6 trade-in from Oct 2023 was valued at $220. Trade expired in December.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Order_Status",
+      "Check_Device_Protection"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse order ID ORD-ACME-20231014-8971 and customer ID ACME-EMP-1128 from the user’s request about the Pixel 6 trade-in value."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Order_Status(order_id='ORD-ACME-20231014-8971', customer_id='ACME-EMP-1128', include_tracking=True) to retrieve order completion status, item details, trade-in value, expiration date, and delivery information.",
+        "tool_call": {
+          "tool": "Query_Order_Status",
+          "parameters": {
+            "order_id": "ORD-ACME-20231014-8971",
+            "customer_id": "ACME-EMP-1128",
+            "include_tracking": true
+          },
+          "response": {
+            "order_status": "Completed",
+            "items": [
+              {
+                "item_name": "Pixel 6",
+                "trade_in_value": 220,
+                "trade_in_expiration": "2023-12-15",
+                "trade_in_status": "Expired"
+              }
+            ],
+            "tracking_info": {
+              "carrier": "FedEx",
+              "tracking_number": "784923471193",
+              "status": "Delivered",
+              "delivery_date": "2023-10-24"
+            },
+            "estimated_delivery": "2023-10-24"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Check_Device_Protection(device_id='DEV-ACME-PIX6-0942') to determine whether the Pixel 6 device was covered under ACME protection at the time of trade-in.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "DEV-ACME-PIX6-0942",
+            "damage_type": null,
+            "claim_check": false
+          },
+          "response": {
+            "protection_active": false,
+            "coverage_type": null,
+            "deductible": null,
+            "claim_eligibility": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Review returned data to confirm the trade-in value was $220 for the Pixel 6, and verify that the trade-in offer expired on 2023-12-15."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose the final response summarizing the trade-in value, expiration status, and device protection results for the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Order_Status",
+      "parameters": {
+        "order_id": "ORD-ACME-20231014-8971",
+        "customer_id": "ACME-EMP-1128",
+        "include_tracking": true
+      },
+      "response": {
+        "order_status": "Completed",
+        "items": [
+          {
+            "item_name": "Pixel 6",
+            "trade_in_value": 220,
+            "trade_in_expiration": "2023-12-15",
+            "trade_in_status": "Expired"
+          }
+        ],
+        "tracking_info": {
+          "carrier": "FedEx",
+          "tracking_number": "784923471193",
+          "status": "Delivered",
+          "delivery_date": "2023-10-24"
+        },
+        "estimated_delivery": "2023-10-24"
+      }
+    },
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "DEV-ACME-PIX6-0942",
+        "damage_type": null,
+        "claim_check": false
+      },
+      "response": {
+        "protection_active": false,
+        "coverage_type": null,
+        "deductible": null,
+        "claim_eligibility": false
+      }
+    }
+  ]
+}

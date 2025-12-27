@@ -1,0 +1,185 @@
+{
+  "test_case_id": "TC-023",
+  "user_prompt": "Need SDS for chemical product CH-8834",
+  "expected_high_level_answer": "Safety Data Sheet for CH-8834 (Industrial Degreaser) retrieved. GHS compliant, revision 3.2. Flash point: 140°F. PPE required: gloves, eye protection. 16-section SDS sent to safety@partner.com",
+  "meta": {
+    "audience": "Partner",
+    "category": "Product Information"
+  },
+  "intent": "Provide Safety Documentation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_LIMS_Certificate",
+      "Check_QMS_Compliance",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "CH8834-240611A",
+          "material_code": "CH-8834",
+          "test_standards": [
+            "ASTM D93"
+          ],
+          "date_range": {
+            "from": "2024-06-01",
+            "to": "2024-06-13"
+          },
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-218534",
+          "lot_number": "CH8834-240611A",
+          "material": {
+            "code": "CH-8834",
+            "description": "Industrial Degreaser",
+            "grade": "Technical"
+          },
+          "manufacture_date": "2024-06-11",
+          "expiry_date": "2026-06-10",
+          "test_results": [
+            {
+              "test_name": "Flash Point",
+              "method": "ASTM D93",
+              "specification": {
+                "min": 138,
+                "max": 145,
+                "unit": "°F"
+              },
+              "result": {
+                "value": 140,
+                "unit": "°F"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Jessica Lane",
+            "title": "QA Specialist",
+            "signature_date": "2024-06-11"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/quality/certificates/CoA-218534.pdf",
+          "blockchain_hash": "47bf2eb2d8f6c1b6a2c337fa9d43d2231afed9c8a013e8"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "CH-8834"
+          ],
+          "standard": [
+            "OSHA"
+          ],
+          "scope": "SDS GHS compliance for Industrial Degreaser"
+        },
+        "response": {
+          "compliance_status": true,
+          "certificates": [
+            {
+              "standard": "OSHA GHS",
+              "certificate_number": "QMS-OSHA-2024-1147",
+              "valid_until": "2025-06-30",
+              "scope": "SDS GHS compliance for CH-8834 Industrial Degreaser"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "CH8834-240611A",
+        "material_code": "CH-8834",
+        "test_standards": [
+          "ASTM D93"
+        ],
+        "date_range": {
+          "from": "2024-06-01",
+          "to": "2024-06-13"
+        },
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-218534",
+        "lot_number": "CH8834-240611A",
+        "material": {
+          "code": "CH-8834",
+          "description": "Industrial Degreaser",
+          "grade": "Technical"
+        },
+        "manufacture_date": "2024-06-11",
+        "expiry_date": "2026-06-10",
+        "test_results": [
+          {
+            "test_name": "Flash Point",
+            "method": "ASTM D93",
+            "specification": {
+              "min": 138,
+              "max": 145,
+              "unit": "°F"
+            },
+            "result": {
+              "value": 140,
+              "unit": "°F"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Jessica Lane",
+          "title": "QA Specialist",
+          "signature_date": "2024-06-11"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/quality/certificates/CoA-218534.pdf",
+        "blockchain_hash": "47bf2eb2d8f6c1b6a2c337fa9d43d2231afed9c8a013e8"
+      }
+    },
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "CH-8834"
+        ],
+        "standard": [
+          "OSHA"
+        ],
+        "scope": "SDS GHS compliance for Industrial Degreaser"
+      },
+      "response": {
+        "compliance_status": true,
+        "certificates": [
+          {
+            "standard": "OSHA GHS",
+            "certificate_number": "QMS-OSHA-2024-1147",
+            "valid_until": "2025-06-30",
+            "scope": "SDS GHS compliance for CH-8834 Industrial Degreaser"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

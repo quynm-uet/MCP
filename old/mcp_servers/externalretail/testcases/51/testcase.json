@@ -1,0 +1,142 @@
+{
+  "test_case_id": "TC-051",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "user_prompt": "I'd like to schedule delivery of order SAH-2024-89240 for next Friday",
+  "expected_high_level_answer": "Delivery for order SAH-2024-89240 has been rescheduled to next Friday. A confirmation email has been sent.",
+  "intent": "Modify Delivery Date",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Update_SAP_ShippingAddress",
+      "Send_Email_Confirmation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract order ID and new delivery date",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Check if order is still pending shipment",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus",
+          "parameters": {
+            "order_id": "SAH-2024-89240"
+          },
+          "response": {
+            "order_id": "SAH-2024-89240",
+            "customer_id": "CUS-458723",
+            "order_date": "2024-04-08",
+            "status": "Pending Shipment",
+            "total_amount": 1540.75,
+            "shipment_address": "1427 Maple Drive, Suite 202, Springfield, IL 62704, USA",
+            "shipment_method": "Standard Ground",
+            "timestamp": "2025-06-19T18:00:15.677Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Update shipping method to 'one week later' by Update_SAP_ShippingAddress",
+        "tool_call": {
+          "tool": "Update_SAP_ShippingAddress",
+          "parameters": {
+            "order_id": "SAH-2024-89240",
+            "shipment_method": "Scheduled Delivery: next Friday"
+          },
+          "response": {
+            "order_id": "SAH-2024-89240",
+            "customer_id": "CUS-458723",
+            "order_date": "2024-04-08",
+            "status": "Pending Shipment",
+            "total_amount": 1540.75,
+            "shipment_address": "1427 Maple Drive, Suite 202, Springfield, IL 62704, USA",
+            "shipment_method": "Scheduled Delivery: next Friday",
+            "timestamp": "2025-06-19T18:00:15.677Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Send confirmation email to customer",
+        "tool_call": {
+          "tool": "Send_Email_Confirmation",
+          "parameters": {
+            "to": "orders@springfieldretail.com",
+            "subject": "Delivery for Order SAH-2024-89240 Scheduled for next Friday",
+            "template": "order_delivery_rescheduled",
+            "data": {
+              "order_id": "SAH-2024-89240",
+              "delivery_date": "next Friday",
+              "shipment_address": "1427 Maple Drive, Suite 202, Springfield, IL 62704, USA"
+            }
+          },
+          "response": {
+            "sent": true,
+            "message_id": "MSG-94821349",
+            "timestamp": "2025-06-19T18:00:15.677Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "SAH-2024-89240"
+      },
+      "response": {
+        "order_id": "SAH-2024-89240",
+        "customer_id": "CUS-458723",
+        "order_date": "2024-04-08",
+        "status": "Pending Shipment",
+        "total_amount": 1540.75,
+        "shipment_address": "1427 Maple Drive, Suite 202, Springfield, IL 62704, USA",
+        "shipment_method": "Standard Ground",
+        "timestamp": "2025-06-19T18:00:15.677Z"
+      }
+    },
+    {
+      "tool": "Update_SAP_ShippingAddress",
+      "parameters": {
+        "order_id": "SAH-2024-89240",
+        "shipment_method": "Scheduled Delivery: next Friday"
+      },
+      "response": {
+        "order_id": "SAH-2024-89240",
+        "customer_id": "CUS-458723",
+        "order_date": "2024-04-08",
+        "status": "Pending Shipment",
+        "total_amount": 1540.75,
+        "shipment_address": "1427 Maple Drive, Suite 202, Springfield, IL 62704, USA",
+        "shipment_method": "Scheduled Delivery: next Friday",
+        "timestamp": "2025-06-19T18:00:15.677Z"
+      }
+    },
+    {
+      "tool": "Send_Email_Confirmation",
+      "parameters": {
+        "to": "orders@springfieldretail.com",
+        "subject": "Delivery for Order SAH-2024-89240 Scheduled for next Friday",
+        "template": "order_delivery_rescheduled",
+        "data": {
+          "order_id": "SAH-2024-89240",
+          "delivery_date": "next Friday",
+          "shipment_address": "1427 Maple Drive, Suite 202, Springfield, IL 62704, USA"
+        }
+      },
+      "response": {
+        "sent": true,
+        "message_id": "MSG-94821349",
+        "timestamp": "2025-06-19T18:00:15.677Z",
+        "success": true
+      }
+    }
+  ]
+}

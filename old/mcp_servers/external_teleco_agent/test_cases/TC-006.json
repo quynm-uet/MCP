@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-006",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "I need to transfer my number from Verizon",
+  "expected_high_level_answer": "Port request initiated. You'll receive SMS confirmation within 4 hours. Keep your old SIM active.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Port_Eligibility",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract phone number (+15551234567), current carrier ('VZW' for Verizon), and account number (8429135721) from the user's request to transfer their number for ACME Manufacturing."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Port_Eligibility(phone_number='+15551234567', current_carrier='VZW', account_number='8429135721') to verify if the number can be ported from Verizon.",
+        "tool_call": {
+          "tool": "Check_Port_Eligibility",
+          "parameters": {
+            "phone_number": "+15551234567",
+            "current_carrier": "VZW",
+            "account_number": "8429135721"
+          },
+          "response": {
+            "eligible": true,
+            "carrier_code": "VZW",
+            "port_type": "wireless",
+            "estimated_time": "4 hours"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-CUST-201923', action='add', service_id='PORT_REQUEST', effective_date='2024-06-21') to initiate the port request on the customer's ACME Manufacturing account.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-CUST-201923",
+            "action": "add",
+            "service_id": "PORT_REQUEST",
+            "effective_date": "2024-06-21"
+          },
+          "response": {
+            "confirmation_id": "PRT-ACME-482913",
+            "status": "pending",
+            "effective_date": "2024-06-21",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and send a response confirming that the port request has been initiated, including estimated completion time and instructions to keep the old SIM active."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Port_Eligibility",
+      "parameters": {
+        "phone_number": "+15551234567",
+        "current_carrier": "VZW",
+        "account_number": "8429135721"
+      },
+      "response": {
+        "eligible": true,
+        "carrier_code": "VZW",
+        "port_type": "wireless",
+        "estimated_time": "4 hours"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-CUST-201923",
+        "action": "add",
+        "service_id": "PORT_REQUEST",
+        "effective_date": "2024-06-21"
+      },
+      "response": {
+        "confirmation_id": "PRT-ACME-482913",
+        "status": "pending",
+        "effective_date": "2024-06-21",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

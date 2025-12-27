@@ -1,0 +1,212 @@
+{
+  "test_case_id": "TC-003",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Spectrum Management"
+  },
+  "user_prompt": "Analyze interference on band 41 near towers GT-5A-201 through GT-5A-205",
+  "expected_high_level_answer": "Interference observed at 2496MHz due to adjacent channel overlap near towers GT-5A-201 to GT-5A-205. Recommend adjusting guard band settings to reduce signal bleed.",
+  "intent": "Spectrum Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_TowerStatus",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower IDs GT-5A-201 through GT-5A-205 from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['GT-5A-201', 'GT-5A-202', 'GT-5A-203', 'GT-5A-204', 'GT-5A-205'], metrics=['packet_loss', 'latency', 'throughput'], timerange='2024-06-01T00:00:00Z/2024-06-05T23:59:59Z').",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Interference detected at 2496MHz (Band 41) with elevated packet loss and latency near towers GT-5A-201 through GT-5A-205. Suspected adjacent channel overlap causing signal bleed. Recommend adjusting guard band settings to mitigate impact.', assignment_group='RF Interference Response', affected_ci=['GT-5A-201', 'GT-5A-202', 'GT-5A-203', 'GT-5A-204', 'GT-5A-205']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Summarize the network status and confirm ticket creation, recommending adjustment of guard band settings to reduce interference at 2496MHz near the specified towers.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "GT-5A-201",
+              "GT-5A-202",
+              "GT-5A-203",
+              "GT-5A-204",
+              "GT-5A-205"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "2024-06-01T00:00:00Z/2024-06-05T23:59:59Z"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "GT-5A-201",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 2.5,
+                  "latency": 56
+                }
+              },
+              {
+                "id": "GT-5A-202",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 2.9,
+                  "latency": 60
+                }
+              },
+              {
+                "id": "GT-5A-203",
+                "status": "normal",
+                "metrics": {
+                  "packet_loss": 0.8,
+                  "latency": 41
+                }
+              },
+              {
+                "id": "GT-5A-204",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 3.1,
+                  "latency": 63
+                }
+              },
+              {
+                "id": "GT-5A-205",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 2.7,
+                  "latency": 58
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Interference detected at 2496MHz (Band 41) with elevated packet loss and latency near towers GT-5A-201 through GT-5A-205. Suspected adjacent channel overlap causing signal bleed. Recommend adjusting guard band settings to mitigate impact.",
+            "assignment_group": "RF Interference Response",
+            "affected_ci": [
+              "GT-5A-201",
+              "GT-5A-202",
+              "GT-5A-203",
+              "GT-5A-204",
+              "GT-5A-205"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC1784926",
+            "status": "created",
+            "assigned_to": "rf.interference.team@globalcellnet.com"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "GT-5A-201",
+          "GT-5A-202",
+          "GT-5A-203",
+          "GT-5A-204",
+          "GT-5A-205"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "2024-06-01T00:00:00Z/2024-06-05T23:59:59Z"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "GT-5A-201",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 2.5,
+              "latency": 56
+            }
+          },
+          {
+            "id": "GT-5A-202",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 2.9,
+              "latency": 60
+            }
+          },
+          {
+            "id": "GT-5A-203",
+            "status": "normal",
+            "metrics": {
+              "packet_loss": 0.8,
+              "latency": 41
+            }
+          },
+          {
+            "id": "GT-5A-204",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 3.1,
+              "latency": 63
+            }
+          },
+          {
+            "id": "GT-5A-205",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 2.7,
+              "latency": 58
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Interference detected at 2496MHz (Band 41) with elevated packet loss and latency near towers GT-5A-201 through GT-5A-205. Suspected adjacent channel overlap causing signal bleed. Recommend adjusting guard band settings to mitigate impact.",
+        "assignment_group": "RF Interference Response",
+        "affected_ci": [
+          "GT-5A-201",
+          "GT-5A-202",
+          "GT-5A-203",
+          "GT-5A-204",
+          "GT-5A-205"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC1784926",
+        "status": "created",
+        "assigned_to": "rf.interference.team@globalcellnet.com"
+      }
+    }
+  ]
+}

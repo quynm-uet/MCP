@@ -1,0 +1,766 @@
+{
+  "tool_name": "Send_Secure_Message",
+  "tool_metadata": {
+    "purpose": "Send messages to providers",
+    "connector_type": "MyChart/Patient Portal API",
+    "input_schema": {
+      "member_id": "string",
+      "provider_id": "string",
+      "message": "object"
+    },
+    "output_schema": {
+      "message_id": "string",
+      "sent_timestamp": "datetime",
+      "expected_response": "string",
+      "delivery_status": "string"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-092",
+      "input": {
+        "member_id": "MBR1029384",
+        "provider_id": "PROV58971",
+        "message": {
+          "subject": "Expedited Prior Authorization Request: MRI Scan for Member MBR1029384",
+          "body": "Dear Escalation Team,\n\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\n\nThank you."
+        }
+      },
+      "output": {
+        "message_id": "MSG-9152746",
+        "sent_timestamp": "2024-06-12T11:23:02Z",
+        "expected_response": "Escalation team will confirm expedited review within 24 hours.",
+        "delivery_status": "Delivered"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-092",
+        "metadata": {
+          "audience": "Customer",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "I want to expedite my medical prior authorization",
+        "expected_high_level_answer": "Prior authorization request submitted, reviewing within a day",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Create_Prior_Auth",
+            "Send_Secure_Message"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Receive user request to expedite medical prior authorization for an MRI scan."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Prior_Auth(member_id='MBR1029384', service_details={'service_type': 'MRI Scan', 'diagnosis_code': 'G44.1', 'requested_date': '2024-06-12', 'urgency': 'Expedited', 'location': 'City Medical Imaging Center, 123 Wellness Blvd, Boston, MA'}, provider_info={'provider_id': 'PROV58971', 'name': 'Dr. Samantha Lee', 'facility': 'Boston Neurology Associates', 'contact_phone': '617-555-1212', 'npi': '1679587493'})",
+              "tool_call": {
+                "tool": "Create_Prior_Auth",
+                "parameters": {
+                  "member_id": "MBR1029384",
+                  "service_details": {
+                    "service_type": "MRI Scan",
+                    "diagnosis_code": "G44.1",
+                    "requested_date": "2024-06-12",
+                    "urgency": "Expedited",
+                    "location": "City Medical Imaging Center, 123 Wellness Blvd, Boston, MA"
+                  },
+                  "provider_info": {
+                    "provider_id": "PROV58971",
+                    "name": "Dr. Samantha Lee",
+                    "facility": "Boston Neurology Associates",
+                    "contact_phone": "617-555-1212",
+                    "npi": "1679587493"
+                  }
+                },
+                "response": {
+                  "auth_number": "PA20240612-784329",
+                  "status": "Pending - Expedited Review",
+                  "requirements": [
+                    "Completed prior authorization request form",
+                    "Recent clinical notes from provider",
+                    "Relevant lab or diagnostic results",
+                    "Copy of patient insurance card"
+                  ],
+                  "timeline": {
+                    "submitted": "2024-06-12T11:23:00Z",
+                    "estimated_review_completion": "2024-06-13T11:23:00Z",
+                    "expedited": true
+                  },
+                  "tracking_url": "https://portal.healthcarealliance.com/auths/track/PA20240612-784329"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Send_Secure_Message(member_id='MBR1029384', provider_id='PROV58971', message={'subject': 'Expedited Prior Authorization Request: MRI Scan for Member MBR1029384', 'body': 'Dear Escalation Team,\\n\\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\\n\\nThank you.'})",
+              "tool_call": {
+                "tool": "Send_Secure_Message",
+                "parameters": {
+                  "member_id": "MBR1029384",
+                  "provider_id": "PROV58971",
+                  "message": {
+                    "subject": "Expedited Prior Authorization Request: MRI Scan for Member MBR1029384",
+                    "body": "Dear Escalation Team,\n\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\n\nThank you."
+                  }
+                },
+                "response": {
+                  "message_id": "MSG-9152746",
+                  "sent_timestamp": "2024-06-12T11:23:02Z",
+                  "expected_response": "Escalation team will confirm expedited review within 24 hours.",
+                  "delivery_status": "Delivered"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response with the prior authorization status, required documentation, estimated review completion timeline, and the tracking link for the authorization."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Create_Prior_Auth",
+            "parameters": {
+              "member_id": "MBR1029384",
+              "service_details": {
+                "service_type": "MRI Scan",
+                "diagnosis_code": "G44.1",
+                "requested_date": "2024-06-12",
+                "urgency": "Expedited",
+                "location": "City Medical Imaging Center, 123 Wellness Blvd, Boston, MA"
+              },
+              "provider_info": {
+                "provider_id": "PROV58971",
+                "name": "Dr. Samantha Lee",
+                "facility": "Boston Neurology Associates",
+                "contact_phone": "617-555-1212",
+                "npi": "1679587493"
+              }
+            },
+            "response": {
+              "auth_number": "PA20240612-784329",
+              "status": "Pending - Expedited Review",
+              "requirements": [
+                "Completed prior authorization request form",
+                "Recent clinical notes from provider",
+                "Relevant lab or diagnostic results",
+                "Copy of patient insurance card"
+              ],
+              "timeline": {
+                "submitted": "2024-06-12T11:23:00Z",
+                "estimated_review_completion": "2024-06-13T11:23:00Z",
+                "expedited": true
+              },
+              "tracking_url": "https://portal.healthcarealliance.com/auths/track/PA20240612-784329"
+            }
+          },
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "MBR1029384",
+              "provider_id": "PROV58971",
+              "message": {
+                "subject": "Expedited Prior Authorization Request: MRI Scan for Member MBR1029384",
+                "body": "Dear Escalation Team,\n\nAn expedited prior authorization request for an MRI Scan has been submitted for member MBR1029384 (Dr. Samantha Lee at Boston Neurology Associates). Please review and confirm processing within the 24-hour expedited timeline.\n\nThank you."
+              }
+            },
+            "response": {
+              "message_id": "MSG-9152746",
+              "sent_timestamp": "2024-06-12T11:23:02Z",
+              "expected_response": "Escalation team will confirm expedited review within 24 hours.",
+              "delivery_status": "Delivered"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-027",
+      "input": {
+        "member_id": "mem_1092834",
+        "provider_id": "Dr_Chen",
+        "message": {
+          "subject": "Side Effects from Medication",
+          "body": "Hello Dr. Chen,\n\nI have been experiencing side effects from my recent prescription. Could you please advise on whether these symptoms are expected or if I should take any action?\n\nThank you,\nPatient"
+        }
+      },
+      "output": {
+        "message_id": "msg_3471827",
+        "sent_timestamp": "2024-06-18T10:22:35-07:00",
+        "expected_response": "4-6 hours during business days",
+        "delivery_status": "delivered"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-027",
+        "metadata": {
+          "audience": "Member",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "Message my doctor about side effects",
+        "expected_high_level_answer": "Secure message sent to Dr. Chen regarding medication side effects. Typical response time: 4-6 hours during business days.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Send_Secure_Message",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Send_Secure_Message(member_id='mem_1092834', provider_id='Dr_Chen', message={'subject': 'Side Effects from Medication', 'body': 'Hello Dr. Chen,\\n\\nI have been experiencing side effects from my recent prescription. Could you please advise on whether these symptoms are expected or if I should take any action?\\n\\nThank you,\\nPatient'})",
+              "tool_call": {
+                "tool": "Send_Secure_Message",
+                "parameters": {
+                  "member_id": "mem_1092834",
+                  "provider_id": "Dr_Chen",
+                  "message": {
+                    "subject": "Side Effects from Medication",
+                    "body": "Hello Dr. Chen,\n\nI have been experiencing side effects from my recent prescription. Could you please advise on whether these symptoms are expected or if I should take any action?\n\nThank you,\nPatient"
+                  }
+                },
+                "response": {
+                  "message_id": "msg_3471827",
+                  "sent_timestamp": "2024-06-18T10:22:35-07:00",
+                  "expected_response": "4-6 hours during business days",
+                  "delivery_status": "delivered"
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Provider_Details(provider_id='Dr_Chen', include_quality_metrics=True)",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "Dr_Chen",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "provider_id": "Dr_Chen",
+                    "name": "Dr. Ming Chen, MD",
+                    "specialty": "Internal Medicine",
+                    "location": "Northbay Medical Group, 1450 Medical Center Dr, Fairfield, CA 94534",
+                    "contact": {
+                      "phone": "707-555-1234",
+                      "email": "ming.chen@northbayhealth.org",
+                      "secure_messaging": true
+                    },
+                    "affiliations": [
+                      "Northbay Medical Group",
+                      "Fairfield Community Hospital"
+                    ]
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "network_name": "Northbay Health Preferred"
+                  },
+                  "quality_metrics": {
+                    "patient_satisfaction_score": 4.8,
+                    "average_response_time_hours": 4.5,
+                    "board_certified": true
+                  },
+                  "languages": [
+                    "English",
+                    "Mandarin Chinese"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose confirmation response with message delivery status and expected provider response time"
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "mem_1092834",
+              "provider_id": "Dr_Chen",
+              "message": {
+                "subject": "Side Effects from Medication",
+                "body": "Hello Dr. Chen,\n\nI have been experiencing side effects from my recent prescription. Could you please advise on whether these symptoms are expected or if I should take any action?\n\nThank you,\nPatient"
+              }
+            },
+            "response": {
+              "message_id": "msg_3471827",
+              "sent_timestamp": "2024-06-18T10:22:35-07:00",
+              "expected_response": "4-6 hours during business days",
+              "delivery_status": "delivered"
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "Dr_Chen",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "provider_id": "Dr_Chen",
+                "name": "Dr. Ming Chen, MD",
+                "specialty": "Internal Medicine",
+                "location": "Northbay Medical Group, 1450 Medical Center Dr, Fairfield, CA 94534",
+                "contact": {
+                  "phone": "707-555-1234",
+                  "email": "ming.chen@northbayhealth.org",
+                  "secure_messaging": true
+                },
+                "affiliations": [
+                  "Northbay Medical Group",
+                  "Fairfield Community Hospital"
+                ]
+              },
+              "network_status": {
+                "in_network": true,
+                "network_name": "Northbay Health Preferred"
+              },
+              "quality_metrics": {
+                "patient_satisfaction_score": 4.8,
+                "average_response_time_hours": 4.5,
+                "board_certified": true
+              },
+              "languages": [
+                "English",
+                "Mandarin Chinese"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-036",
+      "input": {
+        "member_id": "MEM-198325",
+        "provider_id": "NPI1865427890",
+        "message": {
+          "subject": "Request for Missing Operative Notes",
+          "body": "Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you."
+        }
+      },
+      "output": {
+        "message_id": "MSG-2394781",
+        "sent_timestamp": "2024-06-10T15:12:04Z",
+        "expected_response": "2024-06-13",
+        "delivery_status": "Delivered"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-036",
+        "metadata": {
+          "audience": "Member",
+          "category": "Claims & Benefits"
+        },
+        "user_prompt": "Why is my claim taking so long?",
+        "expected_high_level_answer": "Claim #CLM-2024-65234 delayed due to missing provider documentation. We've contacted your provider. Expected resolution: 5-7 business days.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Claims_Status",
+            "Send_Secure_Message"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse claim ID CLM-2024-65234 and member ID MEM-198325 from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Claims_Status(claim_id='CLM-2024-65234', member_id='MEM-198325').",
+              "tool_call": {
+                "tool": "Get_Claims_Status",
+                "parameters": {
+                  "claim_id": "CLM-2024-65234",
+                  "member_id": "MEM-198325"
+                },
+                "response": {
+                  "status": "Pending provider documentation",
+                  "last_updated": "2024-06-10T14:27:35Z",
+                  "expected_completion": "2024-06-17",
+                  "amount_billed": 1450.0,
+                  "amount_approved": null,
+                  "denial_reason": "Missing provider documentation: Dr. Karen Patel (NPI 1865427890) has not submitted the operative notes for procedure performed on 2024-05-28."
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Send_Secure_Message(member_id='MEM-198325', provider_id='NPI1865427890', message={'subject': 'Request for Missing Operative Notes', 'body': 'Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you.'}).",
+              "tool_call": {
+                "tool": "Send_Secure_Message",
+                "parameters": {
+                  "member_id": "MEM-198325",
+                  "provider_id": "NPI1865427890",
+                  "message": {
+                    "subject": "Request for Missing Operative Notes",
+                    "body": "Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you."
+                  }
+                },
+                "response": {
+                  "message_id": "MSG-2394781",
+                  "sent_timestamp": "2024-06-10T15:12:04Z",
+                  "expected_response": "2024-06-13",
+                  "delivery_status": "Delivered"
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response to user with claim delay reason and expected resolution timeline."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Claims_Status",
+            "parameters": {
+              "claim_id": "CLM-2024-65234",
+              "member_id": "MEM-198325"
+            },
+            "response": {
+              "status": "Pending provider documentation",
+              "last_updated": "2024-06-10T14:27:35Z",
+              "expected_completion": "2024-06-17",
+              "amount_billed": 1450.0,
+              "amount_approved": null,
+              "denial_reason": "Missing provider documentation: Dr. Karen Patel (NPI 1865427890) has not submitted the operative notes for procedure performed on 2024-05-28."
+            }
+          },
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "MEM-198325",
+              "provider_id": "NPI1865427890",
+              "message": {
+                "subject": "Request for Missing Operative Notes",
+                "body": "Dear Dr. Karen Patel, our records indicate that the operative notes for the procedure performed on 2024-05-28 for member ID MEM-198325 are missing. Please submit the required documentation as soon as possible to complete claim processing. Thank you."
+              }
+            },
+            "response": {
+              "message_id": "MSG-2394781",
+              "sent_timestamp": "2024-06-10T15:12:04Z",
+              "expected_response": "2024-06-13",
+              "delivery_status": "Delivered"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-059",
+      "input": {
+        "member_id": "MEM-892047",
+        "provider_id": "PROV-21035",
+        "message": {
+          "subject": "Request for Second Opinion on Diagnosis",
+          "body": "Dear Dr. Patel,\n\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\n\nThank you,\nEvergreen Health Group Care Coordination Team"
+        }
+      },
+      "output": {
+        "message_id": "REQ-2025-00107",
+        "sent_timestamp": "2025-04-17T09:35:42Z",
+        "expected_response": "within 48 hours",
+        "delivery_status": "sent"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-059",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Appointments & Care"
+        },
+        "user_prompt": "Request a second opinion for my diagnosis",
+        "expected_high_level_answer": "Second opinion request #REQ-2025-00107 sent to Dr. Patel. Response within 48 hours.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Provider_Details",
+            "Send_Secure_Message"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Provider_Details(provider_id='PROV-21035', include_quality_metrics=True) to retrieve Dr. Anjali Patel's credentials, network status, and quality metrics.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "PROV-21035",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "provider_id": "PROV-21035",
+                    "name": "Dr. Anjali Patel, MD",
+                    "specialty": "Internal Medicine",
+                    "organization": "Evergreen Health Group",
+                    "contact": {
+                      "email": "apatel@evergreenhealth.org",
+                      "phone": "+1-415-555-0211",
+                      "address": "1200 Wellness Way, Suite 210, San Francisco, CA 94103"
+                    }
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "network_name": "Evergreen Preferred PPO"
+                  },
+                  "quality_metrics": {
+                    "ncqa_rating": 4.5,
+                    "patient_satisfaction_score": 92,
+                    "recent_audit_year": 2023,
+                    "clinical_outcomes_score": 90
+                  },
+                  "languages": [
+                    "English",
+                    "Hindi",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Send_Secure_Message(member_id='MEM-892047', provider_id='PROV-21035', message={'subject': 'Request for Second Opinion on Diagnosis', 'body': 'Dear Dr. Patel,\\n\\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\\n\\nThank you,\\nEvergreen Health Group Care Coordination Team'}) to formally request a second opinion.",
+              "tool_call": {
+                "tool": "Send_Secure_Message",
+                "parameters": {
+                  "member_id": "MEM-892047",
+                  "provider_id": "PROV-21035",
+                  "message": {
+                    "subject": "Request for Second Opinion on Diagnosis",
+                    "body": "Dear Dr. Patel,\n\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\n\nThank you,\nEvergreen Health Group Care Coordination Team"
+                  }
+                },
+                "response": {
+                  "message_id": "REQ-2025-00107",
+                  "sent_timestamp": "2025-04-17T09:35:42Z",
+                  "expected_response": "within 48 hours",
+                  "delivery_status": "sent"
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response confirming that second opinion request #REQ-2025-00107 has been sent to Dr. Patel and indicate expected response within 48 hours."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "PROV-21035",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "provider_id": "PROV-21035",
+                "name": "Dr. Anjali Patel, MD",
+                "specialty": "Internal Medicine",
+                "organization": "Evergreen Health Group",
+                "contact": {
+                  "email": "apatel@evergreenhealth.org",
+                  "phone": "+1-415-555-0211",
+                  "address": "1200 Wellness Way, Suite 210, San Francisco, CA 94103"
+                }
+              },
+              "network_status": {
+                "in_network": true,
+                "network_name": "Evergreen Preferred PPO"
+              },
+              "quality_metrics": {
+                "ncqa_rating": 4.5,
+                "patient_satisfaction_score": 92,
+                "recent_audit_year": 2023,
+                "clinical_outcomes_score": 90
+              },
+              "languages": [
+                "English",
+                "Hindi",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          },
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "MEM-892047",
+              "provider_id": "PROV-21035",
+              "message": {
+                "subject": "Request for Second Opinion on Diagnosis",
+                "body": "Dear Dr. Patel,\n\nI am requesting a second opinion on my recent diagnosis. Please review my case and provide your clinical assessment and recommendations. All necessary patient records and documentation are attached.\n\nThank you,\nEvergreen Health Group Care Coordination Team"
+              }
+            },
+            "response": {
+              "message_id": "REQ-2025-00107",
+              "sent_timestamp": "2025-04-17T09:35:42Z",
+              "expected_response": "within 48 hours",
+              "delivery_status": "sent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-074",
+      "input": {
+        "member_id": "MEM-2025-00456",
+        "provider_id": "HWMED-PROV-08231",
+        "message": {
+          "subject": "ID Card Replacement & Emergency Contact Update",
+          "body": "Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed.",
+          "priority": "normal"
+        }
+      },
+      "output": {
+        "message_id": "MSG-2025-08912",
+        "sent_timestamp": "2025-06-11T10:32:41Z",
+        "expected_response": "none",
+        "delivery_status": "delivered"
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-074",
+        "metadata": {
+          "audience": "Subscriber",
+          "category": "Member Services"
+        },
+        "user_prompt": "I want to replace my lost ID card and update my emergency contact",
+        "expected_high_level_answer": "ID card replacement #IDR-2025-00120 processed. Emergency contact updated. New card mailed, tracking #TRK-2025-00121.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Manage_ID_Cards",
+            "Update_Member_Info",
+            "Send_Secure_Message",
+            "Generate_Documents"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID (MEM-2025-00456), lost ID card replacement request, and emergency contact update details from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Manage_ID_Cards with parameters: member_id='MEM-2025-00456', card_type='primary_id', delivery_info={'recipient_name': 'Alex Martinez', 'address': {'line1': '1276 Willow Creek Rd', 'city': 'Riverview', 'state': 'CA', 'zip': '93221'}, 'delivery_method': 'mail', 'preferred_carrier': 'FedEx'} to initiate ID card replacement."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info with parameters: member_id='MEM-2025-00456', updates={'emergency_contact': {'name': 'Jordan Lee', 'relationship': 'Spouse', 'phone': '+1-415-555-4311', 'email': 'jordan.lee@healthwise-med.org'}}, effective_date='2025-06-11' to update the emergency contact."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Send_Secure_Message with parameters: member_id='MEM-2025-00456', provider_id='HWMED-PROV-08231', message={'subject': 'ID Card Replacement & Emergency Contact Update', 'body': 'Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed.', 'priority': 'normal'} to notify the provider about the changes."
+            },
+            {
+              "step_number": 5,
+              "description": "5. Invoke Generate_Documents with parameters: member_id='MEM-2025-00456', document_type='id_card', parameters={'order_id': 'IDR-2025-00120', 'name_on_card': 'Alex Martinez', 'issue_date': '2025-06-11', 'expiration_date': '2027-06-11'} to create the new ID card document."
+            },
+            {
+              "step_number": 6,
+              "description": "6. Compose response confirming the ID card replacement (order IDR-2025-00120), emergency contact update, and provide the new card’s FedEx tracking number (TRK-2025-00121). Include digital card and document download links as appropriate."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Manage_ID_Cards",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "card_type": "primary_id",
+              "delivery_info": {
+                "recipient_name": "Alex Martinez",
+                "address": {
+                  "line1": "1276 Willow Creek Rd",
+                  "city": "Riverview",
+                  "state": "CA",
+                  "zip": "93221"
+                },
+                "delivery_method": "mail",
+                "preferred_carrier": "FedEx"
+              }
+            },
+            "response": {
+              "order_id": "IDR-2025-00120",
+              "digital_card_url": "https://memberportal.healthwise-med.org/cards/digital/IDR-2025-00120.pdf",
+              "physical_delivery_date": "2025-06-18",
+              "tracking_info": {
+                "carrier": "FedEx",
+                "tracking_number": "TRK-2025-00121",
+                "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=TRK-2025-00121"
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "updates": {
+                "emergency_contact": {
+                  "name": "Jordan Lee",
+                  "relationship": "Spouse",
+                  "phone": "+1-415-555-4311",
+                  "email": "jordan.lee@healthwise-med.org"
+                }
+              },
+              "effective_date": "2025-06-11"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                "emergency_contact"
+              ],
+              "confirmation_id": "EMC-2025-05518",
+              "next_steps": []
+            }
+          },
+          {
+            "tool": "Send_Secure_Message",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "provider_id": "HWMED-PROV-08231",
+              "message": {
+                "subject": "ID Card Replacement & Emergency Contact Update",
+                "body": "Member Alex Martinez has requested a replacement ID card and has updated their emergency contact to Jordan Lee (Spouse, +1-415-555-4311, jordan.lee@healthwise-med.org). Please review and update your records as needed.",
+                "priority": "normal"
+              }
+            },
+            "response": {
+              "message_id": "MSG-2025-08912",
+              "sent_timestamp": "2025-06-11T10:32:41Z",
+              "expected_response": "none",
+              "delivery_status": "delivered"
+            }
+          },
+          {
+            "tool": "Generate_Documents",
+            "parameters": {
+              "member_id": "MEM-2025-00456",
+              "document_type": "id_card",
+              "parameters": {
+                "order_id": "IDR-2025-00120",
+                "name_on_card": "Alex Martinez",
+                "issue_date": "2025-06-11",
+                "expiration_date": "2027-06-11"
+              }
+            },
+            "response": {
+              "document_id": "DOC-2025-00745",
+              "download_url": "https://secure.healthwise-med.org/documents/download/DOC-2025-00745",
+              "expiration": "2026-06-11T23:59:59Z",
+              "format": "PDF"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

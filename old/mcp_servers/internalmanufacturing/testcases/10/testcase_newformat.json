@@ -1,0 +1,159 @@
+{
+  "test_case_id": "TC-010",
+  "metadata": {
+    "audience": "Environmental Manager",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Pull real-time VOC data for Paint Booth 1 and verify compliance with EPA NESHAP Subpart HHHHHH",
+  "expected_high_level_answer": "Current VOC: 42.3 mg/m³ (limit: 50 mg/m³ per 40 CFR 63.11173). Peak at 14:30: 47.8 mg/m³ during color changeover. 3-hr rolling avg: 41.1 mg/m³. RTO efficiency: 98.7%. Stack test due: 07/2025. All compliant per Title V permit",
+  "intent": "Environmental Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scada_system_data",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Identify monitoring point (Paint Booth 1) and parameter (VOC)",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scada_system_data(location='PAINT-01', parameter='VOC', time_range={'date':'today'})",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "location": "PAINT-01",
+            "parameter": "VOC",
+            "time_range": {
+              "date": "today"
+            }
+          },
+          "response": {
+            "location": "PAINT-01",
+            "parameter": "VOC",
+            "current_reading": 42.3,
+            "units": "mg/m³",
+            "regulatory_limit": 50,
+            "regulation": "40_CFR_63.11173",
+            "peak_today": {
+              "value": 47.8,
+              "time": "14:30",
+              "event": "color_changeover"
+            },
+            "rolling_average_3hr": 41.1,
+            "rto_efficiency": 98.7,
+            "compliance_status": "compliant",
+            "next_stack_test": "2025-07",
+            "title_v_permit": "active"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance(action='check_limits', parameter='VOC', location='PAINT-01')",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "check_limits",
+            "parameter": "VOC",
+            "location": "PAINT-01",
+            "area": "production_floor"
+          },
+          "response": {
+            "location": "PAINT-01",
+            "parameter": "VOC",
+            "compliance_check": {
+              "regulation": "EPA_NESHAP_Subpart_HHHHHH",
+              "cfr_reference": "40_CFR_63.11173",
+              "limit": 50,
+              "units": "mg/m³",
+              "current_status": "compliant"
+            },
+            "permit_info": {
+              "title_v_permit": "active",
+              "permit_number": "TV-2024-001",
+              "expiration": "2027-12-31"
+            },
+            "monitoring_requirements": {
+              "continuous_monitoring": "required",
+              "stack_test_frequency": "annual",
+              "next_stack_test": "2025-07"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compare readings against regulatory limits",
+        "tool_call": {}
+      },
+      {
+        "step_number": 5,
+        "description": "Flag any exceedances and trends",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "location": "PAINT-01",
+        "parameter": "VOC",
+        "time_range": {
+          "date": "today"
+        }
+      },
+      "response": {
+        "location": "PAINT-01",
+        "parameter": "VOC",
+        "current_reading": 42.3,
+        "units": "mg/m³",
+        "regulatory_limit": 50,
+        "regulation": "40_CFR_63.11173",
+        "peak_today": {
+          "value": 47.8,
+          "time": "14:30",
+          "event": "color_changeover"
+        },
+        "rolling_average_3hr": 41.1,
+        "rto_efficiency": 98.7,
+        "compliance_status": "compliant",
+        "next_stack_test": "2025-07",
+        "title_v_permit": "active"
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "check_limits",
+        "parameter": "VOC",
+        "location": "PAINT-01",
+        "area": "production_floor"
+      },
+      "response": {
+        "location": "PAINT-01",
+        "parameter": "VOC",
+        "compliance_check": {
+          "regulation": "EPA_NESHAP_Subpart_HHHHHH",
+          "cfr_reference": "40_CFR_63.11173",
+          "limit": 50,
+          "units": "mg/m³",
+          "current_status": "compliant"
+        },
+        "permit_info": {
+          "title_v_permit": "active",
+          "permit_number": "TV-2024-001",
+          "expiration": "2027-12-31"
+        },
+        "monitoring_requirements": {
+          "continuous_monitoring": "required",
+          "stack_test_frequency": "annual",
+          "next_stack_test": "2025-07"
+        }
+      }
+    }
+  ]
+}

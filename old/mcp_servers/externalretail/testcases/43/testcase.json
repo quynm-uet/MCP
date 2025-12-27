@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-043",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Returns & Refunds"
+  },
+  "user_prompt": "Return my 6-month old purchase SAH-2024-88000",
+  "expected_high_level_answer": "Return window expired (30 days). Consider our trade-in program for store credit.",
+  "intent": "Handle Invalid Return Request",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Search_Knowledge_Base"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Check order date",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus",
+          "parameters": {
+            "order_id": "SAH-2024-88000"
+          },
+          "response": {
+            "order_id": "SAH-2024-88000",
+            "customer_id": "CUS-101546",
+            "order_date": "2023-09-01",
+            "status": "delivered",
+            "total_amount": 489.99,
+            "shipment_address": "1208 Mallard Lane, Springfield, IL 62704",
+            "shipment_method": "FedEx Ground",
+            "timestamp": "2025-06-19T18:00:15.676Z"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Determine return window expired",
+        "tool_call": {
+          "tool": "Search_Knowledge_Base",
+          "parameters": {
+            "query": "return policy and trade-in program",
+            "category": "returns",
+            "limit": 5,
+            "include_metadata": true
+          },
+          "response": {
+            "results": [
+              {
+                "title": "Returns & Refunds Policy",
+                "content": "All items are eligible for return within 30 days of delivery. Items purchased outside this window are not eligible for standard returns. See details at https://support.acme-retail.com/returns-policy",
+                "url": "https://support.acme-retail.com/returns-policy",
+                "relevance": 0.98
+              },
+              {
+                "title": "Trade-In Program",
+                "content": "Trade in your eligible device and receive a store credit worth up to 20% of your original purchase. For details and eligibility, visit https://acme-retail.com/trade-in",
+                "url": "https://acme-retail.com/trade-in",
+                "relevance": 0.9
+              }
+            ],
+            "timestamp": "2025-06-19T18:00:15.676Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "SAH-2024-88000"
+      },
+      "response": {
+        "order_id": "SAH-2024-88000",
+        "customer_id": "CUS-101546",
+        "order_date": "2023-09-01",
+        "status": "delivered",
+        "total_amount": 489.99,
+        "shipment_address": "1208 Mallard Lane, Springfield, IL 62704",
+        "shipment_method": "FedEx Ground",
+        "timestamp": "2025-06-19T18:00:15.676Z"
+      }
+    },
+    {
+      "tool": "Search_Knowledge_Base",
+      "parameters": {
+        "query": "return policy and trade-in program",
+        "category": "returns",
+        "limit": 5,
+        "include_metadata": true
+      },
+      "response": {
+        "results": [
+          {
+            "title": "Returns & Refunds Policy",
+            "content": "All items are eligible for return within 30 days of delivery. Items purchased outside this window are not eligible for standard returns. See details at https://support.acme-retail.com/returns-policy",
+            "url": "https://support.acme-retail.com/returns-policy",
+            "relevance": 0.98
+          },
+          {
+            "title": "Trade-In Program",
+            "content": "Trade in your eligible device and receive a store credit worth up to 20% of your original purchase. For details and eligibility, visit https://acme-retail.com/trade-in",
+            "url": "https://acme-retail.com/trade-in",
+            "relevance": 0.9
+          }
+        ],
+        "timestamp": "2025-06-19T18:00:15.676Z",
+        "success": true
+      }
+    }
+  ]
+}

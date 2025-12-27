@@ -1,0 +1,100 @@
+{
+  "test_case_id": "TC-011",
+  "metadata": {
+    "audience": "Member",
+    "category": "Appointments & Care"
+  },
+  "user_prompt": "When will my blood test results be ready?",
+  "expected_high_level_answer": "Lab results from Quest Diagnostics (Order #LAB-445621) will be available by 5 PM today in your health portal.",
+  "intent": "Check test results status",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Lab_Results",
+      "Manage_Portal_Access"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse lab order number 'LAB-445621' and member ID 'U1234567' from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Lab_Results(member_id='U1234567', order_id='LAB-445621', provider_id='PROV-82459').",
+        "tool_call": {
+          "tool": "Get_Lab_Results",
+          "parameters": {
+            "member_id": "U1234567",
+            "order_id": "LAB-445621",
+            "provider_id": "PROV-82459"
+          },
+          "response": {
+            "results_status": "Processing completed; results pending release",
+            "available_date": "2024-06-12T17:00:00-04:00",
+            "critical_values": false,
+            "access_url": "https://portal.questdiagnostics.com/patient/results/LAB-445621"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Manage_Portal_Access(member_id='U1234567', issue_type='portal_access', contact_info={'email': 'patient.jones@email.com', 'phone': '555-274-0987'}).",
+        "tool_call": {
+          "tool": "Manage_Portal_Access",
+          "parameters": {
+            "member_id": "U1234567",
+            "issue_type": "portal_access",
+            "contact_info": {
+              "email": "patient.jones@email.com",
+              "phone": "555-274-0987"
+            }
+          },
+          "response": {
+            "resolution_status": "No issues detected; portal access active",
+            "access_restored": true,
+            "temporary_access": null,
+            "support_ticket": null
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with exact availability time of results and provide access link to the Quest Diagnostics portal.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Lab_Results",
+      "parameters": {
+        "member_id": "U1234567",
+        "order_id": "LAB-445621",
+        "provider_id": "PROV-82459"
+      },
+      "response": {
+        "results_status": "Processing completed; results pending release",
+        "available_date": "2024-06-12T17:00:00-04:00",
+        "critical_values": false,
+        "access_url": "https://portal.questdiagnostics.com/patient/results/LAB-445621"
+      }
+    },
+    {
+      "tool": "Manage_Portal_Access",
+      "parameters": {
+        "member_id": "U1234567",
+        "issue_type": "portal_access",
+        "contact_info": {
+          "email": "patient.jones@email.com",
+          "phone": "555-274-0987"
+        }
+      },
+      "response": {
+        "resolution_status": "No issues detected; portal access active",
+        "access_restored": true,
+        "temporary_access": null,
+        "support_ticket": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "test_case_id": "TC-103",
+  "metadata": {
+    "audience": "Subscriber",
+    "category": "Provider Search"
+  },
+  "user_prompt": "Check City Hospital radiology hours and compare provider ratings.",
+  "expected_high_level_answer": "Radiology open Mon–Fri 7 AM–8 PM. Top provider: Dr. Smith, 4.8/5 (80% engagement).",
+  "intent": "Check facility hours",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Facility_Info",
+      "Search_Provider_Directory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract facility name \"City Hospital\" and department \"Radiology\" from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Facility_Info(facility_name='City Hospital') to retrieve the facility ID and radiology department details.",
+        "tool_call": {
+          "tool": "Get_Facility_Info",
+          "parameters": {
+            "facility_id": "CH001",
+            "facility_name": "City Hospital"
+          },
+          "response": {
+            "facility_details": {
+              "facility_id": "CH001",
+              "facility_name": "City Hospital",
+              "departments": [
+                {
+                  "name": "Radiology",
+                  "hours": {
+                    "monday": "07:00-20:00",
+                    "tuesday": "07:00-20:00",
+                    "wednesday": "07:00-20:00",
+                    "thursday": "07:00-20:00",
+                    "friday": "07:00-20:00",
+                    "saturday": null,
+                    "sunday": null
+                  },
+                  "location": {
+                    "building": "Main",
+                    "floor": 2,
+                    "room": "201-210"
+                  }
+                }
+              ]
+            },
+            "ratings": {
+              "overall": 4.7,
+              "reviews_count": 250
+            },
+            "wait_times": {
+              "average_minutes": 20
+            },
+            "services": [
+              "X-ray",
+              "MRI",
+              "CT Scan",
+              "Ultrasound",
+              "Mammography"
+            ],
+            "emergency_services": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Search_Provider_Directory(specialty='Radiology', location={'facility_id': 'CH001'}, filters={'include_ratings': True}) to obtain provider ratings and engagement scores.",
+        "tool_call": {
+          "tool": "Search_Provider_Directory",
+          "parameters": {
+            "specialty": "Radiology",
+            "location": {
+              "facility_id": "CH001"
+            },
+            "filters": {
+              "include_ratings": true
+            }
+          },
+          "response": {
+            "providers": [
+              {
+                "npi": "1589234567",
+                "name": "Dr. Emily Smith",
+                "specialties": [
+                  "Radiology",
+                  "Diagnostic Imaging"
+                ],
+                "location": {
+                  "facility_id": "CH001",
+                  "department": "Radiology",
+                  "room": "205"
+                },
+                "availability": {
+                  "monday": "08:00-18:00",
+                  "tuesday": "08:00-18:00",
+                  "wednesday": "08:00-18:00",
+                  "thursday": "08:00-18:00",
+                  "friday": "08:00-17:00"
+                },
+                "ratings": {
+                  "average": 4.8,
+                  "reviews_count": 120,
+                  "engagement": 0.8
+                }
+              },
+              {
+                "npi": "1489123456",
+                "name": "Dr. Michael Lee",
+                "specialties": [
+                  "Radiology",
+                  "Interventional Radiology"
+                ],
+                "location": {
+                  "facility_id": "CH001",
+                  "department": "Radiology",
+                  "room": "208"
+                },
+                "availability": {
+                  "monday": "09:00-17:00",
+                  "tuesday": "09:00-17:00",
+                  "wednesday": "09:00-17:00",
+                  "thursday": "09:00-17:00",
+                  "friday": "09:00-17:00"
+                },
+                "ratings": {
+                  "average": 4.5,
+                  "reviews_count": 80,
+                  "engagement": 0.65
+                }
+              },
+              {
+                "npi": "1378945612",
+                "name": "Dr. Anita Patel",
+                "specialties": [
+                  "Radiology"
+                ],
+                "location": {
+                  "facility_id": "CH001",
+                  "department": "Radiology",
+                  "room": "209"
+                },
+                "availability": {
+                  "monday": "07:00-15:00",
+                  "tuesday": "07:00-15:00",
+                  "wednesday": "07:00-15:00",
+                  "thursday": "07:00-15:00",
+                  "friday": "07:00-15:00"
+                },
+                "ratings": {
+                  "average": 4.6,
+                  "reviews_count": 60,
+                  "engagement": 0.72
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing City Hospital radiology department hours and comparing provider ratings.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Facility_Info",
+      "parameters": {
+        "facility_id": "CH001",
+        "facility_name": "City Hospital"
+      },
+      "response": {
+        "facility_details": {
+          "facility_id": "CH001",
+          "facility_name": "City Hospital",
+          "departments": [
+            {
+              "name": "Radiology",
+              "hours": {
+                "monday": "07:00-20:00",
+                "tuesday": "07:00-20:00",
+                "wednesday": "07:00-20:00",
+                "thursday": "07:00-20:00",
+                "friday": "07:00-20:00",
+                "saturday": null,
+                "sunday": null
+              },
+              "location": {
+                "building": "Main",
+                "floor": 2,
+                "room": "201-210"
+              }
+            }
+          ]
+        },
+        "ratings": {
+          "overall": 4.7,
+          "reviews_count": 250
+        },
+        "wait_times": {
+          "average_minutes": 20
+        },
+        "services": [
+          "X-ray",
+          "MRI",
+          "CT Scan",
+          "Ultrasound",
+          "Mammography"
+        ],
+        "emergency_services": true
+      }
+    },
+    {
+      "tool": "Search_Provider_Directory",
+      "parameters": {
+        "specialty": "Radiology",
+        "location": {
+          "facility_id": "CH001"
+        },
+        "filters": {
+          "include_ratings": true
+        }
+      },
+      "response": {
+        "providers": [
+          {
+            "npi": "1589234567",
+            "name": "Dr. Emily Smith",
+            "specialties": [
+              "Radiology",
+              "Diagnostic Imaging"
+            ],
+            "location": {
+              "facility_id": "CH001",
+              "department": "Radiology",
+              "room": "205"
+            },
+            "availability": {
+              "monday": "08:00-18:00",
+              "tuesday": "08:00-18:00",
+              "wednesday": "08:00-18:00",
+              "thursday": "08:00-18:00",
+              "friday": "08:00-17:00"
+            },
+            "ratings": {
+              "average": 4.8,
+              "reviews_count": 120,
+              "engagement": 0.8
+            }
+          },
+          {
+            "npi": "1489123456",
+            "name": "Dr. Michael Lee",
+            "specialties": [
+              "Radiology",
+              "Interventional Radiology"
+            ],
+            "location": {
+              "facility_id": "CH001",
+              "department": "Radiology",
+              "room": "208"
+            },
+            "availability": {
+              "monday": "09:00-17:00",
+              "tuesday": "09:00-17:00",
+              "wednesday": "09:00-17:00",
+              "thursday": "09:00-17:00",
+              "friday": "09:00-17:00"
+            },
+            "ratings": {
+              "average": 4.5,
+              "reviews_count": 80,
+              "engagement": 0.65
+            }
+          },
+          {
+            "npi": "1378945612",
+            "name": "Dr. Anita Patel",
+            "specialties": [
+              "Radiology"
+            ],
+            "location": {
+              "facility_id": "CH001",
+              "department": "Radiology",
+              "room": "209"
+            },
+            "availability": {
+              "monday": "07:00-15:00",
+              "tuesday": "07:00-15:00",
+              "wednesday": "07:00-15:00",
+              "thursday": "07:00-15:00",
+              "friday": "07:00-15:00"
+            },
+            "ratings": {
+              "average": 4.6,
+              "reviews_count": 60,
+              "engagement": 0.72
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

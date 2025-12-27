@@ -1,0 +1,120 @@
+{
+  "test_case_id": "TC-005",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "What's the cost to call France from my current plan?",
+  "expected_high_level_answer": "Under your current plan, calls to France are billed at $0.25 per minute. You can save with our International Connect add-on — $10/month for unlimited calls to over 40 countries including France.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Query_Usage_DataMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse destination country \"France\" from the user's question."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Catalog_AddOns(service_type='international', category='international') to retrieve available international calling options for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "international",
+            "category": "international"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "intl-voice-paygo",
+                "price": 0.25,
+                "description": "Pay-as-you-go international calling: $0.25/min to France and other eligible countries. ACME Manufacturing corporate users automatically eligible.",
+                "eligibility": true
+              },
+              {
+                "service_id": "intl-connect-addon",
+                "price": 10.0,
+                "description": "International Connect: Unlimited calls to 40+ countries, including France, for $10/month. Designed for ACME Manufacturing enterprise accounts.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Usage_DataMetrics(account_id='acme-corp-001', metric_type='voice', period='cycle') to check current international voice usage for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "acme-corp-001",
+            "metric_type": "voice",
+            "period": "cycle"
+          },
+          "response": {
+            "usage_amount": 52,
+            "usage_unit": "minutes",
+            "limit": null,
+            "percentage_used": null,
+            "trending": {
+              "period": "cycle",
+              "direction": "up",
+              "change_pct": 12.5
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response detailing the per-minute rate to France, usage statistics for the current cycle, and recommend the International Connect add-on for potential cost savings."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "international",
+        "category": "international"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "intl-voice-paygo",
+            "price": 0.25,
+            "description": "Pay-as-you-go international calling: $0.25/min to France and other eligible countries. ACME Manufacturing corporate users automatically eligible.",
+            "eligibility": true
+          },
+          {
+            "service_id": "intl-connect-addon",
+            "price": 10.0,
+            "description": "International Connect: Unlimited calls to 40+ countries, including France, for $10/month. Designed for ACME Manufacturing enterprise accounts.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "acme-corp-001",
+        "metric_type": "voice",
+        "period": "cycle"
+      },
+      "response": {
+        "usage_amount": 52,
+        "usage_unit": "minutes",
+        "limit": null,
+        "percentage_used": null,
+        "trending": {
+          "period": "cycle",
+          "direction": "up",
+          "change_pct": 12.5
+        }
+      }
+    }
+  ]
+}

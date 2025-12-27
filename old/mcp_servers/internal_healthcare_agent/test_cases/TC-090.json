@@ -1,0 +1,140 @@
+{
+  "test_case_id": "TC-090",
+  "metadata": {
+    "audience": "HR Coordinator",
+    "category": "Employee Resources"
+  },
+  "user_prompt": "Check call metrics for our employee assistance program from April 1-30, 2025 and find mental health providers within 10 miles of our main campus (ZIP 60601)",
+  "expected_high_level_answer": "Employee Support Crisis EAP Call Metrics - POOR PERFORMANCE: • Abandonment Rate: 0.28 (28% - CRITICAL) • Hold Time: PT22M45S (22 minutes 45 seconds - UNACCEPTABLE) • SLA Performance: 0.45 (45% - FAILING) Mental Health Providers (10 miles of 60601) - SEVERE SHORTAGE: • Provider ID: MH-401, Dr. Lisa Chang - 8-week wait list • Provider ID: MH-402, Dr. Mark Rodriguez - NOT ACCEPTING new patients • Provider ID: MH-403, Dr. Amanda Foster - UNAVAILABLE (capacity full) CRISIS: Employee mental health services failing - immediate intervention required",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Genesys_CallMetrics",
+      "Search_ProviderDirectory_Providers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify the need to assess call metrics for the Employee Assistance Program (EAP) as requested in the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Genesys_CallMetrics(metrics=['abandonment_rate', 'hold_time', 'sla_performance', 'call_volume'], queue='employee_assistance_program', time_period='2025-04-01/2025-04-30') to retrieve detailed EAP call performance data.",
+        "tool_call": {
+          "tool": "Get_Genesys_CallMetrics",
+          "parameters": {
+            "metrics": [
+              "abandonment_rate",
+              "hold_time",
+              "sla_performance",
+              "call_volume"
+            ],
+            "queue": "employee_assistance_program",
+            "time_period": "2025-04-01/2025-04-30"
+          },
+          "response": {
+            "metrics": {
+              "abandonment_rate": 0.28,
+              "hold_time": "PT22M45S",
+              "sla_performance": 0.45
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Search_ProviderDirectory_Providers(specialty='psychiatry', zip='60601', radius=10) to find mental health providers within 10 miles of the main campus.",
+        "tool_call": {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "psychiatry",
+            "zip": "60601",
+            "radius": 10
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "MH-401",
+                "name": "Dr. Lisa Chang",
+                "distance": 2.3,
+                "quality_score": 4.7
+              },
+              {
+                "provider_id": "MH-402",
+                "name": "Dr. Mark Rodriguez",
+                "distance": 5.8,
+                "quality_score": 4.8
+              },
+              {
+                "provider_id": "MH-403",
+                "name": "Dr. Amanda Foster",
+                "distance": 7.2,
+                "quality_score": 4.9
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Analyze and synthesize EAP call performance metrics alongside the local mental health provider network's capacity and availability."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose a summary response highlighting the current crisis in employee mental health support, referencing both poor call metrics and provider shortages."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Genesys_CallMetrics",
+      "parameters": {
+        "metrics": [
+          "abandonment_rate",
+          "hold_time",
+          "sla_performance",
+          "call_volume"
+        ],
+        "queue": "employee_assistance_program",
+        "time_period": "2025-04-01/2025-04-30"
+      },
+      "response": {
+        "metrics": {
+          "abandonment_rate": 0.28,
+          "hold_time": "PT22M45S",
+          "sla_performance": 0.45
+        }
+      }
+    },
+    {
+      "tool": "Search_ProviderDirectory_Providers",
+      "parameters": {
+        "specialty": "psychiatry",
+        "zip": "60601",
+        "radius": 10
+      },
+      "response": {
+        "providers": [
+          {
+            "provider_id": "MH-401",
+            "name": "Dr. Lisa Chang",
+            "distance": 2.3,
+            "quality_score": 4.7
+          },
+          {
+            "provider_id": "MH-402",
+            "name": "Dr. Mark Rodriguez",
+            "distance": 5.8,
+            "quality_score": 4.8
+          },
+          {
+            "provider_id": "MH-403",
+            "name": "Dr. Amanda Foster",
+            "distance": 7.2,
+            "quality_score": 4.9
+          }
+        ]
+      }
+    }
+  ]
+}

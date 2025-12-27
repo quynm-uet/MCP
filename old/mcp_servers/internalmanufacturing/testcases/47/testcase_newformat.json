@@ -1,0 +1,342 @@
+{
+  "test_case_id": "TC-047",
+  "metadata": {
+    "audience": "Compliance Manager",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "EPA Title V inspection 06/09 - need readiness assessment for air permits and RICE NESHAP",
+  "expected_high_level_answer": "EPA readiness: 44/47 items compliant (94%). Action required by 06/09: Update CEMS QA/QC records for Stack 3 Complete semi-annual deviation report File RICE NESHAP notification. All permits current. Stack tests valid. O&M records complete. RMP up-to-date. SPCC inspections documented. Emergency generator logs ready",
+  "intent": "Safety & Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "search_sharepoint_knowledge",
+      "generate_analytics_reports",
+      "send_teams_notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify EPA Title V inspection requirements and 06/09 deadline",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance to check environmental compliance status and readiness",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "environmental_monitoring",
+            "monitoring_type": "air_quality",
+            "standard": "EPA_Title_V",
+            "include_permits": true,
+            "include_rice_neshap": true
+          },
+          "response": {
+            "compliance_status": "94%",
+            "compliant_items": 44,
+            "total_items": 47,
+            "air_permits": {
+              "status": "current",
+              "expiry_date": "2025-12-31",
+              "last_review": "2025-05-15"
+            },
+            "stack_tests": {
+              "status": "valid",
+              "last_test_date": "2025-03-20",
+              "next_due": "2025-09-20"
+            },
+            "cems_status": {
+              "stack_1": "compliant",
+              "stack_2": "compliant",
+              "stack_3": "QA/QC records need update"
+            },
+            "rice_neshap": {
+              "status": "notification_pending",
+              "engines_covered": 3,
+              "emergency_generators": "logs_complete"
+            },
+            "non_compliant_items": [
+              {
+                "item": "CEMS QA/QC records Stack 3",
+                "action": "Update records",
+                "priority": "high"
+              },
+              {
+                "item": "Semi-annual deviation report",
+                "action": "Complete and file",
+                "priority": "high"
+              },
+              {
+                "item": "RICE NESHAP notification",
+                "action": "File notification",
+                "priority": "high"
+              }
+            ],
+            "additional_status": {
+              "o&m_records": "complete",
+              "rmp": "up-to-date",
+              "spcc_inspections": "documented"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call search_sharepoint_knowledge to find EPA inspection preparation checklist",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "EPA Title V inspection checklist RICE NESHAP compliance",
+            "doc_type": "compliance_guide",
+            "limit": 3
+          },
+          "response": {
+            "results": [
+              {
+                "title": "EPA Title V Inspection Readiness Checklist",
+                "document_id": "DOC-ENV-2025-14",
+                "date": "2025-05-01",
+                "url": "sharepoint/compliance/epa/checklist-titlev",
+                "summary": "Comprehensive checklist for Title V inspection preparation",
+                "key_sections": [
+                  "Air permits verification",
+                  "CEMS data validation",
+                  "Stack test records",
+                  "Deviation reporting requirements"
+                ]
+              },
+              {
+                "title": "RICE NESHAP Compliance Guide",
+                "document_id": "DOC-ENV-2025-08",
+                "date": "2025-04-15",
+                "url": "sharepoint/compliance/epa/rice-neshap-guide",
+                "summary": "Requirements for reciprocating internal combustion engines",
+                "key_requirements": [
+                  "Initial notification filing",
+                  "Emergency generator operations logs",
+                  "Maintenance records",
+                  "Hour meter readings"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports to create compliance readiness report",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "compliance_readiness",
+            "standard": "EPA_Title_V",
+            "include_action_items": true,
+            "deadline": "2025-06-09"
+          },
+          "response": {
+            "report_generated": true,
+            "report_id": "RPT-EPA-2025-062",
+            "overall_readiness": "94%",
+            "critical_actions": 3,
+            "action_timeline": {
+              "immediate": [
+                "Update Stack 3 CEMS QA/QC records",
+                "Complete semi-annual deviation report"
+              ],
+              "by_june_9": [
+                "File RICE NESHAP notification",
+                "Ensure all documentation accessible for inspection"
+              ]
+            },
+            "strengths": [
+              "All air permits current",
+              "Stack tests valid and documented",
+              "O&M records complete",
+              "RMP up-to-date",
+              "SPCC inspections documented",
+              "Emergency generator logs ready"
+            ],
+            "report_location": "sharepoint/reports/epa-readiness-2025-062.pdf"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call send_teams_notification to alert compliance team about urgent actions",
+        "tool_call": {
+          "tool": "send_teams_notification",
+          "parameters": {
+            "message": "EPA Title V Inspection Alert: 3 critical actions required by 06/09. Readiness at 94%. Review report RPT-EPA-2025-062 for details.",
+            "channel": "compliance-team",
+            "recipients": [
+              "compliance-manager",
+              "environmental-team"
+            ],
+            "priority": "high"
+          },
+          "response": {
+            "notification_sent": true,
+            "recipients_notified": 5,
+            "delivery_status": "delivered",
+            "timestamp": "2025-06-03T08:30:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize compliance assessment data and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "environmental_monitoring",
+        "monitoring_type": "air_quality",
+        "standard": "EPA_Title_V",
+        "include_permits": true,
+        "include_rice_neshap": true
+      },
+      "response": {
+        "compliance_status": "94%",
+        "compliant_items": 44,
+        "total_items": 47,
+        "air_permits": {
+          "status": "current",
+          "expiry_date": "2025-12-31",
+          "last_review": "2025-05-15"
+        },
+        "stack_tests": {
+          "status": "valid",
+          "last_test_date": "2025-03-20",
+          "next_due": "2025-09-20"
+        },
+        "cems_status": {
+          "stack_1": "compliant",
+          "stack_2": "compliant",
+          "stack_3": "QA/QC records need update"
+        },
+        "rice_neshap": {
+          "status": "notification_pending",
+          "engines_covered": 3,
+          "emergency_generators": "logs_complete"
+        },
+        "non_compliant_items": [
+          {
+            "item": "CEMS QA/QC records Stack 3",
+            "action": "Update records",
+            "priority": "high"
+          },
+          {
+            "item": "Semi-annual deviation report",
+            "action": "Complete and file",
+            "priority": "high"
+          },
+          {
+            "item": "RICE NESHAP notification",
+            "action": "File notification",
+            "priority": "high"
+          }
+        ],
+        "additional_status": {
+          "o&m_records": "complete",
+          "rmp": "up-to-date",
+          "spcc_inspections": "documented"
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "EPA Title V inspection checklist RICE NESHAP compliance",
+        "doc_type": "compliance_guide",
+        "limit": 3
+      },
+      "response": {
+        "results": [
+          {
+            "title": "EPA Title V Inspection Readiness Checklist",
+            "document_id": "DOC-ENV-2025-14",
+            "date": "2025-05-01",
+            "url": "sharepoint/compliance/epa/checklist-titlev",
+            "summary": "Comprehensive checklist for Title V inspection preparation",
+            "key_sections": [
+              "Air permits verification",
+              "CEMS data validation",
+              "Stack test records",
+              "Deviation reporting requirements"
+            ]
+          },
+          {
+            "title": "RICE NESHAP Compliance Guide",
+            "document_id": "DOC-ENV-2025-08",
+            "date": "2025-04-15",
+            "url": "sharepoint/compliance/epa/rice-neshap-guide",
+            "summary": "Requirements for reciprocating internal combustion engines",
+            "key_requirements": [
+              "Initial notification filing",
+              "Emergency generator operations logs",
+              "Maintenance records",
+              "Hour meter readings"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "compliance_readiness",
+        "standard": "EPA_Title_V",
+        "include_action_items": true,
+        "deadline": "2025-06-09"
+      },
+      "response": {
+        "report_generated": true,
+        "report_id": "RPT-EPA-2025-062",
+        "overall_readiness": "94%",
+        "critical_actions": 3,
+        "action_timeline": {
+          "immediate": [
+            "Update Stack 3 CEMS QA/QC records",
+            "Complete semi-annual deviation report"
+          ],
+          "by_june_9": [
+            "File RICE NESHAP notification",
+            "Ensure all documentation accessible for inspection"
+          ]
+        },
+        "strengths": [
+          "All air permits current",
+          "Stack tests valid and documented",
+          "O&M records complete",
+          "RMP up-to-date",
+          "SPCC inspections documented",
+          "Emergency generator logs ready"
+        ],
+        "report_location": "sharepoint/reports/epa-readiness-2025-062.pdf"
+      }
+    },
+    {
+      "tool": "send_teams_notification",
+      "parameters": {
+        "message": "EPA Title V Inspection Alert: 3 critical actions required by 06/09. Readiness at 94%. Review report RPT-EPA-2025-062 for details.",
+        "channel": "compliance-team",
+        "recipients": [
+          "compliance-manager",
+          "environmental-team"
+        ],
+        "priority": "high"
+      },
+      "response": {
+        "notification_sent": true,
+        "recipients_notified": 5,
+        "delivery_status": "delivered",
+        "timestamp": "2025-06-03T08:30:00Z"
+      }
+    }
+  ]
+}

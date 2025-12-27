@@ -1,0 +1,168 @@
+{
+  "test_case_id": "TC-076",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "What's causing frequent call drops in my area? I'm located at ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA. My device ID is plant4-controller-ADM-101.",
+  "expected_high_level_answer": "Call drop rate is high due to tower congestion. Engineers notified. ETA: 36 hours.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Execute_Network_Diagnostics",
+      "Query_Network_Coverage"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse location details (\"ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA\") from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Execute_Network_Diagnostics(device_id='plant4-controller-ADM-101', test_type='signal', location={'address': 'ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA'})",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "plant4-controller-ADM-101",
+            "test_type": "signal",
+            "location": {
+              "address": "ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA"
+            }
+          },
+          "response": {
+            "test_results": [
+              {
+                "test_name": "Call Drop Analysis",
+                "status": "fail",
+                "value": "83% call drop rate",
+                "timestamp": "2024-06-14T10:13:00Z",
+                "location": "ACME Manufacturing Plant 4, Bay Area",
+                "details": "High call drop rate observed from 08:00-10:00 and 15:00-17:00. Devices affected: plant-wide, especially in Administration and Production Floor 2."
+              },
+              {
+                "test_name": "Data Throughput",
+                "status": "fail",
+                "value": 1.2,
+                "unit": "Mbps",
+                "timestamp": "2024-06-14T10:17:00Z",
+                "location": "ACME Manufacturing Plant 4, Bay Area",
+                "details": "Average downlink speed below threshold (expected: >10 Mbps)"
+              }
+            ],
+            "issues_found": [
+              {
+                "issue_type": "tower congestion",
+                "description": "Network traffic spikes during shift changes and production peaks causing call drops.",
+                "severity": "high",
+                "affected_components": ["Cell_Tower_42A", "Cell_Tower_47B"]
+              }
+            ],
+            "recommendations": [
+              {
+                "action": "Notify network engineering team for capacity management",
+                "priority": "high",
+                "url": "https://intranet.acme-mfg.com/network/tickets/ENG-5671",
+                "estimated_time": "36 hours"
+              }
+            ],
+            "test_id": "NETDIAG-20240614-0917"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Network_Coverage(lat=37.6604, lng=-122.4028, network_type='5G', address='ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA')",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 37.6604,
+            "lng": -122.4028,
+            "network_type": "5G",
+            "address": "ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA"
+          },
+          "response": {
+            "coverage_available": true,
+            "signal_strength": "Fair (-98 dBm RSSI, fluctuates during congestion)",
+            "network_types": [
+              "4G",
+              "5G"
+            ],
+            "tower_distance": 0.6
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and send user response including root cause (tower congestion), current status (engineers notified), estimated resolution time (36 hours), and relevant details (affecting all devices, peak shift times, impacted towers, engineering ticket link: https://intranet.acme-mfg.com/network/tickets/ENG-5671)"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "plant4-controller-ADM-101",
+        "test_type": "signal",
+        "location": {
+          "address": "ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA"
+        }
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "Call Drop Analysis",
+            "status": "fail",
+            "value": "83% call drop rate",
+            "timestamp": "2024-06-14T10:13:00Z",
+            "location": "ACME Manufacturing Plant 4, Bay Area",
+            "details": "High call drop rate observed from 08:00-10:00 and 15:00-17:00. Devices affected: plant-wide, especially in Administration and Production Floor 2."
+          },
+          {
+            "test_name": "Data Throughput",
+            "status": "fail",
+            "value": 1.2,
+            "unit": "Mbps",
+            "timestamp": "2024-06-14T10:17:00Z",
+            "location": "ACME Manufacturing Plant 4, Bay Area",
+            "details": "Average downlink speed below threshold (expected: >10 Mbps)"
+          }
+        ],
+        "issues_found": [
+          {
+            "issue_type": "tower congestion",
+            "description": "Network traffic spikes during shift changes and production peaks causing call drops.",
+            "severity": "high",
+            "affected_components": ["Cell_Tower_42A", "Cell_Tower_47B"]
+          }
+        ],
+        "recommendations": [
+          {
+            "action": "Notify network engineering team for capacity management",
+            "priority": "high",
+            "url": "https://intranet.acme-mfg.com/network/tickets/ENG-5671",
+            "estimated_time": "36 hours"
+          }
+        ],
+        "test_id": "NETDIAG-20240614-0917"
+      }
+    },
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 37.6604,
+        "lng": -122.4028,
+        "network_type": "5G",
+        "address": "ACME Manufacturing Plant 4, 1445 Bayside Industrial Rd, Bay Area, CA"
+      },
+      "response": {
+        "coverage_available": true,
+        "signal_strength": "Fair (-98 dBm RSSI, fluctuates during congestion)",
+        "network_types": [
+          "4G",
+          "5G"
+        ],
+        "tower_distance": 0.6
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "test_case_id": "TC-022",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "My phone screen is cracked - what are my options? My device ID is ACME-EMP-438290 and I am located near 245 Industrial Ave, Springfield.",
+  "expected_high_level_answer": "Device protection covers screen repair. Nearest repair center: 2.3 miles. Same-day service available.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Device_Protection",
+      "Query_Store_Locations"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device ID (ACME-EMP-438290) and damage type (screen_crack) from user inquiry."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Device_Protection(device_id='ACME-EMP-438290', damage_type='screen_crack', claim_check=True) to verify active protection coverage for screen repair.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "ACME-EMP-438290",
+            "damage_type": "screen_crack",
+            "claim_check": true
+          },
+          "response": {
+            "protection_active": true,
+            "coverage_type": "Screen repair and accidental damage",
+            "deductible": 29,
+            "claim_eligibility": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Store_Locations(area='245 Industrial Ave', city='Springfield', radius_miles=10, services=['repair']) to find the nearest ACME repair center with available repair services.",
+        "tool_call": {
+          "tool": "Query_Store_Locations",
+          "parameters": {
+            "area": "245 Industrial Ave",
+            "city": "Springfield",
+            "radius_miles": 10,
+            "services": [
+              "repair"
+            ]
+          },
+          "response": {
+            "stores": [
+              {
+                "store_id": "ACME-RC-0291",
+                "address": "245 Industrial Ave, Springfield, IL 62703",
+                "hours": {
+                  "Mon-Fri": "8:00-18:00",
+                  "Sat": "9:00-15:00",
+                  "Sun": "Closed"
+                },
+                "services": [
+                  "repair",
+                  "diagnostics",
+                  "device protection claims"
+                ],
+                "distance_miles": 2.3,
+                "same_day_service": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response summarizing coverage, deductible amount, nearest service center details, and availability of same-day repair for the user's cracked phone screen."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "ACME-EMP-438290",
+        "damage_type": "screen_crack",
+        "claim_check": true
+      },
+      "response": {
+        "protection_active": true,
+        "coverage_type": "Screen repair and accidental damage",
+        "deductible": 29,
+        "claim_eligibility": true
+      }
+    },
+    {
+      "tool": "Query_Store_Locations",
+      "parameters": {
+        "area": "245 Industrial Ave",
+        "city": "Springfield",
+        "radius_miles": 10,
+        "services": [
+          "repair"
+        ]
+      },
+      "response": {
+        "stores": [
+          {
+            "store_id": "ACME-RC-0291",
+            "address": "245 Industrial Ave, Springfield, IL 62703",
+            "hours": {
+              "monday": "08:00-18:00",
+              "tuesday": "08:00-18:00",
+              "wednesday": "08:00-18:00",
+              "thursday": "08:00-18:00",
+              "friday": "08:00-18:00",
+              "saturday": "09:00-15:00",
+              "sunday": "Closed"
+            },
+            "services": [
+              "repair",
+              "diagnostics",
+              "device protection claims"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

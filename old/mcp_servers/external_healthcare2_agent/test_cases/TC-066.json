@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-066",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Appointments & Care"
+  },
+  "user_prompt": "I need to cancel my appointment immediately, without prior notice.",
+  "expected_high_level_answer": "Cancellation request #CAN-2025-00102 was denied. A minimum 24-hour notice is required. A no-show fee of $50 has been applied in accordance with the policy",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Appointment",
+      "Get_Provider_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse the appointment ID (APT-2025-73418), provider ID (PRV-900142), and member ID (MEM-432881) from the user’s request to cancel the appointment immediately."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Appointment with provider_id='PRV-900142', member_id='MEM-432881', and appointment_details={'appointment_id': 'APT-2025-73418', 'date_time': '2025-06-15T10:00:00', 'status': 'scheduled', 'requested_action': 'cancel'} to attempt the cancellation."
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Provider_Details with provider_id='PRV-900142' and include_quality_metrics=False to retrieve the provider’s cancellation policy and fee schedule."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Evaluate whether the cancellation meets the minimum 24-hour notice policy using the returned appointment date and provider policy."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose a response indicating that cancellation request #CAN-2025-00102 was denied, a 24-hour notice is required, and a $50 no-show fee has been applied per the clinic’s policy."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Appointment",
+      "parameters": {
+        "provider_id": "PRV-900142",
+        "member_id": "MEM-432881",
+        "appointment_details": {
+          "appointment_id": "APT-2025-73418",
+          "date_time": "2025-06-15T10:00:00",
+          "status": "scheduled",
+          "requested_action": "cancel"
+        }
+      },
+      "response": {
+        "appointment_id": "APT-2025-73418",
+        "confirmation_code": "CAN-2025-00102",
+        "location": {
+          "name": "Greenfield Family Health Clinic",
+          "address": {
+            "street": "210 Healthway Blvd",
+            "city": "Greenfield",
+            "state": "IL",
+            "zip": "62044"
+          },
+          "phone": "(217) 555-0198",
+          "suite": "Suite 210",
+          "department": "Primary Care"
+        },
+        "instructions": "Appointment was not cancelled with 24-hour notice. No further action is required.",
+        "reminder_scheduled": false
+      }
+    },
+    {
+      "tool": "Get_Provider_Details",
+      "parameters": {
+        "provider_id": "PRV-900142",
+        "include_quality_metrics": false
+      },
+      "response": {
+        "provider_info": {
+          "provider_id": "PRV-900142",
+          "name": "Dr. Melissa Harper, MD",
+          "specialty": "Family Medicine",
+          "facility": "Greenfield Family Health Clinic",
+          "contact": {
+            "email": "mharper@greenfield-clinic.com",
+            "phone": "(217) 555-0198"
+          },
+          "cancellation_policy": {
+            "min_notice_hours": 24,
+            "no_show_fee": 50,
+            "policy_details": "A minimum 24-hour notice is required for appointment cancellations. No-shows or late cancellations will incur a $50 fee."
+          }
+        },
+        "network_status": {
+          "in_network": true,
+          "plan_names": [
+            "Healthy Life PPO",
+            "Greenfield HMO"
+          ]
+        },
+        "quality_metrics": {
+          "patient_satisfaction": 4.7,
+          "timeliness": 4.8,
+          "compliance_score": 98
+        },
+        "languages": [
+          "English",
+          "Spanish"
+        ],
+        "accepting_new": true
+      }
+    }
+  ]
+}

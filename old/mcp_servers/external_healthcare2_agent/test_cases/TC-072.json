@@ -1,0 +1,253 @@
+{
+  "test_case_id": "TC-072",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "I want to find out the cost estimate and coverage details for my upcoming surgery",
+  "expected_high_level_answer": "Cost estimate for surgery: $5,000 total, $1,000 out-of-pocket. Coverage confirmed. #EST-2025-00115.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Calculate_Costs",
+      "Get_Coverage_Details",
+      "Get_Billing_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract member ID, provider ID, and requested surgery details from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Calculate_Costs(member_id='M10247832', service_code='SURG1234', provider_id='VALMEDCEN01') to obtain a detailed cost estimate for the upcoming surgery.",
+        "tool_call": {
+          "tool": "Calculate_Costs",
+          "parameters": {
+            "member_id": "M10247832",
+            "service_code": "SURG1234",
+            "provider_id": "VALMEDCEN01"
+          },
+          "response": {
+            "estimated_cost": {
+              "procedure_code": "SURG1234",
+              "description": "Laparoscopic Appendectomy",
+              "facility_fee": 3200,
+              "surgeon_fee": 1200,
+              "anesthesia_fee": 600,
+              "supplies": 0,
+              "total": 5000
+            },
+            "coverage_breakdown": {
+              "insurance_paid": 4000,
+              "patient_responsibility": 1000,
+              "plan": "BlueShield Gold PPO",
+              "deductible_met": true,
+              "copay": 0,
+              "coinsurance": 20,
+              "network_status": "in-network"
+            },
+            "out_of_pocket": 1000,
+            "alternatives": [
+              {
+                "procedure_code": "SURG5678",
+                "description": "Open Appendectomy",
+                "estimated_total_cost": 4700,
+                "out_of_pocket_estimate": 1100,
+                "note": "Longer recovery, slightly lower facility fees"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Coverage_Details(member_id='M10247832', service_type='general_surgery', provider_id='VALMEDCEN01') to retrieve insurance coverage specifics for the surgery at the selected provider.",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "M10247832",
+            "service_type": "general_surgery",
+            "provider_id": "VALMEDCEN01"
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "plan_name": "BlueShield Gold PPO",
+              "coverage_percent": 80,
+              "deductible": 1500,
+              "deductible_remaining": 0,
+              "coinsurance_after_deductible": 20,
+              "maximum_out_of_pocket": 6000,
+              "out_of_pocket_to_date": 500,
+              "network_status": "in-network",
+              "provider_name": "Valley Medical Center",
+              "surgery_category": "General Surgery"
+            },
+            "cost_estimate": {
+              "total_procedure_cost": 5000,
+              "insurance_pay": 4000,
+              "patient_pay": 1000
+            },
+            "limitations": [],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Billing_Info(member_id='M10247832', include_history=True, date_range={'from': '2023-07-01', 'to': '2024-06-30'}) to gather current billing balance and recent payment history.",
+        "tool_call": {
+          "tool": "Get_Billing_Info",
+          "parameters": {
+            "member_id": "M10247832",
+            "include_history": true,
+            "date_range": {
+              "from": "2023-07-01",
+              "to": "2024-06-30"
+            }
+          },
+          "response": {
+            "current_balance": 0,
+            "due_date": null,
+            "payment_history": [
+              {
+                "date": "2024-05-05",
+                "amount": 200,
+                "description": "Specialist office visit",
+                "status": "paid"
+              },
+              {
+                "date": "2024-03-12",
+                "amount": 300,
+                "description": "Lab tests",
+                "status": "paid"
+              }
+            ],
+            "autopay_status": {
+              "enabled": true,
+              "account": "Bank of America ***4217"
+            },
+            "premium_details": {
+              "monthly_premium": 350,
+              "paid_through": "2024-06-30",
+              "plan": "BlueShield Gold PPO"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Summarize the cost estimate, out-of-pocket responsibility, insurance coverage status, and relevant billing/account details for the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Calculate_Costs",
+      "parameters": {
+        "member_id": "M10247832",
+        "service_code": "SURG1234",
+        "provider_id": "VALMEDCEN01"
+      },
+      "response": {
+        "estimated_cost": {
+          "procedure_code": "SURG1234",
+          "description": "Laparoscopic Appendectomy",
+          "facility_fee": 3200,
+          "surgeon_fee": 1200,
+          "anesthesia_fee": 600,
+          "supplies": 0,
+          "total": 5000
+        },
+        "coverage_breakdown": {
+          "insurance_paid": 4000,
+          "patient_responsibility": 1000,
+          "plan": "BlueShield Gold PPO",
+          "deductible_met": true,
+          "copay": 0,
+          "coinsurance": 20,
+          "network_status": "in-network"
+        },
+        "out_of_pocket": 1000,
+        "alternatives": [
+          {
+            "procedure_code": "SURG5678",
+            "description": "Open Appendectomy",
+            "estimated_total_cost": 4700,
+            "out_of_pocket_estimate": 1100,
+            "note": "Longer recovery, slightly lower facility fees"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "M10247832",
+        "service_type": "general_surgery",
+        "provider_id": "VALMEDCEN01"
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "plan_name": "BlueShield Gold PPO",
+          "coverage_percent": 80,
+          "deductible": 1500,
+          "deductible_remaining": 0,
+          "coinsurance_after_deductible": 20,
+          "maximum_out_of_pocket": 6000,
+          "out_of_pocket_to_date": 500,
+          "network_status": "in-network",
+          "provider_name": "Valley Medical Center",
+          "surgery_category": "General Surgery"
+        },
+        "cost_estimate": {
+          "total_procedure_cost": 5000,
+          "insurance_pay": 4000,
+          "patient_pay": 1000
+        },
+        "limitations": [],
+        "prior_auth_required": false
+      }
+    },
+    {
+      "tool": "Get_Billing_Info",
+      "parameters": {
+        "member_id": "M10247832",
+        "include_history": true,
+        "date_range": {
+          "from": "2023-07-01",
+          "to": "2024-06-30"
+        }
+      },
+      "response": {
+        "current_balance": 0,
+        "due_date": null,
+        "payment_history": [
+          {
+            "date": "2024-05-05",
+            "amount": 200,
+            "description": "Specialist office visit",
+            "status": "paid"
+          },
+          {
+            "date": "2024-03-12",
+            "amount": 300,
+            "description": "Lab tests",
+            "status": "paid"
+          }
+        ],
+        "autopay_status": {
+          "enabled": true,
+          "account": "Bank of America ***4217"
+        },
+        "premium_details": {
+          "monthly_premium": 350,
+          "paid_through": "2024-06-30",
+          "plan": "BlueShield Gold PPO"
+        }
+      }
+    }
+  ]
+}

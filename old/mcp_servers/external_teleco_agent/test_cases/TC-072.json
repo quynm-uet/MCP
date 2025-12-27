@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-072",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "Does my plan support Wi-Fi calling abroad? I'm currently at ACME Manufacturing European Facility, 12 Rue des Industries, Paris, France and my device ID is ACME-EU-EMP-01422 with IMEI 358240051111110.",
+  "expected_high_level_answer": "Yes, Wi-Fi calling is enabled and works globally where internet access is available.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Get_Device_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse request for Wi-Fi calling plan support abroad. Extract device details (ACME-EU-EMP-01422, IMEI 358240051111110) and location (ACME Manufacturing European Facility, 12 Rue des Industries, Paris, France) from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Check cellular coverage at user's current location using Query_Network_Coverage to determine if Wi-Fi calling would be beneficial due to poor cellular signal",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 48.8566,
+            "lng": 2.3522,
+            "network_type": "4G",
+            "address": "ACME Manufacturing European Facility, 12 Rue des Industries, Paris, France"
+          },
+          "response": {
+            "coverage_available": false,
+            "signal_strength": "No Signal",
+            "network_types": [],
+            "tower_distance": 3.2
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Check device Wi-Fi calling settings and plan support using Get_Device_Status to verify if Wi-Fi calling is enabled and supported by the user's plan",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "358240051111110",
+            "check_type": "settings",
+            "device_id": "ACME-EU-EMP-01422"
+          },
+          "response": {
+            "connection_status": "connected",
+            "last_seen": "2024-06-26T08:41:00Z",
+            "configuration": {
+              "WiFi_calling_enabled": true,
+              "SIM_plan": "ACME_MFG_Global_Employee",
+              "WiFi_calling_roaming": true
+            },
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming global Wi-Fi calling support based on device settings (WiFi_calling_enabled: true, WiFi_calling_roaming: true) and poor cellular coverage at current location, explaining that Wi-Fi calling works globally where internet access is available."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 48.8566,
+        "lng": 2.3522,
+        "network_type": "4G",
+        "address": "ACME Manufacturing European Facility, 12 Rue des Industries, Paris, France"
+      },
+      "response": {
+        "coverage_available": false,
+        "signal_strength": "none",
+        "network_types": [],
+        "tower_distance": null
+      }
+    },
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "358240051111110",
+        "check_type": "settings",
+        "device_id": "ACME-EU-EMP-01422"
+      },
+      "response": {
+        "connection_status": "connected",
+        "last_seen": "2024-06-26T08:41:00Z",
+        "configuration": {
+          "WiFi_calling_enabled": true,
+          "SIM_plan": "ACME_MFG_Global_Employee",
+          "WiFi_calling_roaming": true
+        },
+        "diagnostics": []
+      }
+    }
+  ]
+}

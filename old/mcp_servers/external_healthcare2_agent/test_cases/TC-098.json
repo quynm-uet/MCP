@@ -1,0 +1,258 @@
+{
+  "test_case_id": "TC-098",
+  "metadata": {
+    "audience": "Subscriber",
+    "category": "Appointments & Care"
+  },
+  "user_prompt": "Show my 2024 diabetes care history and schedule a follow-up.",
+  "expected_high_level_answer": "2024 Summary: 4 diabetes care visits completed. Latest A1C reading: 6.8% (June 2024). Follow-up appointment scheduled with Dr. Lee on July 1, 2025. Appointment ID: #APT-2025-00102.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Health_Records",
+      "Create_Appointment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract member ID (248720) and care condition (diabetes) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Health_Records(member_id='248720', record_type='care_history', date_range={'from': '2024-01-01', 'to': '2024-12-31'}).",
+        "tool_call": {
+          "tool": "Get_Health_Records",
+          "parameters": {
+            "member_id": "248720",
+            "record_type": "care_history",
+            "date_range": {
+              "from": "2024-01-01",
+              "to": "2024-12-31"
+            }
+          },
+          "response": {
+            "records": [
+              {
+                "visit_id": "VIS-2024-0001",
+                "provider": {
+                  "name": "Dr. Janet Lee",
+                  "specialty": "Endocrinology",
+                  "facility": "City Medical Center Diabetes Clinic"
+                },
+                "visit_date": "2024-01-12",
+                "visit_type": "Diabetes care follow-up",
+                "notes": "Reviewed A1C (7.2%), updated insulin dosage, discussed diet management."
+              },
+              {
+                "visit_id": "VIS-2024-0015",
+                "provider": {
+                  "name": "Dr. Janet Lee",
+                  "specialty": "Endocrinology",
+                  "facility": "City Medical Center Diabetes Clinic"
+                },
+                "visit_date": "2024-03-20",
+                "visit_type": "Routine diabetes review",
+                "notes": "A1C trending lower at 7.0%. Blood pressure well controlled. No adverse events."
+              },
+              {
+                "visit_id": "VIS-2024-0026",
+                "provider": {
+                  "name": "Dr. Janet Lee",
+                  "specialty": "Endocrinology",
+                  "facility": "City Medical Center Diabetes Clinic"
+                },
+                "visit_date": "2024-04-29",
+                "visit_type": "Diabetes annual comprehensive",
+                "notes": "Foot exam performed. Labs ordered. Medication adherence confirmed."
+              },
+              {
+                "visit_id": "VIS-2024-0042",
+                "provider": {
+                  "name": "Dr. Janet Lee",
+                  "specialty": "Endocrinology",
+                  "facility": "City Medical Center Diabetes Clinic"
+                },
+                "visit_date": "2024-06-15",
+                "visit_type": "Lab results review",
+                "notes": "Latest A1C: 6.8%. Lipid panel normal. Scheduled follow-up in 12 months."
+              }
+            ],
+            "immunizations": [],
+            "medications": [
+              {
+                "name": "Metformin",
+                "dosage": "1000mg",
+                "route": "oral",
+                "frequency": "twice daily",
+                "start_date": "2022-11-10",
+                "end_date": null
+              },
+              {
+                "name": "Insulin glargine",
+                "dosage": "15 units",
+                "route": "subcutaneous injection",
+                "frequency": "every night",
+                "start_date": "2023-09-05",
+                "end_date": null
+              }
+            ],
+            "download_options": {
+              "pdf": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.pdf",
+              "csv": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.csv"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_Appointment(provider_id='DR-LEE-001', member_id='248720', appointment_details={'date': '2025-07-01', 'time': '09:00', 'facility': 'City Medical Center Diabetes Clinic', 'reason': 'Annual diabetes follow-up', 'notes': 'Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.', 'location': {'address': '200 Medical Plaza, Suite 300, Metropolis, NY 10110', 'room': 'Exam Room 7'}}).",
+        "tool_call": {
+          "tool": "Create_Appointment",
+          "parameters": {
+            "provider_id": "DR-LEE-001",
+            "member_id": "248720",
+            "appointment_details": {
+              "date": "2025-07-01",
+              "time": "09:00",
+              "facility": "City Medical Center Diabetes Clinic",
+              "reason": "Annual diabetes follow-up",
+              "notes": "Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.",
+              "location": {
+                "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+                "room": "Exam Room 7"
+              }
+            }
+          },
+          "response": {
+            "appointment_id": "APT-2025-00102",
+            "confirmation_code": "LEE-JULY-2025-01-14XG",
+            "location": {
+              "facility": "City Medical Center Diabetes Clinic",
+              "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+              "room": "Exam Room 7"
+            },
+            "instructions": "Arrive 15 minutes early; bring glucose log and updated medication list. Fasting is not required.",
+            "reminder_scheduled": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response summarizing the 2024 diabetes care history and confirming the scheduled follow-up appointment, including appointment ID and relevant details."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Health_Records",
+      "parameters": {
+        "member_id": "248720",
+        "record_type": "care_history",
+        "date_range": {
+          "from": "2024-01-01",
+          "to": "2024-12-31"
+        }
+      },
+      "response": {
+        "records": [
+          {
+            "visit_id": "VIS-2024-0001",
+            "provider": {
+              "name": "Dr. Janet Lee",
+              "specialty": "Endocrinology",
+              "facility": "City Medical Center Diabetes Clinic"
+            },
+            "visit_date": "2024-01-12",
+            "visit_type": "Diabetes care follow-up",
+            "notes": "Reviewed A1C (7.2%), updated insulin dosage, discussed diet management."
+          },
+          {
+            "visit_id": "VIS-2024-0015",
+            "provider": {
+              "name": "Dr. Janet Lee",
+              "specialty": "Endocrinology",
+              "facility": "City Medical Center Diabetes Clinic"
+            },
+            "visit_date": "2024-03-20",
+            "visit_type": "Routine diabetes review",
+            "notes": "A1C trending lower at 7.0%. Blood pressure well controlled. No adverse events."
+          },
+          {
+            "visit_id": "VIS-2024-0026",
+            "provider": {
+              "name": "Dr. Janet Lee",
+              "specialty": "Endocrinology",
+              "facility": "City Medical Center Diabetes Clinic"
+            },
+            "visit_date": "2024-04-29",
+            "visit_type": "Diabetes annual comprehensive",
+            "notes": "Foot exam performed. Labs ordered. Medication adherence confirmed."
+          },
+          {
+            "visit_id": "VIS-2024-0042",
+            "provider": {
+              "name": "Dr. Janet Lee",
+              "specialty": "Endocrinology",
+              "facility": "City Medical Center Diabetes Clinic"
+            },
+            "visit_date": "2024-06-15",
+            "visit_type": "Lab results review",
+            "notes": "Latest A1C: 6.8%. Lipid panel normal. Scheduled follow-up in 12 months."
+          }
+        ],
+        "immunizations": [],
+        "medications": [
+          {
+            "name": "Metformin",
+            "dosage": "1000mg",
+            "route": "oral",
+            "frequency": "twice daily",
+            "start_date": "2022-11-10",
+            "end_date": null
+          },
+          {
+            "name": "Insulin glargine",
+            "dosage": "15 units",
+            "route": "subcutaneous injection",
+            "frequency": "every night",
+            "start_date": "2023-09-05",
+            "end_date": null
+          }
+        ],
+        "download_options": {
+          "pdf": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.pdf",
+          "csv": "https://records.citymedcenter.org/members/248720/2024-diabetes-summary.csv"
+        }
+      }
+    },
+    {
+      "tool": "Create_Appointment",
+      "parameters": {
+        "provider_id": "DR-LEE-001",
+        "member_id": "248720",
+        "appointment_details": {
+          "date": "2025-07-01",
+          "time": "09:00",
+          "facility": "City Medical Center Diabetes Clinic",
+          "reason": "Annual diabetes follow-up",
+          "notes": "Schedule with Dr. Janet Lee. Patient to bring glucose log and medication list.",
+          "location": {
+            "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+            "room": "Exam Room 7"
+          }
+        }
+      },
+      "response": {
+        "appointment_id": "APT-2025-00102",
+        "confirmation_code": "LEE-JULY-2025-01-14XG",
+        "location": {
+          "facility": "City Medical Center Diabetes Clinic",
+          "address": "200 Medical Plaza, Suite 300, Metropolis, NY 10110",
+          "room": "Exam Room 7"
+        },
+        "instructions": "Arrive 15 minutes early; bring glucose log and updated medication list. Fasting is not required.",
+        "reminder_scheduled": true
+      }
+    }
+  ]
+}

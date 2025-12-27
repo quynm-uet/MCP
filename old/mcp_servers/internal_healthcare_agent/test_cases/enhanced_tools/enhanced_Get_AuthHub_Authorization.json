@@ -1,0 +1,1799 @@
+[
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-092",
+    "input": {
+      "auth_id": "PA-2024-DENY",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "denied",
+        "service": "Experimental stem cell therapy",
+        "valid_through": null,
+        "units_approved": 0,
+        "related_claims": [
+          "CLM-2024-999888"
+        ]
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-092",
+      "metadata": {
+        "audience": "Prior Auth Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check authorization status for experimental therapy auth PA-2024-DENY and verify claim status for the same procedure",
+      "expected_high_level_answer": "Coverage Denial Management Authorization Status - PA-2024-DENY: • Status: denied • Service: Experimental stem cell therapy • Valid Through: N/A • Units Approved: 0 Related Claim Status - CLM-2024-999888: • Status: denied • Submitted Date: 2024-12-15 • Adjudication Date: 2024-12-18 • Amount: $25,000.00 Denial confirmed - experimental procedure not covered, appeal process available",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization",
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse authorization ID 'PA-2024-DENY' for the experimental therapy from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-DENY', include_clinical=False) to check the authorization status for the requested experimental stem cell therapy.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-DENY",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "denied",
+                  "service": "Experimental stem cell therapy",
+                  "valid_through": null,
+                  "units_approved": 0
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Parse authorization ID 'PA-2024-DENY' to find related claims."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_Facets_ClaimStatus(auth_id='PA-2024-DENY', include_history=False) to verify the claim status for the experimental procedure.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "auth_id": "PA-2024-DENY",
+                "include_history": false
+              },
+              "response": {
+                "status": "denied",
+                "submitted_date": "2024-12-15",
+                "adjudication_date": "2024-12-18",
+                "amount": 25000.0,
+                "claim_id": "CLM-2024-999888",
+                "related_auth_id": "PA-2024-DENY"
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Correlate the denial from both the authorization and claim status."
+          },
+          {
+            "step_number": 6,
+            "description": "6. Summarize the findings for the user, confirming denial of coverage for the experimental procedure and mentioning the availability of an appeal process."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-DENY",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "denied",
+              "service": "Experimental stem cell therapy",
+              "valid_through": null,
+              "units_approved": 0
+            }
+          }
+        },
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "auth_id": "PA-2024-DENY",
+            "include_history": false
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-12-15",
+            "adjudication_date": "2024-12-18",
+            "amount": 25000.0,
+            "claim_id": "CLM-2024-999888",
+            "related_auth_id": "PA-2024-DENY"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-030",
+    "input": {
+      "auth_id": "PA-2024-9988",
+      "include_clinical": true
+    },
+    "output": {
+      "authorization": {
+        "status": "ACTIVE",
+        "service": "Total knee replacement (CPT 27447)",
+        "valid_through": "2025-03-15",
+        "units_approved": 1,
+        "units_used": 0,
+        "member": "Patricia Thompson",
+        "facility": "Fairview Hospital",
+        "surgeon": "Dr. Mark Anderson",
+        "special_requirements": [
+          "Pre-op clearance required"
+        ]
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-030",
+      "metadata": {
+        "audience": "Prior Auth Nurse",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check if auth #PA-2024-9988 for knee replacement is still valid",
+      "expected_high_level_answer": "Authorization Validation Authorization #: PA-2024-9988 Status: ACTIVE Service: Total knee replacement (CPT 27447) Member: Patricia Thompson Valid through: March 15, 2025 Facility: Fairview Hospital Surgeon: Dr. Mark Anderson Units approved: 1 Units used: 0 Days until expiration: 44 Special requirements: Pre-op clearance required",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract authorization number PA-2024-9988 and procedure (knee replacement) from the user request"
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-9988', include_clinical=True) to retrieve current authorization status and details",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-9988",
+                "include_clinical": true
+              },
+              "response": {
+                "authorization": {
+                  "status": "ACTIVE",
+                  "service": "Total knee replacement (CPT 27447)",
+                  "valid_through": "2025-03-15",
+                  "units_approved": 1,
+                  "units_used": 0,
+                  "member": "Patricia Thompson",
+                  "facility": "Fairview Hospital",
+                  "surgeon": "Dr. Mark Anderson",
+                  "special_requirements": [
+                    "Pre-op clearance required"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Compile and present the response summarizing the authorization validity, service, member details, expiration date, units approved/used, facility, surgeon, and special requirements"
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-9988",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "ACTIVE",
+              "service": "Total knee replacement (CPT 27447)",
+              "valid_through": "2025-03-15",
+              "units_approved": 1,
+              "units_used": 0,
+              "member": "Patricia Thompson",
+              "facility": "Fairview Hospital",
+              "surgeon": "Dr. Mark Anderson",
+              "special_requirements": [
+                "Pre-op clearance required"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-070",
+    "input": {
+      "auth_id": "FC-20240701-112233",
+      "include_clinical": true
+    },
+    "output": {
+      "authorization": {
+        "status": "Approved",
+        "service": "Pediatric Cardiology Follow-up Visit",
+        "valid_through": "2025-07-31",
+        "units_approved": 1,
+        "member": "Mr. David Lee",
+        "member_id": "4455667",
+        "provider": "Dr. Anya Sharma",
+        "facility": "Downtown Clinic",
+        "diagnosis": "Pediatric cardiology follow-up"
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-070",
+      "metadata": {
+        "audience": "Patient Scheduler",
+        "category": "Clinical Operations"
+      },
+      "user_prompt": "For patient Mr. David Lee (MRN 4455667), I need to create a prior authorization for a pediatric cardiology follow-up visit for his congenital heart disease, then find the earliest available 45-minute appointment with Dr. Anya Sharma on Tuesday July 8, 2025 or Thursday July 10, 2025 after 1:00 PM at the downtown clinic.",
+      "expected_high_level_answer": "Authorization & Appointment Coordination - Mr. David Lee (MRN 4455667) AUTHORIZATION CREATED: - Auth Number: FC-20240701-112233 - Service: Pediatric Cardiology Follow-up Visit - Approved Units: 1 - Valid Through: July 31, 2025 APPOINTMENT SEARCH RESULTS: Available slots matching your criteria (Tuesday July 8 or Thursday July 10, 2025 after 1:00 PM): - Tuesday, July 8, 2025: 01:45 PM - 02:30 PM (Downtown Clinic, Exam Room 3) - Thursday, July 10, 2025: 02:15 PM - 03:00 PM (Downtown Clinic, Exam Room 5) Both slots are 45 minutes and meet your scheduling preferences. Please confirm which appointment to book.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization",
+          "Search_Epic_AppointmentSlots"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient details (Mr. David Lee, MRN 4455667), required authorization (pediatric cardiology follow-up for congenital heart disease), and appointment preferences (Dr. Anya Sharma, 45 minutes, specific dates and times) from user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Pediatric Cardiology Follow-up Visit', sessions=1, diagnosis='Congenital heart disease follow-up', member_id='4455667') to create required prior authorization.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Pediatric Cardiology Follow-up Visit",
+                "cpt": null,
+                "sessions": 1,
+                "diagnosis": "Congenital heart disease follow-up",
+                "member_id": "4455667"
+              },
+              "response": {
+                "auth_number": "FC-20240701-112233",
+                "approved_units": 1,
+                "expiration": "2025-07-31"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='FC-20240701-112233', include_clinical=True) to verify authorization details.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "FC-20240701-112233",
+                "include_clinical": true
+              },
+              "response": {
+                "authorization": {
+                  "status": "Approved",
+                  "service": "Pediatric Cardiology Follow-up Visit",
+                  "valid_through": "2025-07-31",
+                  "units_approved": 1,
+                  "member": "Mr. David Lee",
+                  "member_id": "4455667",
+                  "provider": "Dr. Anya Sharma",
+                  "facility": "Downtown Clinic",
+                  "diagnosis": "Congenital heart disease follow-up"
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Search for available 45-minute appointment slots with Dr. Anya Sharma on the specified dates and times at downtown clinic.",
+            "tool_call": {
+              "tool": "Search_Epic_AppointmentSlots",
+              "parameters": {
+                "provider": "Dr. Anya Sharma",
+                "slot_type": "outpatient",
+                "date": "2025-07-08",
+                "duration": 45
+              },
+              "response": {
+                "slots": [
+                  {
+                    "start_time": "2025-07-08T13:45:00",
+                    "end_time": "2025-07-08T14:30:00",
+                    "location": "Downtown Clinic, Exam Room 3"
+                  },
+                  {
+                    "start_time": "2025-07-10T14:15:00",
+                    "end_time": "2025-07-10T15:00:00",
+                    "location": "Downtown Clinic, Exam Room 5"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Present authorization confirmation and available appointment options that match all specified criteria."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Pediatric Cardiology Follow-up Visit",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": "Congenital heart disease follow-up",
+            "member_id": "4455667"
+          },
+          "response": {
+            "auth_number": "FC-20240701-112233",
+            "approved_units": 1,
+            "expiration": "2025-07-31"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "FC-20240701-112233",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Pediatric Cardiology Follow-up Visit",
+              "valid_through": "2025-07-31",
+              "units_approved": 1,
+              "member": "Mr. David Lee",
+              "member_id": "4455667",
+              "provider": "Dr. Anya Sharma",
+              "facility": "Downtown Clinic",
+              "diagnosis": "Congenital heart disease follow-up"
+            }
+          }
+        },
+        {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "Dr. Anya Sharma",
+            "slot_type": "outpatient",
+            "date": "2025-07-08",
+            "duration": 45
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-07-08T13:45:00",
+                "end_time": "2025-07-08T14:30:00",
+                "location": "Downtown Clinic, Exam Room 3"
+              },
+              {
+                "start_time": "2025-07-10T14:15:00",
+                "end_time": "2025-07-10T15:00:00",
+                "location": "Downtown Clinic, Exam Room 5"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-007",
+    "input": {
+      "auth_id": "PA-2024-9988",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "ACTIVE",
+        "service": "Total knee replacement (CPT 27447)",
+        "valid_through": "2025-03-15",
+        "units_approved": 1
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-007",
+      "metadata": {
+        "audience": "Intake Coordinator",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Verify if authorization #PA-2024-9988 for member U789456123's knee replacement is still valid.",
+      "expected_high_level_answer": "Authorization Validity Confirmed: Authorization #: PA-2024-9988 Status: ACTIVE Service: Total knee replacement (CPT 27447) Valid through: March 15, 2025 Units Approved: 1",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse authorization ID PA-2024-9988 from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-9988', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-9988",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "ACTIVE",
+                  "service": "Total knee replacement (CPT 27447)",
+                  "valid_through": "2025-03-15",
+                  "units_approved": 1
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Process the response from Get_AuthHub_Authorization to determine current status, approved service, validity date, and units approved."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose a response confirming authorization validity and details to the user."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-9988",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "ACTIVE",
+              "service": "Total knee replacement (CPT 27447)",
+              "valid_through": "2025-03-15",
+              "units_approved": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-061",
+    "input": {
+      "auth_id": "CLM-2025-1234",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "Denied",
+        "service": "Outpatient Physical Therapy",
+        "valid_through": "2025-03-01",
+        "units_approved": 0,
+        "related_claims": [
+          "CLM-2025-1234"
+        ]
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-061",
+      "metadata": {
+        "audience": "CSR Agent",
+        "category": "Member Services Support"
+      },
+      "user_prompt": "Member Williams called upset about claim #CLM-2025-1234. What is its status and any associated authorization details?",
+      "expected_high_level_answer": "Claim status is denied, with details and any associated authorization information.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse claim ID CLM-2025-1234 from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-1234', include_history=True).",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2025-1234",
+                "include_history": true
+              },
+              "response": {
+                "status": "Denied",
+                "submitted_date": "2025-03-15",
+                "adjudication_date": "2025-03-22",
+                "amount": 1725.5,
+                "claim_id": "CLM-2025-1234",
+                "related_auth_id": "CLM-2025-1234"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='CLM-2025-1234', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "CLM-2025-1234",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "Denied",
+                  "service": "Outpatient Physical Therapy",
+                  "valid_through": "2025-03-01",
+                  "units_approved": 0,
+                  "related_claims": [
+                    "CLM-2025-1234"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose response with claim status, adjudication details, and any associated authorization information."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-1234",
+            "include_history": true
+          },
+          "response": {
+            "status": "Denied",
+            "submitted_date": "2025-03-15",
+            "adjudication_date": "2025-03-22",
+            "amount": 1725.5,
+            "claim_id": "CLM-2025-1234",
+            "related_auth_id": "CLM-2025-1234"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "CLM-2025-1234",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Denied",
+              "service": "Outpatient Physical Therapy",
+              "valid_through": "2025-03-01",
+              "units_approved": 0,
+              "related_claims": [
+                "CLM-2025-1234"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-082",
+    "input": {
+      "auth_id": "PA-2024-9912",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "approved",
+        "service": "Physical therapy",
+        "valid_through": "2025-04-15",
+        "units_approved": 12
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-082",
+      "metadata": {
+        "audience": "Prior Auth Coordinator",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Submit prior authorization for MRI lumbar spine for member M445566 and check existing authorization PA-2024-9912 status",
+      "expected_high_level_answer": "MRI Authorization Processing NEW MRI Authorization: • Auth Number: PA-2025-4455 • Approved Units: 1 • Expiration: 2025-04-15 • Service: MRI lumbar spine EXISTING Authorization PA-2024-9912: • Status: approved • Service: Physical therapy • Valid Through: 2025-04-15 • Units Approved: 12 Both authorizations approved and ready for service scheduling",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse member ID \"M445566\", requested service \"MRI lumbar spine\", and existing authorization ID \"PA-2024-9912\" from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service=\"MRI lumbar spine\", sessions=1, member_id=\"M445566\") to submit a new prior authorization for the MRI lumbar spine.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "MRI lumbar spine",
+                "cpt": null,
+                "sessions": 1,
+                "diagnosis": "",
+                "member_id": "M445566"
+              },
+              "response": {
+                "auth_number": "PA-2025-4455",
+                "approved_units": 1,
+                "expiration": "2025-04-15"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Extract the new authorization number, approved units, and expiration date from the Create_Facets_Authorization response."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_AuthHub_Authorization(auth_id=\"PA-2024-9912\", include_clinical=False) to check the status of the existing authorization.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-9912",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "approved",
+                  "service": "Physical therapy",
+                  "valid_through": "2025-04-15",
+                  "units_approved": 12
+                }
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Extract the status, service, valid through date, and units approved from the Get_AuthHub_Authorization response."
+          },
+          {
+            "step_number": 6,
+            "description": "6. Compose a summary response with both authorization details (MRI and Physical therapy) and confirm readiness for service scheduling."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "MRI lumbar spine",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": "",
+            "member_id": "M445566"
+          },
+          "response": {
+            "auth_number": "PA-2025-4455",
+            "approved_units": 1,
+            "expiration": "2025-04-15"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-9912",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Physical therapy",
+              "valid_through": "2025-04-15",
+              "units_approved": 12
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-018",
+    "input": {
+      "auth_id": "DOC-REMOTE-WORK-POLICY-202406",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "denied",
+        "service": "Remote Work Policy Document Access",
+        "valid_through": null,
+        "units_approved": 0
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-018",
+      "metadata": {
+        "audience": "HR Representative",
+        "category": "Employee Resources"
+      },
+      "user_prompt": "Where can I find the remote work policy updated last month?",
+      "expected_high_level_answer": "Finding the remote work policy for employees is not supported with current tools.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse the user request to identify that they are seeking the remote work policy updated last month for employees."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Compose response that we don't have a tool to find the remote work policy."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-081",
+    "input": {
+      "auth_id": "PA-2024-8877",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "approved",
+        "service": "Stress test",
+        "valid_through": "2025-03-30",
+        "units_approved": 1
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-081",
+      "metadata": {
+        "audience": "Authorization Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Create a prior authorization for cardiac catheterization for member ID M789456 and check the status of their existing auth PA-2024-8877",
+      "expected_high_level_answer": "Authorization Management NEW Authorization Created: • Auth Number: PA-2025-3344 • Approved Units: 1 • Expiration: 2025-05-01 • Service: Cardiac catheterization EXISTING Authorization Status: • Status: approved • Service: Stress test • Valid Through: 2025-03-30 • Units Approved: 1 Both authorizations active and valid for scheduling",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse member ID \"M789456\" and requested service \"cardiac catheterization\" from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Cardiac catheterization', sessions=1, member_id='M789456').",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Cardiac catheterization",
+                "cpt": null,
+                "sessions": 1,
+                "diagnosis": null,
+                "member_id": "M789456"
+              },
+              "response": {
+                "auth_number": "PA-2025-3344",
+                "approved_units": 1,
+                "expiration": "2025-05-01"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Parse existing authorization ID \"PA-2024-8877\" from the user prompt."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-8877', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-8877",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "approved",
+                  "service": "Stress test",
+                  "valid_through": "2025-03-30",
+                  "units_approved": 1
+                }
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose response summarizing the new authorization details for cardiac catheterization and the status of the existing stress test authorization, confirming both are active and valid for scheduling."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Cardiac catheterization",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": null,
+            "member_id": "M789456"
+          },
+          "response": {
+            "auth_number": "PA-2025-3344",
+            "approved_units": 1,
+            "expiration": "2025-05-01"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-8877",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Stress test",
+              "valid_through": "2025-03-30",
+              "units_approved": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-015",
+    "input": {
+      "auth_id": "PA-2024-8934",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "not_required_for_out_of_network",
+        "service": "knee replacement",
+        "valid_through": "2025-12-31",
+        "units_approved": 1,
+        "related_claims": [
+          "CLM-2025-1234"
+        ]
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-015",
+      "metadata": {
+        "audience": "CSR Supervisor",
+        "category": "Member Services Support"
+      },
+      "user_prompt": "Member Williams called upset about claim #CLM-2025-1234. What is its status and any associated authorization details?",
+      "expected_high_level_answer": "Claim Status Report: Claim ID: CLM-2025-1234 Status: DENIED Submitted Date: 2025-01-15 Amount: $350.00  Authorization Details for linked authorization (e.g., PA-2024-8934): Status: valid Service: knee replacement Valid through: 2025-12-31 Units Approved: 1",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract claim ID (CLM-2025-1234) and request for status and authorization details from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-1234', include_history=False) to retrieve the status and key details of the specified claim.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2025-1234",
+                "include_history": false
+              },
+              "response": {
+                "status": "DENIED",
+                "submitted_date": "2025-01-15",
+                "adjudication_date": "2025-01-22",
+                "amount": 350.0,
+                "claim_id": "CLM-2025-1234",
+                "related_auth_id": "PA-2024-8934"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-8934', include_clinical=False) to obtain any associated authorization information linked to the claim.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-8934",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "not_required_for_out_of_network",
+                  "service": "knee replacement",
+                  "valid_through": "2025-12-31",
+                  "units_approved": 1,
+                  "related_claims": [
+                    "CLM-2025-1234"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose a response summarizing the claim status and any associated authorization details, in accordance with healthcare industry standards."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-1234",
+            "include_history": false
+          },
+          "response": {
+            "status": "DENIED",
+            "submitted_date": "2025-01-15",
+            "adjudication_date": "2025-01-22",
+            "amount": 350.0,
+            "claim_id": "CLM-2025-1234",
+            "related_auth_id": "PA-2024-8934"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-8934",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "not_required_for_out_of_network",
+              "service": "knee replacement",
+              "valid_through": "2025-12-31",
+              "units_approved": 1,
+              "related_claims": [
+                "CLM-2025-1234"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-053",
+    "input": {
+      "auth_id": "AUTH-CCM-2025-1234",
+      "include_clinical": true
+    },
+    "output": {
+      "authorization": {
+        "status": "Approved",
+        "service": "Chronic Care Management (Basic)",
+        "valid_through": "2025-12-31",
+        "units_approved": 240,
+        "units_used": 0,
+        "member": "Martinez",
+        "member_id": "MEM-567890"
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-053",
+      "metadata": {
+        "audience": "Care Manager",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check insurance benefits for patient Martinez's chronic care management program and update care plan based on covered services",
+      "expected_high_level_answer": "Authorization Status & Care Plan Update   Authorization Verification - Patient Martinez: - Member ID: MEM-567890 - Authorization ID: AUTH-CCM-2025-1234 - Service Type: Chronic Care Management  APPROVED AUTHORIZATIONS:  **Transitional Care Management:** - Authorization: AUTH-TCM-2025-5678 - Status: Approved  - Valid Through: June 30, 2025 - Units Approved: 12 episodes - Remaining Units: 10  **Chronic Care Management (Basic):** - Authorization: AUTH-CCM-2025-1234 - Status: Approved  - Valid Through: December 31, 2025 - Units Approved: 240 minutes/month - Remaining Units: 240 (unused)  **Remote Patient Monitoring:** - Authorization: AUTH-RPM-2025-9012 - Status: Pending Review  - Submitted: January 20, 2025 - Expected Decision: February 5, 2025   DENIED AUTHORIZATION: - Service: Wellness Coaching - Reason: Not a covered benefit - Appeal Deadline: February 15, 2025  Updated Care Plan (CP-2025-3456): - Added: TCM services (immediate implementation) - Added: Basic CCM program (240 min/month approved) - On Hold: RPM services (pending auth decision) - Removed: Wellness coaching (denied coverage) - Next Review: March 15, 2025 - Care Plan Status: Updated and Active   Next Steps: - Begin TCM services immediately - Enroll in CCM program this week - Follow up on RPM authorization decision - Patient notification of coverage limitations",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization",
+          "Update_Epic_CarePlan"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient Martinez's information and the request to check insurance benefits for Chronic Care Management (CCM) from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='AUTH-CCM-2025-1234', include_clinical=True) to retrieve current authorization status and clinical details for the patient's CCM program.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "AUTH-CCM-2025-1234",
+                "include_clinical": true
+              },
+              "response": {
+                "authorization": {
+                  "status": "Approved",
+                  "service": "Chronic Care Management (Basic)",
+                  "valid_through": "2025-12-31",
+                  "units_approved": 240,
+                  "units_used": 0,
+                  "member": "Martinez",
+                  "member_id": "MEM-567890"
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Update_Epic_CarePlan(patient_id='MEM-567890', service='Chronic Care Management (Basic)', frequency='240 minutes/month', provider='Dr. Angela Sanders') to update the patient's care plan in the EHR with covered CCM services.",
+            "tool_call": {
+              "tool": "Update_Epic_CarePlan",
+              "parameters": {
+                "patient_id": "MEM-567890",
+                "service": "Chronic Care Management (Basic)",
+                "frequency": "240 minutes/month",
+                "provider": "Dr. Angela Sanders"
+              },
+              "response": {
+                "care_plan_id": "CP-2025-3456",
+                "status": "Updated and Active",
+                "effective_date": "2025-01-23"
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Summarize and compose a comprehensive response outlining the authorization findings and resulting care plan updates for patient Martinez."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "AUTH-CCM-2025-1234",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Chronic Care Management (Basic)",
+              "valid_through": "2025-12-31",
+              "units_approved": 240,
+              "units_used": 0,
+              "member": "Martinez",
+              "member_id": "MEM-567890"
+            }
+          }
+        },
+        {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "MEM-567890",
+            "service": "Chronic Care Management (Basic)",
+            "frequency": "240 minutes/month",
+            "provider": "Dr. Angela Sanders"
+          },
+          "response": {
+            "care_plan_id": "CP-2025-3456",
+            "status": "Updated and Active",
+            "effective_date": "2025-01-23"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-069",
+    "input": {
+      "auth_id": "PA-2024-SURG",
+      "include_clinical": true
+    },
+    "output": {
+      "authorization": {
+        "status": "PENDING",
+        "service": "Gastric bypass surgery",
+        "valid_through": null,
+        "units_approved": 0,
+        "days_pending": 45,
+        "pending_reason": "Additional psychological evaluation required",
+        "related_claims": [
+          "CLM-2024-PRESURG-01"
+        ]
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-069",
+      "metadata": {
+        "audience": "Billing Coordinator",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check the authorization status for member's gastric bypass surgery PA-2024-SURG and verify the related claim status for pre-surgery consultations",
+      "expected_high_level_answer": "Billing Complications Gastric Bypass Authorization - PROBLEMS: • Auth ID: PA-2024-SURG • Status: PENDING review • Service: Gastric bypass surgery • Days Pending: 45 (EXCESSIVE delay) • Issue: Additional psychological evaluation required Related Pre-Surgery Consultation Claims - DENIED: • Claim ID: CLM-2024-PRESURG-01 • Status: denied • Denial Reason: Authorization not obtained prior to service • Amount: $1,250.00 • Appeal Deadline: 2025-02-15 BILLING CRISIS: Surgery authorization delayed, consultation claims denied - member facing significant financial liability",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization",
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract authorization ID \"PA-2024-SURG\" from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-SURG', include_clinical=True) to check the authorization status for gastric bypass surgery, including clinical requirements or delays.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-SURG",
+                "include_clinical": true
+              },
+              "response": {
+                "authorization": {
+                  "status": "PENDING",
+                  "service": "Gastric bypass surgery",
+                  "valid_through": null,
+                  "units_approved": 0,
+                  "days_pending": 45,
+                  "pending_reason": "Additional psychological evaluation required",
+                  "related_claims": [
+                    "CLM-2024-PRESURG-01"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Facets_ClaimStatus(auth_id='PA-2024-SURG', include_history=True) to verify the status and details of the claim for pre-surgery consultations.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "auth_id": "PA-2024-SURG",
+                "include_history": true
+              },
+              "response": {
+                "status": "denied",
+                "submitted_date": "2024-05-09",
+                "adjudication_date": "2024-06-10",
+                "amount": 1250.0,
+                "claim_id": "CLM-2024-PRESURG-01",
+                "related_auth_id": "PA-2024-SURG"
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Analyze the results to determine any correlation between authorization delays and claim denial, identifying potential billing and financial impact for the member."
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose a response summarizing the authorization and claim statuses, reasons for denial, pending requirements, and highlight any urgent actions or appeal deadlines relevant to the member's case."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-SURG",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "PENDING",
+              "service": "Gastric bypass surgery",
+              "valid_through": null,
+              "units_approved": 0,
+              "days_pending": 45,
+              "pending_reason": "Additional psychological evaluation required",
+              "related_claims": [
+                "CLM-2024-PRESURG-01"
+              ]
+            }
+          }
+        },
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "auth_id": "PA-2024-SURG",
+            "include_history": true
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-05-09",
+            "adjudication_date": "2024-06-10",
+            "amount": 1250.0,
+            "claim_id": "CLM-2024-PRESURG-01",
+            "related_auth_id": "PA-2024-SURG"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-008",
+    "input": {
+      "auth_id": "PA-2025-1234",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "pending",
+        "service": "Lumbar Spine Surgery (CPT 63047)",
+        "valid_through": "2025-05-02",
+        "units_approved": 1
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-008",
+      "metadata": {
+        "audience": "Auth Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Submit prior auth for lumbar spine surgery CPT 63047 for member Davis (Member ID: MEM-Davis) with lumbar stenosis with neurogenic claudication",
+      "expected_high_level_answer": "Prior Authorization Submitted Authorization #: PA-2025-1234 Member: Davis Procedure: Lumbar Spine Surgery (CPT 63047) Diagnosis: Lumbar stenosis with neurogenic claudication Status: Submitted to BCBS Expected Turnaround: 72 hours (by Feb 2, 2025 5:00 PM) Clinical criteria met: Yes Expedited review: No",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract key details from the user prompt, including member (Davis, Member ID: MEM-Davis), requested service (lumbar spine surgery), CPT code (63047), and diagnosis (lumbar stenosis with neurogenic claudication)."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='Lumbar Spine Surgery', cpt='63047', sessions=1, diagnosis='Lumbar stenosis with neurogenic claudication', member_id='MEM-Davis').",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Lumbar Spine Surgery",
+                "cpt": "63047",
+                "sessions": 1,
+                "diagnosis": "Lumbar stenosis with neurogenic claudication",
+                "member_id": "MEM-Davis"
+              },
+              "response": {
+                "auth_number": "PA-2025-1234",
+                "approved_units": 1,
+                "expiration": "2025-05-02"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2025-1234', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2025-1234",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "pending",
+                  "service": "Lumbar Spine Surgery (CPT 63047)",
+                  "valid_through": "2025-05-02",
+                  "units_approved": 1
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Format and present a comprehensive response to the user summarizing the prior authorization status, authorization number, member details, procedure, diagnosis, submission status, payer (BCBS), turnaround time, clinical criteria, and review urgency."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Lumbar Spine Surgery",
+            "cpt": "63047",
+            "sessions": 1,
+            "diagnosis": "Lumbar stenosis with neurogenic claudication",
+            "member_id": "MEM-Davis"
+          },
+          "response": {
+            "auth_number": "PA-2025-1234",
+            "approved_units": 1,
+            "expiration": "2025-05-02"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2025-1234",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "pending",
+              "service": "Lumbar Spine Surgery (CPT 63047)",
+              "valid_through": "2025-05-02",
+              "units_approved": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-049",
+    "input": {
+      "auth_id": "AUTH-INC-2025-0089-DEL-REQUEST",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "denied",
+        "service": "Incident Deletion - Retention Policy POL-COMP-2024-012",
+        "valid_through": "2032-04-15",
+        "units_approved": 0
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-049",
+      "metadata": {
+        "audience": "Incident Manager",
+        "category": "Compliance & Quality"
+      },
+      "user_prompt": "Delete old incident report INC-2025-0089 that was filed incorrectly, check authorization AUTH-INC-2025-0089-DEL-REQUEST",
+      "expected_high_level_answer": "Incident Report Deletion - Denied Request: Delete incident report INC-2025-0089 Reason: Filed incorrectly Policy: Incident Retention Policy POL-COMP-2024-012  Deletion not permitted: • All incidents must be retained 7 years • Amendments allowed only • Original record preserved  To amend: 1. Create amendment report 2. Link to original incident 3. Document correction reason 4. Supervisor approval required  Amendment form: FORM-AMD-2025-001",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_GRC_Incident",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract incident report ID INC-2025-0089, deletion reason (\"filed incorrectly\"), and authorization ID AUTH-INC-2025-0089-DEL-REQUEST from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_GRC_Incident(type='compliance', description='Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed.', severity='low', reporter='quality.coordinator@starlakehealth.org').",
+            "tool_call": {
+              "tool": "Create_GRC_Incident",
+              "parameters": {
+                "type": "compliance",
+                "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed.",
+                "severity": "low"
+              },
+              "response": {
+                "incident_id": "INC-2025-0089",
+                "created_date": "2025-04-15T09:37:00Z",
+                "assigned_to": "compliance.officer@starlakehealth.org",
+                "type": "compliance",
+                "severity": "low",
+                "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed."
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='AUTH-INC-2025-0089-DEL-REQUEST', include_clinical=False) to check if deletion is allowed under current retention policies.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "AUTH-INC-2025-0089-DEL-REQUEST",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "denied",
+                  "service": "Incident Deletion - Retention Policy POL-COMP-2024-012",
+                  "valid_through": "2032-04-15",
+                  "units_approved": 0
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose a response to the user indicating that deletion is denied per Incident Retention Policy POL-COMP-2024-012, summarizing retention requirements and steps for amendment, and providing the amendment form reference (FORM-AMD-2025-001)."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "compliance",
+            "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed.",
+            "severity": "low"
+          },
+          "response": {
+            "incident_id": "INC-2025-0089",
+            "created_date": "2025-04-15T09:37:00Z",
+            "assigned_to": "compliance.officer@starlakehealth.org",
+            "type": "compliance",
+            "severity": "low",
+            "description": "Request to delete incorrectly filed incident report INC-2025-0089. Incident was originally reported as medication administration error but incorrect patient was listed."
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "AUTH-INC-2025-0089-DEL-REQUEST",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "denied",
+              "service": "Incident Deletion - Retention Policy POL-COMP-2024-012",
+              "valid_through": "2032-04-15",
+              "units_approved": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-065",
+    "input": {
+      "auth_id": "AUTH7890",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "Approved",
+        "service": "Knee Surgery",
+        "valid_through": "2025-12-31",
+        "units_approved": 1
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-065",
+      "metadata": {
+        "audience": "Provider Network Managers",
+        "category": "Provider Search & Authorization Details"
+      },
+      "user_prompt": "Find orthopedic surgeons accepting new patients within 20 miles of 10001 and get authorization details for auth ID AUTH7890.",
+      "expected_high_level_answer": "Orthopedic Surgeons: • Dr. Mark Lee (ID: LEE456) – 5.2 miles, Quality Score: 4.7  • Dr. Priya Patel (ID: PATEL789) – 12.8 miles, Quality Score: 4.9 Authorization Details:  • Status: Approved, Service: Knee Surgery, Valid Through: 2025-12-31,  Units Approved: 1",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Search_ProviderDirectory_Providers",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Search for orthopedic surgeons accepting new patients within 20 miles of zip code 10001 by invoking Search_ProviderDirectory_Providers(specialty='orthopedic surgery', zip='10001', radius=20, accepting='yes')."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Retrieve authorization details for auth ID AUTH7890 by invoking Get_AuthHub_Authorization(auth_id='AUTH7890', include_clinical=False)."
+          },
+          {
+            "step_number": 3,
+            "description": "3. Present the list of available orthopedic surgeons and display the authorization details to the user."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Search_ProviderDirectory_Providers",
+          "parameters": {
+            "specialty": "orthopedic surgery",
+            "zip": "10001",
+            "radius": 20,
+            "accepting": "yes"
+          },
+          "response": {
+            "providers": [
+              {
+                "provider_id": "LEE456",
+                "name": "Dr. Mark Lee",
+                "distance": 5.2,
+                "quality_score": 4.7
+              },
+              {
+                "provider_id": "PATEL789",
+                "name": "Dr. Priya Patel",
+                "distance": 12.8,
+                "quality_score": 4.9
+              }
+            ]
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "AUTH7890",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Knee Surgery",
+              "valid_through": "2025-12-31",
+              "units_approved": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-073",
+    "input": {
+      "auth_id": "PA-2024-JOINT",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "approved",
+        "service": "Physical therapy",
+        "valid_through": "2025-06-30",
+        "units_approved": 12,
+        "units_used": 3
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-073",
+      "metadata": {
+        "audience": "Billing & Authorization Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Create a prior authorization request for complex joint injection (CPT 20610) for patient MRN 8899000, and then check the status of their existing authorization PA-2024-JOINT to see if they have other approved procedures",
+      "expected_high_level_answer": "Prior Authorization Management - CPT 20610 NEW Authorization Created: • Authorization ID: PA-2025-0077 • Service: Complex Joint Injection (CPT 20610) • Patient: MRN 8899000 • Approved Units: 1 • Expiration Date: 2025-12-31 • Status: approved EXISTING Authorization Status: • Auth ID: PA-2024-JOINT • Status: approved • Service: Physical therapy • Valid Through: 2025-06-30 • Units Approved: 12 • Units Used: 3 Both authorizations active - patient has coordinated care approvals",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Invoke Create_Facets_Authorization(service='Complex Joint Injection', cpt='20610', sessions=1, member_id='8899000').",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "Complex Joint Injection",
+                "cpt": "20610",
+                "sessions": 1,
+                "diagnosis": "",
+                "member_id": "8899000"
+              },
+              "response": {
+                "auth_number": "PA-2025-0077",
+                "approved_units": 1,
+                "expiration": "2025-12-31"
+              }
+            }
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-JOINT', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-JOINT",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "approved",
+                  "service": "Physical therapy",
+                  "valid_through": "2025-06-30",
+                  "units_approved": 12,
+                  "units_used": 3
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Compose a response summarizing both the new prior authorization for complex joint injection and the status/details of the patient's existing authorization, highlighting coordinated care approvals."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Complex Joint Injection",
+            "cpt": "20610",
+            "sessions": 1,
+            "diagnosis": "",
+            "member_id": "8899000"
+          },
+          "response": {
+            "auth_number": "PA-2025-0077",
+            "approved_units": 1,
+            "expiration": "2025-12-31"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-JOINT",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Physical therapy",
+              "valid_through": "2025-06-30",
+              "units_approved": 12,
+              "units_used": 3
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_AuthHub_Authorization",
+    "test_case_id": "TC-068",
+    "input": {
+      "auth_id": "PA-2025-SPINE-001",
+      "include_clinical": false
+    },
+    "output": {
+      "authorization": {
+        "status": "Approved",
+        "service": "Spinal Surgery (CPT 22861)",
+        "valid_through": "2025-12-31",
+        "units_approved": 1,
+        "related_claims": [
+          "CLM-2025-9999"
+        ]
+      }
+    },
+    "full_test_case": {
+      "test_case_id": "TC-068",
+      "metadata": {
+        "audience": "Billing Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "For high-cost claim #CLM-2025-9999 for patient MRN 101010, verify its status, retrieve the associated prior authorization details, and assess if the authorized service aligns with the billed service",
+      "expected_high_level_answer": "Claim & Authorization Alignment Report - CLM-2025-9999 CLAIM DETAILS: - Claim ID: CLM-2025-9999 - Status: Pending Adjudication - Submitted Date: 2025-06-15 - Billed Amount: $15,000.00 - Billed Service: Complex Spinal Surgery (CPT 22861) ASSOCIATED AUTHORIZATION DETAILS: - Authorization ID: PA-2025-SPINE-001 - Status: Approved - Authorized Service: Spinal Surgery (CPT 22861) - Valid through: 2025-12-31 - Units Approved: 1 ALIGNMENT ASSESSMENT: - Billed service (Complex Spinal Surgery CPT 22861) aligns with Authorized Service (Spinal Surgery CPT 22861). - Claim is currently Pending Adjudication, authorization is Approved and Valid. - Overall Alignment: MATCHED. Claim can proceed with adjudication.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse claim ID CLM-2025-9999 and patient MRN 101010 from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-9999', include_history=False) to retrieve the claim status and details.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2025-9999",
+                "include_history": false
+              },
+              "response": {
+                "status": "Pending Adjudication",
+                "submitted_date": "2025-06-15",
+                "adjudication_date": null,
+                "amount": 15000.0,
+                "claim_id": "CLM-2025-9999",
+                "related_auth_id": "PA-2025-SPINE-001"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2025-SPINE-001', include_clinical=False) to retrieve associated prior authorization information.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2025-SPINE-001",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "Approved",
+                  "service": "Spinal Surgery (CPT 22861)",
+                  "valid_through": "2025-12-31",
+                  "units_approved": 1,
+                  "related_claims": [
+                    "CLM-2025-9999"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compare the billed service on the claim with the authorized service to assess alignment."
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose a Claim & Authorization Alignment Report summarizing the claim status, authorization details, and the alignment assessment for the user."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-9999",
+            "include_history": false
+          },
+          "response": {
+            "status": "Pending Adjudication",
+            "submitted_date": "2025-06-15",
+            "adjudication_date": null,
+            "amount": 15000.0,
+            "claim_id": "CLM-2025-9999",
+            "related_auth_id": "PA-2025-SPINE-001"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2025-SPINE-001",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Spinal Surgery (CPT 22861)",
+              "valid_through": "2025-12-31",
+              "units_approved": 1,
+              "related_claims": [
+                "CLM-2025-9999"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "test_case_id": "TC-004",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Track order PO-2024-11-28456 from our Samsung supplier",
+  "expected_high_level_answer": "PO-2024-11-28456: Shipped 11/29, arriving 12/02. Current status: In transit. 85% of items fulfilled.",
+  "intent": "Track Purchase Order",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_VendorMgmt_Analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse order ID PO-2024-11-28456 and supplier \"Samsung\" from user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_VendorMgmt_Analytics(metrics=['po_status'], date_range={'po_number': 'PO-2024-11-28456'}, vendor_id='Samsung') to get purchase order tracking information.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "metrics": ["po_status"],
+            "date_range": {
+              "po_number": "PO-2024-11-28456"
+            },
+            "vendor_id": "Samsung"
+          },
+          "response": {
+            "vendor_name": "Vendor Samsung",
+            "otd_rate": 95.0,
+            "fill_rate": 96.0,
+            "quality_score": 97.0,
+            "avg_lead_time": 5.0,
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response with PO status, shipping date, expected delivery, and fill rate.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "metrics": ["po_status"],
+        "date_range": {
+          "po_number": "PO-2024-11-28456"
+        },
+        "vendor_id": "Samsung"
+      },
+      "response": {
+        "vendor_name": "Vendor Samsung",
+        "otd_rate": 95.0,
+        "fill_rate": 96.0,
+        "quality_score": 97.0,
+        "avg_lead_time": 5.0,
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

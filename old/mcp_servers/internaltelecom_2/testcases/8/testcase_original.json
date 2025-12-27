@@ -1,0 +1,189 @@
+{
+  "test_case_id": "TC-008",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Billing Dispute Resolution"
+  },
+  "user_prompt": "Customer disputing $487.23 overage charge on account 556-234-8901 from December",
+  "expected_high_level_answer": "Billing records show a 47GB data overage between Dec 18\u201320. Charges originated from roaming in Turkey, which is not included in the customer\u2019s coverage plan.",
+  "intent": "Billing Dispute Resolution",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Billing_System",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract customer account number 556-234-8901 and disputed period (December) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Billing_System(customer_id='556-234-8901', query_type='invoice_and_payments', date_range={'start': '2023-12-01', 'end': '2023-12-31'}) to retrieve invoice and payment details for December.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='IMSI: 5562348901 AND event: \"Data Usage\" AND (Zone: TURKEY OR Roaming) AND timestamp: [2023-12-18 TO 2023-12-20]', index='mobile_usage_logs', timerange='2023-12-18T00:00:00+02:00 to 2023-12-20T23:59:59+02:00', limit=100) to verify data usage and roaming events for the disputed period.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Correlate the results from the billing system and usage logs to confirm that the $487.23 overage charge originated from 47GB of data roaming in Turkey, which is outside the customer\u2019s NorthAmerica_Only plan.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response explaining the origin of the charge and its relation to the customer\u2019s plan coverage.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "556-234-8901",
+            "query_type": "invoice_and_payments",
+            "date_range": {
+              "start": "2023-12-01",
+              "end": "2023-12-31"
+            }
+          },
+          "response": {
+            "customer_id": "556-234-8901",
+            "details": {
+              "invoices": [
+                {
+                  "id": "INV20231220A",
+                  "date": "2023-12-21",
+                  "amount": 487.23
+                }
+              ],
+              "payments": [
+                {
+                  "id": "PAY20231227X",
+                  "date": "2023-12-27",
+                  "amount": 200
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "IMSI: 5562348901 AND event: \"Data Usage\" AND (Zone: TURKEY OR Roaming) AND timestamp: [2023-12-18 TO 2023-12-20]",
+            "index": "mobile_usage_logs",
+            "timerange": "2023-12-18T00:00:00+02:00 to 2023-12-20T23:59:59+02:00",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2023-12-18T08:14:32+02:00",
+                "source": "Roaming_Turkey_Node01",
+                "event": "Data Usage: 15GB; Roaming; Zone: TURKEY; IMSI: 5562348901; Plan: NorthAmerica_Only",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2023-12-19T12:48:00+02:00",
+                "source": "Roaming_Turkey_Node01",
+                "event": "Data Usage: 20GB; Roaming; Zone: TURKEY; IMSI: 5562348901; Plan: NorthAmerica_Only",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2023-12-20T17:31:10+02:00",
+                "source": "Roaming_Turkey_Node01",
+                "event": "Data Usage: 12GB; Roaming; Zone: TURKEY; IMSI: 5562348901; Plan: NorthAmerica_Only",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2023-12-21T00:03:22+02:00",
+                "source": "BillingSystem",
+                "event": "Overage charge applied: 47GB Data, Roaming (TURKEY); Not included in NorthAmerica_Only plan. Amount: $487.23. Invoice ID: INV20231220A",
+                "severity": "info"
+              }
+            ],
+            "count": 4
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "556-234-8901",
+        "query_type": "invoice_and_payments",
+        "date_range": {
+          "start": "2023-12-01",
+          "end": "2023-12-31"
+        }
+      },
+      "response": {
+        "customer_id": "556-234-8901",
+        "details": {
+          "invoices": [
+            {
+              "id": "INV20231220A",
+              "date": "2023-12-21",
+              "amount": 487.23
+            }
+          ],
+          "payments": [
+            {
+              "id": "PAY20231227X",
+              "date": "2023-12-27",
+              "amount": 200
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "IMSI: 5562348901 AND event: \"Data Usage\" AND (Zone: TURKEY OR Roaming) AND timestamp: [2023-12-18 TO 2023-12-20]",
+        "index": "mobile_usage_logs",
+        "timerange": "2023-12-18T00:00:00+02:00 to 2023-12-20T23:59:59+02:00",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2023-12-18T08:14:32+02:00",
+            "source": "Roaming_Turkey_Node01",
+            "event": "Data Usage: 15GB; Roaming; Zone: TURKEY; IMSI: 5562348901; Plan: NorthAmerica_Only",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2023-12-19T12:48:00+02:00",
+            "source": "Roaming_Turkey_Node01",
+            "event": "Data Usage: 20GB; Roaming; Zone: TURKEY; IMSI: 5562348901; Plan: NorthAmerica_Only",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2023-12-20T17:31:10+02:00",
+            "source": "Roaming_Turkey_Node01",
+            "event": "Data Usage: 12GB; Roaming; Zone: TURKEY; IMSI: 5562348901; Plan: NorthAmerica_Only",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2023-12-21T00:03:22+02:00",
+            "source": "BillingSystem",
+            "event": "Overage charge applied: 47GB Data, Roaming (TURKEY); Not included in NorthAmerica_Only plan. Amount: $487.23. Invoice ID: INV20231220A",
+            "severity": "info"
+          }
+        ],
+        "count": 4
+      }
+    }
+  ]
+}

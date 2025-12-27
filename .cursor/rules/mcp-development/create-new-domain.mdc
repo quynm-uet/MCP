@@ -1,0 +1,326 @@
+---
+description: Apply when creating a new domain in external_retail_server_v3
+alwaysApply: false
+---
+# Creating a New Domain in external_retail_server_v3
+
+## Overview
+
+This guide describes how to create a new domain in the `external_retail_server_v3` MCP server. A domain represents a separate API endpoint with its own set of tools, policies, and data generation rules.
+
+Domains are auto-discovered from the `domains/` folder. Simply create a new folder with the required configuration files and the domain will be automatically registered when the server starts.
+
+## Prerequisites
+
+- Domain name should follow the pattern: `{domain_name}_v1` (e.g., `orch_consulting_v1`)
+- HTTP path should use hyphens: `/orch-consulting-v1`
+
+## Step-by-Step Process
+
+### Step 1: Create Domain Folder Structure
+
+Create a new folder in `mcp_servers/external_retail_server_v3/src/domains/{domain_name}/` with the required files:
+
+```
+mcp_servers/external_retail_server_v3/src/domains/{domain_name}/
+├── application.default.yaml  # Domain configuration (required)
+├── instruction.md            # Short instructions for the domain
+├── full_instruction.md       # Detailed instructions
+└── data_generation_rules.md  # Rules for generating test data
+```
+
+### Step 2: Create application.default.yaml
+
+This is the main configuration file for the domain. Create `application.default.yaml`:
+
+```yaml
+# {Domain Title} Domain Configuration
+# This file defines the domain configuration that will be auto-loaded by domains_configurator.py
+
+http_mount_path: /{domain-name}-v1
+title: {Domain Title} Mock Tools Server v1
+description: >-
+  API for {Domain Description}
+domain: {domain_name}
+version: "0.0.1"
+server_name: {domain-name}-v1-mock-tools-server
+
+# Policy files (relative to this domain folder)
+policy_file: instruction.md
+full_policy_file: full_instruction.md
+data_generation_rules_file: data_generation_rules.md
+
+# Tool sets to include in this domain
+extra_tools:
+  # TODO: Add toolsets when implemented in mcp-tools-library
+  # Example:
+  # - path: mcp_tools_library.{domain_name}.{toolset}
+  #   namespace: {toolset}
+```
+
+Example for `orch_consulting_v1`:
+
+```yaml
+# Orch Consulting V1 Domain Configuration
+# This file defines the domain configuration that will be auto-loaded by domains_configurator.py
+
+http_mount_path: /orch-consulting-v1
+title: Orch Consulting Mock Tools Server v1
+description: API for Orchestrated Consulting Operations
+domain: orch_consulting_v1
+version: "0.0.1"
+server_name: orch-consulting-v1-mock-tools-server
+
+# Policy files (relative to this domain folder)
+policy_file: instruction.md
+full_policy_file: full_instruction.md
+data_generation_rules_file: data_generation_rules.md
+
+# Tool sets to include in this domain
+# TODO: Add toolsets when implemented in mcp-tools-library
+# Available specs: avature, azuread, expense, jira, sap, workday
+extra_tools: []
+```
+
+### Step 3: Create Policy Files
+
+#### instruction.md (template)
+
+```markdown
+# {Domain Title} System Instructions
+
+## Overview
+This domain provides tools for {domain description}.
+
+## Available Systems
+
+### TODO: Add available systems here
+- System 1
+- System 2
+
+## General Guidelines
+- TODO: Add guidelines here
+```
+
+#### full_instruction.md (template)
+
+```markdown
+# {Domain Title} System - Full Instructions
+
+## Overview
+This domain provides comprehensive tools for {domain description}.
+
+## Available Systems
+
+### TODO: Add detailed system descriptions here
+
+## Workflow Guidelines
+
+### TODO: Add workflow guidelines here
+
+## Error Handling
+- Always validate input data before processing
+- Provide clear error messages to users
+- Log all errors for troubleshooting
+
+## Security and Compliance
+- Protect sensitive information
+- Implement proper authorization checks
+```
+
+#### data_generation_rules.md (template)
+
+```markdown
+# {Domain Title} System - Data Generation Rules
+
+## General Principles
+- Generate realistic data
+- Use deterministic ID generation for consistency
+- Maintain referential integrity between related entities
+- Follow realistic business patterns and relationships
+
+## ID Generation Patterns
+
+### TODO: Add ID generation patterns here
+
+## Data Relationships
+
+### TODO: Add data relationship rules here
+
+## Realistic Data Patterns
+
+### TODO: Add realistic data patterns here
+
+## Temporal Consistency
+- Creation dates should precede modification dates
+- Use consistent date formats
+
+## Volume Guidelines
+- Generate diverse mix of data types
+```
+
+### Step 4: Update Production Configuration
+
+Edit `ops/prod/production-external-mock-mcp.aspec.groovy`:
+
+Add a new route in the `external-retail-v3-test-mock-tool` application block (around line 575):
+
+```groovy
+            addRoute("${specStorage['base_host']}-api-{domain-name}-v1-test-mock-tool", {
+                host = specStorage['base_host']
+                addPaths('/{domain-name}-v1')
+                targetPort = 8080
+                connectTimeout = '1'
+                readTimeout = '300'
+                writeTimeout = '300'
+            })
+```
+
+Example for `orch_consulting_v1`:
+```groovy
+            addRoute("${specStorage['base_host']}-api-orch-consulting-v1-test-mock-tool", {
+                host = specStorage['base_host']
+                addPaths('/orch-consulting-v1')
+                targetPort = 8080
+                connectTimeout = '1'
+                readTimeout = '300'
+                writeTimeout = '300'
+            })
+```
+
+## Environment-Specific Configuration
+
+You can create environment-specific overrides using `application.{environment}.yaml` files.
+
+### Creating Environment Override
+
+Create `application.{environment}.yaml` (e.g., `application.thinkingbox.yaml`) in the domain folder:
+
+```yaml
+# {Domain Title} - {Environment} Environment Configuration
+# This file overrides application.default.yaml for the {environment} environment.
+
+# Override extra_tools to add/remove tools for this environment
+extra_tools:
+  # Include all default tools
+  - path: mcp_tools_library.{domain_name}.{toolset1}
+    namespace: {toolset1}
+  
+  # Add environment-specific tools
+  - path: mcp_tools_library.{domain_name}.{env_specific_toolset}
+    namespace: {env_specific_toolset}
+```
+
+### Using Environment Configuration
+
+**HTTP server:**
+```bash
+# Use environment variable
+MCP_ENVIRONMENT=thinkingbox ./scripts/run-server.sh mcp_servers/external_retail_server_v3
+```
+
+**Stdio mode:**
+```bash
+# Use CLI argument
+main_stdio --domain {domain_name} --mcp-environment thinkingbox
+
+# Or use environment variable
+MCP_ENVIRONMENT=thinkingbox main_stdio --domain {domain_name}
+```
+
+### Merge Behavior
+
+- Environment config is deep-merged with default config
+- Lists (like `extra_tools`) are **replaced entirely**, not merged
+- Scalar values and nested objects are merged/overridden
+
+Example: If you want to add a tool only in `thinkingbox` environment, you must include **all** tools in the environment file (both default and additional ones).
+
+## Adding Tools to the Domain
+
+### If tools already exist in mcp-tools-library
+
+Add them to `extra_tools` in `application.default.yaml`:
+
+```yaml
+extra_tools:
+  - path: mcp_tools_library.{domain_name}.{toolset1}
+    namespace: {toolset1}
+  
+  - path: mcp_tools_library.{domain_name}.{toolset2}
+    namespace: {toolset2}
+```
+
+### If tools need to be created
+
+1. Create toolset structure in `mcp-tools-library/src/mcp_tools_library/{domain_name}/{toolset}/`:
+   - `__init__.py` - Export models
+   - `models.py` - Pydantic models
+   - `tools/` - Tool implementations
+   - `initial_data/` - JSON seed files
+
+2. Follow the standard tool development workflow from CLAUDE.md
+
+## Optional: Add Knowledge Base Documents
+
+Create a `docindex/` folder for knowledge base documents:
+
+```
+mcp_servers/external_retail_server_v3/src/domains/{domain_name}/
+├── application.default.yaml
+├── docindex/
+│   ├── document1.md
+│   └── document2.md
+├── instruction.md
+├── full_instruction.md
+└── data_generation_rules.md
+```
+
+Documents in `docindex/` will be automatically loaded as `knowledge_base_snippets`.
+
+## Verification
+
+After creating the domain:
+
+1. Verify domain is discovered:
+   ```bash
+   cd mcp_servers/external_retail_server_v3
+   uv run python -c "from src.domains_configurator import discover_domains; print(discover_domains())"
+   ```
+
+2. Start the server:
+   ```bash
+   ./scripts/run-server.sh mcp_servers/external_retail_server_v3
+   ```
+
+3. Verify the domain is accessible:
+   ```
+   GET https://{base_host}/{domain-name}-v1/mcp
+   ```
+
+4. Check health endpoint:
+   ```
+   GET https://{base_host}/{domain-name}-v1/health
+   ```
+
+## File Reference
+
+| File | Required | Description |
+|------|----------|-------------|
+| `application.default.yaml` | Yes | Main domain configuration |
+| `application.{env}.yaml` | No | Environment-specific overrides |
+| `instruction.md` | Yes | Short policy instructions |
+| `full_instruction.md` | No | Detailed policy instructions |
+| `data_generation_rules.md` | No | Data generation rules |
+| `docindex/*.md` | No | Knowledge base documents |
+
+## Naming Conventions Summary
+
+| Item | Format | Example |
+|------|--------|---------|
+| Domain folder | `{name}_v1` | `orch_consulting_v1` |
+| HTTP path | `/{name}-v1` | `/orch-consulting-v1` |
+| Server name | `{name}-v1-mock-tools-server` | `orch-consulting-v1-mock-tools-server` |
+| Config file | `application.default.yaml` | `application.default.yaml` |
+| Env config | `application.{env}.yaml` | `application.thinkingbox.yaml` |
+| Route name | `{name}-v1-test-mock-tool` | `orch-consulting-v1-test-mock-tool` |

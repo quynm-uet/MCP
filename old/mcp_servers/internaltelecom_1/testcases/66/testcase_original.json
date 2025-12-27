@@ -1,0 +1,45 @@
+{
+  "test_case_id": "TC-066",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "Security alert on core router 'cr-atl-01'. Search the security logs for the past 24 hours for 'unauthorized config change' events. If found, pull the HR record for the user involved and open a P2 ticket assigned to 'InfoSec' with all details.        ",
+  "expected_high_level_answer": "Found one unauthorized config change on 'cr-atl-01' by employee ID 7759. A P2 incident ticket, INC0123457, has been created and assigned to InfoSec for immediate investigation.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Query_HR_Records",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse device name 'cr-atl-01' and search criteria 'unauthorized config change' for the core router from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=cr-atl-01 AND event=\"unauthorized config change\"', index='network_security_logs', timerange='last 24 hours', limit=10) to search for relevant security events in the last 24 hours.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Extract employee ID '7759' from the log result and invoke Query_HR_Records(employee_ids=['7759'], include_skills=True, include_certs=True) to obtain the HR record for the involved user.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description=\"Detected unauthorized configuration change on core router 'cr-atl-01' by employee ID 7759 (Darius Clark) at 2024-06-07T04:13:21Z. Event: attempted interface reconfiguration outside approved window. Immediate InfoSec review required. HR record: Skills - Network Operations, Cisco IOS, Incident Response; Certifications - CCNP (exp 2026-11-15), CISSP (exp 2025-04-23).\", assignment_group='InfoSec', affected_ci=['cr-atl-01']) to open a P2 incident assigned to InfoSec.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response confirming the unauthorized configuration, the involved employee, and the ServiceNow incident ticket details.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": []
+}

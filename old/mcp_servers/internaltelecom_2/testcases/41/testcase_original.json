@@ -1,0 +1,121 @@
+{
+  "test_case_id": "TC-041",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Core router configuration"
+  },
+  "user_prompt": "Configure automated failover for core routers CR-01 and CR-02",
+  "expected_high_level_answer": "VRRP configured with 100ms failover. Primary: CR-01, Secondary: CR-02. Tested successfully",
+  "intent": "Core router configuration",
+  "execution_flow": {
+    "tools_sequence": [
+      "Configure_Network_Element",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse router IDs CR-01 and CR-02 from the user prompt to identify core routers for automated failover configuration.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Configure_Network_Element(device_id='CR-01', config_operation='apply', config_payload={'format': 'cli', 'data': 'vrrp 10\\n priority 150\\n interface GigabitEthernet0/1\\n vrrp 10 ip 10.10.10.1\\n vrrp 10 advertisement-interval 100\\n vrrp 10 preempt\\n write memory'}) to configure CR-01 as the primary VRRP router with 100ms failover.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Configure_Network_Element(device_id='CR-02', config_operation='apply', config_payload={'format': 'cli', 'data': 'vrrp 10\\n priority 120\\n interface GigabitEthernet0/1\\n vrrp 10 ip 10.10.10.1\\n vrrp 10 advertisement-interval 100\\n vrrp 10 preempt\\n write memory'}) to configure CR-02 as the secondary VRRP router with preemption and 100ms failover.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Query_Splunk_Logs(query='source IN (\"CR-01\",\"CR-02\") AND event=\"VRRP\" AND (event LIKE \"%Master Down%\" OR event LIKE \"%Backup assumed MASTER role%\" OR event LIKE \"%rerouted%\" OR event LIKE \"%restored%\" OR event LIKE \"%redundancy test completed%\")', index='telecom-network-events', timerange='last 1 hour', limit=10) to validate VRRP failover and redundancy functionality by reviewing recent VRRP-related events from both routers.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Summarize the results, confirming that VRRP failover between CR-01 and CR-02 was successfully configured and tested, including reference to configuration logs hosted at https://intranet.nextelecom.com/configurations/.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "CR-01",
+            "config_operation": "apply",
+            "config_payload": {
+              "format": "cli",
+              "data": "vrrp 10\n priority 150\n interface GigabitEthernet0/1\n vrrp 10 ip 10.10.10.1\n vrrp 10 advertisement-interval 100\n vrrp 10 preempt\n write memory"
+            }
+          },
+          "response": {
+            "device_id": "CR-01",
+            "status": "success",
+            "message": "VRRP configuration applied as primary router with 100ms advertisement interval. Configuration active and saved. Config reference: https://intranet.nextelecom.com/configurations/CR-01/VRRP-20240615",
+            "transaction_id": "txn-3985343"
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "device_id": "CR-02",
+            "config_operation": "apply",
+            "config_payload": {
+              "format": "cli",
+              "data": "vrrp 10\n priority 120\n interface GigabitEthernet0/1\n vrrp 10 ip 10.10.10.1\n vrrp 10 advertisement-interval 100\n vrrp 10 preempt\n write memory"
+            }
+          },
+          "response": {
+            "device_id": "CR-02",
+            "status": "success",
+            "message": "VRRP configuration applied as secondary router with preemption enabled and 100ms advertisement interval. Configuration active and saved. Config reference: https://intranet.nextelecom.com/configurations/CR-02/VRRP-20240615",
+            "transaction_id": "txn-3985344"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "CR-01",
+        "config_operation": "apply",
+        "config_payload": {
+          "format": "cli",
+          "data": "vrrp 10\n priority 150\n interface GigabitEthernet0/1\n vrrp 10 ip 10.10.10.1\n vrrp 10 advertisement-interval 100\n vrrp 10 preempt\n write memory"
+        }
+      },
+      "response": {
+        "device_id": "CR-01",
+        "status": "success",
+        "message": "VRRP configuration applied as primary router with 100ms advertisement interval. Configuration active and saved. Config reference: https://intranet.nextelecom.com/configurations/CR-01/VRRP-20240615",
+        "transaction_id": "txn-3985343"
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "device_id": "CR-02",
+        "config_operation": "apply",
+        "config_payload": {
+          "format": "cli",
+          "data": "vrrp 10\n priority 120\n interface GigabitEthernet0/1\n vrrp 10 ip 10.10.10.1\n vrrp 10 advertisement-interval 100\n vrrp 10 preempt\n write memory"
+        }
+      },
+      "response": {
+        "device_id": "CR-02",
+        "status": "success",
+        "message": "VRRP configuration applied as secondary router with preemption enabled and 100ms advertisement interval. Configuration active and saved. Config reference: https://intranet.nextelecom.com/configurations/CR-02/VRRP-20240615",
+        "transaction_id": "txn-3985344"
+      }
+    }
+  ]
+}

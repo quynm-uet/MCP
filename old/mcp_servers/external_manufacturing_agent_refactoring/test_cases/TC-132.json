@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-132",
+  "user_prompt": "Raise a critical NCR for audit failure and confirm AS2 connection test with PartnerCo passed.",
+  "expected_high_level_answer": "Critical NCR created with D8 required, and EDI connection to PartnerCo is active, with all test results passed.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Non-Conformance Logging and EDI Setup"
+  },
+  "intent": "Partner Non-Conformance Logging and EDI Setup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Configure_EDI_AS2"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "critical",
+          "source": "audit",
+          "reference": {
+            "type": "batch",
+            "id": "BATCH-11254A"
+          },
+          "defect_qty": 1,
+          "sample_size": 1,
+          "defect_description": "Internal quality audit failed due to non-compliance with documented process controls in Assembly Line 3; multiple process deviations identified.",
+          "spec_requirement": "Assembly processes must comply with QMS SOP-QA-112. All process controls and traceability logs required.",
+          "actual_result": "Audit findings revealed undocumented process changes and missing traceability for work orders processed between 2024-06-14 and 2024-06-15.",
+          "detection_method": "functional"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-01528",
+          "created_date": "2024-06-16T10:35:22Z",
+          "status": "open",
+          "assigned_to": {
+            "name": "Jessica Lee",
+            "department": "Quality Assurance",
+            "email": "jessica.lee@acme-mfg.com"
+          },
+          "response_due": "2024-06-19T23:59:59Z",
+          "containment_actions": [
+            {
+              "action": "Immediate audit failure containment: review all findings and quarantine affected process lines.",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 0.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "PartnerCo",
+          "protocol": "AS2",
+          "document_types": [
+            "810",
+            "850",
+            "856"
+          ],
+          "test_mode": true
+        },
+        "response": {
+          "connection_id": "EDI-AS2-PartnerCo-0045",
+          "status": "active",
+          "certificates": {
+            "partner_cert_issued": "2024-05-30",
+            "acme_cert_issued": "2024-05-30",
+            "acme_cert_expiry": "2026-05-29",
+            "partner_cert_expiry": "2026-05-29"
+          },
+          "test_results": {
+            "connectivity": "passed",
+            "message_exchange": "passed",
+            "encryption_validation": "passed",
+            "signature_verification": "passed"
+          },
+          "go_live_date": "2024-06-15"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "critical",
+        "source": "audit",
+        "reference": {
+          "type": "batch",
+          "id": "BATCH-11254A"
+        },
+        "defect_qty": 1,
+        "sample_size": 1,
+        "defect_description": "Internal quality audit failed due to non-compliance with documented process controls in Assembly Line 3; multiple process deviations identified.",
+        "spec_requirement": "Assembly processes must comply with QMS SOP-QA-112. All process controls and traceability logs required.",
+        "actual_result": "Audit findings revealed undocumented process changes and missing traceability for work orders processed between 2024-06-14 and 2024-06-15.",
+        "detection_method": "functional"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-01528",
+        "created_date": "2024-06-16T10:35:22Z",
+        "status": "open",
+        "assigned_to": {
+          "name": "Jessica Lee",
+          "department": "Quality Assurance",
+          "email": "jessica.lee@acme-mfg.com"
+        },
+        "response_due": "2024-06-19T23:59:59Z",
+        "containment_actions": [
+          {
+            "action": "Immediate audit failure containment: review all findings and quarantine affected process lines.",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 0.0
+      }
+    },
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "PartnerCo",
+        "protocol": "AS2",
+        "document_types": [
+          "810",
+          "850",
+          "856"
+        ],
+        "test_mode": true
+      },
+      "response": {
+        "connection_id": "EDI-AS2-PartnerCo-0045",
+        "status": "active",
+        "certificates": {
+          "partner_cert_issued": "2024-05-30",
+          "acme_cert_issued": "2024-05-30",
+          "acme_cert_expiry": "2026-05-29",
+          "partner_cert_expiry": "2026-05-29"
+        },
+        "test_results": {
+          "connectivity": "passed",
+          "message_exchange": "passed",
+          "encryption_validation": "passed",
+          "signature_verification": "passed"
+        },
+        "go_live_date": "2024-06-15"
+      }
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "test_case_id": "TC-092",
+  "user_prompt": "Can we get our Q1 business review slides?",
+  "expected_high_level_answer": "Yep, the Q1 QBR deck is ready: $2.3M revenue (+15% YoY), 97.2% OTIF, 3 new SKUs launched, plus market analysis. The WebEx is March 20th, 2 PM EST. Link's been sent.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Account Management"
+  },
+  "intent": "Request Quarterly Business Review",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Generate_PowerBI_Report",
+      "Schedule_Teams_Meeting"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "QBR-2024-Q1-ACME",
+          "include_history": false,
+          "include_holds": false
+        },
+        "response": {
+          "order_id": "QBR-2024-Q1-ACME",
+          "status": "delivered",
+          "creation_date": "2024-03-01T08:00:00Z",
+          "items": [
+            {
+              "sku": "REV-2024Q1",
+              "quantity": 2300000,
+              "unit_price": 1,
+              "uom": "USD"
+            },
+            {
+              "sku": "OTIF-2024Q1",
+              "quantity": 97.2,
+              "unit_price": 1,
+              "uom": "PERCENT"
+            },
+            {
+              "sku": "SKU-NEW2024Q1",
+              "quantity": 3,
+              "unit_price": 0,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Generate and export business intelligence reports",
+        "tool_call": {
+          "tool": "Generate_PowerBI_Report"
+        },
+        "parameters": {
+          "report_type": "QBR_deck",
+          "period": "Q1",
+          "metrics": [
+            "revenue_YoY",
+            "OTIF",
+            "new_sku_launch_count"
+          ],
+          "format": "PDF",
+          "data": {
+            "order_id": "QBR-2024-Q1-ACME",
+            "revenue": 2300000,
+            "revenue_YoY_percent": 15,
+            "otif_percent": 97.2,
+            "new_sku_launch_count": 3,
+            "market_analysis": "Positive growth in core sectors; competitive market share gains noted in North America."
+          }
+        },
+        "response": {
+          "report_id": "QBR24Q1-ACME",
+          "url": "https://intranet.acme-mfg.com/reports/QBR24Q1-ACME.pdf",
+          "file_size": "5.2MB",
+          "expiration": "2024-06-30T23:59:59Z",
+          "insights": {
+            "revenue": 2300000,
+            "revenue_YoY_percent": 15,
+            "otif_percent": 97.2,
+            "new_sku_launch_count": 3,
+            "market_analysis": "Positive growth in core sectors; competitive market share gains noted in North America."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "To schedule a Microsoft Teams meeting by specifying the meeting details such as attendees, subject, start and end time, and location.",
+        "tool_call": {
+          "tool": "Schedule_Teams_Meeting"
+        },
+        "parameters": {
+          "organizer": "jen.murphy@acme-mfg.com",
+          "participants": [
+            "distributor.qbr@acme-mfg.com",
+            "acme_sales_team@acme-mfg.com"
+          ],
+          "start_time": "2024-03-20T14:00:00-05:00",
+          "end_time": "2024-03-20T15:00:00-05:00",
+          "subject": "Q1 Business Review - ACME Distributor",
+          "body": "Please find the Q1 QBR deck attached. Join the review via the Teams link. Presentation: https://intranet.acme-mfg.com/reports/QBR24Q1-ACME.pdf",
+          "location": "Microsoft Teams",
+          "is_online_meeting": true
+        },
+        "response": {
+          "meeting_id": "teams-982173",
+          "join_url": "https://teams.microsoft.com/l/meetup-join/19:acme-q1-qbr2024@thread.v2/0?context=%7B%22Tid%22%3A%22acme-mfg%22%7D",
+          "conference_id": "1132402",
+          "organizer": "jen.murphy@acme-mfg.com",
+          "start_time": "2024-03-20T14:00:00-05:00",
+          "end_time": "2024-03-20T15:00:00-05:00",
+          "subject": "Q1 Business Review - [Distributor]",
+          "status": "scheduled"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "QBR-2024-Q1-ACME",
+        "include_history": false,
+        "include_holds": false
+      },
+      "response": {
+        "order_id": "QBR-2024-Q1-ACME",
+        "status": "delivered",
+        "creation_date": "2024-03-01T08:00:00Z",
+        "items": [
+          {
+            "sku": "REV-2024Q1",
+            "quantity": 2300000,
+            "unit_price": 1,
+            "uom": "USD"
+          },
+          {
+            "sku": "OTIF-2024Q1",
+            "quantity": 97.2,
+            "unit_price": 1,
+            "uom": "PERCENT"
+          },
+          {
+            "sku": "SKU-NEW2024Q1",
+            "quantity": 3,
+            "unit_price": 0,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Generate_PowerBI_Report",
+      "parameters": {
+        "report_type": "QBR_deck",
+        "period": "Q1",
+        "metrics": [
+          "revenue_YoY",
+          "OTIF",
+          "new_sku_launch_count"
+        ],
+        "format": "PDF",
+        "data": {
+          "order_id": "QBR-2024-Q1-ACME",
+          "revenue": 2300000,
+          "revenue_YoY_percent": 15,
+          "otif_percent": 97.2,
+          "new_sku_launch_count": 3,
+          "market_analysis": "Positive growth in core sectors; competitive market share gains noted in North America."
+        }
+      },
+      "response": {
+        "report_id": "QBR24Q1-ACME",
+        "url": "https://intranet.acme-mfg.com/reports/QBR24Q1-ACME.pdf",
+        "file_size": "5.2MB",
+        "expiration": "2024-06-30T23:59:59Z",
+        "insights": {
+          "revenue": 2300000,
+          "revenue_YoY_percent": 15,
+          "otif_percent": 97.2,
+          "new_sku_launch_count": 3,
+          "market_analysis": "Positive growth in core sectors; competitive market share gains noted in North America."
+        }
+      }
+    },
+    {
+      "tool": "Schedule_Teams_Meeting",
+      "parameters": {
+        "organizer": "jen.murphy@acme-mfg.com",
+        "participants": [
+          "distributor.qbr@acme-mfg.com",
+          "acme_sales_team@acme-mfg.com"
+        ],
+        "start_time": "2024-03-20T14:00:00-05:00",
+        "end_time": "2024-03-20T15:00:00-05:00",
+        "subject": "Q1 Business Review - ACME Distributor",
+        "body": "Please find the Q1 QBR deck attached. Join the review via the Teams link. Presentation: https://intranet.acme-mfg.com/reports/QBR24Q1-ACME.pdf",
+        "location": "Microsoft Teams",
+        "is_online_meeting": true
+      },
+      "response": {
+        "meeting_id": "teams-982173",
+        "join_url": "https://teams.microsoft.com/l/meetup-join/19:acme-q1-qbr2024@thread.v2/0?context=%7B%22Tid%22%3A%22acme-mfg%22%7D",
+        "conference_id": "1132402",
+        "organizer": "jen.murphy@acme-mfg.com",
+        "start_time": "2024-03-20T14:00:00-05:00",
+        "end_time": "2024-03-20T15:00:00-05:00",
+        "subject": "Q1 Business Review - [Distributor]",
+        "status": "scheduled"
+      }
+    }
+  ]
+}

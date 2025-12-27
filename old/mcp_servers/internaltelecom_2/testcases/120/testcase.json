@@ -1,0 +1,195 @@
+{
+  "test_case_id": "TC-120",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Router RTR-PHL-CORE-02 is showing high jitter. Check the logs for anything unusual in the last 24 hours and apply the 'qos-policy-v3' config to interfaces TenGigabitEthernet0/2/0/5 through 0/2/0/9.",
+  "expected_high_level_answer": "Found 4 \"QoS buffer overflow\" events in the logs affecting TenGigabitEthernet interfaces. The 'qos-policy-v3' config was successfully applied. Ticket INC0123478 is created for tracking.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Configure_Network_Element",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse router ID 'RTR-PHL-CORE-02', config policy 'qos-policy-v3', timeframe 'last 24 hours', and interface range 'TenGigabitEthernet0/2/0/5 through 0/2/0/9' from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=RTR-PHL-CORE-02 AND (\"QoS buffer overflow\" OR jitter)', index='network_logs', timeframe='last 24 hours', limit=20) to check for abnormal QoS and jitter events in the router logs.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Configure_Network_Element(device_id='RTR-PHL-CORE-02', config_operation='apply_policy', config_payload={'format': 'cli', 'data': 'policy-map qos-policy-v3\\ninterface range TenGigabitEthernet0/2/0/5 - 0/2/0/9\\nservice-policy output qos-policy-v3'}) to apply the new QoS configuration to the specified interface range.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description=\"High jitter and 4 QoS buffer overflow events detected on RTR-PHL-CORE-02. Applied 'qos-policy-v3' as remediation. See Splunk log query and config change for details.\", assignment_group='Network Operations', affected_ci=['RTR-PHL-CORE-02']) to document the incident and remediation steps.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=RTR-PHL-CORE-02 AND (\"QoS buffer overflow\" OR jitter)",
+            "index": "network_logs",
+            "timerange": "last 24 hours",
+            "limit": 20
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-17T10:42:13Z",
+                "source": "RTR-PHL-CORE-02",
+                "event": "QoS buffer overflow detected on interface TenGigabitEthernet0/2/0/5",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-17T10:42:15Z",
+                "source": "RTR-PHL-CORE-02",
+                "event": "QoS buffer overflow detected on interface TenGigabitEthernet0/2/0/7",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2024-06-17T10:43:22Z",
+                "source": "RTR-PHL-CORE-02",
+                "event": "Interface TenGigabitEthernet0/2/0/5 experienced high jitter",
+                "severity": "major"
+              },
+              {
+                "timestamp": "2024-06-17T10:44:11Z",
+                "source": "RTR-PHL-CORE-02",
+                "event": "QoS buffer overflow detected on interface TenGigabitEthernet0/2/0/9",
+                "severity": "critical"
+              }
+            ],
+            "count": 4
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "RTR-PHL-CORE-02",
+            "config_operation": "apply_policy",
+            "config_payload": {
+              "format": "cli",
+              "data": "policy-map qos-policy-v3\ninterface range TenGigabitEthernet0/2/0/5 - 0/2/0/9\nservice-policy output qos-policy-v3"
+            }
+          },
+          "response": {
+            "device_id": "RTR-PHL-CORE-02",
+            "status": "success",
+            "message": "QoS policy 'qos-policy-v3' was applied successfully to RTR-PHL-CORE-02 at 2024-06-17T10:47:03Z. Interfaces re-optimized as per policy.",
+            "transaction_id": "TXN4782617"
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "High jitter and 4 QoS buffer overflow events detected on RTR-PHL-CORE-02. Applied 'qos-policy-v3' as remediation. See Splunk log query and config change for details.",
+            "assignment_group": "Network Operations",
+            "affected_ci": [
+              "RTR-PHL-CORE-02"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123478",
+            "status": "created",
+            "assigned_to": "Network Operations Team"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=RTR-PHL-CORE-02 AND (\"QoS buffer overflow\" OR jitter)",
+        "index": "network_logs",
+        "timerange": "last 24 hours",
+        "limit": 20
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-17T10:42:13Z",
+            "source": "RTR-PHL-CORE-02",
+            "event": "QoS buffer overflow detected on interface TenGigabitEthernet0/2/0/5",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-17T10:42:15Z",
+            "source": "RTR-PHL-CORE-02",
+            "event": "QoS buffer overflow detected on interface TenGigabitEthernet0/2/0/7",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2024-06-17T10:43:22Z",
+            "source": "RTR-PHL-CORE-02",
+            "event": "Interface TenGigabitEthernet0/2/0/5 experienced high jitter",
+            "severity": "major"
+          },
+          {
+            "timestamp": "2024-06-17T10:44:11Z",
+            "source": "RTR-PHL-CORE-02",
+            "event": "QoS buffer overflow detected on interface TenGigabitEthernet0/2/0/9",
+            "severity": "critical"
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "RTR-PHL-CORE-02",
+        "config_operation": "apply_policy",
+        "config_payload": {
+          "format": "cli",
+          "data": "policy-map qos-policy-v3\ninterface range TenGigabitEthernet0/2/0/5 - 0/2/0/9\nservice-policy output qos-policy-v3"
+        }
+      },
+      "response": {
+        "device_id": "RTR-PHL-CORE-02",
+        "status": "success",
+        "message": "QoS policy 'qos-policy-v3' was applied successfully to RTR-PHL-CORE-02 at 2024-06-17T10:47:03Z. Interfaces re-optimized as per policy.",
+        "transaction_id": "TXN4782617"
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "High jitter and 4 QoS buffer overflow events detected on RTR-PHL-CORE-02. Applied 'qos-policy-v3' as remediation. See Splunk log query and config change for details.",
+        "assignment_group": "Network Operations",
+        "affected_ci": [
+          "RTR-PHL-CORE-02"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123478",
+        "status": "created",
+        "assigned_to": "Network Operations Team"
+      }
+    }
+  ]
+}

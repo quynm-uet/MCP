@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-005",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Check BGP peering status with transit provider AS64512",
+  "expected_high_level_answer": "No active BGP sessions found with AS64512. Last session dropped on 2025-01-05 14:32 UTC. Please investigate connectivity or configuration issues.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Configure_Network_Element",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse transit provider AS number (AS64512) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Configure_Network_Element(device_id='border-router-core1.nyc01.acme-telecom.net', config_operation='show', config_payload={'format': 'cli', 'data': 'show bgp summary | include 64512'}) to check live BGP session status with AS64512 on the border router.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query='source=border-router-core1.nyc01.acme-telecom.net AND \"BGP\" AND \"AS64512\" AND (\"state\" OR \"session\" OR \"down\" OR \"idle\")', index='network-events', timerange='last 7 days', limit=10) to retrieve recent log events related to BGP peering with AS64512.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize the current device status and log history to report on the BGP session state and recent changes with the transit provider.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "border-router-core1.nyc01.acme-telecom.net",
+            "config_operation": "show",
+            "config_payload": {
+              "format": "cli",
+              "data": "show bgp summary | include 64512"
+            }
+          },
+          "response": {
+            "device_id": "border-router-core1.nyc01.acme-telecom.net",
+            "status": "failure",
+            "message": "No active BGP session found with peer AS64512 (Transit Provider). Peering state: Idle. Last up event: 2025-01-05 14:17 UTC. Last down event: 2025-01-05 14:32 UTC.",
+            "transaction_id": "txn-9fe374bc-20250105"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=border-router-core1.nyc01.acme-telecom.net AND \"BGP\" AND \"AS64512\" AND (\"state\" OR \"session\" OR \"down\" OR \"idle\")",
+            "index": "network-events",
+            "timerange": "last 7 days",
+            "limit": 10
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2025-01-05T14:32:09Z",
+                "source": "border-router-core1.nyc01.acme-telecom.net",
+                "event": "BGP session to 203.0.113.1 (AS64512) changed state from Established to Idle: Hold Timer Expired. Reason: No keepalives received.",
+                "severity": "critical"
+              },
+              {
+                "timestamp": "2025-01-05T14:32:10Z",
+                "source": "border-router-core1.nyc01.acme-telecom.net",
+                "event": "BGP Notification sent to 203.0.113.1 (AS64512): Administrative Shutdown.",
+                "severity": "warning"
+              }
+            ],
+            "count": 2
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "border-router-core1.nyc01.acme-telecom.net",
+        "config_operation": "show",
+        "config_payload": {
+          "format": "cli",
+          "data": "show bgp summary | include 64512"
+        }
+      },
+      "response": {
+        "device_id": "border-router-core1.nyc01.acme-telecom.net",
+        "status": "failure",
+        "message": "No active BGP session found with peer AS64512 (Transit Provider). Peering state: Idle. Last up event: 2025-01-05 14:17 UTC. Last down event: 2025-01-05 14:32 UTC.",
+        "transaction_id": "txn-9fe374bc-20250105"
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=border-router-core1.nyc01.acme-telecom.net AND \"BGP\" AND \"AS64512\" AND (\"state\" OR \"session\" OR \"down\" OR \"idle\")",
+        "index": "network-events",
+        "timerange": "last 7 days",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2025-01-05T14:32:09Z",
+            "source": "border-router-core1.nyc01.acme-telecom.net",
+            "event": "BGP session to 203.0.113.1 (AS64512) changed state from Established to Idle: Hold Timer Expired. Reason: No keepalives received.",
+            "severity": "critical"
+          },
+          {
+            "timestamp": "2025-01-05T14:32:10Z",
+            "source": "border-router-core1.nyc01.acme-telecom.net",
+            "event": "BGP Notification sent to 203.0.113.1 (AS64512): Administrative Shutdown.",
+            "severity": "warning"
+          }
+        ],
+        "count": 2
+      }
+    }
+  ]
+}

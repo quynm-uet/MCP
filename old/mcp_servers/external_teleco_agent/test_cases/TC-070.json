@@ -1,0 +1,130 @@
+{
+  "test_case_id": "TC-070",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "Your app keeps crashing when I try to view my usage. My device IMEI is 357894562314789 and device ID is ACME-TabPro10.1-0422. My account is samuel.green@acme-mfg.com.",
+  "expected_high_level_answer": "App crash log submitted. Please update to the latest version and clear cache in device settings.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device details (IMEI: 357894562314789, device_id: ACME-TabPro10.1-0422) and user account (samuel.green@acme-mfg.com) from user request"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='357894562314789', check_type='health', device_id='ACME-TabPro10.1-0422')",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "357894562314789",
+            "check_type": "health",
+            "device_id": "ACME-TabPro10.1-0422"
+          },
+          "response": {
+            "connection_status": "connected",
+            "last_seen": "2024-06-22T15:05:13Z",
+            "configuration": {
+              "app_version": "3.5.0",
+              "device_model": "ACME-TabPro 10.1",
+              "os_version": "Android 13",
+              "user": "samuel.green@acme-mfg.com"
+            },
+            "diagnostics": [
+              {
+                "timestamp": "2024-06-22T15:04:53Z",
+                "event": "crash_report",
+                "details": {
+                  "section": "usage_view",
+                  "error_code": "APP-UX-1082",
+                  "stack_trace": "com.acme.usageview.NullPointerException"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='samuel.green@acme-mfg.com', change_type='crash_report_submission', effective_date='2024-06-22', services=['app_crash_log_upload', 'user_notification'])",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "samuel.green@acme-mfg.com",
+            "change_type": "crash_report_submission",
+            "effective_date": "2024-06-22",
+            "services": [
+              "app_crash_log_upload",
+              "user_notification"
+            ]
+          },
+          "response": {
+            "schedule_id": "svcchg-20240622-94732",
+            "confirmation": "Crash log submitted for ACME Manufacturing IT to review. User advised to update app and clear cache.",
+            "reminder_set": true,
+            "billing_preview": {}
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming crash log submission to ACME Manufacturing IT, and advise user to update the app and clear cache in device settings"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "357894562314789",
+        "check_type": "health",
+        "device_id": "ACME-TabPro10.1-0422"
+      },
+      "response": {
+        "connection_status": "connected",
+        "last_seen": "2024-06-22T15:05:13Z",
+        "configuration": {
+          "app_version": "3.5.0",
+          "device_model": "ACME-TabPro 10.1",
+          "os_version": "Android 13",
+          "user": "samuel.green@acme-mfg.com"
+        },
+        "diagnostics": [
+          {
+            "timestamp": "2024-06-22T15:04:53Z",
+            "event": "crash_report",
+            "details": {
+              "section": "usage_view",
+              "error_code": "APP-UX-1082",
+              "stack_trace": "com.acme.usageview.NullPointerException"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "samuel.green@acme-mfg.com",
+        "change_type": "crash_report_submission",
+        "effective_date": "2024-06-22",
+        "services": [
+          "app_crash_log_upload",
+          "user_notification"
+        ]
+      },
+      "response": {
+        "schedule_id": "svcchg-20240622-94732",
+        "confirmation": "Crash log submitted for ACME Manufacturing IT to review. User advised to update app and clear cache.",
+        "reminder_set": true,
+        "billing_preview": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "test_case_id": "TC-008",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Update my credit card to 4532-****-****-8901 exp 08/26",
+  "expected_high_level_answer": "Payment method updated successfully. Next auto-payment scheduled for March 15th.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_CurrentInvoice",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse partial credit card number 4532-****-****-8901 and expiry date 08/26 from the user prompt"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME-001234', billing_cycle='current') to retrieve the latest invoice and next scheduled payment for ACME Manufacturing",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-001234",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-20240305-38219",
+            "amount_due": 0.0,
+            "due_date": "2024-03-15",
+            "balance": 0.0,
+            "charges": [
+              {
+                "description": "Monthly Manufacturing Suite Subscription",
+                "amount": 1200.0,
+                "date": "2024-03-01"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-001234', action='modify', service_id='PAYMENT_METHOD') to update the payment method for ACME Manufacturing’s account",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-001234",
+            "action": "modify",
+            "service_id": "PAYMENT_METHOD"
+          },
+          "response": {
+            "confirmation_id": "PMT-UPDATE-524311",
+            "status": "success",
+            "effective_date": "2024-03-05",
+            "billing_impact": 0.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming payment method update and next auto-payment date"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-001234",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-20240305-38219",
+        "amount_due": 0.0,
+        "due_date": "2024-03-15",
+        "balance": 0.0,
+        "charges": [
+          {
+            "description": "Monthly Manufacturing Suite Subscription",
+            "amount": 1200.0,
+            "date": "2024-03-01"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-001234",
+        "action": "modify",
+        "service_id": "PAYMENT_METHOD"
+      },
+      "response": {
+        "confirmation_id": "PMT-UPDATE-524311",
+        "status": "success",
+        "effective_date": "2024-03-05",
+        "billing_impact": 0.0
+      }
+    }
+  ]
+}

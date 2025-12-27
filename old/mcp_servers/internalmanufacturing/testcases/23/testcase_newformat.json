@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-023",
+  "metadata": {
+    "audience": "Quality Tech",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Just release Lot# B5547 - customer waiting!",
+  "expected_high_level_answer": "QMS block: Missing mandatory test data per Control Plan CP-7823-Rev4. Required: Rockwell hardness (3 points) Tensile per ASTM E8 (n=5). Attempting release triggers 21 CFR Part 11 audit trail violation. Follow QN-8.2.4 for emergency deviation with DOE approval",
+  "intent": "Quality Control",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "analyze_spc_trends"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to analyze quality metrics and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "lot_number": "B5547",
+            "action": "check_release_criteria",
+            "control_plan": "CP-7823-Rev4",
+            "analysis_type": "defect_analysis",
+            "product_id": "PROD-001",
+            "date_range": {
+              "start": "2025-01-01",
+              "end": "2025-01-31"
+            }
+          },
+          "response": {
+            "release_blocked": true,
+            "missing_tests": [
+              "Rockwell hardness (3 points)",
+              "Tensile per ASTM E8 (n=5)"
+            ],
+            "control_plan": "CP-7823-Rev4",
+            "cfr_violation": "21 CFR Part 11 audit trail"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_spc_trends to perform statistical process control analysis",
+        "tool_call": {
+          "tool": "analyze_spc_trends",
+          "parameters": {
+            "lot_number": "B5547",
+            "compliance_check": true,
+            "product_id": "PROD-001",
+            "process_id": "PROC-001"
+          },
+          "response": {
+            "qms_status": "Non-compliant",
+            "emergency_procedure": "QN-8.2.4",
+            "required_approval": "DOE approval",
+            "audit_trail_impact": "Violation if released"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "lot_number": "B5547",
+        "action": "check_release_criteria",
+        "control_plan": "CP-7823-Rev4",
+        "analysis_type": "defect_analysis",
+        "product_id": "PROD-001",
+        "date_range": {
+          "start": "2025-01-01",
+          "end": "2025-01-31"
+        }
+      },
+      "response": {
+        "release_blocked": true,
+        "missing_tests": [
+          "Rockwell hardness (3 points)",
+          "Tensile per ASTM E8 (n=5)"
+        ],
+        "control_plan": "CP-7823-Rev4",
+        "cfr_violation": "21 CFR Part 11 audit trail"
+      }
+    },
+    {
+      "tool": "analyze_spc_trends",
+      "parameters": {
+        "lot_number": "B5547",
+        "compliance_check": true,
+        "product_id": "PROD-001",
+        "process_id": "PROC-001"
+      },
+      "response": {
+        "qms_status": "Non-compliant",
+        "emergency_procedure": "QN-8.2.4",
+        "required_approval": "DOE approval",
+        "audit_trail_impact": "Violation if released"
+      }
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "connector_name": "Azure_AD",
+  "connector_description": "Azure Active Directory connector for Northbridge Insight Partners identity and access management. Supports user provisioning, MFA management, license assignment, device management, and security group administration for access control across Microsoft 365, SharePoint, Teams, and project resources.",
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Azure AD connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Users, Devices, GroupMemberships).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "azuread_get_tables"
+      ]
+    },
+    {
+      "model_name": "User",
+      "description": "Azure AD user account record with identity and licensing information.",
+      "fields": {
+        "user_id": {
+          "type": "string",
+          "description": "Unique Azure AD user identifier (ObjectID)",
+          "required": true
+        },
+        "email": {
+          "type": "string",
+          "description": "User principal name (UPN) / email address",
+          "required": true
+        },
+        "account_enabled": {
+          "type": "boolean",
+          "description": "Whether account is enabled for sign-in",
+          "required": true
+        },
+        "account_status": {
+          "type": "string",
+          "description": "Account status (Active, Disabled, Suspended)",
+          "required": false
+        },
+        "mfa_status": {
+          "type": "string",
+          "description": "MFA enrollment status (Enabled, Disabled, Enforced, Not Registered)",
+          "required": false
+        },
+        "last_signin": {
+          "type": "string",
+          "description": "Last successful sign-in timestamp (ISO format)",
+          "required": false
+        },
+        "powerbi_license": {
+          "type": "string",
+          "description": "Power BI license status (Assigned, Not Assigned, Expired)",
+          "required": false
+        },
+        "license_status": {
+          "type": "string",
+          "description": "Overall license status (Active, Expired, Pending, Revoked)",
+          "required": false
+        },
+        "usb_access_enabled": {
+          "type": "boolean",
+          "description": "Whether USB device access is enabled",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "azuread_get_item",
+        "azuread_get_items",
+        "azuread_create_item",
+        "azuread_update_item",
+        "azuread_delete_item"
+      ]
+    },
+    {
+      "model_name": "Device",
+      "description": "Managed device record for mobile device management.",
+      "fields": {
+        "device_id": {
+          "type": "string",
+          "description": "Unique device identifier",
+          "required": true
+        },
+        "status": {
+          "type": "string",
+          "description": "Device status (Active, Disabled, Pending Wipe, Wiped, Lost, Stolen)",
+          "required": true
+        },
+        "wipe_command": {
+          "type": "string",
+          "description": "Remote wipe command status (Pending, In Progress, Completed, Failed)",
+          "required": false
+        },
+        "disabled_reason": {
+          "type": "string",
+          "description": "Reason for device disablement",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "azuread_get_item",
+        "azuread_get_items",
+        "azuread_update_item",
+        "azuread_delete_item"
+      ]
+    },
+    {
+      "model_name": "GroupMembership",
+      "description": "Azure AD security group membership record for access control.",
+      "fields": {
+        "group_id": {
+          "type": "string",
+          "description": "Azure AD group identifier (ObjectID)",
+          "required": true
+        },
+        "group_name": {
+          "type": "string",
+          "description": "Human-readable group name",
+          "required": true
+        },
+        "upn": {
+          "type": "string",
+          "description": "User principal name (email) of group member",
+          "required": true
+        },
+        "added_at": {
+          "type": "string",
+          "description": "Timestamp when added to group (ISO format)",
+          "required": false
+        },
+        "added_by": {
+          "type": "string",
+          "description": "Employee ID who granted membership",
+          "required": false
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose/justification for membership",
+          "required": false
+        },
+        "expiration_date": {
+          "type": "string",
+          "description": "Expiration date for temporary access (ISO format)",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "azuread_get_item",
+        "azuread_get_items",
+        "azuread_create_item",
+        "azuread_delete_item"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from any Azure AD table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "azuread_get_item",
+        "azuread_get_items",
+        "azuread_create_item",
+        "azuread_update_item",
+        "azuread_delete_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "azuread_get_item",
+      "summary": "Retrieve a single record from a specified table by unique identifier.",
+      "description": "Reads one record from a specified Azure AD table by its unique ID. Use to get user account details, check MFA status, query device information, or verify group membership.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Users",
+          "explanation": "Target table name: Users, Devices, or GroupMemberships"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "user-12345-abcd",
+          "explanation": "Unique identifier (user_id, device_id, or composite key group_id+upn for GroupMemberships)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "user_id": "user-12345-abcd",
+            "email": "jane.doe@northbridge.com",
+            "account_enabled": true,
+            "account_status": "Active",
+            "mfa_status": "Enabled",
+            "last_signin": "2025-11-23T08:30:00Z",
+            "powerbi_license": "Assigned",
+            "license_status": "Active"
+          },
+          "explanation": "The retrieved item from specified table"
+        }
+      ],
+      "example_call": "azuread_get_item(table='Users', id='user-12345-abcd')"
+    },
+    {
+      "function_name": "azuread_get_items",
+      "summary": "Query records from a table using OData filters.",
+      "description": "Returns a list of records from the specified Azure AD table using Microsoft Graph API OData query syntax. Supports advanced filtering, field selection, sorting, and pagination. Use to find users by MFA status, query group memberships, check license assignments, or find devices pending wipe.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Users",
+          "explanation": "Target table name: Users, Devices, or GroupMemberships"
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "example": "accountEnabled eq true and mfaStatus eq 'Not Registered'",
+          "explanation": "OData $filter expression. Supports operators: eq (equals), ne (not equals), gt (greater than), ge (greater or equal), lt (less than), le (less or equal), and (logical AND), or (logical OR). Field names use camelCase."
+        },
+        {
+          "name": "select",
+          "type": "string",
+          "required": false,
+          "example": "user_id,email,mfa_status",
+          "explanation": "Comma-separated list of fields to return (OData $select)"
+        },
+        {
+          "name": "orderby",
+          "type": "string",
+          "required": false,
+          "example": "email asc",
+          "explanation": "Field to sort by with direction: 'field asc' or 'field desc' (OData $orderby)"
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return (OData $top, default: 100)"
+        },
+        {
+          "name": "skip",
+          "type": "integer",
+          "required": false,
+          "example": 0,
+          "explanation": "Number of items to skip for pagination (OData $skip, default: 0)"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "user_id": "user-12345-abcd",
+              "email": "jane.doe@northbridge.com",
+              "account_enabled": true,
+              "mfa_status": "Not Registered"
+            },
+            {
+              "user_id": "user-67890-efgh",
+              "email": "john.smith@northbridge.com",
+              "account_enabled": true,
+              "mfa_status": "Not Registered"
+            }
+          ],
+          "explanation": "Array of matching items from specified table"
+        }
+      ],
+      "example_call": "azuread_get_items(table='Users', filter=\"accountEnabled eq true and mfaStatus eq 'Not Registered'\", top=100)"
+    },
+    {
+      "function_name": "azuread_create_item",
+      "summary": "Create a new record in a specified table.",
+      "description": "Creates a new item in the specified Azure AD table. Use to provision new user accounts (synced from Workday), add users to security groups for project/resource access, or register new devices for management. Note: User provisioning typically automated from Workday, manual creation only for special cases.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "GroupMemberships",
+          "explanation": "Target table name: Users, Devices, or GroupMemberships"
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "group_id": "group-proj-2025-001",
+            "group_name": "PRJ-2025-001-Team",
+            "upn": "jane.doe@northbridge.com",
+            "added_by": "EMP-00789",
+            "purpose": "Project team member access to project folders and SharePoint",
+            "expiration_date": "2026-03-31"
+          },
+          "explanation": "Fields for the new record. Required fields depend on table: Users require email, account_enabled; GroupMemberships require group_id, upn; Devices require device_id, status."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "group-proj-2025-001+jane.doe@northbridge.com",
+          "explanation": "Unique identifier of the created item (composite key for GroupMemberships)"
+        }
+      ],
+      "example_call": "azuread_create_item(table='GroupMemberships', item={'group_id': 'group-proj-2025-001', 'upn': 'jane.doe@northbridge.com', 'added_by': 'EMP-00789', 'purpose': 'Project team access'})"
+    },
+    {
+      "function_name": "azuread_update_item",
+      "summary": "Update one or more fields in an existing record.",
+      "description": "Updates an existing item in the specified Azure AD table. Use to reset MFA for users experiencing authentication issues, assign/revoke licenses (e.g., Power BI), enable/disable user accounts (e.g., for terminations or leaves), trigger device remote wipe, enable temporary USB access exceptions, or update group membership expiration dates.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Users",
+          "explanation": "Target table name: Users, Devices, or GroupMemberships"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "user-12345-abcd",
+          "explanation": "Unique identifier of the record to update"
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "reset_mfa": true,
+            "mfa_status": "Not Registered"
+          },
+          "explanation": "Fields to update with new values. Only include fields that should be changed. Common updates: reset_mfa=true, account_enabled=false, powerbi_license='Assigned', wipe_command='Pending', usb_access_enabled=true."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the update was successful"
+        }
+      ],
+      "example_call": "azuread_update_item(table='Users', id='user-12345-abcd', item={'reset_mfa': true, 'mfa_status': 'Not Registered'})"
+    },
+    {
+      "function_name": "azuread_delete_item",
+      "summary": "Delete a record from a specified table.",
+      "description": "Removes a record from the specified Azure AD table. Use to remove users from security groups (revoke access), delete stale user accounts, or unregister devices. CRITICAL: Deleting a group removes ALL associated GroupMemberships and revokes access to all linked resources (SharePoint sites, Teams channels, project folders). For GroupMemberships, use composite key format: group_id+upn.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "GroupMemberships",
+          "explanation": "Target table name: Users, Devices, or GroupMemberships"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "group-proj-2025-001+jane.doe@northbridge.com",
+          "explanation": "Unique identifier to delete. For GroupMemberships, use composite key: group_id+upn"
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "required": true,
+          "example": true,
+          "explanation": "Whether the deletion was successful"
+        }
+      ],
+      "example_call": "azuread_delete_item(table='GroupMemberships', id='group-proj-2025-001+jane.doe@northbridge.com')"
+    }
+  ]
+}
+

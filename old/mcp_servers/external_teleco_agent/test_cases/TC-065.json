@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-065",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "I changed phones and my GreenTel app is no longer syncing. My account is john.smith@acme-mfg.com and my new phone is a Samsung Galaxy S23 (IMEI: 358240051111222).",
+  "expected_high_level_answer": "We’ve started the re-pairing process. A verification code has been sent to your number—please open the GreenTel app and enter the code to complete syncing.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse user account (\"john.smith@acme-mfg.com\") and new device details (IMEI: 358240051111222, device_id: galaxy-s23-johnsmith) from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='358240051111222', check_type='data_connection', device_id='galaxy-s23-johnsmith') to check the sync and connection status of the new device for ACME Manufacturing's GreenTel service.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "358240051111222",
+            "check_type": "data_connection",
+            "device_id": "galaxy-s23-johnsmith"
+          },
+          "response": {
+            "connection_status": "disconnected",
+            "last_seen": "2024-06-13T09:25:11Z",
+            "configuration": {
+              "app_version": "5.3.1",
+              "device_model": "Samsung Galaxy S23",
+              "os_version": "Android 14",
+              "user_profile": "john.smith@acme-mfg.com"
+            },
+            "diagnostics": [
+              {
+                "type": "sync_error",
+                "timestamp": "2024-06-13T09:25:11Z",
+                "detail": "Device change detected, previous device no longer authorized for ACME Manufacturing GreenTel sync."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='john.smith@acme-mfg.com', action='modify', service_id='greentel-sync', effective_date='2024-06-13') to re-initiate the GreenTel sync service and trigger sending a verification code.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "john.smith@acme-mfg.com",
+            "action": "modify",
+            "service_id": "greentel-sync",
+            "effective_date": "2024-06-13"
+          },
+          "response": {
+            "confirmation_id": "ACME-GREENTEL-567892",
+            "status": "verification_code_sent",
+            "effective_date": "2024-06-13",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response to user indicating that re-pairing has begun and that a verification code has been sent, with instructions to complete syncing in the GreenTel app."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "358240051111222",
+        "check_type": "data_connection",
+        "device_id": "galaxy-s23-johnsmith"
+      },
+      "response": {
+        "connection_status": "disconnected",
+        "last_seen": "2024-06-13T09:25:11Z",
+        "configuration": {
+          "app_version": "5.3.1",
+          "device_model": "Samsung Galaxy S23",
+          "os_version": "Android 14",
+          "user_profile": "john.smith@acme-mfg.com"
+        },
+        "diagnostics": [
+          {
+            "type": "sync_error",
+            "timestamp": "2024-06-13T09:25:11Z",
+            "detail": "Device change detected, previous device no longer authorized for ACME Manufacturing GreenTel sync."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "john.smith@acme-mfg.com",
+        "action": "modify",
+        "service_id": "greentel-sync",
+        "effective_date": "2024-06-13"
+      },
+      "response": {
+        "confirmation_id": "ACME-GREENTEL-567892",
+        "status": "verification_code_sent",
+        "effective_date": "2024-06-13",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

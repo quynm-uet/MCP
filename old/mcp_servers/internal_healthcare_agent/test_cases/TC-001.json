@@ -1,0 +1,204 @@
+{
+  "test_case_id": "TC-001",
+  "metadata": {
+    "audience": "Nurse",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Show me Dr. Johnson's (provider: PROV-4521) schedule for February 4, 2025 at Clinic-001 and any available 30-minute slots for urgent consults",
+  "expected_high_level_answer": "Dr. Johnson's Schedule - Tuesday, February 4, 2025 9:00 AM - 9:30 AM: Maria Garcia (Follow-up) - Room 201 9:30 AM - 10:30 AM: James Chen (New Patient) - Room 201 10:30 AM - 11:15 AM: Robert Williams (Procedure: Skin Biopsy) - Procedure Room 11:15 AM - 11:45 AM: Linda Davis (Follow-up) - Room 201 1:00 PM - 1:45 PM: Michael Thompson (Consultation) - Room 201 2:30 PM - 3:00 PM: [AVAILABLE - URGENT SLOT] - Room 203 3:00 PM - 3:30 PM: Sarah Anderson (Follow-up) - Room 201 4:00 PM - 4:30 PM: [AVAILABLE - URGENT SLOT] - Room 205",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_ProviderSchedule",
+      "Search_Epic_AppointmentSlots"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract Dr. Johnson's ID (PROV-4521) and the date (February 4, 2025) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Epic_ProviderSchedule(provider_id='PROV-4521', date='2025-02-04', location_id='CLINIC-001') to retrieve Dr. Johnson's full appointment schedule for the specified day.",
+        "tool_call": {
+          "tool": "Get_Epic_ProviderSchedule",
+          "parameters": {
+            "provider_id": "PROV-4521",
+            "date": "2025-02-04",
+            "location_id": "Clinic-001"
+          },
+          "response": {
+            "appointments": [
+              {
+                "time": "2025-02-04T09:00:00",
+                "patient_mrn": "4589231",
+                "patient_name": "Maria Garcia",
+                "type": "follow-up",
+                "duration": 30,
+                "room": "201"
+              },
+              {
+                "time": "2025-02-04T09:30:00",
+                "patient_mrn": "4589232",
+                "patient_name": "James Chen",
+                "type": "new",
+                "duration": 60,
+                "room": "201"
+              },
+              {
+                "time": "2025-02-04T10:30:00",
+                "patient_mrn": "4589233",
+                "patient_name": "Robert Williams",
+                "type": "procedure",
+                "procedure_name": "Skin Biopsy",
+                "duration": 45,
+                "room": "Procedure Room"
+              },
+              {
+                "time": "2025-02-04T11:15:00",
+                "patient_mrn": "4589234",
+                "patient_name": "Linda Davis",
+                "type": "follow-up",
+                "duration": 30,
+                "room": "201"
+              },
+              {
+                "time": "2025-02-04T13:00:00",
+                "patient_mrn": "4589235",
+                "patient_name": "Michael Thompson",
+                "type": "consultation",
+                "duration": 45,
+                "room": "201"
+              },
+              {
+                "time": "2025-02-04T15:00:00",
+                "patient_mrn": "4589236",
+                "patient_name": "Sarah Anderson",
+                "type": "follow-up",
+                "duration": 30,
+                "room": "201"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Search_Epic_AppointmentSlots(provider_id='PROV-4521', slot_type='urgent', date='2025-02-04', duration=30) to find available 30-minute urgent consultation slots on that date.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "PROV-4521",
+            "slot_type": "urgent",
+            "date": "2025-02-04",
+            "duration": 30
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-02-04T14:30:00",
+                "end_time": "2025-02-04T15:00:00",
+                "location": "Room 203"
+              },
+              {
+                "start_time": "2025-02-04T16:00:00",
+                "end_time": "2025-02-04T16:30:00",
+                "location": "Room 205"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Format and present Dr. Johnson's schedule along with any available urgent consult slots to the user."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_ProviderSchedule",
+      "parameters": {
+        "provider_id": "PROV-4521",
+        "date": "2025-02-04",
+        "location_id": "Clinic-001"
+      },
+      "response": {
+        "appointments": [
+          {
+            "time": "2025-02-04T09:00:00",
+            "patient_mrn": "4589231",
+            "patient_name": "Maria Garcia",
+            "type": "follow-up",
+            "duration": 30,
+            "room": "201"
+          },
+          {
+            "time": "2025-02-04T09:30:00",
+            "patient_mrn": "4589232",
+            "patient_name": "James Chen",
+            "type": "new",
+            "duration": 60,
+            "room": "201"
+          },
+          {
+            "time": "2025-02-04T10:30:00",
+            "patient_mrn": "4589233",
+            "patient_name": "Robert Williams",
+            "type": "procedure",
+            "procedure_name": "Skin Biopsy",
+            "duration": 45,
+            "room": "Procedure Room"
+          },
+          {
+            "time": "2025-02-04T11:15:00",
+            "patient_mrn": "4589234",
+            "patient_name": "Linda Davis",
+            "type": "follow-up",
+            "duration": 30,
+            "room": "201"
+          },
+          {
+            "time": "2025-02-04T13:00:00",
+            "patient_mrn": "4589235",
+            "patient_name": "Michael Thompson",
+            "type": "consultation",
+            "duration": 45,
+            "room": "201"
+          },
+          {
+            "time": "2025-02-04T15:00:00",
+            "patient_mrn": "4589236",
+            "patient_name": "Sarah Anderson",
+            "type": "follow-up",
+            "duration": 30,
+            "room": "201"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "PROV-4521",
+        "slot_type": "urgent",
+        "date": "2025-02-04",
+        "duration": 30
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-02-04T14:30:00",
+            "end_time": "2025-02-04T15:00:00",
+            "location": "Room 203"
+          },
+          {
+            "start_time": "2025-02-04T16:00:00",
+            "end_time": "2025-02-04T16:30:00",
+            "location": "Room 205"
+          }
+        ]
+      }
+    }
+  ]
+}

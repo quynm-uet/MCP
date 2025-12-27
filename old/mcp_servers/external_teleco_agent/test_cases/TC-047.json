@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-047",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "I'd like to add a tablet line to my current plan ACME_MFG_CORP_001. Can you help me set that up?",
+  "expected_high_level_answer": "A tablet line has been added for $20/month. It shares your existing data plan. We’ll ship the SIM card for free—delivery takes about 2 business days.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Catalog_AddOns(service_type='data', name='Tablet Line', category='connected_devices') to check availability and details of adding a tablet line for ACME Manufacturing.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "name": "Tablet Line",
+            "category": "connected_devices"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "ACME_TAB_SHARE_001",
+                "price": 20.0,
+                "description": "ACME Tablet Line – Add a tablet to your ACME Manufacturing data plan. Includes shared data and 4G/LTE SIM. Free shipping in 2 business days.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME_MFG_CORP_001', action='add', service_id='ACME_TAB_SHARE_001', effective_date='2024-06-21') to add the tablet line to the ACME Manufacturing account and schedule the activation.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME_MFG_CORP_001",
+            "action": "add",
+            "service_id": "ACME_TAB_SHARE_001",
+            "effective_date": "2024-06-21"
+          },
+          "response": {
+            "confirmation_id": "CONF-20240621-928347",
+            "status": "success",
+            "effective_date": "2024-06-21",
+            "billing_impact": 20.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose response confirming the tablet line has been added for $20/month, it shares the existing data plan, and the SIM card will be shipped free to ACME Manufacturing with delivery in about 2 business days."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "name": "Tablet Line",
+        "category": "connected_devices"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "ACME_TAB_SHARE_001",
+            "price": 20.0,
+            "description": "ACME Tablet Line – Add a tablet to your ACME Manufacturing data plan. Includes shared data and 4G/LTE SIM. Free shipping in 2 business days.",
+            "eligibility": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME_MFG_CORP_001",
+        "action": "add",
+        "service_id": "ACME_TAB_SHARE_001",
+        "effective_date": "2024-06-21"
+      },
+      "response": {
+        "confirmation_id": "CONF-20240621-928347",
+        "status": "success",
+        "effective_date": "2024-06-21",
+        "billing_impact": 20.0
+      }
+    }
+  ]
+}

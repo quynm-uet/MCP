@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-118",
+  "user_prompt": "Shipment #TMS9480 is late. What's the issue?",
+  "expected_high_level_answer": "Shipment #TMS9980 is delayed due to route disruption caused by port congestion. ETA is now 3 days later than planned.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Shipment Status and Delay Analysis"
+  },
+  "intent": "Partner Shipment Status and Delay Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Analyze_Logistics_Disruption"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "tracking",
+            "value": "TMS9480"
+          },
+          "carrier_code": "BWO1",
+          "include_pod": false,
+          "include_customs": true
+        },
+        "response": {
+          "tracking_number": "TMS9480",
+          "carrier": {
+            "name": "BlueWave Ocean Freight",
+            "scac": "BWO1",
+            "mode": "ocean"
+          },
+          "status": "exception",
+          "current_location": {
+            "facility": "Port of Long Beach - Berth 7",
+            "city": "Long Beach",
+            "country": "USA",
+            "coordinates": {
+              "lat": 33.7701,
+              "lng": -118.1937
+            }
+          },
+          "eta": "2024-07-06T12:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 12400,
+            "pieces": 85,
+            "pallets": 12
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-29T03:45:00Z",
+              "location": "Port of Long Beach - Berth 7",
+              "status": "exception",
+              "details": "Arrival delayed due to port congestion. Awaiting unloading clearance."
+            },
+            {
+              "timestamp": "2024-06-25T17:30:00Z",
+              "location": "Port of Seattle",
+              "status": "in_transit",
+              "details": "Vessel departed Port of Seattle."
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "pending",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "West Coast USA",
+          "shipping_mode": "ocean",
+          "urgency_level": "high"
+        },
+        "response": {
+          "delay_reason": "Route disruption due to port congestion at Port of Long Beach.",
+          "avg_delay_days": 3,
+          "mitigation_plan": "Carrier arranged for priority unloading as soon as berth access is available; ACME Logistics will monitor status and escalate if delay exceeds 72 hours.",
+          "force_majeure": false
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "tracking",
+          "value": "TMS9480"
+        },
+        "carrier_code": "BWO1",
+        "include_pod": false,
+        "include_customs": true
+      },
+      "response": {
+        "tracking_number": "TMS9480",
+        "carrier": {
+          "name": "BlueWave Ocean Freight",
+          "scac": "BWO1",
+          "mode": "ocean"
+        },
+        "status": "exception",
+        "current_location": {
+          "facility": "Port of Long Beach - Berth 7",
+          "city": "Long Beach",
+          "country": "USA",
+          "coordinates": {
+            "lat": 33.7701,
+            "lng": -118.1937
+          }
+        },
+        "eta": "2024-07-06T12:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 12400,
+          "pieces": 85,
+          "pallets": 12
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-29T03:45:00Z",
+            "location": "Port of Long Beach - Berth 7",
+            "status": "exception",
+            "details": "Arrival delayed due to port congestion. Awaiting unloading clearance."
+          },
+          {
+            "timestamp": "2024-06-25T17:30:00Z",
+            "location": "Port of Seattle",
+            "status": "in_transit",
+            "details": "Vessel departed Port of Seattle."
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "pending",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "West Coast USA",
+        "shipping_mode": "ocean",
+        "urgency_level": "high"
+      },
+      "response": {
+        "delay_reason": "Route disruption due to port congestion at Port of Long Beach.",
+        "avg_delay_days": 3,
+        "mitigation_plan": "Carrier arranged for priority unloading as soon as berth access is available; ACME Logistics will monitor status and escalate if delay exceeds 72 hours.",
+        "force_majeure": false
+      }
+    }
+  ]
+}

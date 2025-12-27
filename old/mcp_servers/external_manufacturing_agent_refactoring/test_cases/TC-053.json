@@ -1,0 +1,98 @@
+{
+  "test_case_id": "TC-053",
+  "user_prompt": "Any shipping delays from the Michigan plant this week?",
+  "expected_high_level_answer": "Good news! No widespread delays from our Michigan plant right now. Operations look normal. We'll let you know if anything changes for your orders.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Proactive check for supply disruptions",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_MES_ProductionProgress",
+      "Analyze_Logistics_Disruption"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "PO-2024-65832",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "PO-2024-65832",
+          "routing_step": "Final Assembly",
+          "operation": "assembly",
+          "progress_percentage": 65,
+          "cycle_time_actual": null,
+          "cycle_time_standard": null,
+          "estimated_completion": null,
+          "oee_metrics": {
+            "availability": 0.97,
+            "performance": 0.96,
+            "quality": 0.99
+          },
+          "bottlenecks": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "US_Midwest"
+        },
+        "response": {
+          "delay_reason": "",
+          "avg_delay_days": 0,
+          "mitigation_plan": "",
+          "force_majeure": false
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "PO-2024-65832",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "PO-2024-65832",
+        "routing_step": "Final Assembly",
+        "operation": "assembly",
+        "progress_percentage": 65,
+        "cycle_time_actual": null,
+        "cycle_time_standard": null,
+        "estimated_completion": null,
+        "oee_metrics": {
+          "availability": 0.97,
+          "performance": 0.96,
+          "quality": 0.99
+        },
+        "bottlenecks": []
+      }
+    },
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "US_Midwest"
+      },
+      "response": {
+        "delay_reason": "",
+        "avg_delay_days": 0,
+        "mitigation_plan": "",
+        "force_majeure": false
+      }
+    }
+  ]
+}

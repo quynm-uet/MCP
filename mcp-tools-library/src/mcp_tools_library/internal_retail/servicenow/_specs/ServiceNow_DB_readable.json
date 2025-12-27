@@ -1,0 +1,654 @@
+{
+  "incident": {
+    "description": "Internal IT incidents (ITSM) tracked by ServiceNow. Represents technical issues reported by employees.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "unique_keys": [
+      {
+        "field": "number",
+        "required": true
+      }
+    ],
+    "foreign_keys": [
+      {
+        "field": "caller_id",
+        "references": "sys_user.sys_id",
+        "required": true
+      },
+      {
+        "field": "opened_by",
+        "references": "sys_user.sys_id",
+        "required": true
+      },
+      {
+        "field": "assignment_group",
+        "references": "sys_user_group.sys_id",
+        "required": false
+      },
+      {
+        "field": "assigned_to",
+        "references": "sys_user.sys_id",
+        "required": false
+      },
+      {
+        "field": "resolved_by",
+        "references": "sys_user.sys_id",
+        "required": false
+      }
+    ],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier (32-char hex, auto-generated)."
+      },
+      "number": {
+        "type": "string",
+        "required": true,
+        "description": "Human-readable ticket number (format: INC0000001, auto-generated sequential)."
+      },
+      "short_description": {
+        "type": "string",
+        "required": true,
+        "description": "Brief summary of the incident."
+      },
+      "description": {
+        "type": "string",
+        "required": false,
+        "description": "Detailed description of the issue."
+      },
+      "caller_id": {
+        "type": "string",
+        "required": true,
+        "description": "Reference to sys_user who reported the incident."
+      },
+      "opened_by": {
+        "type": "string",
+        "required": true,
+        "description": "Reference to sys_user who opened the record (typically virtual agent)."
+      },
+      "opened_at": {
+        "type": "datetime",
+        "required": true,
+        "description": "Creation timestamp (ISO8601, auto-set to current conversation time)."
+      },
+      "assignment_group": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to sys_user_group for routing and workload management."
+      },
+      "assigned_to": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to sys_user assigned to work the incident."
+      },
+      "state": {
+        "type": "integer",
+        "required": true,
+        "description": "Current workflow state of the incident.",
+        "enum": [
+          {"value": 1, "label": "New"},
+          {"value": 2, "label": "In Progress"},
+          {"value": 3, "label": "On Hold"},
+          {"value": 6, "label": "Resolved"},
+          {"value": 7, "label": "Closed"},
+          {"value": 8, "label": "Canceled"}
+        ]
+      },
+      "impact": {
+        "type": "integer",
+        "required": true,
+        "description": "Business impact assessment. Defaults to 3 (Low) if not provided.",
+        "enum": [
+          {"value": 1, "label": "High"},
+          {"value": 2, "label": "Medium"},
+          {"value": 3, "label": "Low"}
+        ]
+      },
+      "urgency": {
+        "type": "integer",
+        "required": true,
+        "description": "Time sensitivity assessment. Defaults to 3 (Low) if not provided.",
+        "enum": [
+          {"value": 1, "label": "High"},
+          {"value": 2, "label": "Medium"},
+          {"value": 3, "label": "Low"}
+        ]
+      },
+      "priority": {
+        "type": "integer",
+        "required": true,
+        "description": "Work priority derived from impact and urgency using standard 3x3 matrix. Auto-calculated on create/update.",
+        "enum": [
+          {"value": 1, "label": "Critical"},
+          {"value": 2, "label": "High"},
+          {"value": 3, "label": "Moderate"},
+          {"value": 4, "label": "Low"}
+        ]
+      },
+      "category": {
+        "type": "string",
+        "required": false,
+        "description": "Incident classification category.",
+        "enum": ["hardware", "software", "network", "access", "request", "inquiry"]
+      },
+      "subcategory": {
+        "type": "string",
+        "required": false,
+        "description": "Sub-classification within category (implementation-defined)."
+      },
+      "close_notes": {
+        "type": "string",
+        "required": false,
+        "description": "Resolution notes. REQUIRED when state is set to Resolved (6) or Closed (7)."
+      },
+      "close_code": {
+        "type": "string",
+        "required": false,
+        "description": "Resolution classification code.",
+        "enum": ["Solved (Permanently)", "Solved (Workaround)", "Not Solved", "Canceled", "Duplicate"]
+      },
+      "resolved_at": {
+        "type": "datetime",
+        "required": false,
+        "description": "Timestamp when incident was resolved (ISO8601, auto-set when state changes to 6)."
+      },
+      "resolved_by": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to sys_user who resolved the incident (auto-set when state changes to 6)."
+      },
+      "closed_at": {
+        "type": "datetime",
+        "required": false,
+        "description": "Timestamp when incident was closed (ISO8601, auto-set when state changes to 7)."
+      },
+      "comments": {
+        "type": "array",
+        "item_type": "object",
+        "required": false,
+        "description": "Array of public customer-visible comment entries. Each entry: {author_sys_id, created_at, text}."
+      },
+      "work_notes": {
+        "type": "array",
+        "item_type": "object",
+        "required": false,
+        "description": "Array of internal work note entries. Each entry: {author_sys_id, created_at, text}."
+      }
+    },
+    "constraints": [
+      "Priority calculation matrix (Impact x Urgency): (1,1)→1, (1,2)→2, (1,3)→3, (2,1)→2, (2,2)→3, (2,3)→4, (3,1)→3, (3,2)→4, (3,3)→4",
+      "When state is set to 6 (Resolved) or 7 (Closed), close_notes must be provided or error is returned",
+      "When state changes to 6 (Resolved): resolved_at and resolved_by are auto-set",
+      "When state changes to 7 (Closed): closed_at is auto-set",
+      "Custom u_* fields are preserved and round-tripped through all operations"
+    ]
+  },
+  "sn_customerservice_case": {
+    "description": "External customer service cases (CSM). Represents issues from customers managed through Customer Service Management.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "unique_keys": [
+      {
+        "field": "number",
+        "required": true
+      }
+    ],
+    "foreign_keys": [
+      {
+        "field": "contact",
+        "references": "sys_user.sys_id",
+        "required": true
+      },
+      {
+        "field": "account",
+        "references": "core_company.sys_id",
+        "required": false
+      },
+      {
+        "field": "opened_by",
+        "references": "sys_user.sys_id",
+        "required": true
+      },
+      {
+        "field": "assignment_group",
+        "references": "sys_user_group.sys_id",
+        "required": false
+      },
+      {
+        "field": "assigned_to",
+        "references": "sys_user.sys_id",
+        "required": false
+      }
+    ],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier (32-char hex, auto-generated)."
+      },
+      "number": {
+        "type": "string",
+        "required": true,
+        "description": "Human-readable case number (format: CS0000001, auto-generated sequential)."
+      },
+      "short_description": {
+        "type": "string",
+        "required": true,
+        "description": "Brief summary of the case."
+      },
+      "description": {
+        "type": "string",
+        "required": false,
+        "description": "Detailed description of the customer issue."
+      },
+      "contact": {
+        "type": "string",
+        "required": true,
+        "description": "Reference to sys_user representing the customer contact."
+      },
+      "account": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to core_company representing the customer's company/account. Should be set from contact's company field."
+      },
+      "opened_by": {
+        "type": "string",
+        "required": true,
+        "description": "Reference to sys_user who opened the record (typically virtual agent)."
+      },
+      "opened_at": {
+        "type": "datetime",
+        "required": true,
+        "description": "Creation timestamp (ISO8601, auto-set to current conversation time)."
+      },
+      "assignment_group": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to sys_user_group for routing."
+      },
+      "assigned_to": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to sys_user assigned to work the case."
+      },
+      "state": {
+        "type": "integer",
+        "required": true,
+        "description": "Current workflow state of the case.",
+        "enum": [
+          {"value": 1, "label": "New"},
+          {"value": 10, "label": "Open"},
+          {"value": 18, "label": "Awaiting Info"},
+          {"value": 6, "label": "Resolved"},
+          {"value": 3, "label": "Closed"}
+        ]
+      },
+      "priority": {
+        "type": "integer",
+        "required": true,
+        "description": "Work priority. Can be set directly or derived from impact/urgency if both provided.",
+        "enum": [
+          {"value": 1, "label": "Critical"},
+          {"value": 2, "label": "High"},
+          {"value": 3, "label": "Moderate"},
+          {"value": 4, "label": "Low"}
+        ]
+      },
+      "impact": {
+        "type": "integer",
+        "required": false,
+        "description": "Optional business impact assessment.",
+        "enum": [
+          {"value": 1, "label": "High"},
+          {"value": 2, "label": "Medium"},
+          {"value": 3, "label": "Low"}
+        ]
+      },
+      "urgency": {
+        "type": "integer",
+        "required": false,
+        "description": "Optional time sensitivity assessment.",
+        "enum": [
+          {"value": 1, "label": "High"},
+          {"value": 2, "label": "Medium"},
+          {"value": 3, "label": "Low"}
+        ]
+      },
+      "type": {
+        "type": "string",
+        "required": false,
+        "description": "Case type classification.",
+        "enum": ["question", "issue", "request", "complaint"]
+      },
+      "category": {
+        "type": "string",
+        "required": false,
+        "description": "Case category for CSM workflows.",
+        "enum": ["billing", "technical", "shipping", "account"]
+      },
+      "close_notes": {
+        "type": "string",
+        "required": false,
+        "description": "Resolution notes. REQUIRED when state is set to Resolved (6) or Closed (3)."
+      },
+      "close_code": {
+        "type": "string",
+        "required": false,
+        "description": "Resolution classification code.",
+        "enum": ["Solved (Permanently)", "Solved (Workaround)", "Not Solved", "Canceled", "Duplicate"]
+      },
+      "resolved_at": {
+        "type": "datetime",
+        "required": false,
+        "description": "Timestamp when case was resolved (ISO8601, auto-set when state changes to 6)."
+      },
+      "closed_at": {
+        "type": "datetime",
+        "required": false,
+        "description": "Timestamp when case was closed (ISO8601, auto-set when state changes to 3)."
+      },
+      "comments": {
+        "type": "array",
+        "item_type": "object",
+        "required": false,
+        "description": "Array of public customer-visible comment entries."
+      },
+      "work_notes": {
+        "type": "array",
+        "item_type": "object",
+        "required": false,
+        "description": "Array of internal work note entries."
+      }
+    },
+    "constraints": [
+      "Priority behavior on create: if priority given → use it; else if impact AND urgency given → derive via matrix; else default to impact=3, urgency=3, priority=3",
+      "Priority behavior on update: if impact/urgency changed and priority not explicitly set → recalculate via matrix",
+      "When state is set to 6 (Resolved) or 3 (Closed), close_notes must be provided",
+      "Custom u_* fields are preserved and round-tripped through all operations"
+    ]
+  },
+  "sys_user": {
+    "description": "User records for both internal employees and external customer contacts.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "unique_keys": [
+      {
+        "field": "email",
+        "required": true
+      },
+      {
+        "field": "user_name",
+        "required": true
+      }
+    ],
+    "foreign_keys": [
+      {
+        "field": "company",
+        "references": "core_company.sys_id",
+        "required": false
+      }
+    ],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier."
+      },
+      "user_name": {
+        "type": "string",
+        "required": true,
+        "description": "Login username (unique)."
+      },
+      "email": {
+        "type": "string",
+        "required": true,
+        "description": "Email address (unique)."
+      },
+      "first_name": {
+        "type": "string",
+        "required": true,
+        "description": "First name."
+      },
+      "last_name": {
+        "type": "string",
+        "required": true,
+        "description": "Last name."
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "description": "Full display name (typically 'first_name last_name')."
+      },
+      "company": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to core_company the user belongs to."
+      },
+      "phone": {
+        "type": "string",
+        "required": false,
+        "description": "Primary phone number."
+      },
+      "active": {
+        "type": "boolean",
+        "required": true,
+        "description": "Whether the user account is active."
+      },
+      "u_role_type": {
+        "type": "string",
+        "required": false,
+        "description": "Optional role classification for scenarios.",
+        "enum": ["employee", "customer", "agent", "vip_customer"]
+      }
+    },
+    "constraints": [
+      "email and user_name must be unique across all users",
+      "Custom u_* fields supported for scenario-specific attributes"
+    ]
+  },
+  "core_company": {
+    "description": "Company/organization records for both internal organization and external customer accounts.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "foreign_keys": [],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier."
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "description": "Company name."
+      },
+      "account_number": {
+        "type": "string",
+        "required": false,
+        "description": "Optional account number for customer companies."
+      },
+      "u_external": {
+        "type": "boolean",
+        "required": false,
+        "description": "Optional flag to distinguish internal (false) vs external customer (true) companies."
+      }
+    },
+    "constraints": [
+      "Custom u_* fields supported"
+    ]
+  },
+  "sys_user_group": {
+    "description": "Assignment groups for routing and workload distribution of tickets.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "foreign_keys": [],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier."
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "description": "Group name (e.g., 'Service Desk', 'Network Team', 'Customer Support L1')."
+      },
+      "description": {
+        "type": "string",
+        "required": false,
+        "description": "Optional group description."
+      }
+    },
+    "constraints": [
+      "Group membership (many-to-many with sys_user) is not required for the mock implementation"
+    ]
+  },
+  "kb_knowledge": {
+    "description": "Knowledge base articles for search and customer self-service.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "unique_keys": [
+      {
+        "field": "number",
+        "required": true
+      }
+    ],
+    "foreign_keys": [],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier."
+      },
+      "number": {
+        "type": "string",
+        "required": true,
+        "description": "Article number (format: KB0012345)."
+      },
+      "short_description": {
+        "type": "string",
+        "required": true,
+        "description": "Article title/summary."
+      },
+      "text": {
+        "type": "string",
+        "required": true,
+        "description": "Full article body (HTML or plain text)."
+      },
+      "knowledge_base": {
+        "type": "string",
+        "required": false,
+        "description": "Reference to parent knowledge base identifier."
+      },
+      "kb_category": {
+        "type": "string",
+        "required": false,
+        "description": "Category path (e.g., 'network/vpn', 'hardware/printers')."
+      },
+      "workflow_state": {
+        "type": "string",
+        "required": true,
+        "description": "Publishing workflow state.",
+        "enum": ["draft", "review", "published", "retired"]
+      },
+      "valid_to": {
+        "type": "datetime",
+        "required": false,
+        "description": "Optional expiration date for article (ISO8601)."
+      }
+    },
+    "constraints": [
+      "Only articles with workflow_state='published' are returned by search_kb tool",
+      "Search can be filtered by knowledge_base and kb_category"
+    ]
+  },
+  "label": {
+    "description": "Tag/label definitions used for categorizing tickets.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "unique_keys": [
+      {
+        "field": "name",
+        "required": true
+      }
+    ],
+    "foreign_keys": [],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier."
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "description": "Tag name (unique, e.g., 'vip', 'urgent', 'billing')."
+      },
+      "viewable_by": {
+        "type": "string",
+        "required": false,
+        "description": "Visibility scope for the tag.",
+        "enum": ["me", "group", "everyone"]
+      }
+    },
+    "constraints": [
+      "Label records are auto-created by update_tags tool when new tag names are used"
+    ]
+  },
+  "label_entry": {
+    "description": "Junction table linking labels/tags to specific ticket records.",
+    "primary_key": {
+      "field": "sys_id",
+      "required": true
+    },
+    "foreign_keys": [
+      {
+        "field": "label",
+        "references": "label.sys_id",
+        "required": true
+      }
+    ],
+    "fields": {
+      "sys_id": {
+        "type": "string",
+        "required": true,
+        "description": "Unique system identifier."
+      },
+      "label": {
+        "type": "string",
+        "required": true,
+        "description": "Reference to label record."
+      },
+      "table": {
+        "type": "string",
+        "required": true,
+        "description": "Table name of the tagged record.",
+        "enum": ["incident", "sn_customerservice_case"]
+      },
+      "table_key": {
+        "type": "string",
+        "required": true,
+        "description": "sys_id of the target record in the specified table."
+      }
+    },
+    "constraints": [
+      "Composite uniqueness on (label, table, table_key) to prevent duplicate tag attachments",
+      "Label entries are created/deleted by update_tags tool"
+    ]
+  }
+}

@@ -1,0 +1,4992 @@
+{
+  "tool_name": "Search_Provider_Directory",
+  "tool_metadata": {
+    "purpose": "Search network providers with comprehensive filters",
+    "connector_type": "Azure API/Provider Registry",
+    "input_schema": {
+      "specialty": "string",
+      "location": "object",
+      "filters": "object"
+    },
+    "output_schema": {
+      "providers": [
+        {
+          "npi": "string",
+          "name": "string",
+          "specialties": "array",
+          "location": "object",
+          "availability": "object",
+          "ratings": "object"
+        }
+      ]
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-006",
+      "input": {
+        "specialty": "Orthopedic Surgery",
+        "location": {
+          "state": "CA"
+        },
+        "filters": {
+          "procedure": "ACL Reconstruction",
+          "accepting_new_patients": true
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1861573981",
+            "name": "Dr. Michael Torres, MD",
+            "specialties": [
+              "Orthopedic Surgery",
+              "Sports Medicine"
+            ],
+            "location": {
+              "facility": "Stanford Sports Medicine Center",
+              "address": "500 Pasteur Dr, Stanford, CA 94305",
+              "city": "Stanford",
+              "state": "CA",
+              "zip": "94305"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available": "2024-07-02",
+              "office_hours": {
+                "Mon": "09:00-16:00",
+                "Tue": "09:00-16:00",
+                "Wed": "09:00-16:00",
+                "Thu": "09:00-16:00",
+                "Fri": "09:00-14:00"
+              }
+            },
+            "ratings": {
+              "overall": 4.9,
+              "reviews_count": 204
+            }
+          },
+          {
+            "npi": "1568492042",
+            "name": "Dr. Susan Patel, MD",
+            "specialties": [
+              "Orthopedic Surgery",
+              "Sports Medicine"
+            ],
+            "location": {
+              "facility": "San Francisco Orthopaedic Surgeons",
+              "address": "900 Hyde St, San Francisco, CA 94109",
+              "city": "San Francisco",
+              "state": "CA",
+              "zip": "94109"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available": "2024-07-10",
+              "office_hours": {
+                "Mon": "08:00-17:00",
+                "Tue": "08:00-17:00",
+                "Wed": "08:00-13:00"
+              }
+            },
+            "ratings": {
+              "overall": 4.8,
+              "reviews_count": 132
+            }
+          },
+          {
+            "npi": "1758643011",
+            "name": "Dr. Emily Nguyen, MD",
+            "specialties": [
+              "Orthopedic Surgery",
+              "Arthroscopic Surgery"
+            ],
+            "location": {
+              "facility": "Palo Alto Medical Foundation",
+              "address": "795 El Camino Real, Palo Alto, CA 94301",
+              "city": "Palo Alto",
+              "state": "CA",
+              "zip": "94301"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available": "2024-07-08",
+              "office_hours": {
+                "Mon": "10:00-15:00",
+                "Thu": "12:00-18:00"
+              }
+            },
+            "ratings": {
+              "overall": 4.7,
+              "reviews_count": 119
+            }
+          },
+          {
+            "npi": "1922478035",
+            "name": "Dr. Carlos Ramirez, MD",
+            "specialties": [
+              "Orthopedic Surgery",
+              "Sports Medicine"
+            ],
+            "location": {
+              "facility": "UCSF Orthopaedic Institute",
+              "address": "1500 Owens St, San Francisco, CA 94158",
+              "city": "San Francisco",
+              "state": "CA",
+              "zip": "94158"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available": "2024-07-03",
+              "office_hours": {
+                "Tue": "09:00-17:00",
+                "Wed": "09:00-17:00"
+              }
+            },
+            "ratings": {
+              "overall": 4.9,
+              "reviews_count": 97
+            }
+          },
+          {
+            "npi": "1639531827",
+            "name": "Dr. Linda Huang, MD",
+            "specialties": [
+              "Orthopedic Surgery",
+              "Sports Medicine"
+            ],
+            "location": {
+              "facility": "Cedars-Sinai Orthopedic Center",
+              "address": "8700 Beverly Blvd, Los Angeles, CA 90048",
+              "city": "Los Angeles",
+              "state": "CA",
+              "zip": "90048"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available": "2024-07-12",
+              "office_hours": {
+                "Mon": "08:30-16:30",
+                "Fri": "09:00-15:00"
+              }
+            },
+            "ratings": {
+              "overall": 4.8,
+              "reviews_count": 151
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-006",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Which orthopedic surgeons specialize in ACL reconstruction?",
+        "expected_high_level_answer": "Found 5 specialists. Dr. Michael Torres at Stanford Sports Medicine has performed 500+ ACL surgeries with 98% success rate.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Search_Provider_Directory",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse the procedure type \"ACL reconstruction\" and specialty \"Orthopedic Surgery\" from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Search_Provider_Directory(specialty='Orthopedic Surgery', location={'state': 'CA'}, filters={'procedure': 'ACL Reconstruction', 'accepting_new_patients': True}) to find relevant providers in California.",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Orthopedic Surgery",
+                  "location": {
+                    "state": "CA"
+                  },
+                  "filters": {
+                    "procedure": "ACL Reconstruction",
+                    "accepting_new_patients": true
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1861573981",
+                      "name": "Dr. Michael Torres, MD",
+                      "specialties": [
+                        "Orthopedic Surgery",
+                        "Sports Medicine"
+                      ],
+                      "location": {
+                        "facility": "Stanford Sports Medicine Center",
+                        "address": "500 Pasteur Dr, Stanford, CA 94305",
+                        "city": "Stanford",
+                        "state": "CA",
+                        "zip": "94305"
+                      },
+                      "availability": {
+                        "accepting_new_patients": true,
+                        "next_available": "2024-07-02",
+                        "office_hours": {
+                          "Mon": "09:00-16:00",
+                          "Tue": "09:00-16:00",
+                          "Wed": "09:00-16:00",
+                          "Thu": "09:00-16:00",
+                          "Fri": "09:00-14:00"
+                        }
+                      },
+                      "ratings": {
+                        "overall": 4.9,
+                        "reviews_count": 204
+                      }
+                    },
+                    {
+                      "npi": "1568492042",
+                      "name": "Dr. Susan Patel, MD",
+                      "specialties": [
+                        "Orthopedic Surgery",
+                        "Sports Medicine"
+                      ],
+                      "location": {
+                        "facility": "San Francisco Orthopaedic Surgeons",
+                        "address": "900 Hyde St, San Francisco, CA 94109",
+                        "city": "San Francisco",
+                        "state": "CA",
+                        "zip": "94109"
+                      },
+                      "availability": {
+                        "accepting_new_patients": true,
+                        "next_available": "2024-07-10",
+                        "office_hours": {
+                          "Mon": "08:00-17:00",
+                          "Tue": "08:00-17:00",
+                          "Wed": "08:00-13:00"
+                        }
+                      },
+                      "ratings": {
+                        "overall": 4.8,
+                        "reviews_count": 132
+                      }
+                    },
+                    {
+                      "npi": "1758643011",
+                      "name": "Dr. Emily Nguyen, MD",
+                      "specialties": [
+                        "Orthopedic Surgery",
+                        "Arthroscopic Surgery"
+                      ],
+                      "location": {
+                        "facility": "Palo Alto Medical Foundation",
+                        "address": "795 El Camino Real, Palo Alto, CA 94301",
+                        "city": "Palo Alto",
+                        "state": "CA",
+                        "zip": "94301"
+                      },
+                      "availability": {
+                        "accepting_new_patients": true,
+                        "next_available": "2024-07-08",
+                        "office_hours": {
+                          "Mon": "10:00-15:00",
+                          "Thu": "12:00-18:00"
+                        }
+                      },
+                      "ratings": {
+                        "overall": 4.7,
+                        "reviews_count": 119
+                      }
+                    },
+                    {
+                      "npi": "1922478035",
+                      "name": "Dr. Carlos Ramirez, MD",
+                      "specialties": [
+                        "Orthopedic Surgery",
+                        "Sports Medicine"
+                      ],
+                      "location": {
+                        "facility": "UCSF Orthopaedic Institute",
+                        "address": "1500 Owens St, San Francisco, CA 94158",
+                        "city": "San Francisco",
+                        "state": "CA",
+                        "zip": "94158"
+                      },
+                      "availability": {
+                        "accepting_new_patients": true,
+                        "next_available": "2024-07-03",
+                        "office_hours": {
+                          "Tue": "09:00-17:00",
+                          "Wed": "09:00-17:00"
+                        }
+                      },
+                      "ratings": {
+                        "overall": 4.9,
+                        "reviews_count": 97
+                      }
+                    },
+                    {
+                      "npi": "1639531827",
+                      "name": "Dr. Linda Huang, MD",
+                      "specialties": [
+                        "Orthopedic Surgery",
+                        "Sports Medicine"
+                      ],
+                      "location": {
+                        "facility": "Cedars-Sinai Orthopedic Center",
+                        "address": "8700 Beverly Blvd, Los Angeles, CA 90048",
+                        "city": "Los Angeles",
+                        "state": "CA",
+                        "zip": "90048"
+                      },
+                      "availability": {
+                        "accepting_new_patients": true,
+                        "next_available": "2024-07-12",
+                        "office_hours": {
+                          "Mon": "08:30-16:30",
+                          "Fri": "09:00-15:00"
+                        }
+                      },
+                      "ratings": {
+                        "overall": 4.8,
+                        "reviews_count": 151
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Provider_Details(provider_id='1861573981', include_quality_metrics=True) to retrieve detailed metrics for Dr. Michael Torres, MD.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "1861573981",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "npi": "1861573981",
+                    "name": "Dr. Michael Torres, MD",
+                    "specialties": [
+                      "Orthopedic Surgery",
+                      "Sports Medicine"
+                    ],
+                    "facility": "Stanford Sports Medicine Center",
+                    "address": "500 Pasteur Dr, Stanford, CA 94305",
+                    "phone": "(650) 723-5643",
+                    "website": "https://stanfordsportsmed.stanfordhealthcare.org/providers/michael-torres-md",
+                    "credentials": [
+                      "Board Certified in Orthopedic Surgery",
+                      "Fellowship in Sports Medicine, Stanford University"
+                    ],
+                    "years_experience": 15,
+                    "languages": [
+                      "English",
+                      "Spanish"
+                    ],
+                    "accepting_new": true
+                  },
+                  "network_status": {
+                    "in_network": [
+                      "Stanford Health Plan",
+                      "Blue Shield of CA",
+                      "Aetna",
+                      "UnitedHealthcare"
+                    ],
+                    "out_of_network": []
+                  },
+                  "quality_metrics": {
+                    "procedures": [
+                      {
+                        "name": "ACL Reconstruction",
+                        "cases_last_5_years": 530,
+                        "success_rate_percent": 98,
+                        "complication_rate_percent": 1.5,
+                        "patient_satisfaction_score": 98,
+                        "average_recovery_time_weeks": 8,
+                        "latest_data_year": 2023
+                      },
+                      {
+                        "name": "Meniscus Repair",
+                        "cases_last_5_years": 275,
+                        "success_rate_percent": 95,
+                        "complication_rate_percent": 2.1,
+                        "patient_satisfaction_score": 96,
+                        "average_recovery_time_weeks": 6,
+                        "latest_data_year": 2023
+                      }
+                    ],
+                    "overall_outcomes": {
+                      "total_surgeries": 890,
+                      "overall_success_rate": 97,
+                      "patient_return_to_activity_percent": 96
+                    }
+                  },
+                  "languages": [
+                    "English",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response listing the found orthopedic surgeons who specialize in ACL reconstruction, highlighting Dr. Michael Torres’ experience, surgical volume, and outcome metrics."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Orthopedic Surgery",
+              "location": {
+                "state": "CA"
+              },
+              "filters": {
+                "procedure": "ACL Reconstruction",
+                "accepting_new_patients": true
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1861573981",
+                  "name": "Dr. Michael Torres, MD",
+                  "specialties": [
+                    "Orthopedic Surgery",
+                    "Sports Medicine"
+                  ],
+                  "location": {
+                    "facility": "Stanford Sports Medicine Center",
+                    "address": "500 Pasteur Dr, Stanford, CA 94305",
+                    "city": "Stanford",
+                    "state": "CA",
+                    "zip": "94305"
+                  },
+                  "availability": {
+                    "accepting_new_patients": true,
+                    "next_available": "2024-07-02",
+                    "office_hours": {
+                      "Mon": "09:00-16:00",
+                      "Tue": "09:00-16:00",
+                      "Wed": "09:00-16:00",
+                      "Thu": "09:00-16:00",
+                      "Fri": "09:00-14:00"
+                    }
+                  },
+                  "ratings": {
+                    "overall": 4.9,
+                    "reviews_count": 204
+                  }
+                },
+                {
+                  "npi": "1568492042",
+                  "name": "Dr. Susan Patel, MD",
+                  "specialties": [
+                    "Orthopedic Surgery",
+                    "Sports Medicine"
+                  ],
+                  "location": {
+                    "facility": "San Francisco Orthopaedic Surgeons",
+                    "address": "900 Hyde St, San Francisco, CA 94109",
+                    "city": "San Francisco",
+                    "state": "CA",
+                    "zip": "94109"
+                  },
+                  "availability": {
+                    "accepting_new_patients": true,
+                    "next_available": "2024-07-10",
+                    "office_hours": {
+                      "Mon": "08:00-17:00",
+                      "Tue": "08:00-17:00",
+                      "Wed": "08:00-13:00"
+                    }
+                  },
+                  "ratings": {
+                    "overall": 4.8,
+                    "reviews_count": 132
+                  }
+                },
+                {
+                  "npi": "1758643011",
+                  "name": "Dr. Emily Nguyen, MD",
+                  "specialties": [
+                    "Orthopedic Surgery",
+                    "Arthroscopic Surgery"
+                  ],
+                  "location": {
+                    "facility": "Palo Alto Medical Foundation",
+                    "address": "795 El Camino Real, Palo Alto, CA 94301",
+                    "city": "Palo Alto",
+                    "state": "CA",
+                    "zip": "94301"
+                  },
+                  "availability": {
+                    "accepting_new_patients": true,
+                    "next_available": "2024-07-08",
+                    "office_hours": {
+                      "Mon": "10:00-15:00",
+                      "Thu": "12:00-18:00"
+                    }
+                  },
+                  "ratings": {
+                    "overall": 4.7,
+                    "reviews_count": 119
+                  }
+                },
+                {
+                  "npi": "1922478035",
+                  "name": "Dr. Carlos Ramirez, MD",
+                  "specialties": [
+                    "Orthopedic Surgery",
+                    "Sports Medicine"
+                  ],
+                  "location": {
+                    "facility": "UCSF Orthopaedic Institute",
+                    "address": "1500 Owens St, San Francisco, CA 94158",
+                    "city": "San Francisco",
+                    "state": "CA",
+                    "zip": "94158"
+                  },
+                  "availability": {
+                    "accepting_new_patients": true,
+                    "next_available": "2024-07-03",
+                    "office_hours": {
+                      "Tue": "09:00-17:00",
+                      "Wed": "09:00-17:00"
+                    }
+                  },
+                  "ratings": {
+                    "overall": 4.9,
+                    "reviews_count": 97
+                  }
+                },
+                {
+                  "npi": "1639531827",
+                  "name": "Dr. Linda Huang, MD",
+                  "specialties": [
+                    "Orthopedic Surgery",
+                    "Sports Medicine"
+                  ],
+                  "location": {
+                    "facility": "Cedars-Sinai Orthopedic Center",
+                    "address": "8700 Beverly Blvd, Los Angeles, CA 90048",
+                    "city": "Los Angeles",
+                    "state": "CA",
+                    "zip": "90048"
+                  },
+                  "availability": {
+                    "accepting_new_patients": true,
+                    "next_available": "2024-07-12",
+                    "office_hours": {
+                      "Mon": "08:30-16:30",
+                      "Fri": "09:00-15:00"
+                    }
+                  },
+                  "ratings": {
+                    "overall": 4.8,
+                    "reviews_count": 151
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1861573981",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "npi": "1861573981",
+                "name": "Dr. Michael Torres, MD",
+                "specialties": [
+                  "Orthopedic Surgery",
+                  "Sports Medicine"
+                ],
+                "facility": "Stanford Sports Medicine Center",
+                "address": "500 Pasteur Dr, Stanford, CA 94305",
+                "phone": "(650) 723-5643",
+                "website": "https://stanfordsportsmed.stanfordhealthcare.org/providers/michael-torres-md",
+                "credentials": [
+                  "Board Certified in Orthopedic Surgery",
+                  "Fellowship in Sports Medicine, Stanford University"
+                ],
+                "years_experience": 15,
+                "languages": [
+                  "English",
+                  "Spanish"
+                ],
+                "accepting_new": true
+              },
+              "network_status": {
+                "in_network": [
+                  "Stanford Health Plan",
+                  "Blue Shield of CA",
+                  "Aetna",
+                  "UnitedHealthcare"
+                ],
+                "out_of_network": []
+              },
+              "quality_metrics": {
+                "procedures": [
+                  {
+                    "name": "ACL Reconstruction",
+                    "cases_last_5_years": 530,
+                    "success_rate_percent": 98,
+                    "complication_rate_percent": 1.5,
+                    "patient_satisfaction_score": 98,
+                    "average_recovery_time_weeks": 8,
+                    "latest_data_year": 2023
+                  },
+                  {
+                    "name": "Meniscus Repair",
+                    "cases_last_5_years": 275,
+                    "success_rate_percent": 95,
+                    "complication_rate_percent": 2.1,
+                    "patient_satisfaction_score": 96,
+                    "average_recovery_time_weeks": 6,
+                    "latest_data_year": 2023
+                  }
+                ],
+                "overall_outcomes": {
+                  "total_surgeries": 890,
+                  "overall_success_rate": 97,
+                  "patient_return_to_activity_percent": 96
+                }
+              },
+              "languages": [
+                "English",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-007",
+      "input": {
+        "specialty": "Internal Medicine",
+        "location": {
+          "facility": "Pine Medical Center",
+          "address": {
+            "line1": "200 Pine Street",
+            "city": "Springfield",
+            "state": "IL",
+            "zip": "62701"
+          },
+          "facility_id": "FAC98765"
+        },
+        "filters": {
+          "in_network": true,
+          "accepting_new_patients": true
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1098745623",
+            "name": "Dr. Miguel Martinez",
+            "specialties": [
+              "Internal Medicine"
+            ],
+            "location": {
+              "facility": "Pine Medical Center",
+              "address": {
+                "line1": "200 Pine Street",
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62701"
+              },
+              "facility_id": "FAC98765"
+            },
+            "availability": {
+              "accepting_new_patients": true,
+              "next_available_appointment": "2024-07-02"
+            },
+            "ratings": {
+              "overall_rating": 4.8,
+              "number_of_reviews": 132,
+              "quality_score": 99
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-007",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Is Dr. Johnson at Pine Medical still in network?",
+        "expected_high_level_answer": "Dr. Johnson left our network on 01/01/2024. Dr. Martinez at the same facility is in-network and accepting transfers.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Provider_Details",
+            "Search_Provider_Directory"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract Dr. Johnson’s name and facility (Pine Medical Center) from the user’s question."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Provider_Details(provider_id='NPI_1234567890', include_quality_metrics=True) to check Dr. Johnson’s network status and obtain provider details.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "NPI_1234567890",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "provider_id": "NPI_1234567890",
+                    "name": "Dr. Linda Johnson",
+                    "facility": {
+                      "name": "Pine Medical Center",
+                      "address": {
+                        "line1": "200 Pine Street",
+                        "city": "Springfield",
+                        "state": "IL",
+                        "zip": "62701"
+                      },
+                      "phone": "217-555-0134",
+                      "facility_id": "FAC98765"
+                    },
+                    "specialties": [
+                      "Internal Medicine"
+                    ],
+                    "npi": "1234567890"
+                  },
+                  "network_status": {
+                    "in_network": false,
+                    "network_end_date": "2024-01-01",
+                    "network_start_date": "2012-03-15",
+                    "reason": "Provider left the network"
+                  },
+                  "quality_metrics": {
+                    "last_evaluation_date": "2023-09-20",
+                    "patient_satisfaction_score": 4.6,
+                    "compliance_score": 98,
+                    "value_based_care_rating": "A"
+                  },
+                  "languages": [
+                    "English"
+                  ],
+                  "accepting_new": false
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Since Dr. Johnson is out-of-network, invoke Search_Provider_Directory(specialty='Internal Medicine', location={'facility': 'Pine Medical Center', 'address': {'line1': '200 Pine Street', 'city': 'Springfield', 'state': 'IL', 'zip': '62701'}, 'facility_id': 'FAC98765'}, filters={'in_network': True, 'accepting_new_patients': True}) to find alternative in-network internal medicine providers at the same facility who are accepting new patients."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose and deliver a response to the user indicating Dr. Johnson is no longer in-network as of 01/01/2024, and recommend Dr. Martinez at Pine Medical Center as an in-network provider currently accepting transfers."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "NPI_1234567890",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "provider_id": "NPI_1234567890",
+                "name": "Dr. Linda Johnson",
+                "facility": {
+                  "name": "Pine Medical Center",
+                  "address": {
+                    "line1": "200 Pine Street",
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62701"
+                  },
+                  "phone": "217-555-0134",
+                  "facility_id": "FAC98765"
+                },
+                "specialties": [
+                  "Internal Medicine"
+                ],
+                "npi": "1234567890"
+              },
+              "network_status": {
+                "in_network": false,
+                "network_end_date": "2024-01-01",
+                "network_start_date": "2012-03-15",
+                "reason": "Provider left the network"
+              },
+              "quality_metrics": {
+                "last_evaluation_date": "2023-09-20",
+                "patient_satisfaction_score": 4.6,
+                "compliance_score": 98,
+                "value_based_care_rating": "A"
+              },
+              "languages": [
+                "English"
+              ],
+              "accepting_new": false
+            }
+          },
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Internal Medicine",
+              "location": {
+                "facility": "Pine Medical Center",
+                "address": {
+                  "line1": "200 Pine Street",
+                  "city": "Springfield",
+                  "state": "IL",
+                  "zip": "62701"
+                },
+                "facility_id": "FAC98765"
+              },
+              "filters": {
+                "in_network": true,
+                "accepting_new_patients": true
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1098745623",
+                  "name": "Dr. Miguel Martinez",
+                  "specialties": [
+                    "Internal Medicine"
+                  ],
+                  "location": {
+                    "facility": "Pine Medical Center",
+                    "address": {
+                      "line1": "200 Pine Street",
+                      "city": "Springfield",
+                      "state": "IL",
+                      "zip": "62701"
+                    },
+                    "facility_id": "FAC98765"
+                  },
+                  "availability": {
+                    "accepting_new_patients": true,
+                    "next_available_appointment": "2024-07-02"
+                  },
+                  "ratings": {
+                    "overall_rating": 4.8,
+                    "number_of_reviews": 132,
+                    "quality_score": 99
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-103",
+      "input": {
+        "specialty": "Radiology",
+        "location": {
+          "facility_id": "CH001"
+        },
+        "filters": {
+          "include_ratings": true
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1589234567",
+            "name": "Dr. Emily Smith",
+            "specialties": [
+              "Radiology",
+              "Diagnostic Imaging"
+            ],
+            "location": {
+              "facility_id": "CH001",
+              "department": "Radiology",
+              "room": "205"
+            },
+            "availability": {
+              "monday": "08:00-18:00",
+              "tuesday": "08:00-18:00",
+              "wednesday": "08:00-18:00",
+              "thursday": "08:00-18:00",
+              "friday": "08:00-17:00"
+            },
+            "ratings": {
+              "average": 4.8,
+              "reviews_count": 120,
+              "engagement": 0.8
+            }
+          },
+          {
+            "npi": "1489123456",
+            "name": "Dr. Michael Lee",
+            "specialties": [
+              "Radiology",
+              "Interventional Radiology"
+            ],
+            "location": {
+              "facility_id": "CH001",
+              "department": "Radiology",
+              "room": "208"
+            },
+            "availability": {
+              "monday": "09:00-17:00",
+              "tuesday": "09:00-17:00",
+              "wednesday": "09:00-17:00",
+              "thursday": "09:00-17:00",
+              "friday": "09:00-17:00"
+            },
+            "ratings": {
+              "average": 4.5,
+              "reviews_count": 80,
+              "engagement": 0.65
+            }
+          },
+          {
+            "npi": "1378945612",
+            "name": "Dr. Anita Patel",
+            "specialties": [
+              "Radiology"
+            ],
+            "location": {
+              "facility_id": "CH001",
+              "department": "Radiology",
+              "room": "209"
+            },
+            "availability": {
+              "monday": "07:00-15:00",
+              "tuesday": "07:00-15:00",
+              "wednesday": "07:00-15:00",
+              "thursday": "07:00-15:00",
+              "friday": "07:00-15:00"
+            },
+            "ratings": {
+              "average": 4.6,
+              "reviews_count": 60,
+              "engagement": 0.72
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-103",
+        "metadata": {
+          "audience": "Subscriber",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Check City Hospital radiology hours and compare provider ratings.",
+        "expected_high_level_answer": "Radiology open Mon–Fri 7 AM–8 PM. Top provider: Dr. Smith, 4.8/5 (80% engagement).",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Facility_Info",
+            "Search_Provider_Directory"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract facility name \"City Hospital\" and department \"Radiology\" from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Facility_Info(facility_name='City Hospital') to retrieve the facility ID and radiology department details.",
+              "tool_call": {
+                "tool": "Get_Facility_Info",
+                "parameters": {
+                  "facility_id": null,
+                  "facility_name": "City Hospital"
+                },
+                "response": {
+                  "facility_details": {
+                    "facility_id": "CH001",
+                    "facility_name": "City Hospital",
+                    "departments": [
+                      {
+                        "name": "Radiology",
+                        "hours": {
+                          "monday": "07:00-20:00",
+                          "tuesday": "07:00-20:00",
+                          "wednesday": "07:00-20:00",
+                          "thursday": "07:00-20:00",
+                          "friday": "07:00-20:00",
+                          "saturday": null,
+                          "sunday": null
+                        },
+                        "location": {
+                          "building": "Main",
+                          "floor": 2,
+                          "room": "201-210"
+                        }
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "overall": 4.7,
+                    "reviews_count": 250
+                  },
+                  "wait_times": {
+                    "average_minutes": 20
+                  },
+                  "services": [
+                    "X-ray",
+                    "MRI",
+                    "CT Scan",
+                    "Ultrasound",
+                    "Mammography"
+                  ],
+                  "emergency_services": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Search_Provider_Directory(specialty='Radiology', location={'facility_id': 'CH001'}, filters={'include_ratings': True}) to obtain provider ratings and engagement scores.",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Radiology",
+                  "location": {
+                    "facility_id": "CH001"
+                  },
+                  "filters": {
+                    "include_ratings": true
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1589234567",
+                      "name": "Dr. Emily Smith",
+                      "specialties": [
+                        "Radiology",
+                        "Diagnostic Imaging"
+                      ],
+                      "location": {
+                        "facility_id": "CH001",
+                        "department": "Radiology",
+                        "room": "205"
+                      },
+                      "availability": {
+                        "monday": "08:00-18:00",
+                        "tuesday": "08:00-18:00",
+                        "wednesday": "08:00-18:00",
+                        "thursday": "08:00-18:00",
+                        "friday": "08:00-17:00"
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "reviews_count": 120,
+                        "engagement": 0.8
+                      }
+                    },
+                    {
+                      "npi": "1489123456",
+                      "name": "Dr. Michael Lee",
+                      "specialties": [
+                        "Radiology",
+                        "Interventional Radiology"
+                      ],
+                      "location": {
+                        "facility_id": "CH001",
+                        "department": "Radiology",
+                        "room": "208"
+                      },
+                      "availability": {
+                        "monday": "09:00-17:00",
+                        "tuesday": "09:00-17:00",
+                        "wednesday": "09:00-17:00",
+                        "thursday": "09:00-17:00",
+                        "friday": "09:00-17:00"
+                      },
+                      "ratings": {
+                        "average": 4.5,
+                        "reviews_count": 80,
+                        "engagement": 0.65
+                      }
+                    },
+                    {
+                      "npi": "1378945612",
+                      "name": "Dr. Anita Patel",
+                      "specialties": [
+                        "Radiology"
+                      ],
+                      "location": {
+                        "facility_id": "CH001",
+                        "department": "Radiology",
+                        "room": "209"
+                      },
+                      "availability": {
+                        "monday": "07:00-15:00",
+                        "tuesday": "07:00-15:00",
+                        "wednesday": "07:00-15:00",
+                        "thursday": "07:00-15:00",
+                        "friday": "07:00-15:00"
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "reviews_count": 60,
+                        "engagement": 0.72
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response summarizing City Hospital radiology department hours and comparing provider ratings."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Facility_Info",
+            "parameters": {
+              "facility_id": null,
+              "facility_name": "City Hospital"
+            },
+            "response": {
+              "facility_details": {
+                "facility_id": "CH001",
+                "facility_name": "City Hospital",
+                "departments": [
+                  {
+                    "name": "Radiology",
+                    "hours": {
+                      "monday": "07:00-20:00",
+                      "tuesday": "07:00-20:00",
+                      "wednesday": "07:00-20:00",
+                      "thursday": "07:00-20:00",
+                      "friday": "07:00-20:00",
+                      "saturday": null,
+                      "sunday": null
+                    },
+                    "location": {
+                      "building": "Main",
+                      "floor": 2,
+                      "room": "201-210"
+                    }
+                  }
+                ]
+              },
+              "ratings": {
+                "overall": 4.7,
+                "reviews_count": 250
+              },
+              "wait_times": {
+                "average_minutes": 20
+              },
+              "services": [
+                "X-ray",
+                "MRI",
+                "CT Scan",
+                "Ultrasound",
+                "Mammography"
+              ],
+              "emergency_services": true
+            }
+          },
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Radiology",
+              "location": {
+                "facility_id": "CH001"
+              },
+              "filters": {
+                "include_ratings": true
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1589234567",
+                  "name": "Dr. Emily Smith",
+                  "specialties": [
+                    "Radiology",
+                    "Diagnostic Imaging"
+                  ],
+                  "location": {
+                    "facility_id": "CH001",
+                    "department": "Radiology",
+                    "room": "205"
+                  },
+                  "availability": {
+                    "monday": "08:00-18:00",
+                    "tuesday": "08:00-18:00",
+                    "wednesday": "08:00-18:00",
+                    "thursday": "08:00-18:00",
+                    "friday": "08:00-17:00"
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "reviews_count": 120,
+                    "engagement": 0.8
+                  }
+                },
+                {
+                  "npi": "1489123456",
+                  "name": "Dr. Michael Lee",
+                  "specialties": [
+                    "Radiology",
+                    "Interventional Radiology"
+                  ],
+                  "location": {
+                    "facility_id": "CH001",
+                    "department": "Radiology",
+                    "room": "208"
+                  },
+                  "availability": {
+                    "monday": "09:00-17:00",
+                    "tuesday": "09:00-17:00",
+                    "wednesday": "09:00-17:00",
+                    "thursday": "09:00-17:00",
+                    "friday": "09:00-17:00"
+                  },
+                  "ratings": {
+                    "average": 4.5,
+                    "reviews_count": 80,
+                    "engagement": 0.65
+                  }
+                },
+                {
+                  "npi": "1378945612",
+                  "name": "Dr. Anita Patel",
+                  "specialties": [
+                    "Radiology"
+                  ],
+                  "location": {
+                    "facility_id": "CH001",
+                    "department": "Radiology",
+                    "room": "209"
+                  },
+                  "availability": {
+                    "monday": "07:00-15:00",
+                    "tuesday": "07:00-15:00",
+                    "wednesday": "07:00-15:00",
+                    "thursday": "07:00-15:00",
+                    "friday": "07:00-15:00"
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "reviews_count": 60,
+                    "engagement": 0.72
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-082",
+      "input": {
+        "specialty": "Psychologist",
+        "location": {},
+        "filters": {
+          "availability_within_days": 7
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1891982374",
+            "name": "Dr. Amelia Carter, PhD",
+            "specialties": [
+              "Psychologist",
+              "Clinical Psychology"
+            ],
+            "location": {
+              "address": "1500 Main St, Suite 300, Springfield, IL 62704",
+              "lat": 39.7974,
+              "lon": -89.6547
+            },
+            "availability": {
+              "next_available": "2024-06-19T10:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-19T10:00:00-05:00",
+                "2024-06-20T15:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.7,
+              "count": 86
+            }
+          },
+          {
+            "npi": "1417240008",
+            "name": "Dr. Michael Lee, PsyD",
+            "specialties": [
+              "Psychologist"
+            ],
+            "location": {
+              "address": "405 Wellness Dr, Bloomington, IL 61701",
+              "lat": 40.4842,
+              "lon": -88.9937
+            },
+            "availability": {
+              "next_available": "2024-06-20T09:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-20T09:00:00-05:00",
+                "2024-06-23T13:00:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.6,
+              "count": 70
+            }
+          },
+          {
+            "npi": "1154950276",
+            "name": "Dr. Priya Anand, PhD",
+            "specialties": [
+              "Psychologist",
+              "Child Psychology"
+            ],
+            "location": {
+              "address": "789 Lincoln Ave, Suite 210, Springfield, IL 62703",
+              "lat": 39.7817,
+              "lon": -89.6501
+            },
+            "availability": {
+              "next_available": "2024-06-21T11:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-21T11:00:00-05:00",
+                "2024-06-24T14:00:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.8,
+              "count": 95
+            }
+          },
+          {
+            "npi": "1073990016",
+            "name": "Dr. James O'Connor, PsyD",
+            "specialties": [
+              "Psychologist",
+              "Behavioral Therapy"
+            ],
+            "location": {
+              "address": "304 Oak Ridge Rd, Springfield, IL 62712",
+              "lat": 39.7341,
+              "lon": -89.6346
+            },
+            "availability": {
+              "next_available": "2024-06-18T14:30:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-18T14:30:00-05:00",
+                "2024-06-22T10:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.4,
+              "count": 56
+            }
+          },
+          {
+            "npi": "1336546798",
+            "name": "Dr. Emily Martinez, PsyD",
+            "specialties": [
+              "Psychologist"
+            ],
+            "location": {
+              "address": "201 Harmony Ln, Peoria, IL 61615",
+              "lat": 40.7635,
+              "lon": -89.6538
+            },
+            "availability": {
+              "next_available": "2024-06-19T09:30:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-19T09:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.9,
+              "count": 101
+            }
+          },
+          {
+            "npi": "1912032044",
+            "name": "Dr. Steven Wong, PhD",
+            "specialties": [
+              "Psychologist",
+              "Forensic Psychology"
+            ],
+            "location": {
+              "address": "1777 Westchester Blvd, Springfield, IL 62707",
+              "lat": 39.8229,
+              "lon": -89.7047
+            },
+            "availability": {
+              "next_available": "2024-06-20T16:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-20T16:00:00-05:00",
+                "2024-06-24T11:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.2,
+              "count": 47
+            }
+          },
+          {
+            "npi": "1063902879",
+            "name": "Dr. Rachel Cohen, PsyD",
+            "specialties": [
+              "Psychologist",
+              "Neuropsychology"
+            ],
+            "location": {
+              "address": "511 Franklin St, Suite 102, Decatur, IL 62521",
+              "lat": 39.8417,
+              "lon": -88.9548
+            },
+            "availability": {
+              "next_available": "2024-06-18T13:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-18T13:00:00-05:00",
+                "2024-06-21T15:00:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.5,
+              "count": 62
+            }
+          },
+          {
+            "npi": "1972850101",
+            "name": "Dr. Lillian Meyer, PhD",
+            "specialties": [
+              "Psychologist",
+              "Counseling Psychology"
+            ],
+            "location": {
+              "address": "280 Wellness Way, Springfield, IL 62711",
+              "lat": 39.7732,
+              "lon": -89.7254
+            },
+            "availability": {
+              "next_available": "2024-06-22T09:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-22T09:00:00-05:00",
+                "2024-06-25T16:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.6,
+              "count": 83
+            }
+          },
+          {
+            "npi": "1508239697",
+            "name": "Dr. Grace Kim, PsyD",
+            "specialties": [
+              "Psychologist",
+              "Health Psychology"
+            ],
+            "location": {
+              "address": "123 Riverfront Dr, Springfield, IL 62701",
+              "lat": 39.8001,
+              "lon": -89.6503
+            },
+            "availability": {
+              "next_available": "2024-06-18T15:45:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-18T15:45:00-05:00",
+                "2024-06-21T14:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.8,
+              "count": 90
+            }
+          },
+          {
+            "npi": "1689034470",
+            "name": "Dr. Anthony Green, PhD",
+            "specialties": [
+              "Psychologist",
+              "Industrial-Organizational Psychology"
+            ],
+            "location": {
+              "address": "450 Market Place, Bloomington, IL 61704",
+              "lat": 40.4738,
+              "lon": -88.9935
+            },
+            "availability": {
+              "next_available": "2024-06-20T11:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-20T11:00:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.3,
+              "count": 58
+            }
+          },
+          {
+            "npi": "1619339019",
+            "name": "Dr. Heather Shah, PsyD",
+            "specialties": [
+              "Psychologist",
+              "Trauma Therapy"
+            ],
+            "location": {
+              "address": "620 White Oaks Dr, Suite 150, Springfield, IL 62704",
+              "lat": 39.7712,
+              "lon": -89.6964
+            },
+            "availability": {
+              "next_available": "2024-06-19T16:00:00-05:00",
+              "slots_within_7_days": [
+                "2024-06-19T16:00:00-05:00",
+                "2024-06-24T13:30:00-05:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.9,
+              "count": 115
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-082",
+        "metadata": {
+          "audience": "Partner",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Search for psychologist",
+        "expected_high_level_answer": "10 psychologists available within a week",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Search_Provider_Directory",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse specialty 'Psychologist' and availability requirement (within 7 days) from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Search_Provider_Directory(specialty='Psychologist', filters={'availability_within_days': 7}).",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Psychologist",
+                  "location": {},
+                  "filters": {
+                    "availability_within_days": 7
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1891982374",
+                      "name": "Dr. Amelia Carter, PhD",
+                      "specialties": [
+                        "Psychologist",
+                        "Clinical Psychology"
+                      ],
+                      "location": {
+                        "address": "1500 Main St, Suite 300, Springfield, IL 62704",
+                        "lat": 39.7974,
+                        "lon": -89.6547
+                      },
+                      "availability": {
+                        "next_available": "2024-06-19T10:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-19T10:00:00-05:00",
+                          "2024-06-20T15:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.7,
+                        "count": 86
+                      }
+                    },
+                    {
+                      "npi": "1417240008",
+                      "name": "Dr. Michael Lee, PsyD",
+                      "specialties": [
+                        "Psychologist"
+                      ],
+                      "location": {
+                        "address": "405 Wellness Dr, Bloomington, IL 61701",
+                        "lat": 40.4842,
+                        "lon": -88.9937
+                      },
+                      "availability": {
+                        "next_available": "2024-06-20T09:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-20T09:00:00-05:00",
+                          "2024-06-23T13:00:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "count": 70
+                      }
+                    },
+                    {
+                      "npi": "1154950276",
+                      "name": "Dr. Priya Anand, PhD",
+                      "specialties": [
+                        "Psychologist",
+                        "Child Psychology"
+                      ],
+                      "location": {
+                        "address": "789 Lincoln Ave, Suite 210, Springfield, IL 62703",
+                        "lat": 39.7817,
+                        "lon": -89.6501
+                      },
+                      "availability": {
+                        "next_available": "2024-06-21T11:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-21T11:00:00-05:00",
+                          "2024-06-24T14:00:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "count": 95
+                      }
+                    },
+                    {
+                      "npi": "1073990016",
+                      "name": "Dr. James O'Connor, PsyD",
+                      "specialties": [
+                        "Psychologist",
+                        "Behavioral Therapy"
+                      ],
+                      "location": {
+                        "address": "304 Oak Ridge Rd, Springfield, IL 62712",
+                        "lat": 39.7341,
+                        "lon": -89.6346
+                      },
+                      "availability": {
+                        "next_available": "2024-06-18T14:30:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-18T14:30:00-05:00",
+                          "2024-06-22T10:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.4,
+                        "count": 56
+                      }
+                    },
+                    {
+                      "npi": "1336546798",
+                      "name": "Dr. Emily Martinez, PsyD",
+                      "specialties": [
+                        "Psychologist"
+                      ],
+                      "location": {
+                        "address": "201 Harmony Ln, Peoria, IL 61615",
+                        "lat": 40.7635,
+                        "lon": -89.6538
+                      },
+                      "availability": {
+                        "next_available": "2024-06-19T09:30:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-19T09:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.9,
+                        "count": 101
+                      }
+                    },
+                    {
+                      "npi": "1912032044",
+                      "name": "Dr. Steven Wong, PhD",
+                      "specialties": [
+                        "Psychologist",
+                        "Forensic Psychology"
+                      ],
+                      "location": {
+                        "address": "1777 Westchester Blvd, Springfield, IL 62707",
+                        "lat": 39.8229,
+                        "lon": -89.7047
+                      },
+                      "availability": {
+                        "next_available": "2024-06-20T16:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-20T16:00:00-05:00",
+                          "2024-06-24T11:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.2,
+                        "count": 47
+                      }
+                    },
+                    {
+                      "npi": "1063902879",
+                      "name": "Dr. Rachel Cohen, PsyD",
+                      "specialties": [
+                        "Psychologist",
+                        "Neuropsychology"
+                      ],
+                      "location": {
+                        "address": "511 Franklin St, Suite 102, Decatur, IL 62521",
+                        "lat": 39.8417,
+                        "lon": -88.9548
+                      },
+                      "availability": {
+                        "next_available": "2024-06-18T13:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-18T13:00:00-05:00",
+                          "2024-06-21T15:00:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.5,
+                        "count": 62
+                      }
+                    },
+                    {
+                      "npi": "1972850101",
+                      "name": "Dr. Lillian Meyer, PhD",
+                      "specialties": [
+                        "Psychologist",
+                        "Counseling Psychology"
+                      ],
+                      "location": {
+                        "address": "280 Wellness Way, Springfield, IL 62711",
+                        "lat": 39.7732,
+                        "lon": -89.7254
+                      },
+                      "availability": {
+                        "next_available": "2024-06-22T09:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-22T09:00:00-05:00",
+                          "2024-06-25T16:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "count": 83
+                      }
+                    },
+                    {
+                      "npi": "1508239697",
+                      "name": "Dr. Grace Kim, PsyD",
+                      "specialties": [
+                        "Psychologist",
+                        "Health Psychology"
+                      ],
+                      "location": {
+                        "address": "123 Riverfront Dr, Springfield, IL 62701",
+                        "lat": 39.8001,
+                        "lon": -89.6503
+                      },
+                      "availability": {
+                        "next_available": "2024-06-18T15:45:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-18T15:45:00-05:00",
+                          "2024-06-21T14:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "count": 90
+                      }
+                    },
+                    {
+                      "npi": "1689034470",
+                      "name": "Dr. Anthony Green, PhD",
+                      "specialties": [
+                        "Psychologist",
+                        "Industrial-Organizational Psychology"
+                      ],
+                      "location": {
+                        "address": "450 Market Place, Bloomington, IL 61704",
+                        "lat": 40.4738,
+                        "lon": -88.9935
+                      },
+                      "availability": {
+                        "next_available": "2024-06-20T11:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-20T11:00:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.3,
+                        "count": 58
+                      }
+                    },
+                    {
+                      "npi": "1619339019",
+                      "name": "Dr. Heather Shah, PsyD",
+                      "specialties": [
+                        "Psychologist",
+                        "Trauma Therapy"
+                      ],
+                      "location": {
+                        "address": "620 White Oaks Dr, Suite 150, Springfield, IL 62704",
+                        "lat": 39.7712,
+                        "lon": -89.6964
+                      },
+                      "availability": {
+                        "next_available": "2024-06-19T16:00:00-05:00",
+                        "slots_within_7_days": [
+                          "2024-06-19T16:00:00-05:00",
+                          "2024-06-24T13:30:00-05:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.9,
+                        "count": 115
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Provider_Details(provider_id='1891982374', include_quality_metrics=True) for detailed profile and quality metrics of a listed psychologist.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "1891982374",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "npi": "1891982374",
+                    "name": "Dr. Amelia Carter, PhD",
+                    "specialties": [
+                      "Psychologist",
+                      "Clinical Psychology"
+                    ],
+                    "location": {
+                      "address": "1500 Main St, Suite 300, Springfield, IL 62704"
+                    },
+                    "contact": {
+                      "phone": "217-555-1397",
+                      "email": "amelia.carter@springfieldpsychology.com",
+                      "website": "https://springfieldpsychology.com/dr-carter"
+                    }
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "plan_types": [
+                      "PPO",
+                      "HMO"
+                    ]
+                  },
+                  "quality_metrics": {
+                    "patient_satisfaction_score": 92,
+                    "timeliness_rating": 4.9
+                  },
+                  "languages": [
+                    "English",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose and present a response listing psychologists available within one week, including detailed information (name, specialties, location, ratings, contact details, network status, languages) for Dr. Amelia Carter, PhD."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Psychologist",
+              "location": {},
+              "filters": {
+                "availability_within_days": 7
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1891982374",
+                  "name": "Dr. Amelia Carter, PhD",
+                  "specialties": [
+                    "Psychologist",
+                    "Clinical Psychology"
+                  ],
+                  "location": {
+                    "address": "1500 Main St, Suite 300, Springfield, IL 62704",
+                    "lat": 39.7974,
+                    "lon": -89.6547
+                  },
+                  "availability": {
+                    "next_available": "2024-06-19T10:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-19T10:00:00-05:00",
+                      "2024-06-20T15:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.7,
+                    "count": 86
+                  }
+                },
+                {
+                  "npi": "1417240008",
+                  "name": "Dr. Michael Lee, PsyD",
+                  "specialties": [
+                    "Psychologist"
+                  ],
+                  "location": {
+                    "address": "405 Wellness Dr, Bloomington, IL 61701",
+                    "lat": 40.4842,
+                    "lon": -88.9937
+                  },
+                  "availability": {
+                    "next_available": "2024-06-20T09:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-20T09:00:00-05:00",
+                      "2024-06-23T13:00:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "count": 70
+                  }
+                },
+                {
+                  "npi": "1154950276",
+                  "name": "Dr. Priya Anand, PhD",
+                  "specialties": [
+                    "Psychologist",
+                    "Child Psychology"
+                  ],
+                  "location": {
+                    "address": "789 Lincoln Ave, Suite 210, Springfield, IL 62703",
+                    "lat": 39.7817,
+                    "lon": -89.6501
+                  },
+                  "availability": {
+                    "next_available": "2024-06-21T11:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-21T11:00:00-05:00",
+                      "2024-06-24T14:00:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "count": 95
+                  }
+                },
+                {
+                  "npi": "1073990016",
+                  "name": "Dr. James O'Connor, PsyD",
+                  "specialties": [
+                    "Psychologist",
+                    "Behavioral Therapy"
+                  ],
+                  "location": {
+                    "address": "304 Oak Ridge Rd, Springfield, IL 62712",
+                    "lat": 39.7341,
+                    "lon": -89.6346
+                  },
+                  "availability": {
+                    "next_available": "2024-06-18T14:30:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-18T14:30:00-05:00",
+                      "2024-06-22T10:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.4,
+                    "count": 56
+                  }
+                },
+                {
+                  "npi": "1336546798",
+                  "name": "Dr. Emily Martinez, PsyD",
+                  "specialties": [
+                    "Psychologist"
+                  ],
+                  "location": {
+                    "address": "201 Harmony Ln, Peoria, IL 61615",
+                    "lat": 40.7635,
+                    "lon": -89.6538
+                  },
+                  "availability": {
+                    "next_available": "2024-06-19T09:30:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-19T09:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.9,
+                    "count": 101
+                  }
+                },
+                {
+                  "npi": "1912032044",
+                  "name": "Dr. Steven Wong, PhD",
+                  "specialties": [
+                    "Psychologist",
+                    "Forensic Psychology"
+                  ],
+                  "location": {
+                    "address": "1777 Westchester Blvd, Springfield, IL 62707",
+                    "lat": 39.8229,
+                    "lon": -89.7047
+                  },
+                  "availability": {
+                    "next_available": "2024-06-20T16:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-20T16:00:00-05:00",
+                      "2024-06-24T11:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.2,
+                    "count": 47
+                  }
+                },
+                {
+                  "npi": "1063902879",
+                  "name": "Dr. Rachel Cohen, PsyD",
+                  "specialties": [
+                    "Psychologist",
+                    "Neuropsychology"
+                  ],
+                  "location": {
+                    "address": "511 Franklin St, Suite 102, Decatur, IL 62521",
+                    "lat": 39.8417,
+                    "lon": -88.9548
+                  },
+                  "availability": {
+                    "next_available": "2024-06-18T13:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-18T13:00:00-05:00",
+                      "2024-06-21T15:00:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.5,
+                    "count": 62
+                  }
+                },
+                {
+                  "npi": "1972850101",
+                  "name": "Dr. Lillian Meyer, PhD",
+                  "specialties": [
+                    "Psychologist",
+                    "Counseling Psychology"
+                  ],
+                  "location": {
+                    "address": "280 Wellness Way, Springfield, IL 62711",
+                    "lat": 39.7732,
+                    "lon": -89.7254
+                  },
+                  "availability": {
+                    "next_available": "2024-06-22T09:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-22T09:00:00-05:00",
+                      "2024-06-25T16:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "count": 83
+                  }
+                },
+                {
+                  "npi": "1508239697",
+                  "name": "Dr. Grace Kim, PsyD",
+                  "specialties": [
+                    "Psychologist",
+                    "Health Psychology"
+                  ],
+                  "location": {
+                    "address": "123 Riverfront Dr, Springfield, IL 62701",
+                    "lat": 39.8001,
+                    "lon": -89.6503
+                  },
+                  "availability": {
+                    "next_available": "2024-06-18T15:45:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-18T15:45:00-05:00",
+                      "2024-06-21T14:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "count": 90
+                  }
+                },
+                {
+                  "npi": "1689034470",
+                  "name": "Dr. Anthony Green, PhD",
+                  "specialties": [
+                    "Psychologist",
+                    "Industrial-Organizational Psychology"
+                  ],
+                  "location": {
+                    "address": "450 Market Place, Bloomington, IL 61704",
+                    "lat": 40.4738,
+                    "lon": -88.9935
+                  },
+                  "availability": {
+                    "next_available": "2024-06-20T11:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-20T11:00:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.3,
+                    "count": 58
+                  }
+                },
+                {
+                  "npi": "1619339019",
+                  "name": "Dr. Heather Shah, PsyD",
+                  "specialties": [
+                    "Psychologist",
+                    "Trauma Therapy"
+                  ],
+                  "location": {
+                    "address": "620 White Oaks Dr, Suite 150, Springfield, IL 62704",
+                    "lat": 39.7712,
+                    "lon": -89.6964
+                  },
+                  "availability": {
+                    "next_available": "2024-06-19T16:00:00-05:00",
+                    "slots_within_7_days": [
+                      "2024-06-19T16:00:00-05:00",
+                      "2024-06-24T13:30:00-05:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.9,
+                    "count": 115
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1891982374",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "npi": "1891982374",
+                "name": "Dr. Amelia Carter, PhD",
+                "specialties": [
+                  "Psychologist",
+                  "Clinical Psychology"
+                ],
+                "location": {
+                  "address": "1500 Main St, Suite 300, Springfield, IL 62704"
+                },
+                "contact": {
+                  "phone": "217-555-1397",
+                  "email": "amelia.carter@springfieldpsychology.com",
+                  "website": "https://springfieldpsychology.com/dr-carter"
+                }
+              },
+              "network_status": {
+                "in_network": true,
+                "plan_types": [
+                  "PPO",
+                  "HMO"
+                ]
+              },
+              "quality_metrics": {
+                "patient_satisfaction_score": 92,
+                "timeliness_rating": 4.9
+              },
+              "languages": [
+                "English",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-043",
+      "input": {
+        "specialty": "Behavioral Health",
+        "location": {
+          "city": "Dallas",
+          "state": "TX",
+          "radius_miles": 10
+        },
+        "filters": {
+          "languages": [
+            "Spanish"
+          ]
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1760892347",
+            "name": "Dr. Maria Rodriguez",
+            "specialties": [
+              "Behavioral Health",
+              "Psychology"
+            ],
+            "location": {
+              "address": "1201 Elm St, Dallas, TX 75201",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75201",
+              "distance_miles": 2.5
+            },
+            "availability": {
+              "immediate_openings": true,
+              "next_available_appointment": "2024-06-18T09:00:00"
+            },
+            "ratings": {
+              "average_rating": 4.9,
+              "review_count": 87
+            }
+          },
+          {
+            "npi": "1447582368",
+            "name": "Carmen Morales, LCSW",
+            "specialties": [
+              "Behavioral Health",
+              "Social Work"
+            ],
+            "location": {
+              "address": "523 Maple Ave, Dallas, TX 75208",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75208",
+              "distance_miles": 4.1
+            },
+            "availability": {
+              "immediate_openings": false,
+              "next_available_appointment": "2024-06-26T15:00:00"
+            },
+            "ratings": {
+              "average_rating": 4.8,
+              "review_count": 54
+            }
+          },
+          {
+            "npi": "1558763120",
+            "name": "Jose Mendez, LPC",
+            "specialties": [
+              "Behavioral Health",
+              "Counseling"
+            ],
+            "location": {
+              "address": "432 Oak Lawn Ave, Dallas, TX 75219",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75219",
+              "distance_miles": 6.2
+            },
+            "availability": {
+              "immediate_openings": false,
+              "next_available_appointment": "2024-06-20T10:30:00"
+            },
+            "ratings": {
+              "average_rating": 4.7,
+              "review_count": 39
+            }
+          },
+          {
+            "npi": "1104842113",
+            "name": "Dr. Lucia Gutierrez",
+            "specialties": [
+              "Behavioral Health",
+              "Psychiatry"
+            ],
+            "location": {
+              "address": "2317 Cedar Springs Rd, Dallas, TX 75201",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75201",
+              "distance_miles": 3.8
+            },
+            "availability": {
+              "immediate_openings": true,
+              "next_available_appointment": "2024-06-19T13:00:00"
+            },
+            "ratings": {
+              "average_rating": 4.6,
+              "review_count": 46
+            }
+          },
+          {
+            "npi": "1629172354",
+            "name": "Miguel Fernandez, LCSW",
+            "specialties": [
+              "Behavioral Health",
+              "Clinical Social Work"
+            ],
+            "location": {
+              "address": "754 Bishop Ave, Dallas, TX 75208",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75208",
+              "distance_miles": 8.7
+            },
+            "availability": {
+              "immediate_openings": false,
+              "next_available_appointment": "2024-06-22T14:00:00"
+            },
+            "ratings": {
+              "average_rating": 4.5,
+              "review_count": 28
+            }
+          },
+          {
+            "npi": "1174563912",
+            "name": "Ana Suarez, PhD",
+            "specialties": [
+              "Behavioral Health",
+              "Clinical Psychology"
+            ],
+            "location": {
+              "address": "1682 Lovers Ln, Dallas, TX 75206",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75206",
+              "distance_miles": 7.9
+            },
+            "availability": {
+              "immediate_openings": true,
+              "next_available_appointment": "2024-06-18T11:30:00"
+            },
+            "ratings": {
+              "average_rating": 4.8,
+              "review_count": 61
+            }
+          },
+          {
+            "npi": "1902835679",
+            "name": "Sofia Vega, LPC",
+            "specialties": [
+              "Behavioral Health",
+              "Mental Health Counseling"
+            ],
+            "location": {
+              "address": "3100 Main St, Dallas, TX 75226",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75226",
+              "distance_miles": 5.6
+            },
+            "availability": {
+              "immediate_openings": false,
+              "next_available_appointment": "2024-06-25T16:00:00"
+            },
+            "ratings": {
+              "average_rating": 4.7,
+              "review_count": 35
+            }
+          },
+          {
+            "npi": "1417119455",
+            "name": "Juan Hernandez, LMFT",
+            "specialties": [
+              "Behavioral Health",
+              "Marriage & Family Therapy"
+            ],
+            "location": {
+              "address": "8826 Gaston Ave, Dallas, TX 75214",
+              "city": "Dallas",
+              "state": "TX",
+              "zip": "75214",
+              "distance_miles": 9.4
+            },
+            "availability": {
+              "immediate_openings": false,
+              "next_available_appointment": "2024-06-24T10:00:00"
+            },
+            "ratings": {
+              "average_rating": 4.6,
+              "review_count": 27
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-043",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Find Spanish-speaking therapists",
+        "expected_high_level_answer": "8 Spanish-speaking behavioral health providers found within 10 miles. Dr. Maria Rodriguez has immediate openings and 4.9 rating.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Search_Provider_Directory",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Set search criteria for behavioral health providers within 10 miles of Dallas, TX, with a language filter for Spanish."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Search_Provider_Directory(specialty='Behavioral Health', location={'city': 'Dallas', 'state': 'TX', 'radius_miles': 10}, filters={'languages': ['Spanish']}).",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Behavioral Health",
+                  "location": {
+                    "city": "Dallas",
+                    "state": "TX",
+                    "radius_miles": 10
+                  },
+                  "filters": {
+                    "languages": [
+                      "Spanish"
+                    ]
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1760892347",
+                      "name": "Dr. Maria Rodriguez",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Psychology"
+                      ],
+                      "location": {
+                        "address": "1201 Elm St, Dallas, TX 75201",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75201",
+                        "distance_miles": 2.5
+                      },
+                      "availability": {
+                        "immediate_openings": true,
+                        "next_available_appointment": "2024-06-18T09:00:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.9,
+                        "review_count": 87
+                      }
+                    },
+                    {
+                      "npi": "1447582368",
+                      "name": "Carmen Morales, LCSW",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Social Work"
+                      ],
+                      "location": {
+                        "address": "523 Maple Ave, Dallas, TX 75208",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75208",
+                        "distance_miles": 4.1
+                      },
+                      "availability": {
+                        "immediate_openings": false,
+                        "next_available_appointment": "2024-06-26T15:00:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.8,
+                        "review_count": 54
+                      }
+                    },
+                    {
+                      "npi": "1558763120",
+                      "name": "Jose Mendez, LPC",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Counseling"
+                      ],
+                      "location": {
+                        "address": "432 Oak Lawn Ave, Dallas, TX 75219",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75219",
+                        "distance_miles": 6.2
+                      },
+                      "availability": {
+                        "immediate_openings": false,
+                        "next_available_appointment": "2024-06-20T10:30:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.7,
+                        "review_count": 39
+                      }
+                    },
+                    {
+                      "npi": "1104842113",
+                      "name": "Dr. Lucia Gutierrez",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Psychiatry"
+                      ],
+                      "location": {
+                        "address": "2317 Cedar Springs Rd, Dallas, TX 75201",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75201",
+                        "distance_miles": 3.8
+                      },
+                      "availability": {
+                        "immediate_openings": true,
+                        "next_available_appointment": "2024-06-19T13:00:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.6,
+                        "review_count": 46
+                      }
+                    },
+                    {
+                      "npi": "1629172354",
+                      "name": "Miguel Fernandez, LCSW",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Clinical Social Work"
+                      ],
+                      "location": {
+                        "address": "754 Bishop Ave, Dallas, TX 75208",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75208",
+                        "distance_miles": 8.7
+                      },
+                      "availability": {
+                        "immediate_openings": false,
+                        "next_available_appointment": "2024-06-22T14:00:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.5,
+                        "review_count": 28
+                      }
+                    },
+                    {
+                      "npi": "1174563912",
+                      "name": "Ana Suarez, PhD",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Clinical Psychology"
+                      ],
+                      "location": {
+                        "address": "1682 Lovers Ln, Dallas, TX 75206",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75206",
+                        "distance_miles": 7.9
+                      },
+                      "availability": {
+                        "immediate_openings": true,
+                        "next_available_appointment": "2024-06-18T11:30:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.8,
+                        "review_count": 61
+                      }
+                    },
+                    {
+                      "npi": "1902835679",
+                      "name": "Sofia Vega, LPC",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Mental Health Counseling"
+                      ],
+                      "location": {
+                        "address": "3100 Main St, Dallas, TX 75226",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75226",
+                        "distance_miles": 5.6
+                      },
+                      "availability": {
+                        "immediate_openings": false,
+                        "next_available_appointment": "2024-06-25T16:00:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.7,
+                        "review_count": 35
+                      }
+                    },
+                    {
+                      "npi": "1417119455",
+                      "name": "Juan Hernandez, LMFT",
+                      "specialties": [
+                        "Behavioral Health",
+                        "Marriage & Family Therapy"
+                      ],
+                      "location": {
+                        "address": "8826 Gaston Ave, Dallas, TX 75214",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75214",
+                        "distance_miles": 9.4
+                      },
+                      "availability": {
+                        "immediate_openings": false,
+                        "next_available_appointment": "2024-06-24T10:00:00"
+                      },
+                      "ratings": {
+                        "average_rating": 4.6,
+                        "review_count": 27
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Select top provider (Dr. Maria Rodriguez) for detailed verification."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Invoke Get_Provider_Details(provider_id='1760892347', include_quality_metrics=True).",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "1760892347",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "npi": "1760892347",
+                    "name": "Dr. Maria Rodriguez",
+                    "degrees": [
+                      "MD",
+                      "PhD"
+                    ],
+                    "specialties": [
+                      "Behavioral Health",
+                      "Psychology"
+                    ],
+                    "location": {
+                      "address": "1201 Elm St, Dallas, TX 75201",
+                      "city": "Dallas",
+                      "state": "TX",
+                      "zip": "75201"
+                    },
+                    "phone": "(214) 555-0393",
+                    "email": "maria.rodriguez@dallasbehavioralhealth.com",
+                    "website": "https://www.dallasbehavioralhealth.com/providers/maria-rodriguez"
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "plans_accepted": [
+                      "Blue Cross Blue Shield TX",
+                      "UnitedHealthcare",
+                      "Aetna"
+                    ]
+                  },
+                  "quality_metrics": {
+                    "average_rating": 4.9,
+                    "review_count": 87,
+                    "patient_satisfaction_score": 97,
+                    "appointment_no_show_rate": 2
+                  },
+                  "languages": [
+                    "Spanish",
+                    "English"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 5,
+              "description": "5. Rank providers by immediate availability and average ratings."
+            },
+            {
+              "step_number": 6,
+              "description": "6. Compose response summarizing the number of Spanish-speaking behavioral health providers found, highlighting Dr. Maria Rodriguez’s availability and rating."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Behavioral Health",
+              "location": {
+                "city": "Dallas",
+                "state": "TX",
+                "radius_miles": 10
+              },
+              "filters": {
+                "languages": [
+                  "Spanish"
+                ]
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1760892347",
+                  "name": "Dr. Maria Rodriguez",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Psychology"
+                  ],
+                  "location": {
+                    "address": "1201 Elm St, Dallas, TX 75201",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75201",
+                    "distance_miles": 2.5
+                  },
+                  "availability": {
+                    "immediate_openings": true,
+                    "next_available_appointment": "2024-06-18T09:00:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.9,
+                    "review_count": 87
+                  }
+                },
+                {
+                  "npi": "1447582368",
+                  "name": "Carmen Morales, LCSW",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Social Work"
+                  ],
+                  "location": {
+                    "address": "523 Maple Ave, Dallas, TX 75208",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75208",
+                    "distance_miles": 4.1
+                  },
+                  "availability": {
+                    "immediate_openings": false,
+                    "next_available_appointment": "2024-06-26T15:00:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.8,
+                    "review_count": 54
+                  }
+                },
+                {
+                  "npi": "1558763120",
+                  "name": "Jose Mendez, LPC",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Counseling"
+                  ],
+                  "location": {
+                    "address": "432 Oak Lawn Ave, Dallas, TX 75219",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75219",
+                    "distance_miles": 6.2
+                  },
+                  "availability": {
+                    "immediate_openings": false,
+                    "next_available_appointment": "2024-06-20T10:30:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.7,
+                    "review_count": 39
+                  }
+                },
+                {
+                  "npi": "1104842113",
+                  "name": "Dr. Lucia Gutierrez",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Psychiatry"
+                  ],
+                  "location": {
+                    "address": "2317 Cedar Springs Rd, Dallas, TX 75201",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75201",
+                    "distance_miles": 3.8
+                  },
+                  "availability": {
+                    "immediate_openings": true,
+                    "next_available_appointment": "2024-06-19T13:00:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.6,
+                    "review_count": 46
+                  }
+                },
+                {
+                  "npi": "1629172354",
+                  "name": "Miguel Fernandez, LCSW",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Clinical Social Work"
+                  ],
+                  "location": {
+                    "address": "754 Bishop Ave, Dallas, TX 75208",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75208",
+                    "distance_miles": 8.7
+                  },
+                  "availability": {
+                    "immediate_openings": false,
+                    "next_available_appointment": "2024-06-22T14:00:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.5,
+                    "review_count": 28
+                  }
+                },
+                {
+                  "npi": "1174563912",
+                  "name": "Ana Suarez, PhD",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Clinical Psychology"
+                  ],
+                  "location": {
+                    "address": "1682 Lovers Ln, Dallas, TX 75206",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75206",
+                    "distance_miles": 7.9
+                  },
+                  "availability": {
+                    "immediate_openings": true,
+                    "next_available_appointment": "2024-06-18T11:30:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.8,
+                    "review_count": 61
+                  }
+                },
+                {
+                  "npi": "1902835679",
+                  "name": "Sofia Vega, LPC",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Mental Health Counseling"
+                  ],
+                  "location": {
+                    "address": "3100 Main St, Dallas, TX 75226",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75226",
+                    "distance_miles": 5.6
+                  },
+                  "availability": {
+                    "immediate_openings": false,
+                    "next_available_appointment": "2024-06-25T16:00:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.7,
+                    "review_count": 35
+                  }
+                },
+                {
+                  "npi": "1417119455",
+                  "name": "Juan Hernandez, LMFT",
+                  "specialties": [
+                    "Behavioral Health",
+                    "Marriage & Family Therapy"
+                  ],
+                  "location": {
+                    "address": "8826 Gaston Ave, Dallas, TX 75214",
+                    "city": "Dallas",
+                    "state": "TX",
+                    "zip": "75214",
+                    "distance_miles": 9.4
+                  },
+                  "availability": {
+                    "immediate_openings": false,
+                    "next_available_appointment": "2024-06-24T10:00:00"
+                  },
+                  "ratings": {
+                    "average_rating": 4.6,
+                    "review_count": 27
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1760892347",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "npi": "1760892347",
+                "name": "Dr. Maria Rodriguez",
+                "degrees": [
+                  "MD",
+                  "PhD"
+                ],
+                "specialties": [
+                  "Behavioral Health",
+                  "Psychology"
+                ],
+                "location": {
+                  "address": "1201 Elm St, Dallas, TX 75201",
+                  "city": "Dallas",
+                  "state": "TX",
+                  "zip": "75201"
+                },
+                "phone": "(214) 555-0393",
+                "email": "maria.rodriguez@dallasbehavioralhealth.com",
+                "website": "https://www.dallasbehavioralhealth.com/providers/maria-rodriguez"
+              },
+              "network_status": {
+                "in_network": true,
+                "plans_accepted": [
+                  "Blue Cross Blue Shield TX",
+                  "UnitedHealthcare",
+                  "Aetna"
+                ]
+              },
+              "quality_metrics": {
+                "average_rating": 4.9,
+                "review_count": 87,
+                "patient_satisfaction_score": 97,
+                "appointment_no_show_rate": 2
+              },
+              "languages": [
+                "Spanish",
+                "English"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-054",
+      "input": {
+        "specialty": "Pediatrics",
+        "location": {},
+        "filters": {
+          "telehealth": true
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1205483167",
+            "name": "Dr. Alice Lee",
+            "specialties": [
+              "Pediatrics"
+            ],
+            "location": {
+              "address": "1450 Willow Creek Dr, Suite 300, San Jose, CA 95125",
+              "phone": "408-555-1122",
+              "latitude": 37.2873,
+              "longitude": -121.9232,
+              "telehealth_available": true
+            },
+            "availability": {
+              "telehealth": [
+                {
+                  "date": "2025-06-10",
+                  "start_time": "10:00",
+                  "end_time": "10:30"
+                }
+              ],
+              "in_person": [
+                {
+                  "date": "2025-06-11",
+                  "start_time": "09:00",
+                  "end_time": "09:30"
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.8,
+              "count": 120
+            }
+          },
+          {
+            "npi": "1234577891",
+            "name": "Dr. Samuel Chen",
+            "specialties": [
+              "Pediatrics"
+            ],
+            "location": {
+              "address": "2815 Children's Ave, Suite 210, Mountain View, CA 94040",
+              "phone": "650-555-2005",
+              "latitude": 37.3861,
+              "longitude": -122.0839,
+              "telehealth_available": true
+            },
+            "availability": {
+              "telehealth": [
+                {
+                  "date": "2025-06-12",
+                  "start_time": "14:00",
+                  "end_time": "14:30"
+                }
+              ],
+              "in_person": [
+                {
+                  "date": "2025-06-13",
+                  "start_time": "10:00",
+                  "end_time": "10:30"
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.7,
+              "count": 95
+            }
+          },
+          {
+            "npi": "1956472850",
+            "name": "Dr. Maria Gupta",
+            "specialties": [
+              "Pediatrics"
+            ],
+            "location": {
+              "address": "3301 Healthway Blvd, Santa Clara, CA 95051",
+              "phone": "408-555-3152",
+              "latitude": 37.3541,
+              "longitude": -121.9552,
+              "telehealth_available": true
+            },
+            "availability": {
+              "telehealth": [
+                {
+                  "date": "2025-06-14",
+                  "start_time": "11:00",
+                  "end_time": "11:30"
+                }
+              ],
+              "in_person": [
+                {
+                  "date": "2025-06-14",
+                  "start_time": "16:00",
+                  "end_time": "16:30"
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.6,
+              "count": 78
+            }
+          },
+          {
+            "npi": "1886543573",
+            "name": "Dr. Kristin Boyd",
+            "specialties": [
+              "Pediatrics"
+            ],
+            "location": {
+              "address": "2100 Blossom Hill Rd, Los Gatos, CA 95032",
+              "phone": "408-555-8811",
+              "latitude": 37.2417,
+              "longitude": -121.9531,
+              "telehealth_available": true
+            },
+            "availability": {
+              "telehealth": [
+                {
+                  "date": "2025-06-13",
+                  "start_time": "10:30",
+                  "end_time": "11:00"
+                }
+              ],
+              "in_person": [
+                {
+                  "date": "2025-06-13",
+                  "start_time": "15:00",
+                  "end_time": "15:30"
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.9,
+              "count": 102
+            }
+          },
+          {
+            "npi": "1619289043",
+            "name": "Dr. Sean Patel",
+            "specialties": [
+              "Pediatrics"
+            ],
+            "location": {
+              "address": "4900 Medical Center Dr, Fremont, CA 94538",
+              "phone": "510-555-3090",
+              "latitude": 37.5201,
+              "longitude": -121.9755,
+              "telehealth_available": true
+            },
+            "availability": {
+              "telehealth": [
+                {
+                  "date": "2025-06-11",
+                  "start_time": "13:00",
+                  "end_time": "13:30"
+                }
+              ],
+              "in_person": [
+                {
+                  "date": "2025-06-11",
+                  "start_time": "16:30",
+                  "end_time": "17:00"
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.5,
+              "count": 67
+            }
+          },
+          {
+            "npi": "1316114038",
+            "name": "Dr. Lila Brooks",
+            "specialties": [
+              "Pediatrics"
+            ],
+            "location": {
+              "address": "205 Foothill Blvd, Palo Alto, CA 94306",
+              "phone": "650-555-3399",
+              "latitude": 37.4135,
+              "longitude": -122.1367,
+              "telehealth_available": true
+            },
+            "availability": {
+              "telehealth": [
+                {
+                  "date": "2025-06-15",
+                  "start_time": "09:30",
+                  "end_time": "10:00"
+                }
+              ],
+              "in_person": [
+                {
+                  "date": "2025-06-15",
+                  "start_time": "13:00",
+                  "end_time": "13:30"
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.4,
+              "count": 56
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-054",
+        "metadata": {
+          "audience": "Partner",
+          "category": "Provider Search"
+        },
+        "user_prompt": "List all pediatricians accepting telehealth",
+        "expected_high_level_answer": "6 pediatricians found. Dr. Lee offers telehealth, available June 10, 2025, 10 AM.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Search_Provider_Directory",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract specialty \"Pediatrics\" and filter for telehealth availability from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Search_Provider_Directory(specialty='Pediatrics', filters={'telehealth': True}) to retrieve all pediatricians accepting telehealth.",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Pediatrics",
+                  "location": {},
+                  "filters": {
+                    "telehealth": true
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1205483167",
+                      "name": "Dr. Alice Lee",
+                      "specialties": [
+                        "Pediatrics"
+                      ],
+                      "location": {
+                        "address": "1450 Willow Creek Dr, Suite 300, San Jose, CA 95125",
+                        "phone": "408-555-1122",
+                        "latitude": 37.2873,
+                        "longitude": -121.9232,
+                        "telehealth_available": true
+                      },
+                      "availability": {
+                        "telehealth": [
+                          {
+                            "date": "2025-06-10",
+                            "start_time": "10:00",
+                            "end_time": "10:30"
+                          }
+                        ],
+                        "in_person": [
+                          {
+                            "date": "2025-06-11",
+                            "start_time": "09:00",
+                            "end_time": "09:30"
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "count": 120
+                      }
+                    },
+                    {
+                      "npi": "1234577891",
+                      "name": "Dr. Samuel Chen",
+                      "specialties": [
+                        "Pediatrics"
+                      ],
+                      "location": {
+                        "address": "2815 Children's Ave, Suite 210, Mountain View, CA 94040",
+                        "phone": "650-555-2005",
+                        "latitude": 37.3861,
+                        "longitude": -122.0839,
+                        "telehealth_available": true
+                      },
+                      "availability": {
+                        "telehealth": [
+                          {
+                            "date": "2025-06-12",
+                            "start_time": "14:00",
+                            "end_time": "14:30"
+                          }
+                        ],
+                        "in_person": [
+                          {
+                            "date": "2025-06-13",
+                            "start_time": "10:00",
+                            "end_time": "10:30"
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.7,
+                        "count": 95
+                      }
+                    },
+                    {
+                      "npi": "1956472850",
+                      "name": "Dr. Maria Gupta",
+                      "specialties": [
+                        "Pediatrics"
+                      ],
+                      "location": {
+                        "address": "3301 Healthway Blvd, Santa Clara, CA 95051",
+                        "phone": "408-555-3152",
+                        "latitude": 37.3541,
+                        "longitude": -121.9552,
+                        "telehealth_available": true
+                      },
+                      "availability": {
+                        "telehealth": [
+                          {
+                            "date": "2025-06-14",
+                            "start_time": "11:00",
+                            "end_time": "11:30"
+                          }
+                        ],
+                        "in_person": [
+                          {
+                            "date": "2025-06-14",
+                            "start_time": "16:00",
+                            "end_time": "16:30"
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "count": 78
+                      }
+                    },
+                    {
+                      "npi": "1886543573",
+                      "name": "Dr. Kristin Boyd",
+                      "specialties": [
+                        "Pediatrics"
+                      ],
+                      "location": {
+                        "address": "2100 Blossom Hill Rd, Los Gatos, CA 95032",
+                        "phone": "408-555-8811",
+                        "latitude": 37.2417,
+                        "longitude": -121.9531,
+                        "telehealth_available": true
+                      },
+                      "availability": {
+                        "telehealth": [
+                          {
+                            "date": "2025-06-13",
+                            "start_time": "10:30",
+                            "end_time": "11:00"
+                          }
+                        ],
+                        "in_person": [
+                          {
+                            "date": "2025-06-13",
+                            "start_time": "15:00",
+                            "end_time": "15:30"
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.9,
+                        "count": 102
+                      }
+                    },
+                    {
+                      "npi": "1619289043",
+                      "name": "Dr. Sean Patel",
+                      "specialties": [
+                        "Pediatrics"
+                      ],
+                      "location": {
+                        "address": "4900 Medical Center Dr, Fremont, CA 94538",
+                        "phone": "510-555-3090",
+                        "latitude": 37.5201,
+                        "longitude": -121.9755,
+                        "telehealth_available": true
+                      },
+                      "availability": {
+                        "telehealth": [
+                          {
+                            "date": "2025-06-11",
+                            "start_time": "13:00",
+                            "end_time": "13:30"
+                          }
+                        ],
+                        "in_person": [
+                          {
+                            "date": "2025-06-11",
+                            "start_time": "16:30",
+                            "end_time": "17:00"
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.5,
+                        "count": 67
+                      }
+                    },
+                    {
+                      "npi": "1316114038",
+                      "name": "Dr. Lila Brooks",
+                      "specialties": [
+                        "Pediatrics"
+                      ],
+                      "location": {
+                        "address": "205 Foothill Blvd, Palo Alto, CA 94306",
+                        "phone": "650-555-3399",
+                        "latitude": 37.4135,
+                        "longitude": -122.1367,
+                        "telehealth_available": true
+                      },
+                      "availability": {
+                        "telehealth": [
+                          {
+                            "date": "2025-06-15",
+                            "start_time": "09:30",
+                            "end_time": "10:00"
+                          }
+                        ],
+                        "in_person": [
+                          {
+                            "date": "2025-06-15",
+                            "start_time": "13:00",
+                            "end_time": "13:30"
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.4,
+                        "count": 56
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Provider_Details(provider_id='1205483167', include_quality_metrics=True) to obtain detailed information and quality metrics for Dr. Alice Lee.",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "1205483167",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "npi": "1205483167",
+                    "name": "Dr. Alice Lee",
+                    "specialties": [
+                      "Pediatrics"
+                    ],
+                    "location": {
+                      "address": "1450 Willow Creek Dr, Suite 300, San Jose, CA 95125",
+                      "phone": "408-555-1122"
+                    },
+                    "availability": {
+                      "telehealth": [
+                        {
+                          "date": "2025-06-10",
+                          "start_time": "10:00",
+                          "end_time": "10:30"
+                        }
+                      ],
+                      "in_person": [
+                        {
+                          "date": "2025-06-11",
+                          "start_time": "09:00",
+                          "end_time": "09:30"
+                        }
+                      ]
+                    },
+                    "ratings": {
+                      "average": 4.8,
+                      "count": 120
+                    }
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "network": "Bay Area Pediatric Care Network"
+                  },
+                  "quality_metrics": {
+                    "patient_satisfaction": 92,
+                    "ncqa_pcpm_score": 98
+                  },
+                  "languages": [
+                    "English",
+                    "Mandarin",
+                    "Spanish"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compile and present a list of all pediatricians offering telehealth, including their names, telehealth availability, and relevant details."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Pediatrics",
+              "location": {},
+              "filters": {
+                "telehealth": true
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1205483167",
+                  "name": "Dr. Alice Lee",
+                  "specialties": [
+                    "Pediatrics"
+                  ],
+                  "location": {
+                    "address": "1450 Willow Creek Dr, Suite 300, San Jose, CA 95125",
+                    "phone": "408-555-1122",
+                    "latitude": 37.2873,
+                    "longitude": -121.9232,
+                    "telehealth_available": true
+                  },
+                  "availability": {
+                    "telehealth": [
+                      {
+                        "date": "2025-06-10",
+                        "start_time": "10:00",
+                        "end_time": "10:30"
+                      }
+                    ],
+                    "in_person": [
+                      {
+                        "date": "2025-06-11",
+                        "start_time": "09:00",
+                        "end_time": "09:30"
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "count": 120
+                  }
+                },
+                {
+                  "npi": "1234577891",
+                  "name": "Dr. Samuel Chen",
+                  "specialties": [
+                    "Pediatrics"
+                  ],
+                  "location": {
+                    "address": "2815 Children's Ave, Suite 210, Mountain View, CA 94040",
+                    "phone": "650-555-2005",
+                    "latitude": 37.3861,
+                    "longitude": -122.0839,
+                    "telehealth_available": true
+                  },
+                  "availability": {
+                    "telehealth": [
+                      {
+                        "date": "2025-06-12",
+                        "start_time": "14:00",
+                        "end_time": "14:30"
+                      }
+                    ],
+                    "in_person": [
+                      {
+                        "date": "2025-06-13",
+                        "start_time": "10:00",
+                        "end_time": "10:30"
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.7,
+                    "count": 95
+                  }
+                },
+                {
+                  "npi": "1956472850",
+                  "name": "Dr. Maria Gupta",
+                  "specialties": [
+                    "Pediatrics"
+                  ],
+                  "location": {
+                    "address": "3301 Healthway Blvd, Santa Clara, CA 95051",
+                    "phone": "408-555-3152",
+                    "latitude": 37.3541,
+                    "longitude": -121.9552,
+                    "telehealth_available": true
+                  },
+                  "availability": {
+                    "telehealth": [
+                      {
+                        "date": "2025-06-14",
+                        "start_time": "11:00",
+                        "end_time": "11:30"
+                      }
+                    ],
+                    "in_person": [
+                      {
+                        "date": "2025-06-14",
+                        "start_time": "16:00",
+                        "end_time": "16:30"
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "count": 78
+                  }
+                },
+                {
+                  "npi": "1886543573",
+                  "name": "Dr. Kristin Boyd",
+                  "specialties": [
+                    "Pediatrics"
+                  ],
+                  "location": {
+                    "address": "2100 Blossom Hill Rd, Los Gatos, CA 95032",
+                    "phone": "408-555-8811",
+                    "latitude": 37.2417,
+                    "longitude": -121.9531,
+                    "telehealth_available": true
+                  },
+                  "availability": {
+                    "telehealth": [
+                      {
+                        "date": "2025-06-13",
+                        "start_time": "10:30",
+                        "end_time": "11:00"
+                      }
+                    ],
+                    "in_person": [
+                      {
+                        "date": "2025-06-13",
+                        "start_time": "15:00",
+                        "end_time": "15:30"
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.9,
+                    "count": 102
+                  }
+                },
+                {
+                  "npi": "1619289043",
+                  "name": "Dr. Sean Patel",
+                  "specialties": [
+                    "Pediatrics"
+                  ],
+                  "location": {
+                    "address": "4900 Medical Center Dr, Fremont, CA 94538",
+                    "phone": "510-555-3090",
+                    "latitude": 37.5201,
+                    "longitude": -121.9755,
+                    "telehealth_available": true
+                  },
+                  "availability": {
+                    "telehealth": [
+                      {
+                        "date": "2025-06-11",
+                        "start_time": "13:00",
+                        "end_time": "13:30"
+                      }
+                    ],
+                    "in_person": [
+                      {
+                        "date": "2025-06-11",
+                        "start_time": "16:30",
+                        "end_time": "17:00"
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.5,
+                    "count": 67
+                  }
+                },
+                {
+                  "npi": "1316114038",
+                  "name": "Dr. Lila Brooks",
+                  "specialties": [
+                    "Pediatrics"
+                  ],
+                  "location": {
+                    "address": "205 Foothill Blvd, Palo Alto, CA 94306",
+                    "phone": "650-555-3399",
+                    "latitude": 37.4135,
+                    "longitude": -122.1367,
+                    "telehealth_available": true
+                  },
+                  "availability": {
+                    "telehealth": [
+                      {
+                        "date": "2025-06-15",
+                        "start_time": "09:30",
+                        "end_time": "10:00"
+                      }
+                    ],
+                    "in_person": [
+                      {
+                        "date": "2025-06-15",
+                        "start_time": "13:00",
+                        "end_time": "13:30"
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.4,
+                    "count": 56
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1205483167",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "npi": "1205483167",
+                "name": "Dr. Alice Lee",
+                "specialties": [
+                  "Pediatrics"
+                ],
+                "location": {
+                  "address": "1450 Willow Creek Dr, Suite 300, San Jose, CA 95125",
+                  "phone": "408-555-1122"
+                },
+                "availability": {
+                  "telehealth": [
+                    {
+                      "date": "2025-06-10",
+                      "start_time": "10:00",
+                      "end_time": "10:30"
+                    }
+                  ],
+                  "in_person": [
+                    {
+                      "date": "2025-06-11",
+                      "start_time": "09:00",
+                      "end_time": "09:30"
+                    }
+                  ]
+                },
+                "ratings": {
+                  "average": 4.8,
+                  "count": 120
+                }
+              },
+              "network_status": {
+                "in_network": true,
+                "network": "Bay Area Pediatric Care Network"
+              },
+              "quality_metrics": {
+                "patient_satisfaction": 92,
+                "ncqa_pcpm_score": 98
+              },
+              "languages": [
+                "English",
+                "Mandarin",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-068",
+      "input": {
+        "specialty": "Pain Management",
+        "location": {
+          "city": "Springfield",
+          "state": "IL"
+        },
+        "filters": {
+          "accepting_new": true
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1629391024",
+            "name": "Dr. Linh Nguyen, MD",
+            "specialties": [
+              "Pain Management",
+              "Anesthesiology"
+            ],
+            "location": {
+              "address1": "457 Wellness Ave, Suite 300",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62701",
+              "lat": 39.798,
+              "lon": -89.654
+            },
+            "availability": {
+              "next_available": "2025-06-12T14:00:00-05:00",
+              "slots": [
+                {
+                  "date": "2025-06-12",
+                  "time": "14:00",
+                  "duration_mins": 30
+                },
+                {
+                  "date": "2025-06-13",
+                  "time": "09:30",
+                  "duration_mins": 30
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.8,
+              "count": 93
+            }
+          },
+          {
+            "npi": "1568743902",
+            "name": "Dr. Amanda Singh, DO",
+            "specialties": [
+              "Pain Management",
+              "Physical Medicine & Rehabilitation"
+            ],
+            "location": {
+              "address1": "1001 Capital Pkwy, Floor 2",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62702",
+              "lat": 39.816,
+              "lon": -89.633
+            },
+            "availability": {
+              "next_available": "2025-06-18T10:30:00-05:00",
+              "slots": [
+                {
+                  "date": "2025-06-18",
+                  "time": "10:30",
+                  "duration_mins": 30
+                },
+                {
+                  "date": "2025-06-20",
+                  "time": "15:00",
+                  "duration_mins": 30
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.5,
+              "count": 48
+            }
+          },
+          {
+            "npi": "1306972847",
+            "name": "Dr. Noah Rodriguez, MD",
+            "specialties": [
+              "Pain Management"
+            ],
+            "location": {
+              "address1": "75 Riverbend Plaza",
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62703",
+              "lat": 39.771,
+              "lon": -89.637
+            },
+            "availability": {
+              "next_available": "2025-06-22T13:00:00-05:00",
+              "slots": [
+                {
+                  "date": "2025-06-22",
+                  "time": "13:00",
+                  "duration_mins": 30
+                },
+                {
+                  "date": "2025-06-23",
+                  "time": "11:00",
+                  "duration_mins": 30
+                }
+              ]
+            },
+            "ratings": {
+              "average": 4.6,
+              "count": 55
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-068",
+        "metadata": {
+          "audience": "Subscriber",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Can you help me find a specialist for chronic pain management?",
+        "expected_high_level_answer": "3 specialists found. Dr. Nguyen available June 12, 2025, 2 PM. #SRCH-2025-00108.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Search_Provider_Directory",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract specialty (\"Pain Management\") and location (\"Springfield, IL\") from user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Search_Provider_Directory(specialty='Pain Management', location={'city': 'Springfield', 'state': 'IL'}, filters={'accepting_new': True}).",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Pain Management",
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL"
+                  },
+                  "filters": {
+                    "accepting_new": true
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1629391024",
+                      "name": "Dr. Linh Nguyen, MD",
+                      "specialties": [
+                        "Pain Management",
+                        "Anesthesiology"
+                      ],
+                      "location": {
+                        "address1": "457 Wellness Ave, Suite 300",
+                        "city": "Springfield",
+                        "state": "IL",
+                        "zip": "62701",
+                        "lat": 39.798,
+                        "lon": -89.654
+                      },
+                      "availability": {
+                        "next_available": "2025-06-12T14:00:00-05:00",
+                        "slots": [
+                          {
+                            "date": "2025-06-12",
+                            "time": "14:00",
+                            "duration_mins": 30
+                          },
+                          {
+                            "date": "2025-06-13",
+                            "time": "09:30",
+                            "duration_mins": 30
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "count": 93
+                      }
+                    },
+                    {
+                      "npi": "1568743902",
+                      "name": "Dr. Amanda Singh, DO",
+                      "specialties": [
+                        "Pain Management",
+                        "Physical Medicine & Rehabilitation"
+                      ],
+                      "location": {
+                        "address1": "1001 Capital Pkwy, Floor 2",
+                        "city": "Springfield",
+                        "state": "IL",
+                        "zip": "62702",
+                        "lat": 39.816,
+                        "lon": -89.633
+                      },
+                      "availability": {
+                        "next_available": "2025-06-18T10:30:00-05:00",
+                        "slots": [
+                          {
+                            "date": "2025-06-18",
+                            "time": "10:30",
+                            "duration_mins": 30
+                          },
+                          {
+                            "date": "2025-06-20",
+                            "time": "15:00",
+                            "duration_mins": 30
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.5,
+                        "count": 48
+                      }
+                    },
+                    {
+                      "npi": "1306972847",
+                      "name": "Dr. Noah Rodriguez, MD",
+                      "specialties": [
+                        "Pain Management"
+                      ],
+                      "location": {
+                        "address1": "75 Riverbend Plaza",
+                        "city": "Springfield",
+                        "state": "IL",
+                        "zip": "62703",
+                        "lat": 39.771,
+                        "lon": -89.637
+                      },
+                      "availability": {
+                        "next_available": "2025-06-22T13:00:00-05:00",
+                        "slots": [
+                          {
+                            "date": "2025-06-22",
+                            "time": "13:00",
+                            "duration_mins": 30
+                          },
+                          {
+                            "date": "2025-06-23",
+                            "time": "11:00",
+                            "duration_mins": 30
+                          }
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "count": 55
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Provider_Details(provider_id='1629391024', include_quality_metrics=True).",
+              "tool_call": {
+                "tool": "Get_Provider_Details",
+                "parameters": {
+                  "provider_id": "1629391024",
+                  "include_quality_metrics": true
+                },
+                "response": {
+                  "provider_info": {
+                    "npi": "1629391024",
+                    "name": "Dr. Linh Nguyen, MD",
+                    "credentials": [
+                      "MD"
+                    ],
+                    "specialties": [
+                      "Pain Management",
+                      "Anesthesiology"
+                    ],
+                    "location": {
+                      "address1": "457 Wellness Ave, Suite 300",
+                      "city": "Springfield",
+                      "state": "IL",
+                      "zip": "62701"
+                    },
+                    "phone": "(217) 555-0143",
+                    "email": "lnguyen@springfieldpain.com",
+                    "organization": "Springfield Pain Institute"
+                  },
+                  "network_status": {
+                    "in_network": true,
+                    "insurance_accepted": [
+                      "Blue Cross Blue Shield",
+                      "Medicare",
+                      "Aetna",
+                      "Cigna"
+                    ]
+                  },
+                  "quality_metrics": {
+                    "board_certified": true,
+                    "years_experience": 13,
+                    "patient_satisfaction": 4.8,
+                    "peer_reviewed": true
+                  },
+                  "languages": [
+                    "English",
+                    "Vietnamese"
+                  ],
+                  "accepting_new": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response listing three specialists found, highlighting Dr. Nguyen's next available appointment on June 12, 2025, at 2 PM, and include the reference number #SRCH-2025-00108."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Pain Management",
+              "location": {
+                "city": "Springfield",
+                "state": "IL"
+              },
+              "filters": {
+                "accepting_new": true
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1629391024",
+                  "name": "Dr. Linh Nguyen, MD",
+                  "specialties": [
+                    "Pain Management",
+                    "Anesthesiology"
+                  ],
+                  "location": {
+                    "address1": "457 Wellness Ave, Suite 300",
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62701",
+                    "lat": 39.798,
+                    "lon": -89.654
+                  },
+                  "availability": {
+                    "next_available": "2025-06-12T14:00:00-05:00",
+                    "slots": [
+                      {
+                        "date": "2025-06-12",
+                        "time": "14:00",
+                        "duration_mins": 30
+                      },
+                      {
+                        "date": "2025-06-13",
+                        "time": "09:30",
+                        "duration_mins": 30
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "count": 93
+                  }
+                },
+                {
+                  "npi": "1568743902",
+                  "name": "Dr. Amanda Singh, DO",
+                  "specialties": [
+                    "Pain Management",
+                    "Physical Medicine & Rehabilitation"
+                  ],
+                  "location": {
+                    "address1": "1001 Capital Pkwy, Floor 2",
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62702",
+                    "lat": 39.816,
+                    "lon": -89.633
+                  },
+                  "availability": {
+                    "next_available": "2025-06-18T10:30:00-05:00",
+                    "slots": [
+                      {
+                        "date": "2025-06-18",
+                        "time": "10:30",
+                        "duration_mins": 30
+                      },
+                      {
+                        "date": "2025-06-20",
+                        "time": "15:00",
+                        "duration_mins": 30
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.5,
+                    "count": 48
+                  }
+                },
+                {
+                  "npi": "1306972847",
+                  "name": "Dr. Noah Rodriguez, MD",
+                  "specialties": [
+                    "Pain Management"
+                  ],
+                  "location": {
+                    "address1": "75 Riverbend Plaza",
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62703",
+                    "lat": 39.771,
+                    "lon": -89.637
+                  },
+                  "availability": {
+                    "next_available": "2025-06-22T13:00:00-05:00",
+                    "slots": [
+                      {
+                        "date": "2025-06-22",
+                        "time": "13:00",
+                        "duration_mins": 30
+                      },
+                      {
+                        "date": "2025-06-23",
+                        "time": "11:00",
+                        "duration_mins": 30
+                      }
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "count": 55
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1629391024",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "npi": "1629391024",
+                "name": "Dr. Linh Nguyen, MD",
+                "credentials": [
+                  "MD"
+                ],
+                "specialties": [
+                  "Pain Management",
+                  "Anesthesiology"
+                ],
+                "location": {
+                  "address1": "457 Wellness Ave, Suite 300",
+                  "city": "Springfield",
+                  "state": "IL",
+                  "zip": "62701"
+                },
+                "phone": "(217) 555-0143",
+                "email": "lnguyen@springfieldpain.com",
+                "organization": "Springfield Pain Institute"
+              },
+              "network_status": {
+                "in_network": true,
+                "insurance_accepted": [
+                  "Blue Cross Blue Shield",
+                  "Medicare",
+                  "Aetna",
+                  "Cigna"
+                ]
+              },
+              "quality_metrics": {
+                "board_certified": true,
+                "years_experience": 13,
+                "patient_satisfaction": 4.8,
+                "peer_reviewed": true
+              },
+              "languages": [
+                "English",
+                "Vietnamese"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-005",
+      "input": {
+        "specialty": "Cardiology",
+        "location": {
+          "zipcode": "94105",
+          "radius_miles": 5
+        },
+        "filters": {
+          "accepting_new_patients": true,
+          "network_status": "in_network"
+        }
+      },
+      "output": {
+        "providers": [
+          {
+            "npi": "1123456789",
+            "name": "Dr. Sarah Chen, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "500 Parnassus Ave, San Francisco, CA 94143",
+              "lat": 37.7631,
+              "lng": -122.4586,
+              "distance_miles": 2.9
+            },
+            "availability": {
+              "next_available": "2024-06-18T14:00:00-07:00",
+              "slots": [
+                "2024-06-18T14:00:00-07:00",
+                "2024-06-20T09:30:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.8,
+              "count": 129
+            }
+          },
+          {
+            "npi": "1098765432",
+            "name": "Dr. Michael Kim, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "210 Spear St, San Francisco, CA 94105",
+              "lat": 37.7913,
+              "lng": -122.3925,
+              "distance_miles": 0.3
+            },
+            "availability": {
+              "next_available": "2024-06-21T11:00:00-07:00",
+              "slots": [
+                "2024-06-21T11:00:00-07:00",
+                "2024-06-24T13:15:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.7,
+              "count": 97
+            }
+          },
+          {
+            "npi": "1234567891",
+            "name": "Dr. Priya Suri, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "185 Berry St, Suite 130, San Francisco, CA 94107",
+              "lat": 37.7755,
+              "lng": -122.3937,
+              "distance_miles": 0.7
+            },
+            "availability": {
+              "next_available": "2024-06-19T10:00:00-07:00",
+              "slots": [
+                "2024-06-19T10:00:00-07:00",
+                "2024-06-25T14:45:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.6,
+              "count": 85
+            }
+          },
+          {
+            "npi": "1199988776",
+            "name": "Dr. Rachel Lee, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "1001 Potrero Ave, San Francisco, CA 94110",
+              "lat": 37.7555,
+              "lng": -122.4067,
+              "distance_miles": 2.3
+            },
+            "availability": {
+              "next_available": "2024-06-22T15:30:00-07:00",
+              "slots": [
+                "2024-06-22T15:30:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.5,
+              "count": 54
+            }
+          },
+          {
+            "npi": "1223344556",
+            "name": "Dr. Omar Patel, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "375 Laguna Honda Blvd, San Francisco, CA 94116",
+              "lat": 37.7476,
+              "lng": -122.4617,
+              "distance_miles": 4.7
+            },
+            "availability": {
+              "next_available": "2024-06-23T09:00:00-07:00",
+              "slots": [
+                "2024-06-23T09:00:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.4,
+              "count": 41
+            }
+          },
+          {
+            "npi": "1312456879",
+            "name": "Dr. Maria Gonzalez, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "2333 Buchanan St, San Francisco, CA 94115",
+              "lat": 37.7921,
+              "lng": -122.4341,
+              "distance_miles": 2.1
+            },
+            "availability": {
+              "next_available": "2024-06-20T10:00:00-07:00",
+              "slots": [
+                "2024-06-20T10:00:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.3,
+              "count": 34
+            }
+          },
+          {
+            "npi": "1356874221",
+            "name": "Dr. Anthony Ramirez, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "1100 Van Ness Ave, San Francisco, CA 94109",
+              "lat": 37.785,
+              "lng": -122.4214,
+              "distance_miles": 1.8
+            },
+            "availability": {
+              "next_available": "2024-06-26T15:00:00-07:00",
+              "slots": [
+                "2024-06-26T15:00:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.2,
+              "count": 28
+            }
+          },
+          {
+            "npi": "1245789632",
+            "name": "Dr. Ellen Wu, MD",
+            "specialties": [
+              "Cardiology"
+            ],
+            "location": {
+              "address": "350 Parnassus Ave, San Francisco, CA 94117",
+              "lat": 37.764,
+              "lng": -122.458,
+              "distance_miles": 3.0
+            },
+            "availability": {
+              "next_available": "2024-06-24T11:45:00-07:00",
+              "slots": [
+                "2024-06-24T11:45:00-07:00"
+              ]
+            },
+            "ratings": {
+              "average": 4.1,
+              "count": 18
+            }
+          }
+        ]
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-005",
+        "metadata": {
+          "audience": "Member",
+          "category": "Provider Search"
+        },
+        "user_prompt": "Find me a cardiologist near 94105 who takes new patients",
+        "expected_high_level_answer": "Found 8 in-network cardiologists within 5 miles. Dr. Sarah Chen at UCSF has 4.8 stars and availability next Tuesday at 2 PM.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Search_Provider_Directory",
+            "Get_Provider_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract specialty (\"Cardiology\") and location (zipcode \"94105\" within a 5-mile radius) and relevant filters (accepting new patients, in-network) from the user's request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Search_Provider_Directory(specialty='Cardiology', location={'zipcode': '94105', 'radius_miles': 5}, filters={'accepting_new_patients': True, 'network_status': 'in_network'}).",
+              "tool_call": {
+                "tool": "Search_Provider_Directory",
+                "parameters": {
+                  "specialty": "Cardiology",
+                  "location": {
+                    "zipcode": "94105",
+                    "radius_miles": 5
+                  },
+                  "filters": {
+                    "accepting_new_patients": true,
+                    "network_status": "in_network"
+                  }
+                },
+                "response": {
+                  "providers": [
+                    {
+                      "npi": "1123456789",
+                      "name": "Dr. Sarah Chen, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "500 Parnassus Ave, San Francisco, CA 94143",
+                        "lat": 37.7631,
+                        "lng": -122.4586,
+                        "distance_miles": 2.9
+                      },
+                      "availability": {
+                        "next_available": "2024-06-18T14:00:00-07:00",
+                        "slots": [
+                          "2024-06-18T14:00:00-07:00",
+                          "2024-06-20T09:30:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.8,
+                        "count": 129
+                      }
+                    },
+                    {
+                      "npi": "1098765432",
+                      "name": "Dr. Michael Kim, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "210 Spear St, San Francisco, CA 94105",
+                        "lat": 37.7913,
+                        "lng": -122.3925,
+                        "distance_miles": 0.3
+                      },
+                      "availability": {
+                        "next_available": "2024-06-21T11:00:00-07:00",
+                        "slots": [
+                          "2024-06-21T11:00:00-07:00",
+                          "2024-06-24T13:15:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.7,
+                        "count": 97
+                      }
+                    },
+                    {
+                      "npi": "1234567891",
+                      "name": "Dr. Priya Suri, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "185 Berry St, Suite 130, San Francisco, CA 94107",
+                        "lat": 37.7755,
+                        "lng": -122.3937,
+                        "distance_miles": 0.7
+                      },
+                      "availability": {
+                        "next_available": "2024-06-19T10:00:00-07:00",
+                        "slots": [
+                          "2024-06-19T10:00:00-07:00",
+                          "2024-06-25T14:45:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.6,
+                        "count": 85
+                      }
+                    },
+                    {
+                      "npi": "1199988776",
+                      "name": "Dr. Rachel Lee, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "1001 Potrero Ave, San Francisco, CA 94110",
+                        "lat": 37.7555,
+                        "lng": -122.4067,
+                        "distance_miles": 2.3
+                      },
+                      "availability": {
+                        "next_available": "2024-06-22T15:30:00-07:00",
+                        "slots": [
+                          "2024-06-22T15:30:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.5,
+                        "count": 54
+                      }
+                    },
+                    {
+                      "npi": "1223344556",
+                      "name": "Dr. Omar Patel, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "375 Laguna Honda Blvd, San Francisco, CA 94116",
+                        "lat": 37.7476,
+                        "lng": -122.4617,
+                        "distance_miles": 4.7
+                      },
+                      "availability": {
+                        "next_available": "2024-06-23T09:00:00-07:00",
+                        "slots": [
+                          "2024-06-23T09:00:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.4,
+                        "count": 41
+                      }
+                    },
+                    {
+                      "npi": "1312456879",
+                      "name": "Dr. Maria Gonzalez, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "2333 Buchanan St, San Francisco, CA 94115",
+                        "lat": 37.7921,
+                        "lng": -122.4341,
+                        "distance_miles": 2.1
+                      },
+                      "availability": {
+                        "next_available": "2024-06-20T10:00:00-07:00",
+                        "slots": [
+                          "2024-06-20T10:00:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.3,
+                        "count": 34
+                      }
+                    },
+                    {
+                      "npi": "1356874221",
+                      "name": "Dr. Anthony Ramirez, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "1100 Van Ness Ave, San Francisco, CA 94109",
+                        "lat": 37.785,
+                        "lng": -122.4214,
+                        "distance_miles": 1.8
+                      },
+                      "availability": {
+                        "next_available": "2024-06-26T15:00:00-07:00",
+                        "slots": [
+                          "2024-06-26T15:00:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.2,
+                        "count": 28
+                      }
+                    },
+                    {
+                      "npi": "1245789632",
+                      "name": "Dr. Ellen Wu, MD",
+                      "specialties": [
+                        "Cardiology"
+                      ],
+                      "location": {
+                        "address": "350 Parnassus Ave, San Francisco, CA 94117",
+                        "lat": 37.764,
+                        "lng": -122.458,
+                        "distance_miles": 3.0
+                      },
+                      "availability": {
+                        "next_available": "2024-06-24T11:45:00-07:00",
+                        "slots": [
+                          "2024-06-24T11:45:00-07:00"
+                        ]
+                      },
+                      "ratings": {
+                        "average": 4.1,
+                        "count": 18
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. For a top-rated provider (e.g., Dr. Sarah Chen, NPI '1123456789'), invoke Get_Provider_Details(provider_id='1123456789', include_quality_metrics=True)."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose and deliver a response summarizing available in-network cardiologists, highlighting Dr. Sarah Chen’s rating, location, next available appointment, and relevant details."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Search_Provider_Directory",
+            "parameters": {
+              "specialty": "Cardiology",
+              "location": {
+                "zipcode": "94105",
+                "radius_miles": 5
+              },
+              "filters": {
+                "accepting_new_patients": true,
+                "network_status": "in_network"
+              }
+            },
+            "response": {
+              "providers": [
+                {
+                  "npi": "1123456789",
+                  "name": "Dr. Sarah Chen, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "500 Parnassus Ave, San Francisco, CA 94143",
+                    "lat": 37.7631,
+                    "lng": -122.4586,
+                    "distance_miles": 2.9
+                  },
+                  "availability": {
+                    "next_available": "2024-06-18T14:00:00-07:00",
+                    "slots": [
+                      "2024-06-18T14:00:00-07:00",
+                      "2024-06-20T09:30:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.8,
+                    "count": 129
+                  }
+                },
+                {
+                  "npi": "1098765432",
+                  "name": "Dr. Michael Kim, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "210 Spear St, San Francisco, CA 94105",
+                    "lat": 37.7913,
+                    "lng": -122.3925,
+                    "distance_miles": 0.3
+                  },
+                  "availability": {
+                    "next_available": "2024-06-21T11:00:00-07:00",
+                    "slots": [
+                      "2024-06-21T11:00:00-07:00",
+                      "2024-06-24T13:15:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.7,
+                    "count": 97
+                  }
+                },
+                {
+                  "npi": "1234567891",
+                  "name": "Dr. Priya Suri, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "185 Berry St, Suite 130, San Francisco, CA 94107",
+                    "lat": 37.7755,
+                    "lng": -122.3937,
+                    "distance_miles": 0.7
+                  },
+                  "availability": {
+                    "next_available": "2024-06-19T10:00:00-07:00",
+                    "slots": [
+                      "2024-06-19T10:00:00-07:00",
+                      "2024-06-25T14:45:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.6,
+                    "count": 85
+                  }
+                },
+                {
+                  "npi": "1199988776",
+                  "name": "Dr. Rachel Lee, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "1001 Potrero Ave, San Francisco, CA 94110",
+                    "lat": 37.7555,
+                    "lng": -122.4067,
+                    "distance_miles": 2.3
+                  },
+                  "availability": {
+                    "next_available": "2024-06-22T15:30:00-07:00",
+                    "slots": [
+                      "2024-06-22T15:30:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.5,
+                    "count": 54
+                  }
+                },
+                {
+                  "npi": "1223344556",
+                  "name": "Dr. Omar Patel, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "375 Laguna Honda Blvd, San Francisco, CA 94116",
+                    "lat": 37.7476,
+                    "lng": -122.4617,
+                    "distance_miles": 4.7
+                  },
+                  "availability": {
+                    "next_available": "2024-06-23T09:00:00-07:00",
+                    "slots": [
+                      "2024-06-23T09:00:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.4,
+                    "count": 41
+                  }
+                },
+                {
+                  "npi": "1312456879",
+                  "name": "Dr. Maria Gonzalez, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "2333 Buchanan St, San Francisco, CA 94115",
+                    "lat": 37.7921,
+                    "lng": -122.4341,
+                    "distance_miles": 2.1
+                  },
+                  "availability": {
+                    "next_available": "2024-06-20T10:00:00-07:00",
+                    "slots": [
+                      "2024-06-20T10:00:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.3,
+                    "count": 34
+                  }
+                },
+                {
+                  "npi": "1356874221",
+                  "name": "Dr. Anthony Ramirez, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "1100 Van Ness Ave, San Francisco, CA 94109",
+                    "lat": 37.785,
+                    "lng": -122.4214,
+                    "distance_miles": 1.8
+                  },
+                  "availability": {
+                    "next_available": "2024-06-26T15:00:00-07:00",
+                    "slots": [
+                      "2024-06-26T15:00:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.2,
+                    "count": 28
+                  }
+                },
+                {
+                  "npi": "1245789632",
+                  "name": "Dr. Ellen Wu, MD",
+                  "specialties": [
+                    "Cardiology"
+                  ],
+                  "location": {
+                    "address": "350 Parnassus Ave, San Francisco, CA 94117",
+                    "lat": 37.764,
+                    "lng": -122.458,
+                    "distance_miles": 3.0
+                  },
+                  "availability": {
+                    "next_available": "2024-06-24T11:45:00-07:00",
+                    "slots": [
+                      "2024-06-24T11:45:00-07:00"
+                    ]
+                  },
+                  "ratings": {
+                    "average": 4.1,
+                    "count": 18
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "tool": "Get_Provider_Details",
+            "parameters": {
+              "provider_id": "1123456789",
+              "include_quality_metrics": true
+            },
+            "response": {
+              "provider_info": {
+                "npi": "1123456789",
+                "name": "Dr. Sarah Chen, MD",
+                "specialties": [
+                  "Cardiology"
+                ],
+                "location": {
+                  "address": "500 Parnassus Ave, San Francisco, CA 94143",
+                  "suite": null,
+                  "lat": 37.7631,
+                  "lng": -122.4586
+                },
+                "affiliations": [
+                  {
+                    "facility": "UCSF Medical Center",
+                    "url": "https://www.ucsfhealth.org/providers/dr-sarah-chen"
+                  }
+                ]
+              },
+              "network_status": {
+                "in_network": true,
+                "plans_accepted": [
+                  "Blue Shield PPO",
+                  "Aetna Choice POS II",
+                  "UnitedHealthcare Core"
+                ]
+              },
+              "quality_metrics": {
+                "board_certified": true,
+                "years_experience": 12,
+                "hospital_affiliations": [
+                  "UCSF Medical Center"
+                ],
+                "quality_score": 97
+              },
+              "languages": [
+                "English",
+                "Mandarin",
+                "Spanish"
+              ],
+              "accepting_new": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

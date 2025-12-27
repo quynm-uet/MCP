@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-035",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "How come I'm not eligible for the new customer pricing? I'm asking about my account ACME-USER-4832.",
+  "expected_high_level_answer": "New customer promotions are reserved for first-time activations. Since you're an existing customer, you're eligible for a loyalty offer: $10 off per month for the next 6 months!",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Catalog_AddOns",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Confirm account ID 'ACME-USER-4832' from user context to verify customer status."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME-USER-4832', billing_cycle='current') to review current invoice and validate active subscription.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-USER-4832",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-34872",
+            "amount_due": 120.0,
+            "due_date": "2024-07-10",
+            "balance": 120.0,
+            "charges": [
+              {
+                "description": "Standard Manufacturing Cloud Subscription",
+                "amount": 110.0
+              },
+              {
+                "description": "Data Analytics Add-On",
+                "amount": 10.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Catalog_AddOns(service_type='data', category='retention') to check for available loyalty or retention offers for existing ACME Manufacturing customers.",
+        "tool_call": {
+          "tool": "Get_Catalog_AddOns",
+          "parameters": {
+            "service_type": "data",
+            "category": "retention"
+          },
+          "response": {
+            "services": [
+              {
+                "service_id": "LOYALTY-ACME-2024-06",
+                "price": -10.0,
+                "description": "ACME Loyalty Retention Offer: $10 off monthly for next 6 months for existing manufacturing services customers.",
+                "eligibility": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response informing the user about their ineligibility for new customer pricing, and present the available loyalty offer ($10 off per month for the next 6 months)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-USER-4832",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-34872",
+        "amount_due": 120.0,
+        "due_date": "2024-07-10",
+        "balance": 120.0,
+        "charges": [
+          {
+            "description": "Standard Manufacturing Cloud Subscription",
+            "amount": 110.0
+          },
+          {
+            "description": "Data Analytics Add-On",
+            "amount": 10.0
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Catalog_AddOns",
+      "parameters": {
+        "service_type": "data",
+        "category": "retention"
+      },
+      "response": {
+        "services": [
+          {
+            "service_id": "LOYALTY-ACME-2024-06",
+            "price": -10.0,
+            "description": "ACME Loyalty Retention Offer: $10 off monthly for next 6 months for existing manufacturing services customers.",
+            "eligibility": true
+          }
+        ]
+      }
+    }
+  ]
+}

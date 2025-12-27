@@ -1,0 +1,109 @@
+{
+  "test_case_id": "TC-020",
+  "metadata": {
+    "audience": "Receiving Clerk",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Delivery from vendor doesn't match PO-2024-11-28901 quantities",
+  "expected_high_level_answer": "PO-2024-11-28901 discrepancy logged. Received: 180 units. Ordered: 200 units. Short ship claim #CLM-8947 created. Vendor notified. AP hold placed.",
+  "intent": "PO Discrepancy Report",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Get_VendorMgmt_Analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse PO number PO-2024-11-28901 and extract ordered (200 units) and received (180 units) quantities from user input.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='PRD-7765123', store_id='receiving', include_warehouse=False) to verify current received quantity and inventory status.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "PRD-7765123",
+            "store_id": "receiving",
+            "include_warehouse": false
+          },
+          "response": {
+            "sku": "PRD-7765123",
+            "store_stock": 42,
+            "warehouse_stock": 108,
+            "reorder_point": 75,
+            "last_updated": "CURRENT_TIMESTAMP",
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='VEN-4829', metrics=['claims'], date_range={'current': True}) to review vendor's claim history and performance for short shipment processing.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "VEN-4829",
+            "metrics": [
+              "claims"
+            ],
+            "date_range": {
+              "current": true
+            }
+          },
+          "response": {
+            "vendor_name": "Central Brands Distributors",
+            "otd_rate": 96.4,
+            "fill_rate": 91,
+            "quality_score": 98.1,
+            "avg_lead_time": 6.2,
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "PRD-7765123",
+        "store_id": "receiving",
+        "include_warehouse": false
+      },
+      "response": {
+        "sku": "PRD-7765123",
+        "store_stock": 42,
+        "warehouse_stock": 108,
+        "reorder_point": 75,
+        "last_updated": "CURRENT_TIMESTAMP",
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "VEN-4829",
+        "metrics": [
+          "claims"
+        ],
+        "date_range": {
+          "current": true
+        }
+      },
+      "response": {
+        "vendor_name": "Central Brands Distributors",
+        "otd_rate": 96.4,
+        "fill_rate": 91,
+        "quality_score": 98.1,
+        "avg_lead_time": 6.2,
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

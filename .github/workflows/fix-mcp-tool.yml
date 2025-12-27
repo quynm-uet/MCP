@@ -1,0 +1,194 @@
+name: Fix MCP Tool
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_name:
+        description: 'MCP Server name (e.g., microsoft_teams, outlook, salesforce)'
+        required: false
+        type: string
+        default: 'external_retail_server'
+      issue_description:
+        description: 'Description of the issue to fix'
+        required: false
+        type: string
+        default: 'checkout.calculate_order_total tool - improve parameter descriptions for shipping_option_id and shipping_cost. Currently unclear that either one OR the other should be provided. The description says "Chosen rate id from shipping.get_rates. If absent, shipping_cost may be provided." but this needs to be more explicit that these are mutually exclusive optional parameters.'
+
+jobs:
+  fix-tool:
+    runs-on: depot-ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+      actions: read
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+          token: ${{ secrets.GH_TOKEN }}
+
+      - name: Set up Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+      - name: Create branch
+        id: branch
+        run: |
+          BRANCH_NAME="fix/${{ inputs.server_name }}-$(date +%Y%m%d-%H%M%S)"
+          echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+          git checkout -b "$BRANCH_NAME"
+
+      - name: Run Claude Code to fix the tool
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          additional_permissions: |
+            actions: read
+          
+          prompt: |
+            You need to fix an issue in the MCP server: **${{ inputs.server_name }}**
+            
+            **Issue Description:**
+            ${{ inputs.issue_description }}
+            
+            **IMPORTANT: Development Standards**
+            First, read the file `.cursor/rules/mcp.mdc` to understand all development requirements.
+            
+            This file contains comprehensive MCP development standards including:
+            - Tool implementation patterns and best practices
+            - Quality assurance requirements
+            - Testing standards
+            - Data model requirements
+            - All other development standards
+            
+            **Your tasks:**
+            1. Analyze the issue in the `mcp_servers/${{ inputs.server_name }}` directory
+            2. Make necessary changes to tools, data models, or database files
+            3. Add or update tests to cover the new behavior
+            4. Run the tests using the test script: `./scripts/pytest-wrapper.sh mcp_servers/${{ inputs.server_name }}`
+            5. Debug and fix any test failures
+            6. Ensure all tests pass before finishing
+            
+            **Key guidelines from mcp.mdc:**
+            - Follow all MCP development requirements
+            - Use natural, professional language in descriptions (no CAPS LOCK for emphasis)
+            - Ensure all changes maintain backward compatibility unless explicitly requested
+            - Add comprehensive test coverage for bug fixes
+            - Use deterministic patterns for ID generation
+            - Provide clear error messages
+            
+            **At the end, create TWO files in the repository root:**
+            
+            1. `pr-description.txt` - A detailed description with:
+               - A concise summary of what was changed (2-3 sentences)
+               - List of files modified
+               - Brief explanation of the fix
+            
+            2. `pr-title.txt` - A SHORT title for the PR (6-8 words maximum), following the format:
+               - Start with "fix(server_name):" 
+               - Then briefly describe what was fixed
+               - Example: "fix(outlook): improve email filtering parameter descriptions"
+               - Example: "fix(teams): add validation for channel creation"
+            
+            **Important:** These files (pr-description.txt, pr-title.txt, output.txt) will be used to create the pull request but should NOT be added to git. They will be automatically excluded from the commit.
+
+          claude_args: |
+            --allowedTools "Read,Write,Edit,Bash(git:*),Bash(./scripts/pytest-wrapper.sh:*),Bash(uv run pytest:*),Bash(pytest:*)"
+      - name: Commit changes
+        id: commit
+        env:
+          SERVER_NAME: ${{ inputs.server_name }}
+          ISSUE_DESC: ${{ inputs.issue_description }}
+        run: |
+          # Add all changes except temporary files
+          git add .
+          git reset -- pr-description.txt pr-title.txt output.txt 2>/dev/null || true
+          
+          if git diff --staged --quiet; then
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "No changes to commit"
+          else
+            git commit -m "fix(${SERVER_NAME}): ${ISSUE_DESC}"
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Push changes
+        if: steps.commit.outputs.has_changes == 'true'
+        run: |
+          # Configure git to use the PAT token to trigger other workflows
+          git remote set-url origin "https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push origin "${{ steps.branch.outputs.branch_name }}"
+
+      - name: Read PR title and description
+        if: steps.commit.outputs.has_changes == 'true'
+        id: pr_info
+        env:
+          SERVER_NAME: ${{ inputs.server_name }}
+          ISSUE_DESC: ${{ inputs.issue_description }}
+        run: |
+          # Read PR title
+          if [ -f pr-title.txt ]; then
+            PR_TITLE=$(cat pr-title.txt | head -n 1)
+            echo "pr_title=${PR_TITLE}" >> $GITHUB_OUTPUT
+          else
+            echo "pr_title=fix(${SERVER_NAME}): automated fix" >> $GITHUB_OUTPUT
+          fi
+          
+          # Read PR description
+          if [ -f pr-description.txt ]; then
+            echo "pr_body<<EOF" >> $GITHUB_OUTPUT
+            cat pr-description.txt >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "---" >> $GITHUB_OUTPUT
+            echo "**Original Issue:** ${ISSUE_DESC}" >> $GITHUB_OUTPUT
+            echo "**Server:** \`${SERVER_NAME}\`" >> $GITHUB_OUTPUT
+            echo "**Automated by:** Claude Code" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "pr_body<<EOF" >> $GITHUB_OUTPUT
+            echo "## Automated Fix for ${SERVER_NAME}" >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "**Issue:** ${ISSUE_DESC}" >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "Changes were made by Claude Code to address the issue." >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "**Server:** \`${SERVER_NAME}\`" >> $GITHUB_OUTPUT
+            echo "**Automated by:** Claude Code" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create Pull Request
+        if: steps.commit.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          # Save PR body to a file to avoid bash escaping issues
+          cat > /tmp/pr-body.md << 'EOFBODY'
+          ${{ steps.pr_info.outputs.pr_body }}
+          EOFBODY
+          
+          gh pr create \
+            --title "${{ steps.pr_info.outputs.pr_title }}" \
+            --body-file /tmp/pr-body.md \
+            --base main \
+            --head "${{ steps.branch.outputs.branch_name }}" \
+            --label "automated"
+
+      - name: Clean up temporary files
+        if: always()
+        run: |
+          rm -f pr-description.txt pr-title.txt output.txt /tmp/pr-body.md
+
+      - name: No changes made
+        if: steps.commit.outputs.has_changes == 'false'
+        run: |
+          echo "::warning::Claude Code made no changes. The issue may already be fixed or require manual intervention."
+

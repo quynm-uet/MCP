@@ -1,0 +1,636 @@
+{
+    "link": "https://learn.microsoft.com/en-us/connectors/commondataserviceforapps/#actions",
+    "data_models": [
+      {
+        "model_name": "EntityItemList",
+        "description": "List of tables.",
+        "fields": {
+          "value": {
+            "type": "list",
+            "item_type": "EntityItem",
+            "description": "List of Items.",
+            "required": true
+          },
+          "next_link": {
+            "type": "string",
+            "description": "The url to fetch next page data.",
+            "required": false
+          }
+        },
+        "used_in_functions": [
+          "List rows"
+        ]
+      },
+      {
+        "model_name": "EntityItem",
+        "description": "A Table item.",
+        "fields": {
+          "dynamicProperties": {
+            "type": "object",
+            "description": "",
+            "required": false
+          }
+        },
+        "used_in_functions": [
+          "List rows"
+        ]
+      },
+      {
+        "model_name": "SearchOutput",
+        "description": "The search output.",
+        "fields": {
+          "value": {
+            "type": "list",
+            "item_type": "object",
+            "description": "List of rows.",
+            "required": false
+          },
+          "row_search_score": {
+            "type": "float",
+            "description": "Search score of row.",
+            "required": false
+          },
+          "row_table_name": {
+            "type": "string",
+            "description": "Table that contains the row.",
+            "required": false
+          },
+          "row_object_id": {
+            "type": "string",
+            "description": "Objectid of row.",
+            "required": false
+          },
+          "row_object_type_code": {
+            "type": "int",
+            "description": "Objecttypecode of row.",
+            "required": false
+          },
+          "total_row_count": {
+            "type": "int",
+            "description": "Total count of results (-1 if returntotalrecordcount is set to false).",
+            "required": false
+          }
+        },
+        "used_in_functions": [
+          "Search rows (preview)"
+        ]
+      }
+    ],
+    "tool_specifications": [
+      {
+        "function_name": "add_new_row",
+        "summary": "Add a new row to a selected Microsoft Dataverse table.",
+        "description": "Creates a new row in the specified Microsoft Dataverse table. This function enables users or automated processes to insert data records into Dataverse, expanding the table's dataset. It returns the inserted row details, allowing verification and further processing. The operation supports an optional parameter to return full OData metadata in the response.",
+        "input_schema": [
+          {
+            "name": "x-ms-odata-metadata-full",
+            "type": "boolean",
+            "required": false,
+            "example": false,
+            "explanation": "Opt-in header to return full odata metadata in the response."
+          },
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table to which the row should be added."
+          },
+          {
+            "name": "item",
+            "type": "object",
+            "required": false,
+            "example": {
+              "firstname": "John",
+              "lastname": "Doe"
+            },
+            "explanation": "The data for the row to be created, structured according to the table schema."
+          }
+        ],
+        "output_schema": [
+          {
+            "name": "response",
+            "type": "object",
+            "required": true,
+            "example": {
+              "firstname": "John",
+              "lastname": "Doe",
+              "contactid": "d5be32ad-23ec-4729-842e-3a24ee026e94"
+            },
+            "explanation": "The created row object including its properties and identifiers."
+          }
+        ],
+        "example_call": "add_new_row(entityName='contacts', item={\"firstname\": \"John\", \"lastname\": \"Doe\"})"
+      },
+      {
+        "function_name": "delete_row",
+        "summary": "Delete a row from a Microsoft Dataverse table.",
+        "description": "Removes a specific row from a Dataverse table by its globally unique identifier (GUID). This action is permanent and deletes the record from the dataset. It supports an optional partitionId parameter for NoSQL tables. Useful for maintaining data integrity, enforcing compliance, and removing obsolete or incorrect records.",
+        "input_schema": [
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "accounts",
+            "explanation": "The name of the table containing the row to delete."
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "required": true,
+            "example": "9bfaac52-7813-48a7-b650-07fb694c7db1",
+            "explanation": "The GUID of the row to delete."
+          },
+          {
+            "name": "partitionId",
+            "type": "string",
+            "required": false,
+            "example": "partition1",
+            "explanation": "Optional. Used to specify the partition for NoSQL tables."
+          }
+        ],
+        "output_schema": [],
+        "example_call": "delete_row(entityName='accounts', recordId='9bfaac52-7813-48a7-b650-07fb694c7db1')"
+      },
+      {
+        "function_name": "get_row_by_id",
+        "summary": "Retrieve a row from a Microsoft Dataverse table by its unique ID.",
+        "description": "Fetches and returns the details of a specific row identified by its GUID from the selected table. Optional parameters allow selection of specific columns, expansion of related records, and control over returned metadata. This method is essential for displaying, reviewing, or further manipulating individual records.",
+        "input_schema": [
+          {
+            "name": "x-ms-odata-metadata-full",
+            "type": "boolean",
+            "required": false,
+            "example": false,
+            "explanation": "Opt-in header to return full odata metadata in the response."
+          },
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table from which the row will be retrieved."
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "required": true,
+            "example": "d5be32ad-23ec-4729-842e-3a24ee026e94",
+            "explanation": "The GUID identifying the row to fetch."
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "example": "firstname,lastname,emailaddress1",
+            "explanation": "Comma-separated list of column unique names to limit columns in the response."
+          },
+          {
+            "name": "$expand",
+            "type": "string",
+            "required": false,
+            "example": "parentcustomerid_account($select=name)",
+            "explanation": "OData-style expand query to include related rows."
+          },
+          {
+            "name": "partitionId",
+            "type": "string",
+            "required": false,
+            "example": "partition1",
+            "explanation": "Optional. Specify partitionId for NoSQL tables."
+          }
+        ],
+        "output_schema": [
+          {
+            "name": "response",
+            "type": "object",
+            "required": true,
+            "example": {
+              "firstname": "Jane",
+              "lastname": "Smith",
+              "contactid": "d5be32ad-23ec-4729-842e-3a24ee026e94"
+            },
+            "explanation": "The requested row object including its fields and related data (if expanded)."
+          }
+        ],
+        "example_call": "get_row_by_id(entityName='contacts', recordId='d5be32ad-23ec-4729-842e-3a24ee026e94', $select='firstname,lastname')"
+      },
+      {
+        "function_name": "list_rows",
+        "summary": "List rows from a Microsoft Dataverse table with optional filtering and sorting.",
+        "description": "Retrieves a collection of rows from a specified Dataverse table, supporting OData filtering, sorting, expansion of related rows, and custom query options. Enables advanced search and bulk data access scenarios. Pagination and partitioning are supported for handling large datasets or NoSQL tables.",
+        "input_schema": [
+          {
+            "name": "x-ms-odata-metadata-full",
+            "type": "boolean",
+            "required": false,
+            "example": false,
+            "explanation": "Opt-in header to return full odata metadata in the response."
+          },
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table from which rows should be listed."
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "example": "firstname,lastname",
+            "explanation": "Comma-separated list of column unique names to limit which columns are listed."
+          },
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "example": "statecode eq 0",
+            "explanation": "OData-style filter expression to restrict the listed rows."
+          },
+          {
+            "name": "$orderby",
+            "type": "string",
+            "required": false,
+            "example": "createdon desc",
+            "explanation": "Columns to sort by in OData orderBy style."
+          },
+          {
+            "name": "$expand",
+            "type": "string",
+            "required": false,
+            "example": "primarycontactid",
+            "explanation": "OData-style expand query to include related rows."
+          },
+          {
+            "name": "fetchXml",
+            "type": "string",
+            "required": false,
+            "example": "<fetch top='5'><entity name='contact'><attribute name='fullname'/></entity></fetch>",
+            "explanation": "A Fetch XML query for advanced customization."
+          },
+          {
+            "name": "$top",
+            "type": "number",
+            "required": false,
+            "example": 5000,
+            "explanation": "Number of rows to be listed. Default is 5000."
+          },
+          {
+            "name": "$skiptoken",
+            "type": "string",
+            "required": false,
+            "example": "abc123",
+            "explanation": "Skip token from previous run for pagination."
+          },
+          {
+            "name": "partitionId",
+            "type": "string",
+            "required": false,
+            "example": "partition1",
+            "explanation": "Specify partitionId for NoSQL tables."
+          }
+        ],
+        "output_schema": [
+          {
+            "name": "value",
+            "type": "array",
+            "item_type": "EntityItem",
+            "required": true,
+            "example": [
+              {
+                "dynamicProperties": {
+                  "firstname": "Lisa",
+                  "lastname": "Adams"
+                }
+              }
+            ],
+            "explanation": "List of returned row items as defined by the EntityItem model."
+          },
+          {
+            "name": "next_link",
+            "type": "string",
+            "required": false,
+            "example": "https://api.example.com/entity?$skiptoken=xyz",
+            "explanation": "URL to fetch the next page of data, if available."
+          }
+        ],
+        "example_call": "list_rows(entityName='contacts', $filter='statecode eq 0', $top=100)"
+      },
+      {
+        "function_name": "relate_rows",
+        "summary": "Associate two rows in Dataverse using a defined relationship.",
+        "description": "Links a row in one Dataverse table to another via a specified relationship, supporting one-to-many and many-to-many types. This enables establishing relationships between records, such as linking contacts to accounts. The association uses OData row URLs, supporting automation and integration between data entities.",
+        "input_schema": [
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table containing the primary row."
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "required": true,
+            "example": "d5be32ad-23ec-4729-842e-3a24ee026e94",
+            "explanation": "GUID of the primary row to relate from."
+          },
+          {
+            "name": "associationEntityRelationship",
+            "type": "string",
+            "required": true,
+            "example": "contact_customer_accounts",
+            "explanation": "The relationship type to use for association."
+          },
+          {
+            "name": "@odata.id",
+            "type": "string",
+            "required": true,
+            "example": "https://org0.crm.dynamics.com/api/data/v9.0/accounts(12345678-9abc-def0-1234-56789abcdef0)",
+            "explanation": "OData ID (URL) of the related row."
+          }
+        ],
+        "output_schema": [],
+        "example_call": "relate_rows(entityName='contacts', recordId='d5be32ad-23ec-4729-842e-3a24ee026e94', associationEntityRelationship='contact_customer_accounts', @odata.id='https://org0.crm.dynamics.com/api/data/v9.0/accounts(12345678-9abc-def0-1234-56789abcdef0)')"
+      },
+      {
+        "function_name": "unrelate_rows",
+        "summary": "Remove the association between two Dataverse rows.",
+        "description": "Removes the link between two rows in Dataverse if they are associated via a one-to-many or many-to-many relationship. This function is crucial for data integrity when relationships between records are obsolete or need to be reset, ensuring accurate business data modeling.",
+        "input_schema": [
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table containing the primary row."
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "required": true,
+            "example": "d5be32ad-23ec-4729-842e-3a24ee026e94",
+            "explanation": "GUID of the primary row to unrelate from."
+          },
+          {
+            "name": "associationEntityRelationship",
+            "type": "string",
+            "required": true,
+            "example": "contact_customer_accounts",
+            "explanation": "The relationship type to remove."
+          },
+          {
+            "name": "$id",
+            "type": "string",
+            "required": true,
+            "example": "https://org0.crm.dynamics.com/api/data/v9.0/accounts(12345678-9abc-def0-1234-56789abcdef0)",
+            "explanation": "OData ID (URL) of the related row to unrelate."
+          }
+        ],
+        "output_schema": [],
+        "example_call": "unrelate_rows(entityName='contacts', recordId='d5be32ad-23ec-4729-842e-3a24ee026e94', associationEntityRelationship='contact_customer_accounts', $id='https://org0.crm.dynamics.com/api/data/v9.0/accounts(12345678-9abc-def0-1234-56789abcdef0)')"
+      },
+      {
+        "function_name": "search_rows_preview",
+        "summary": "Search rows in a Dataverse environment using Relevance Search.",
+        "description": "Uses Relevance Search to find and return rows in the Microsoft Dataverse environment that best match the provided search term. Supports advanced options for search type, mode, row and table filtering, sorting, faceting, and pagination. The method is useful for full-text and complex multi-entity queries in business scenarios.",
+        "input_schema": [
+          {
+            "name": "search",
+            "type": "string",
+            "required": true,
+            "example": "Contoso",
+            "explanation": "Search term to query, e.g., a name or keyword."
+          },
+          {
+            "name": "searchtype",
+            "type": "string",
+            "required": false,
+            "example": "full",
+            "explanation": "Type of search syntax (simple or full)."
+          },
+          {
+            "name": "searchmode",
+            "type": "string",
+            "required": false,
+            "example": "any",
+            "explanation": "Specify if any or all search terms must match (default is any)."
+          },
+          {
+            "name": "top",
+            "type": "number",
+            "required": false,
+            "example": 50,
+            "explanation": "Maximum number of search results to return."
+          },
+          {
+            "name": "filter",
+            "type": "string",
+            "required": false,
+            "example": "statecode eq 0",
+            "explanation": "OData-style filter to restrict results."
+          },
+          {
+            "name": "entities",
+            "type": "array",
+            "item_type": "string",
+            "required": false,
+            "example": [
+              "contacts",
+              "accounts"
+            ],
+            "explanation": "List of table names to search within."
+          },
+          {
+            "name": "orderby",
+            "type": "array",
+            "item_type": "string",
+            "required": false,
+            "example": [
+              "createdon desc"
+            ],
+            "explanation": "List of columns and sort order (asc/desc)."
+          },
+          {
+            "name": "facets",
+            "type": "array",
+            "item_type": "string",
+            "required": false,
+            "example": [
+              "address1_city"
+            ],
+            "explanation": "Facet queries to further narrow the search."
+          },
+          {
+            "name": "skip",
+            "type": "number",
+            "required": false,
+            "example": 10,
+            "explanation": "Number of search results to skip."
+          },
+          {
+            "name": "returntotalrecordcount",
+            "type": "boolean",
+            "required": false,
+            "example": true,
+            "explanation": "Whether to return the total record count."
+          }
+        ],
+        "output_schema": [
+          {
+            "name": "value",
+            "type": "array",
+            "item_type": "object",
+            "required": false,
+            "example": [
+              {
+                "accountname": "Contoso Ltd",
+                "@search.score": 8.7
+              }
+            ],
+            "explanation": "List of matching rows."
+          },
+          {
+            "name": "row_search_score",
+            "type": "number",
+            "required": false,
+            "example": 8.7,
+            "explanation": "Search score for each result row."
+          },
+          {
+            "name": "row_table_name",
+            "type": "string",
+            "required": false,
+            "example": "accounts",
+            "explanation": "Table name of each row in the results."
+          },
+          {
+            "name": "row_object_id",
+            "type": "string",
+            "required": false,
+            "example": "0debd11e-0000-4c74-9d38-d70eeaab2efb",
+            "explanation": "Object ID of each result row."
+          },
+          {
+            "name": "row_object_type_code",
+            "type": "number",
+            "required": false,
+            "example": 1,
+            "explanation": "Object type code of each result row."
+          },
+          {
+            "name": "total_row_count",
+            "type": "number",
+            "required": false,
+            "example": 235,
+            "explanation": "Total number of matching results, or -1 if not returned."
+          }
+        ],
+        "example_call": "search_rows_preview(search='Contoso', entities=['accounts', 'contacts'], top=10, returntotalrecordcount=true)"
+      },
+      {
+        "function_name": "update_row",
+        "summary": "Update an existing row in a Microsoft Dataverse table.",
+        "description": "Modifies an existing row in a specified Dataverse table based on its GUID. The function accepts updated row data and can optionally return full OData metadata. Essential for editing business data, correcting errors, or reflecting operational changes.",
+        "input_schema": [
+          {
+            "name": "x-ms-odata-metadata-full",
+            "type": "boolean",
+            "required": false,
+            "example": false,
+            "explanation": "Opt-in header to return full odata metadata in the response."
+          },
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table containing the row to update."
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "required": true,
+            "example": "d5be32ad-23ec-4729-842e-3a24ee026e94",
+            "explanation": "GUID of the row to update."
+          },
+          {
+            "name": "item",
+            "type": "object",
+            "required": false,
+            "example": {
+              "emailaddress1": "new.email@example.com"
+            },
+            "explanation": "The data fields to update for the specified row."
+          }
+        ],
+        "output_schema": [
+          {
+            "name": "response",
+            "type": "object",
+            "required": true,
+            "example": {
+              "firstname": "John",
+              "lastname": "Doe",
+              "contactid": "d5be32ad-23ec-4729-842e-3a24ee026e94"
+            },
+            "explanation": "The updated row object including its properties."
+          }
+        ],
+        "example_call": "update_row(entityName='contacts', recordId='d5be32ad-23ec-4729-842e-3a24ee026e94', item={\"emailaddress1\": \"new.email@example.com\"})"
+      },
+      {
+        "function_name": "upsert_row",
+        "summary": "Update an existing row or insert a new row if not present in a Microsoft Dataverse table.",
+        "description": "Performs an upsert operation: updates a row if it exists or creates a new one if the GUID is not found. This ensures data consistency and avoids duplicates. The function supports an optional parameter to return full OData metadata and is commonly used for synchronization and import scenarios.",
+        "input_schema": [
+          {
+            "name": "x-ms-odata-metadata-full",
+            "type": "boolean",
+            "required": false,
+            "example": false,
+            "explanation": "Opt-in header to return full odata metadata in the response."
+          },
+          {
+            "name": "entityName",
+            "type": "string",
+            "required": true,
+            "example": "contacts",
+            "explanation": "The name of the table to upsert into."
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "required": true,
+            "example": "d5be32ad-23ec-4729-842e-3a24ee026e94",
+            "explanation": "GUID of the row to update or create."
+          },
+          {
+            "name": "item",
+            "type": "object",
+            "required": false,
+            "example": {
+              "firstname": "Mary",
+              "lastname": "Green"
+            },
+            "explanation": "The data fields for update or insert."
+          }
+        ],
+        "output_schema": [
+          {
+            "name": "response",
+            "type": "object",
+            "required": true,
+            "example": {
+              "firstname": "Mary",
+              "lastname": "Green",
+              "contactid": "d5be32ad-23ec-4729-842e-3a24ee026e94"
+            },
+            "explanation": "The upserted row object including properties and identifiers."
+          }
+        ],
+        "example_call": "upsert_row(entityName='contacts', recordId='d5be32ad-23ec-4729-842e-3a24ee026e94', item={\"firstname\": \"Mary\", \"lastname\": \"Green\"})"
+      }
+    ]
+  }

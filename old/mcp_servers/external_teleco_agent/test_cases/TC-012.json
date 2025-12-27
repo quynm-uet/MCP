@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-012",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "How do I activate my new eSIM on this phone?",
+  "expected_high_level_answer": "eSIM activation code sent to your email. Scan QR code in Settings > Cellular. Process takes 5 minutes.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_eSIM_Profile",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID (ACME-EMP-18392), device EID (89049032000421923847), and plan ID (ACME-CORP-DATA-PLN-12GB) from the user’s request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Generate_eSIM_Profile(account_id='ACME-EMP-18392', device_eid='89049032000421923847', plan_id='ACME-CORP-DATA-PLN-12GB').",
+        "tool_call": {
+          "tool": "Generate_eSIM_Profile",
+          "parameters": {
+            "account_id": "ACME-EMP-18392",
+            "device_eid": "89049032000421923847",
+            "plan_id": "ACME-CORP-DATA-PLN-12GB"
+          },
+          "response": {
+            "activation_code": "ACME-ESIM-74B58C2A13",
+            "qr_code_url": "https://intranet.acme-mfg.com/esim/qr/74B58C2A13.png",
+            "profile_id": "ACME-PROFILE-5500231",
+            "expiry": "2024-07-15T23:59:59Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-EMP-18392', action='add', service_id='ESIM_ACTIVATION', effective_date='2024-06-25').",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-EMP-18392",
+            "action": "add",
+            "service_id": "ESIM_ACTIVATION",
+            "effective_date": "2024-06-25"
+          },
+          "response": {
+            "confirmation_id": "CONF-ESIM-2127490",
+            "status": "success",
+            "effective_date": "2024-06-25",
+            "billing_impact": 0.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response for the user with the eSIM activation code, provide the QR code link (https://intranet.acme-mfg.com/esim/qr/74B58C2A13.png), and step-by-step instructions for scanning the QR code on their phone to complete activation."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_eSIM_Profile",
+      "parameters": {
+        "account_id": "ACME-EMP-18392",
+        "device_eid": "89049032000421923847",
+        "plan_id": "ACME-CORP-DATA-PLN-12GB"
+      },
+      "response": {
+        "activation_code": "ACME-ESIM-74B58C2A13",
+        "qr_code_url": "https://intranet.acme-mfg.com/esim/qr/74B58C2A13.png",
+        "profile_id": "ACME-PROFILE-5500231",
+        "expiry": "2024-07-15T23:59:59Z"
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-EMP-18392",
+        "action": "add",
+        "service_id": "ESIM_ACTIVATION",
+        "effective_date": "2024-06-25"
+      },
+      "response": {
+        "confirmation_id": "CONF-ESIM-2127490",
+        "status": "success",
+        "effective_date": "2024-06-25",
+        "billing_impact": 0.0
+      }
+    }
+  ]
+}

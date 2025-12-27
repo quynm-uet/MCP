@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-015",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Shift Management"
+  },
+  "user_prompt": "Track productivity metrics for installation team Bravo last month",
+  "expected_high_level_answer": "Team Bravo: 147 installations, 96% success rate, avg 2.3hrs/install. Top performer: Tech ID-3389",
+  "intent": "Shift Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse team name \"Bravo\" and time period \"last month\" from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='index=telecom_installations team=\"Bravo\" status IN (\"success\",\"failed\") earliest=-1mon@mon latest=@mon | stats count as total_installations, sum(eval(status=\"success\")) as successful, avg(duration_hours) as avg_duration by technician_id | sort -successful', index='telecom_installations', timerange='last month', limit=1000)",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Generate_Analytics_Report(report_type='team_productivity_summary', data={'team': 'Bravo', 'total_installations': 147, 'success_rate': 0.96, 'avg_hours_per_install': 2.3, 'top_performer': {'technician_id': '3389'}, 'period': 'last_month'}, format=['dashboard'])",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose and present the productivity summary for installation team Bravo for last month, including total installations, success rate, average installation time, and top technician.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "index=telecom_installations team=\"Bravo\" status IN (\"success\",\"failed\") earliest=-1mon@mon latest=@mon | stats count as total_installations, sum(eval(status=\"success\")) as successful, avg(duration_hours) as avg_duration by technician_id | sort -successful",
+            "index": "telecom_installations",
+            "timerange": "last month",
+            "limit": 1000
+          },
+          "response": {}
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "team_productivity_summary",
+            "data": {
+              "team": "Bravo",
+              "total_installations": 147,
+              "success_rate": 0.96,
+              "avg_hours_per_install": 2.3,
+              "top_performer": {
+                "technician_id": "3389"
+              },
+              "period": "last_month"
+            },
+            "format": [
+              "dashboard"
+            ]
+          },
+          "response": {}
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "index=telecom_installations team=\"Bravo\" status IN (\"success\",\"failed\") earliest=-1mon@mon latest=@mon | stats count as total_installations, sum(eval(status=\"success\")) as successful, avg(duration_hours) as avg_duration by technician_id | sort -successful",
+        "index": "telecom_installations",
+        "timerange": "last month",
+        "limit": 1000
+      },
+      "response": {}
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "team_productivity_summary",
+        "data": {
+          "team": "Bravo",
+          "total_installations": 147,
+          "success_rate": 0.96,
+          "avg_hours_per_install": 2.3,
+          "top_performer": {
+            "technician_id": "3389"
+          },
+          "period": "last_month"
+        },
+        "format": [
+          "dashboard"
+        ]
+      },
+      "response": {}
+    }
+  ]
+}

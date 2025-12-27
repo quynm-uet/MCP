@@ -1,0 +1,277 @@
+{
+  "test_case_id": "TC-006",
+  "user_prompt": "When will SKU-88934 be back in stock?",
+  "expected_high_level_answer": "SKU-88934 expected back in stock 03/22/2024. Current lead time: 14 days. 450 units incoming from Plant-Michigan. Would you like to place a backorder or consider alternative SKU-88936?",
+  "meta": {
+    "audience": "Customer",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Check Stock Availability",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_WMS_Inventory",
+      "Query_MES_ProductionProgress",
+      "Search_SharePoint_ProductCatalog"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "SKU-88934"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": false
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "SKU-88934",
+              "gtin": "00012345678901",
+              "description": "Hydraulic Pump Assembly, 220V, Michigan Build",
+              "available_qty": 0,
+              "reserved_qty": 35,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-456872",
+                  "qty": 450,
+                  "eta": "2024-03-22"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "Central DC",
+                  "zone": "A1",
+                  "bin": "A1-34B",
+                  "qty": 0,
+                  "lot_number": ""
+                }
+              ],
+              "reorder_point": 100,
+              "safety_stock": 75,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "PROD-1002987",
+          "work_center": "",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "PROD-1002987",
+          "routing_step": "Final Assembly",
+          "operation": "assembly",
+          "progress_percentage": 82,
+          "cycle_time_actual": 62,
+          "cycle_time_standard": 60,
+          "estimated_completion": "2024-03-20T15:00:00-04:00",
+          "oee_metrics": {
+            "availability": 0.97,
+            "performance": 0.93,
+            "quality": 0.98
+          },
+          "bottlenecks": [
+            {
+              "work_center": "Michigan Assembly Line 2",
+              "wait_time": 2
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Search product catalog for specifications and alternatives",
+        "tool_call": {
+          "tool": "Search_SharePoint_ProductCatalog"
+        },
+        "parameters": {
+          "query": "alternative_to=SKU-88934",
+          "model": "HPA-220",
+          "type": "Hydraulic Pump",
+          "material": "Steel/Aluminum",
+          "base_part": "HPA-220"
+        },
+        "response": {
+          "results": [
+            {
+              "product_id": "SKU-88934",
+              "product_name": "Hydraulic Pump Assembly, 220V, Michigan Build",
+              "model": "HPA-220-MI",
+              "type": "Hydraulic Pump",
+              "material": "Steel/Aluminum",
+              "base_part": "HPA-220",
+              "specifications": {
+                "weight": "13.2 kg",
+                "dimensions": "24x18x14 cm",
+                "color": "Silver",
+                "power_rating": "220V/1.5kW",
+                "other_specs": {}
+              },
+              "alternatives": [
+                {
+                  "product_id": "SKU-88936",
+                  "product_name": "Hydraulic Pump Assembly, 220V, Ohio Build",
+                  "model": "HPA-220-OH",
+                  "type": "Hydraulic Pump",
+                  "material": "Steel/Aluminum",
+                  "base_part": "HPA-220"
+                }
+              ],
+              "availability_status": "Out of Stock, Incoming March 22, 2024",
+              "last_updated": "2024-03-06T09:32:00-04:00",
+              "catalog_url": "https://intranet.acme-mfg.com/catalog/SKU-88934"
+            }
+          ],
+          "total_results": 1,
+          "query_info": {
+            "query": "alternative_to=SKU-88934",
+            "model": "HPA-220",
+            "type": "Hydraulic Pump",
+            "material": "Steel/Aluminum",
+            "base_part": "HPA-220"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "SKU-88934"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": false
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "SKU-88934",
+            "gtin": "00012345678901",
+            "description": "Hydraulic Pump Assembly, 220V, Michigan Build",
+            "available_qty": 0,
+            "reserved_qty": 35,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-456872",
+                "qty": 450,
+                "eta": "2024-03-22"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "Central DC",
+                "zone": "A1",
+                "bin": "A1-34B",
+                "qty": 0,
+                "lot_number": ""
+              }
+            ],
+            "reorder_point": 100,
+            "safety_stock": 75,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "PROD-1002987",
+        "work_center": "",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "PROD-1002987",
+        "routing_step": "Final Assembly",
+        "operation": "assembly",
+        "progress_percentage": 82,
+        "cycle_time_actual": 62,
+        "cycle_time_standard": 60,
+        "estimated_completion": "2024-03-20T15:00:00-04:00",
+        "oee_metrics": {
+          "availability": 0.97,
+          "performance": 0.93,
+          "quality": 0.98
+        },
+        "bottlenecks": [
+          {
+            "work_center": "Michigan Assembly Line 2",
+            "wait_time": 2
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_SharePoint_ProductCatalog",
+      "parameters": {
+        "query": "alternative_to=SKU-88934",
+        "model": "HPA-220",
+        "type": "Hydraulic Pump",
+        "material": "Steel/Aluminum",
+        "base_part": "HPA-220"
+      },
+      "response": {
+        "results": [
+          {
+            "product_id": "SKU-88934",
+            "product_name": "Hydraulic Pump Assembly, 220V, Michigan Build",
+            "model": "HPA-220-MI",
+            "type": "Hydraulic Pump",
+            "material": "Steel/Aluminum",
+            "base_part": "HPA-220",
+            "specifications": {
+              "weight": "13.2 kg",
+              "dimensions": "24x18x14 cm",
+              "color": "Silver",
+              "power_rating": "220V/1.5kW",
+              "other_specs": {}
+            },
+            "alternatives": [
+              {
+                "product_id": "SKU-88936",
+                "product_name": "Hydraulic Pump Assembly, 220V, Ohio Build",
+                "model": "HPA-220-OH",
+                "type": "Hydraulic Pump",
+                "material": "Steel/Aluminum",
+                "base_part": "HPA-220"
+              }
+            ],
+            "availability_status": "Out of Stock, Incoming March 22, 2024",
+            "last_updated": "2024-03-06T09:32:00-04:00",
+            "catalog_url": "https://intranet.acme-mfg.com/catalog/SKU-88934"
+          }
+        ],
+        "total_results": 1,
+        "query_info": {
+          "query": "alternative_to=SKU-88934",
+          "model": "HPA-220",
+          "type": "Hydraulic Pump",
+          "material": "Steel/Aluminum",
+          "base_part": "HPA-220"
+        }
+      }
+    }
+  ]
+}

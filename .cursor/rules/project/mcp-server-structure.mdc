@@ -1,0 +1,350 @@
+---
+alwaysApply: true
+---
+
+# MCP Server Structure
+
+This document standardizes how we build MCP mock-tool servers using the shared `mcp_core` library and `mcp-tools-library`.
+
+## Architecture Overview
+
+We use a **Library-Based Pattern** for all MCP servers:
+
+**Structure**:
+- Tools developed in `mcp-tools-library/src/mcp_tools_library/`
+- Servers only configure and connect toolsets via `extra_tools` parameter
+- Tool names use underscore notation: `{namespace}_{tool_name}` (e.g., `zendesk_get_items`)
+- No local `src/db/` or `src/tools/` directories in servers
+
+**Benefits**:
+- ✅ Tools reusable across multiple servers
+- ✅ Centralized maintenance and updates
+- ✅ Consistent behavior across deployments
+- ✅ Minimal server configuration
+
+## mcp_core: Core Infrastructure
+
+### Database
+- `mcp_core/db/database.py`: InMemoryDatabase (JSON-seeded, Pydantic models)
+- `mcp_core/db/cache.py`: DatabaseCache (TTL, per-conversation cache, sandbox helpers)
+
+### Middleware
+- `mcp_core/middleware/auth.py`: AuthMiddleware (JWT placeholder, `/health` bypass)
+- `mcp_core/middleware/conversation_db.py`: DatabaseLoaderMiddleware (per-conversation DB via `x-ms-client-session-id`)
+
+### Server Factory
+- `mcp_core/server_factory.py`: `create_mcp_app(...)` builds FastAPI + MCP app
+  - Mounts MCP at `http_mount_path` (e.g., `/your-server/mcp`)
+  - Derives sandbox base path by trimming `/mcp`
+  - Wires common endpoints (health, validation, sandbox)
+  - Stateless MCP session manager with request-scoped DB
+
+### Tooling
+- `mcp_core/tool.py`: Base Tool class
+  - `run(db, request) -> BaseModel`
+  - `run_with_validation(db, arguments)` validates input/output
+- `mcp_core/tool_registry.py`: Tool discovery and registration
+  - `init_tool_registry(tools_package_path, tools_package_import)`
+  - `register_tool_set(namespace, tools_path, tools_import)` - registers library toolsets
+  - `get_tool_map()`, `get_mcp_tool_definitions()`
+  - **Tool naming**: Uses underscore notation `{namespace}_{tool_name}` (e.g., `zendesk_get_items`)
+
+### Testing Helpers
+- `mcp_core/testing/base_tool_schema_tests.py`: Abstract pytest base for schema validation
+- `mcp_core/testing/base_db_schema_tests.py`: Abstract pytest base for database schema validation
+
+## mcp-tools-library: Reusable Tool Sets
+
+The `mcp-tools-library` contains all tool sets that can be shared across servers:
+
+### Structure
+```
+mcp-tools-library/src/mcp_tools_library/
+├── zendesk/              # Zendesk support toolset
+│   ├── __init__.py       # Exports models
+│   ├── models.py         # Pydantic models
+│   ├── initial_data/     # JSON seed files
+│   │   ├── articles.json
+│   │   ├── tickets.json
+│   │   └── users.json
+│   └── tools/            # Tool implementations
+│       ├── get_items.py
+│       └── create_item.py
+└── external_retail_toolset/
+    ├── oms/              # Order Management System
+    ├── stripe/           # Payment processing
+    └── shipstation/      # Shipping tracking
+```
+
+### Tool Set Requirements
+Each toolset must have:
+- `models.py` - Pydantic models with `get_id()` methods
+- `initial_data/` - JSON files with seed data
+- `tools/` - Tool implementations inheriting from `mcp_core.Tool`
+- `__init__.py` - Exports models for external use
+
+## Creating a New Server
+
+**Example**: `mcp_servers/external_retail_server_v3`
+
+### 1. Minimal Structure
+```
+mcp_servers/your_server/
+├── pyproject.toml           # Dependencies
+├── README.md
+├── src/
+│   ├── __init__.py
+│   ├── app.py               # Server configuration
+│   ├── main.py              # Entry point
+│   └── test_cases/          # Optional test cases
+└── tests/
+    ├── __init__.py
+    ├── conftest.py          # Server initialization fixture
+    └── test_tool_schemas.py # Schema validation tests
+```
+
+### 2. pyproject.toml
+```toml
+[project]
+name = "your-server"
+dependencies = [
+    "mcp_core",
+    "mcp_tools_library",
+]
+
+[tool.uv.sources]
+mcp_core = { path = "../../mcp_core", editable = true }
+mcp_tools_library = { path = "../../mcp-tools-library", editable = true }
+```
+
+### 3. src/app.py
+```python
+from mcp_core import create_mcp_app
+import os
+
+BASE_DIR = os.path.dirname(__file__)
+TEST_CASES_DIR = os.path.join(BASE_DIR, "test_cases")
+
+def create_server(enable_sandbox_mcp_tools: bool = False):
+    return create_mcp_app(
+        server_name="your-server-mock-tools-server",
+        http_mount_path="/your-server/mcp",
+        data_dir=None,  # No local data - comes from toolsets!
+        test_cases_dir=TEST_CASES_DIR,
+        tools_package_path="",  # No local tools!
+        tools_package_import="",  # No local tools!
+        title="Your Server Mock Tools",
+        description="Integration of multiple toolsets",
+        version="0.0.1",
+        enable_sandbox_mcp_tools=enable_sandbox_mcp_tools,
+        extra_tools={
+            # Map namespace to module path
+            "zendesk": "mcp_tools_library.zendesk",
+            "oms": "mcp_tools_library.external_retail_toolset.oms",
+            "stripe": "mcp_tools_library.external_retail_toolset.stripe",
+        },
+    )
+```
+
+### 4. src/main.py
+```python
+import os
+import uvicorn
+from src.app import create_server
+
+PORT = int(os.environ.get("PORT", "8000"))
+app = create_server()
+
+if __name__ == "__main__":
+    uvicorn.run("src.main:app", host="0.0.0.0", port=PORT, reload=True)
+```
+
+### 5. tests/conftest.py
+```python
+import pytest
+from src.app import create_server
+
+@pytest.fixture(scope="session", autouse=True)
+def initialize_server():
+    """Initialize server to load all tools before tests."""
+    create_server()
+    yield
+```
+
+### 6. tests/test_tool_schemas.py
+```python
+from mcp_core.testing.base_tool_schema_tests import BaseTestToolSchemas
+from mcp_core.tool_registry import get_tool_map
+
+class TestToolSchemas(BaseTestToolSchemas):
+    __test__ = True
+    
+    def get_tool_map(self):
+        return get_tool_map()
+```
+
+### 7. Tool Naming
+Tools are automatically prefixed with namespace using **underscore notation**:
+- `zendesk_get_items`
+- `zendesk_create_item`
+- `oms_get_order`
+- `stripe_charge_customer`
+
+## Developing New Tool Sets
+
+All tools must be developed in `mcp-tools-library`.
+
+### When to Create a New Toolset
+
+Create a new toolset when:
+- ✅ Tools represent a well-defined domain (e.g., Zendesk, Stripe, Salesforce)
+- ✅ Tools are reusable across multiple servers
+- ✅ You want centralized maintenance
+- ✅ Building an integration for an external service
+
+### Tool Set Development Process
+
+1. **Create toolset directory** in `mcp-tools-library/src/mcp_tools_library/your_toolset/`
+
+2. **Define models** in `models.py`:
+```python
+from pydantic import BaseModel, Field
+
+class YourModel(BaseModel):
+    id: str = Field(..., description="Unique identifier")
+    # ... other fields
+    
+    def get_id(self) -> str:
+        """Required method for database operations."""
+        return self.id
+```
+
+3. **Create initial data** in `initial_data/*.json`:
+```json
+[
+  {"id": "001", "name": "Example"},
+  {"id": "002", "name": "Another"}
+]
+```
+
+4. **Implement tools** in `tools/*.py`:
+```python
+from mcp_core import Tool
+from ..models import YourModel
+
+class YourTool(Tool):
+    @property
+    def name(self) -> str:
+        return "your_tool_name"  # No prefix - added automatically
+    
+    # ... implement required properties and run() method
+```
+
+5. **Export models** in `__init__.py`:
+```python
+from .models import YourModel, AnotherModel
+
+__all__ = ["YourModel", "AnotherModel"]
+```
+
+6. **Test the toolset** by creating a test server or adding to existing one
+
+## Testing
+
+### Common Test Pattern
+
+```python
+# tests/test_tool_schemas.py
+from mcp_core.testing.base_tool_schema_tests import BaseTestToolSchemas
+from mcp_core.tool_registry import get_tool_map
+
+class TestToolSchemas(BaseTestToolSchemas):
+    __test__ = True
+    
+    def get_tool_map(self):
+        return get_tool_map()
+```
+
+### Running Tests
+
+```bash
+# Run all tests (mcp_core, mcp-tools-library, server, integration)
+./scripts/run-all-tests.sh
+
+# Run specific test groups
+./scripts/run-all-tests.sh core        # Run mcp_core tests only
+./scripts/run-all-tests.sh tools       # Run mcp-tools-library tests only
+./scripts/run-all-tests.sh server      # Run server tests only
+./scripts/run-all-tests.sh integration # Run integration tests only
+
+# Run with verbose output
+./scripts/run-all-tests.sh -v
+
+# From a specific server directory
+cd mcp_servers/your_server
+uv run pytest -v
+
+# Using wrapper script for specific component
+./scripts/pytest-wrapper.sh mcp_servers/your_server
+```
+
+## Running the Server
+
+You can run a server using the provided script:
+
+```bash
+./scripts/run-server.sh mcp_servers/your_server
+```
+
+Example:
+```bash
+./scripts/run-server.sh mcp_servers/external_retail_server_v3
+```
+
+The server will start with hot reload enabled by default.
+
+## Common HTTP APIs
+
+All servers provide these endpoints:
+
+### Health Check
+- `GET /health` → `{"status": "ok"}`
+
+### MCP Protocol
+- MCP endpoint at `{http_mount_path}` (e.g., `/your-server/mcp`)
+
+### Test Case Validation
+- `GET /validate-testcase-database?conversation_id=...&testcase_id=...`
+- `GET /get-database-by-conversation-id?conversation_id=...`
+- `GET /get-database-by-testcase-id?testcase_id=...`
+
+### Sandbox
+Base path: `{http_mount_path without /mcp}/sandbox`
+- `POST /sandbox/init` - Initialize sandbox with optional data patch
+- `GET /sandbox/{sandbox_session_id}` - Get sandbox state
+- `POST /sandbox/generate_data_patch` - Generate sample data
+
+## Best Practices
+
+### For Servers
+- ✅ Keep server configuration minimal
+- ✅ Use descriptive namespaces
+- ✅ Document which toolsets are integrated
+- ✅ Never duplicate tools or data locally
+
+### For Tool Development
+- ✅ Always develop tools in `mcp-tools-library`
+- ✅ Ensure all models have `get_id()` method
+- ✅ Use proper Pydantic validation
+- ✅ Write comprehensive tests
+- ✅ Use clear, descriptive tool names (prefix added automatically)
+
+## Examples in Repository
+
+### Servers
+- `mcp_servers/external_retail_server_v3` - Integrates 11 toolsets (32 tools)
+
+### Tool Libraries
+- `mcp-tools-library/zendesk` - Customer support toolset
+- `mcp-tools-library/external_retail_toolset/` - Multiple retail-related toolsets
+- `mcp-tools-library/excel` - Excel operations toolset

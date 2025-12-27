@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-127",
+  "user_prompt": "New supplier's motors failed torque test. Raise NCR and set up AS2 for EDI.",
+  "expected_high_level_answer": "NCR logged for torque issue. AS2 EDI setup triggered with test results for supplier.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Supplier Defect and EDI Setup"
+  },
+  "intent": "Distributor Supplier Defect and EDI Setup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Configure_EDI_AS2"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "major",
+          "source": "incoming",
+          "reference": {
+            "type": "shipment",
+            "id": "SHIP-DELTA-20240625"
+          },
+          "defect_qty": 2,
+          "sample_size": 5,
+          "defect_description": "Incoming motors from DeltaDrive Co. failed torque test; measured torque below specified minimum.",
+          "spec_requirement": "Minimum required torque: 22.0 Nm per ACME Spec MTR-22",
+          "actual_result": "Sampled motors measured at 18.5 Nm and 17.9 Nm torque",
+          "detection_method": "functional"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-05421",
+          "created_date": "2024-06-27T10:22:00Z",
+          "status": "open",
+          "assigned_to": {
+            "name": "Linda Chen",
+            "department": "Supplier Quality Engineering",
+            "email": "linda.chen@acme-mfg.com"
+          },
+          "response_due": "2024-07-04T17:00:00Z",
+          "containment_actions": [
+            {
+              "action": "Isolate failed motors from production line and quarantine incoming batch from DeltaDrive Co.",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 1800.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "DeltaDrive Co.",
+          "protocol": "AS2",
+          "document_types": [
+            "NCR",
+            "TestReport"
+          ],
+          "test_mode": true
+        },
+        "response": {
+          "connection_id": "AS2-DELTA-29837",
+          "status": "pending_validation",
+          "certificates": {
+            "public_key_url": "https://edi.acme-mfg.com/certs/deltadrive2024.pem",
+            "issuer": "Acme Manufacturing EDI Authority",
+            "valid_until": "2026-06-26"
+          },
+          "test_results": {
+            "torque_test_report_url": "https://intranet.acme-mfg.com/quality/reports/torque/DELTA-QA0524.pdf",
+            "result": "fail",
+            "details": [
+              {
+                "serial_number": "DDM-11092",
+                "measured_torque_nm": 18.5,
+                "spec_torque_nm": 22.0
+              },
+              {
+                "serial_number": "DDM-11107",
+                "measured_torque_nm": 17.9,
+                "spec_torque_nm": 22.0
+              }
+            ]
+          },
+          "go_live_date": null
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "major",
+        "source": "incoming",
+        "reference": {
+          "type": "shipment",
+          "id": "SHIP-DELTA-20240625"
+        },
+        "defect_qty": 2,
+        "sample_size": 5,
+        "defect_description": "Incoming motors from DeltaDrive Co. failed torque test; measured torque below specified minimum.",
+        "spec_requirement": "Minimum required torque: 22.0 Nm per ACME Spec MTR-22",
+        "actual_result": "Sampled motors measured at 18.5 Nm and 17.9 Nm torque",
+        "detection_method": "functional"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-05421",
+        "created_date": "2024-06-27T10:22:00Z",
+        "status": "open",
+        "assigned_to": {
+          "name": "Linda Chen",
+          "department": "Supplier Quality Engineering",
+          "email": "linda.chen@acme-mfg.com"
+        },
+        "response_due": "2024-07-04T17:00:00Z",
+        "containment_actions": [
+          {
+            "action": "Isolate failed motors from production line and quarantine incoming batch from DeltaDrive Co.",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 1800.0
+      }
+    },
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "DeltaDrive Co.",
+        "protocol": "AS2",
+        "document_types": [
+          "NCR",
+          "TestReport"
+        ],
+        "test_mode": true
+      },
+      "response": {
+        "connection_id": "AS2-DELTA-29837",
+        "status": "pending_validation",
+        "certificates": {
+          "public_key_url": "https://edi.acme-mfg.com/certs/deltadrive2024.pem",
+          "issuer": "Acme Manufacturing EDI Authority",
+          "valid_until": "2026-06-26"
+        },
+        "test_results": {
+          "torque_test_report_url": "https://intranet.acme-mfg.com/quality/reports/torque/DELTA-QA0524.pdf",
+          "result": "fail",
+          "details": [
+            {
+              "serial_number": "DDM-11092",
+              "measured_torque_nm": 18.5,
+              "spec_torque_nm": 22.0
+            },
+            {
+              "serial_number": "DDM-11107",
+              "measured_torque_nm": 17.9,
+              "spec_torque_nm": 22.0
+            }
+          ]
+        },
+        "go_live_date": null
+      }
+    }
+  ]
+}

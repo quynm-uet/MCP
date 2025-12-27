@@ -1,0 +1,159 @@
+{
+  "test_case_id": "TC-006",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "Customer 441-789-2341 reporting intermittent data drops, check network and account status",
+  "expected_high_level_answer": "Customer account is active with no billing issues. Serving tower GT-3C-104 shows a 15% capacity overload during peak hours. Network team has scheduled a capacity upgrade.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Get_NetworkOps_TowerStatus"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract customer ID 441-789-2341 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='441-789-2341', include_services=True, include_billing=True) to verify the customer account and service status.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['GT-3C-104'], metrics=['packet_loss', 'latency', 'throughput'], timerange='2024-06-01T16:00:00Z/2024-06-01T22:00:00Z') to check the status and performance of the serving tower during the reported period.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Correlate the customer account and network status results to identify the cause of intermittent data drops.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response summarizing account health, tower overload status, and any scheduled network upgrades.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "441-789-2341",
+            "include_services": true,
+            "include_billing": true
+          },
+          "response": {
+            "customer": {
+              "id": "441-789-2341",
+              "name": "Jordan Lee",
+              "services": [
+                {
+                  "type": "4G LTE Data",
+                  "status": "active"
+                },
+                {
+                  "type": "Voice",
+                  "status": "active"
+                }
+              ],
+              "balance": 0
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "GT-3C-104"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "2024-06-01T16:00:00Z/2024-06-01T22:00:00Z"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "GT-3C-104",
+                "status": "overloaded",
+                "metrics": {
+                  "packet_loss": 2.7,
+                  "latency": 92
+                },
+                "capacity_utilization": 115,
+                "scheduled_upgrades": "Capacity upgrade scheduled for next maintenance window"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "441-789-2341",
+        "include_services": true,
+        "include_billing": true
+      },
+      "response": {
+        "customer": {
+          "id": "441-789-2341",
+          "name": "Jordan Lee",
+          "services": [
+            {
+              "type": "4G LTE Data",
+              "status": "active"
+            },
+            {
+              "type": "Voice",
+              "status": "active"
+            }
+          ],
+          "balance": 0
+        }
+      }
+    },
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "GT-3C-104"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "2024-06-01T16:00:00Z/2024-06-01T22:00:00Z"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "GT-3C-104",
+            "status": "overloaded",
+            "metrics": {
+              "packet_loss": 2.7,
+              "latency": 92
+            },
+            "capacity_utilization": 115,
+            "scheduled_upgrades": "Capacity upgrade scheduled for next maintenance window"
+          }
+        ]
+      }
+    }
+  ]
+}

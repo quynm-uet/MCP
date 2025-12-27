@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-018",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "My visual voicemail isn't working on device with IMEI 352099001234568, my account is ACME-USER-59186",
+  "expected_high_level_answer": "Visual voicemail provisioning refreshed. Please dial *86 then restart your phone to complete setup.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device ID ACME-EMPLOYEE-DEV-247 and account ID ACME-USER-59186 from the user’s request regarding visual voicemail not working."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='352099001234568', check_type='settings', device_id='ACME-EMPLOYEE-DEV-247') to check current device configuration and visual voicemail provisioning status.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "352099001234568",
+            "check_type": "settings",
+            "device_id": "ACME-EMPLOYEE-DEV-247"
+          },
+          "response": {
+            "connection_status": "online",
+            "last_seen": "2024-06-20T14:07:55Z",
+            "configuration": {
+              "visual_voicemail_provisioned": false,
+              "device_model": "ACME VX5-VoIP",
+              "voicemail_settings": {
+                "enabled": false,
+                "last_updated": "2023-12-15T09:45:00Z"
+              }
+            },
+            "diagnostics": [
+              "Visual voicemail not provisioned on this device.",
+              "Standard voicemail functional.",
+              "Carrier data services active."
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-USER-59186', action='modify', service_id='VISUAL_VOICEMAIL', effective_date='2024-06-20') to refresh visual voicemail provisioning for the user.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-USER-59186",
+            "action": "modify",
+            "service_id": "VISUAL_VOICEMAIL",
+            "effective_date": "2024-06-20"
+          },
+          "response": {
+            "confirmation_id": "ACME-VM-REFRESH-835241",
+            "status": "success",
+            "effective_date": "2024-06-20",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with next steps for the user: confirm provisioning refresh, instruct to dial *86, and recommend restarting the ACME VX5-VoIP device to complete visual voicemail setup."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "352099001234568",
+        "check_type": "settings",
+        "device_id": "ACME-EMPLOYEE-DEV-247"
+      },
+      "response": {
+        "connection_status": "online",
+        "last_seen": "2024-06-20T14:07:55Z",
+        "configuration": {
+          "visual_voicemail_provisioned": false,
+          "device_model": "ACME VX5-VoIP",
+          "voicemail_settings": {
+            "enabled": false,
+            "last_updated": "2023-12-15T09:45:00Z"
+          }
+        },
+        "diagnostics": [
+          "Visual voicemail not provisioned on this device.",
+          "Standard voicemail functional.",
+          "Carrier data services active."
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-USER-59186",
+        "action": "modify",
+        "service_id": "VISUAL_VOICEMAIL",
+        "effective_date": "2024-06-20"
+      },
+      "response": {
+        "confirmation_id": "ACME-VM-REFRESH-835241",
+        "status": "success",
+        "effective_date": "2024-06-20",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

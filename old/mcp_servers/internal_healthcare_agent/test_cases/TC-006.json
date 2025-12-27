@@ -1,0 +1,96 @@
+{
+  "test_case_id": "TC-006",
+  "metadata": {
+    "audience": "Billing Manager",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "I need to appeal the denial for CPT 99214 on claim #CLM-2024-445623",
+  "expected_high_level_answer": "Appeal Submitted Successfully Claim: CLM-2024-445623 CPT Code: 99214 (Level 4 Office Visit) Original Denial Reason: Medical necessity not established Appeal ID: APL-2025-1122 Supporting Documents Attached: • Provider notes (3 pages) • Treatment history • Clinical guidelines reference Expected Response: 30 business days",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Facets_ClaimStatus",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract claim ID 'CLM-2024-445623' and CPT code '99214' from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2024-445623') to verify the status and details of the denied claim.",
+        "tool_call": {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2024-445623"
+          },
+          "response": {
+            "status": "Denied",
+            "submitted_date": "2025-01-10",
+            "adjudication_date": "2025-01-15",
+            "amount": 350.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Create_GRC_Incident(type='claim_appeal', description='Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines.', severity='medium') to initiate the appeal with supporting documentation.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "claim_appeal",
+            "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines.",
+            "severity": "medium"
+          },
+          "response": {
+            "incident_id": "APL-2025-1122",
+            "created_date": "2025-01-30T10:00:00",
+            "assigned_to": "appeals_team",
+            "expected_response": "30 business days",
+            "documents_attached": 3,
+            "type": "claim_appeal",
+            "severity": "medium",
+            "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines."
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile and return a comprehensive response to the user, including the appeal submission confirmation, Appeal ID, claim details, attached documents, and expected response timeframe."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Facets_ClaimStatus",
+      "parameters": {
+        "claim_id": "CLM-2024-445623"
+      },
+      "response": {
+        "status": "Denied",
+        "submitted_date": "2025-01-10",
+        "adjudication_date": "2025-01-15",
+        "amount": 350.0
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "claim_appeal",
+        "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines.",
+        "severity": "medium"
+      },
+      "response": {
+        "incident_id": "APL-2025-1122",
+        "created_date": "2025-01-30T10:00:00",
+        "assigned_to": "appeals_team",
+        "expected_response": "30 business days",
+        "documents_attached": 3,
+        "type": "claim_appeal",
+        "severity": "medium",
+        "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines."
+      }
+    }
+  ]
+}

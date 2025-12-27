@@ -1,0 +1,75 @@
+{
+  "test_case_id": "TC-056",
+  "metadata": {
+    "audience": "HR Representative",
+    "category": "Provider Network"
+  },
+  "user_prompt": "Update Dr. Rodriguez's expired DEA license BR1234567 (new expiry December 15, 2026) in CAQH and check how many credentialing-related calls we received from January 13-18, 2025",
+  "expected_high_level_answer": "Provider Credential Update & Call Impact Analysis  CAQH CREDENTIAL UPDATE: - Provider: Dr. Rodriguez - License Type: DEA License - New License Number: BR1234567 - Expiration Date: December 15, 2026 - Update Status: COMPLETED - CAQH Provider ID: CAQH-456789 - Next Attestation Due: June 15, 2025  CREDENTIALING CALL METRICS (January 13-18, 2025): - Average Hold Time: 3 minutes 15 seconds - Abandonment Rate: 12% - SLA Performance: 76%  The DEA license update has been successfully processed in CAQH.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_CAQH_Credentials",
+      "Get_Genesys_CallMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract provider information (Dr. Rodriguez), credential type (DEA license), and update details (new DEA license number BR1234567, expiration date December 15, 2026) from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_CAQH_Credentials to update Dr. Rodriguez's DEA license in CAQH with the new license information."
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Genesys_CallMetrics with parameters {'metrics': ['call_volume', 'call_reasons', 'abandonment_rate', 'hold_time', 'sla_performance'], 'time_period': '2025-01-13_to_2025-01-18', 'queue': 'provider_credentialing'} to retrieve credentialing-related call data for the specified week."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Analyze the results of the credential update and call metrics to assess operational impact, including call volume trends and workflow improvements."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Generate a comprehensive response summarizing the provider credential update, credentialing call metrics, operational impacts, and HR recommendations for process improvements."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_CAQH_Credentials",
+      "parameters": {
+        "provider": "Dr. Rodriguez",
+        "license_type": "DEA",
+        "number": "BR1234567",
+        "expiry": "2026-12-15"
+      },
+      "response": {
+        "update_status": "completed",
+        "caqh_provider_id": "CAQH-456789",
+        "next_attestation": "2025-06-15"
+      }
+    },
+    {
+      "tool": "Get_Genesys_CallMetrics",
+      "parameters": {
+        "metrics": [
+          "call_volume",
+          "call_reasons",
+          "abandonment_rate",
+          "hold_time",
+          "sla_performance"
+        ],
+        "time_period": "2025-01-13_to_2025-01-18",
+        "queue": "provider_credentialing"
+      },
+      "response": {
+        "metrics": {
+          "abandonment_rate": 0.12,
+          "hold_time": "PT3M15S",
+          "sla_performance": 0.76
+        }
+      }
+    }
+  ]
+}

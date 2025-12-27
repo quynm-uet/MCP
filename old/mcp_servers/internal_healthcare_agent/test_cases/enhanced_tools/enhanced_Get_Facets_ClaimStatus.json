@@ -1,0 +1,998 @@
+[
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-092",
+    "input": {
+      "auth_id": "PA-2024-DENY",
+      "include_history": false
+    },
+    "output": {
+      "status": "denied",
+      "submitted_date": "2024-12-15",
+      "adjudication_date": "2024-12-18",
+      "amount": 25000.0,
+      "claim_id": "CLM-2024-999888",
+      "related_auth_id": "PA-2024-DENY"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-092",
+      "metadata": {
+        "audience": "Prior Auth Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check authorization status for experimental therapy auth PA-2024-DENY and verify claim status for the same procedure",
+      "expected_high_level_answer": "Coverage Denial Management Authorization Status - PA-2024-DENY: • Status: denied • Service: Experimental stem cell therapy • Valid Through: N/A • Units Approved: 0 Related Claim Status - CLM-2024-999888: • Status: denied • Submitted Date: 2024-12-15 • Adjudication Date: 2024-12-18 • Amount: $25,000.00 Denial confirmed - experimental procedure not covered, appeal process available",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization",
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse authorization ID 'PA-2024-DENY' for the experimental therapy from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-DENY', include_clinical=False) to check the authorization status for the requested experimental stem cell therapy.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-DENY",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "denied",
+                  "service": "Experimental stem cell therapy",
+                  "valid_through": null,
+                  "units_approved": 0
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Parse authorization ID 'PA-2024-DENY' to find related claims."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Invoke Get_Facets_ClaimStatus(auth_id='PA-2024-DENY', include_history=False) to verify the claim status for the experimental procedure.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "auth_id": "PA-2024-DENY",
+                "include_history": false
+              },
+              "response": {
+                "status": "denied",
+                "submitted_date": "2024-12-15",
+                "adjudication_date": "2024-12-18",
+                "amount": 25000.0,
+                "claim_id": "CLM-2024-999888",
+                "related_auth_id": "PA-2024-DENY"
+              }
+            }
+          },
+          {
+            "step_number": 5,
+            "description": "5. Correlate the denial from both the authorization and claim status."
+          },
+          {
+            "step_number": 6,
+            "description": "6. Summarize the findings for the user, confirming denial of coverage for the experimental procedure and mentioning the availability of an appeal process."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-DENY",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "denied",
+              "service": "Experimental stem cell therapy",
+              "valid_through": null,
+              "units_approved": 0
+            }
+          }
+        },
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "auth_id": "PA-2024-DENY",
+            "include_history": false
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-12-15",
+            "adjudication_date": "2024-12-18",
+            "amount": 25000.0,
+            "claim_id": "CLM-2024-999888",
+            "related_auth_id": "PA-2024-DENY"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-047",
+    "input": {
+      "claim_id": "CLM-98765432",
+      "include_history": true
+    },
+    "output": {
+      "status": "denied",
+      "submitted_date": "2024-06-13",
+      "adjudication_date": "2024-06-14",
+      "amount": 2500.0
+    },
+    "full_test_case": {
+      "test_case_id": "TC-047",
+      "metadata": {
+        "audience": "Claims Processor",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Override system edit for experimental treatment code X4521 on claim CLM-98765432 - I need to escalate this to Medical Director for approval",
+      "expected_high_level_answer": "Claim Edit Override Escalation Claim Analysis - CLM-98765432: • Status: denied • Edit Code: X4521 - Experimental/investigational service • Denial Reason: Treatment not covered under standard benefit structure • Amount: $2,500.00 • Submitted Date: 2024-06-13 Override Escalation Created: • Incident ID: OVR-2025-0234 • Type: Claim edit override request • Priority: Medical Director review required • Assigned To: Chief Medical Officer • Required Documentation: Clinical necessity, IRB approval, peer review ESCALATION REQUIRED: Experimental treatment override initiated - Medical Director approval needed",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Create_GRC_Incident"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract claim ID \"CLM-98765432\" and experimental treatment code \"X4521\" from the user request for override escalation."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-98765432', include_history=True) to retrieve claim status, denial reason, submitted date, and denied treatment details.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-98765432",
+                "include_history": true
+              },
+              "response": {
+                "status": "denied",
+                "submitted_date": "2024-06-13",
+                "adjudication_date": "2024-06-14",
+                "amount": 2500.0
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Create_GRC_Incident(type='Claim edit override request', description='Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence.', severity='high') to initiate an override escalation for Medical Director review.",
+            "tool_call": {
+              "tool": "Create_GRC_Incident",
+              "parameters": {
+                "type": "Claim edit override request",
+                "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence.",
+                "severity": "high"
+              },
+              "response": {
+                "incident_id": "OVR-2025-0234",
+                "created_date": "2024-06-14T14:15:00Z",
+                "assigned_to": "Dr. Lisa Monroe, Chief Medical Officer",
+                "type": "Claim edit override request",
+                "severity": "high",
+                "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence."
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile a summary of the escalation incident, including the claim analysis, override request status, assigned Medical Director, and required documentation for approval."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-98765432",
+            "include_history": true
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-06-13",
+            "adjudication_date": "2024-06-14",
+            "amount": 2500.0
+          }
+        },
+        {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "Claim edit override request",
+            "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence.",
+            "severity": "high"
+          },
+          "response": {
+            "incident_id": "OVR-2025-0234",
+            "created_date": "2024-06-14T14:15:00Z",
+            "assigned_to": "Dr. Lisa Monroe, Chief Medical Officer",
+            "type": "Claim edit override request",
+            "severity": "high",
+            "description": "Override system edit for experimental treatment code X4521 on denied claim CLM-98765432. Escalation to Medical Director required for review and approval. Supporting documentation needed: clinical necessity statement, IRB approval, peer-reviewed evidence."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-006",
+    "input": {
+      "claim_id": "CLM-2024-445623"
+    },
+    "output": {
+      "status": "denied",
+      "submitted_date": "2025-01-10",
+      "adjudication_date": "2025-01-15",
+      "amount": 350.0
+    },
+    "full_test_case": {
+      "test_case_id": "TC-006",
+      "metadata": {
+        "audience": "Billing Manager",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "I need to appeal the denial for CPT 99214 on claim #CLM-2024-445623",
+      "expected_high_level_answer": "Appeal Submitted Successfully Claim: CLM-2024-445623 CPT Code: 99214 (Level 4 Office Visit) Original Denial Reason: Medical necessity not established Appeal ID: APL-2025-1122 Supporting Documents Attached: • Provider notes (3 pages) • Treatment history • Clinical guidelines reference Expected Response: 30 business days",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Create_GRC_Incident"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract claim ID 'CLM-2024-445623' and CPT code '99214' from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2024-445623') to verify the status and details of the denied claim.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2024-445623"
+              },
+              "response": {
+                "status": "Denied",
+                "submitted_date": "2025-01-10",
+                "adjudication_date": "2025-01-15",
+                "amount": 350.0
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Create_GRC_Incident(type='claim_appeal', description='Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines.', severity='medium') to initiate the appeal with supporting documentation.",
+            "tool_call": {
+              "tool": "Create_GRC_Incident",
+              "parameters": {
+                "type": "claim_appeal",
+                "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines.",
+                "severity": "medium"
+              },
+              "response": {
+                "incident_id": "APL-2025-1122",
+                "created_date": "2025-01-30T10:00:00",
+                "assigned_to": "appeals_team",
+                "expected_response": "30 business days",
+                "documents_attached": 3,
+                "type": "claim_appeal",
+                "severity": "medium",
+                "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines."
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile and return a comprehensive response to the user, including the appeal submission confirmation, Appeal ID, claim details, attached documents, and expected response timeframe."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2024-445623"
+          },
+          "response": {
+            "status": "Denied",
+            "submitted_date": "2025-01-10",
+            "adjudication_date": "2025-01-15",
+            "amount": 350.0
+          }
+        },
+        {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "claim_appeal",
+            "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines.",
+            "severity": "medium"
+          },
+          "response": {
+            "incident_id": "APL-2025-1122",
+            "created_date": "2025-01-30T10:00:00",
+            "assigned_to": "appeals_team",
+            "expected_response": "30 business days",
+            "documents_attached": 3,
+            "type": "claim_appeal",
+            "severity": "medium",
+            "description": "Appeal for denied CPT 99214 (Level 4 Office Visit) due to medical necessity not established. Supporting documents: provider notes, treatment history, and relevant clinical guidelines."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-061",
+    "input": {
+      "claim_id": "CLM-2025-1234",
+      "include_history": true
+    },
+    "output": {
+      "status": "denied",
+      "submitted_date": "2025-03-15",
+      "adjudication_date": "2025-03-22",
+      "amount": 1725.5
+    },
+    "full_test_case": {
+      "test_case_id": "TC-061",
+      "metadata": {
+        "audience": "CSR Agent",
+        "category": "Member Services Support"
+      },
+      "user_prompt": "Member Williams called upset about claim #CLM-2025-1234. What is its status and any associated authorization details?",
+      "expected_high_level_answer": "Claim status is denied, with details and any associated authorization information.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse claim ID CLM-2025-1234 from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-1234', include_history=True).",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2025-1234",
+                "include_history": true
+              },
+              "response": {
+                "status": "Denied",
+                "submitted_date": "2025-03-15",
+                "adjudication_date": "2025-03-22",
+                "amount": 1725.5,
+                "claim_id": "CLM-2025-1234",
+                "related_auth_id": "CLM-2025-1234"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='CLM-2025-1234', include_clinical=False).",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "CLM-2025-1234",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "Denied",
+                  "service": "Outpatient Physical Therapy",
+                  "valid_through": "2025-03-01",
+                  "units_approved": 0,
+                  "related_claims": [
+                    "CLM-2025-1234"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose response with claim status, adjudication details, and any associated authorization information."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-1234",
+            "include_history": true
+          },
+          "response": {
+            "status": "Denied",
+            "submitted_date": "2025-03-15",
+            "adjudication_date": "2025-03-22",
+            "amount": 1725.5,
+            "claim_id": "CLM-2025-1234",
+            "related_auth_id": "CLM-2025-1234"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "CLM-2025-1234",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Denied",
+              "service": "Outpatient Physical Therapy",
+              "valid_through": "2025-03-01",
+              "units_approved": 0,
+              "related_claims": [
+                "CLM-2025-1234"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-055",
+    "input": {
+      "claim_id": "CLM-CART-450K-2025",
+      "include_history": false
+    },
+    "output": {
+      "status": "paid",
+      "submitted_date": "2025-01-15",
+      "adjudication_date": "2025-01-20",
+      "amount": 450000.0
+    },
+    "full_test_case": {
+      "test_case_id": "TC-055",
+      "metadata": {
+        "audience": "Medical Director",
+        "category": "Compliance & Quality"
+      },
+      "user_prompt": "Create prior authorization for patient Wilson (Member ID: MEM-789012) CAR-T cell therapy (CPT Q2041) for refractory B-cell lymphoma and verify the related claim CLM-CART-450K-2025 for $450,000 was processed correctly",
+      "expected_high_level_answer": "CAR-T Therapy Authorization & Claim Verification   PRIOR AUTHORIZATION CREATED: - Patient: Wilson (Member ID: MEM-789012) - Service: CAR-T Cell Therapy - CPT Code: Q2041 (Axicabtagene ciloleucel) - Diagnosis: Refractory B-cell lymphoma - Authorization Number: AUTH-CART-2025-7890 - Approved Units: 1 treatment cycle - Valid Through: December 31, 2025 - Authorization Status:  APPROVED   CLAIM STATUS VERIFICATION: - Claim ID: CLM-CART-450K-2025 - Claim Amount: $450,000.00 - Submitted Date: January 15, 2025 - Adjudication Date: January 20, 2025 - Processing Status:  PAID - Payment Amount: $450,000.00 (100% covered) - Processing Time: 5 business days  FINANCIAL OVERSIGHT SUMMARY: **Authorization Metrics:** - High-cost threshold: >$100K  Met - Clinical criteria: Refractory lymphoma  Met - Prior therapies documented:  Complete - Medical necessity:  Established  **Claim Processing Review:** - Authorization alignment:  Claim matches auth - Coding accuracy:  Correct CPT Q2041 - Amount validation: Within approved limits - Processing efficiency: 5-day turnaround   Medical Director Oversight: - Treatment appropriateness: Clinically indicated - Cost-effectiveness: Standard of care for condition - Financial impact: Within budget projections - Quality assurance: Proper authorization workflow - Recommendation: Continue current CAR-T protocols",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Create_Facets_Authorization",
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract patient and treatment details from user request: patient Wilson (Member ID: MEM-789012), service CAR-T Cell Therapy, CPT code Q2041, diagnosis refractory B-cell lymphoma, and claim ID CLM-CART-450K-2025 for $450,000."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Create_Facets_Authorization(service='CAR-T Cell Therapy', cpt='Q2041', sessions=1, diagnosis='Refractory B-cell lymphoma', member_id='MEM-789012') to create a prior authorization for the requested therapy.",
+            "tool_call": {
+              "tool": "Create_Facets_Authorization",
+              "parameters": {
+                "service": "CAR-T Cell Therapy",
+                "cpt": "Q2041",
+                "sessions": 1,
+                "diagnosis": "Refractory B-cell lymphoma",
+                "member_id": "MEM-789012"
+              },
+              "response": {
+                "auth_number": "AUTH-CART-2025-7890",
+                "approved_units": 1,
+                "expiration": "2025-12-31"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Facets_ClaimStatus(claim_id='CLM-CART-450K-2025', include_history=False) to verify processing and payment status of the $450,000 CAR-T therapy claim.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-CART-450K-2025",
+                "include_history": false
+              },
+              "response": {
+                "status": "PAID",
+                "submitted_date": "2025-01-15",
+                "adjudication_date": "2025-01-20",
+                "amount": 450000.0
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compile a comprehensive report including prior authorization confirmation and claim verification details for care management and financial oversight."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "CAR-T Cell Therapy",
+            "cpt": "Q2041",
+            "sessions": 1,
+            "diagnosis": "Refractory B-cell lymphoma",
+            "member_id": "MEM-789012"
+          },
+          "response": {
+            "auth_number": "AUTH-CART-2025-7890",
+            "approved_units": 1,
+            "expiration": "2025-12-31"
+          }
+        },
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-CART-450K-2025",
+            "include_history": false
+          },
+          "response": {
+            "status": "PAID",
+            "submitted_date": "2025-01-15",
+            "adjudication_date": "2025-01-20",
+            "amount": 450000.0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-015",
+    "input": {
+      "claim_id": "CLM-2025-1234",
+      "include_history": false
+    },
+    "output": {
+      "status": "denied",
+      "submitted_date": "2025-01-15",
+      "adjudication_date": "2025-01-22",
+      "amount": 350.0
+    },
+    "full_test_case": {
+      "test_case_id": "TC-015",
+      "metadata": {
+        "audience": "CSR Supervisor",
+        "category": "Member Services Support"
+      },
+      "user_prompt": "Member Williams called upset about claim #CLM-2025-1234. What is its status and any associated authorization details?",
+      "expected_high_level_answer": "Claim Status Report: Claim ID: CLM-2025-1234 Status: DENIED Submitted Date: 2025-01-15 Amount: $350.00  Authorization Details for linked authorization (e.g., PA-2024-8934): Status: valid Service: knee replacement Valid through: 2025-12-31 Units Approved: 1",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract claim ID (CLM-2025-1234) and request for status and authorization details from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-1234', include_history=False) to retrieve the status and key details of the specified claim.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2025-1234",
+                "include_history": false
+              },
+              "response": {
+                "status": "DENIED",
+                "submitted_date": "2025-01-15",
+                "adjudication_date": "2025-01-22",
+                "amount": 350.0,
+                "claim_id": "CLM-2025-1234",
+                "related_auth_id": "PA-2024-8934"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-8934', include_clinical=False) to obtain any associated authorization information linked to the claim.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-8934",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "not_required_for_out_of_network",
+                  "service": "knee replacement",
+                  "valid_through": "2025-12-31",
+                  "units_approved": 1,
+                  "related_claims": [
+                    "CLM-2025-1234"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose a response summarizing the claim status and any associated authorization details, in accordance with healthcare industry standards."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-1234",
+            "include_history": false
+          },
+          "response": {
+            "status": "DENIED",
+            "submitted_date": "2025-01-15",
+            "adjudication_date": "2025-01-22",
+            "amount": 350.0,
+            "claim_id": "CLM-2025-1234",
+            "related_auth_id": "PA-2024-8934"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-8934",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "not_required_for_out_of_network",
+              "service": "knee replacement",
+              "valid_through": "2025-12-31",
+              "units_approved": 1,
+              "related_claims": [
+                "CLM-2025-1234"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-069",
+    "input": {
+      "auth_id": "PA-2024-SURG",
+      "include_history": true
+    },
+    "output": {
+      "status": "denied",
+      "submitted_date": "2024-05-09",
+      "adjudication_date": "2024-06-10",
+      "amount": 1250.0,
+      "claim_id": "CLM-2024-PRESURG-01",
+      "related_auth_id": "PA-2024-SURG"
+    },
+    "full_test_case": {
+      "test_case_id": "TC-069",
+      "metadata": {
+        "audience": "Billing Coordinator",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check the authorization status for member's gastric bypass surgery PA-2024-SURG and verify the related claim status for pre-surgery consultations",
+      "expected_high_level_answer": "Billing Complications Gastric Bypass Authorization - PROBLEMS: • Auth ID: PA-2024-SURG • Status: PENDING review • Service: Gastric bypass surgery • Days Pending: 45 (EXCESSIVE delay) • Issue: Additional psychological evaluation required Related Pre-Surgery Consultation Claims - DENIED: • Claim ID: CLM-2024-PRESURG-01 • Status: denied • Denial Reason: Authorization not obtained prior to service • Amount: $1,250.00 • Appeal Deadline: 2025-02-15 BILLING CRISIS: Surgery authorization delayed, consultation claims denied - member facing significant financial liability",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_AuthHub_Authorization",
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract authorization ID \"PA-2024-SURG\" from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-SURG', include_clinical=True) to check the authorization status for gastric bypass surgery, including clinical requirements or delays.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2024-SURG",
+                "include_clinical": true
+              },
+              "response": {
+                "authorization": {
+                  "status": "PENDING",
+                  "service": "Gastric bypass surgery",
+                  "valid_through": null,
+                  "units_approved": 0,
+                  "days_pending": 45,
+                  "pending_reason": "Additional psychological evaluation required",
+                  "related_claims": [
+                    "CLM-2024-PRESURG-01"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_Facets_ClaimStatus(auth_id='PA-2024-SURG', include_history=True) to verify the status and details of the claim for pre-surgery consultations.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "auth_id": "PA-2024-SURG",
+                "include_history": true
+              },
+              "response": {
+                "status": "denied",
+                "submitted_date": "2024-05-09",
+                "adjudication_date": "2024-06-10",
+                "amount": 1250.0,
+                "claim_id": "CLM-2024-PRESURG-01",
+                "related_auth_id": "PA-2024-SURG"
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Analyze the results to determine any correlation between authorization delays and claim denial, identifying potential billing and financial impact for the member."
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose a response summarizing the authorization and claim statuses, reasons for denial, pending requirements, and highlight any urgent actions or appeal deadlines relevant to the member's case."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-SURG",
+            "include_clinical": true
+          },
+          "response": {
+            "authorization": {
+              "status": "PENDING",
+              "service": "Gastric bypass surgery",
+              "valid_through": null,
+              "units_approved": 0,
+              "days_pending": 45,
+              "pending_reason": "Additional psychological evaluation required",
+              "related_claims": [
+                "CLM-2024-PRESURG-01"
+              ]
+            }
+          }
+        },
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "auth_id": "PA-2024-SURG",
+            "include_history": true
+          },
+          "response": {
+            "status": "denied",
+            "submitted_date": "2024-05-09",
+            "adjudication_date": "2024-06-10",
+            "amount": 1250.0,
+            "claim_id": "CLM-2024-PRESURG-01",
+            "related_auth_id": "PA-2024-SURG"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-068",
+    "input": {
+      "claim_id": "CLM-2025-9999",
+      "include_history": false
+    },
+    "output": {
+      "status": "pending",
+      "submitted_date": "2025-06-15",
+      "adjudication_date": null,
+      "amount": 15000.0
+    },
+    "full_test_case": {
+      "test_case_id": "TC-068",
+      "metadata": {
+        "audience": "Billing Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "For high-cost claim #CLM-2025-9999 for patient MRN 101010, verify its status, retrieve the associated prior authorization details, and assess if the authorized service aligns with the billed service",
+      "expected_high_level_answer": "Claim & Authorization Alignment Report - CLM-2025-9999 CLAIM DETAILS: - Claim ID: CLM-2025-9999 - Status: Pending Adjudication - Submitted Date: 2025-06-15 - Billed Amount: $15,000.00 - Billed Service: Complex Spinal Surgery (CPT 22861) ASSOCIATED AUTHORIZATION DETAILS: - Authorization ID: PA-2025-SPINE-001 - Status: Approved - Authorized Service: Spinal Surgery (CPT 22861) - Valid through: 2025-12-31 - Units Approved: 1 ALIGNMENT ASSESSMENT: - Billed service (Complex Spinal Surgery CPT 22861) aligns with Authorized Service (Spinal Surgery CPT 22861). - Claim is currently Pending Adjudication, authorization is Approved and Valid. - Overall Alignment: MATCHED. Claim can proceed with adjudication.",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus",
+          "Get_AuthHub_Authorization"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Parse claim ID CLM-2025-9999 and patient MRN 101010 from the user prompt."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-9999', include_history=False) to retrieve the claim status and details.",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2025-9999",
+                "include_history": false
+              },
+              "response": {
+                "status": "Pending Adjudication",
+                "submitted_date": "2025-06-15",
+                "adjudication_date": null,
+                "amount": 15000.0,
+                "claim_id": "CLM-2025-9999",
+                "related_auth_id": "PA-2025-SPINE-001"
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Invoke Get_AuthHub_Authorization(auth_id='PA-2025-SPINE-001', include_clinical=False) to retrieve associated prior authorization information.",
+            "tool_call": {
+              "tool": "Get_AuthHub_Authorization",
+              "parameters": {
+                "auth_id": "PA-2025-SPINE-001",
+                "include_clinical": false
+              },
+              "response": {
+                "authorization": {
+                  "status": "Approved",
+                  "service": "Spinal Surgery (CPT 22861)",
+                  "valid_through": "2025-12-31",
+                  "units_approved": 1,
+                  "related_claims": [
+                    "CLM-2025-9999"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compare the billed service on the claim with the authorized service to assess alignment."
+          },
+          {
+            "step_number": 5,
+            "description": "5. Compose a Claim & Authorization Alignment Report summarizing the claim status, authorization details, and the alignment assessment for the user."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-9999",
+            "include_history": false
+          },
+          "response": {
+            "status": "Pending Adjudication",
+            "submitted_date": "2025-06-15",
+            "adjudication_date": null,
+            "amount": 15000.0,
+            "claim_id": "CLM-2025-9999",
+            "related_auth_id": "PA-2025-SPINE-001"
+          }
+        },
+        {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2025-SPINE-001",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Approved",
+              "service": "Spinal Surgery (CPT 22861)",
+              "valid_through": "2025-12-31",
+              "units_approved": 1,
+              "related_claims": [
+                "CLM-2025-9999"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool_name": "Get_Facets_ClaimStatus",
+    "test_case_id": "TC-005",
+    "input": {
+      "claim_id": "CLM-2024-789456",
+      "include_history": true
+    },
+    "output": {
+      "status": "in_review",
+      "submitted_date": "2025-01-21",
+      "adjudication_date": "2025-02-04",
+      "amount": 2456.78
+    },
+    "full_test_case": {
+      "test_case_id": "TC-005",
+      "metadata": {
+        "audience": "Billing Specialist",
+        "category": "Revenue Cycle"
+      },
+      "user_prompt": "Check status of claim #CLM-2024-789456 that was submitted to Aetna last week",
+      "expected_high_level_answer": "Claim Status Report Claim ID: CLM-2024-789456 Payer: Aetna Amount: $2,456.78 Status: In Review Submitted: January 21, 2025 Expected Adjudication: February 4, 2025 Notes: Additional documentation received 01/28",
+      "intent": null,
+      "execution_flow": {
+        "tools_sequence": [
+          "Get_Facets_ClaimStatus"
+        ],
+        "detailed_steps": [
+          {
+            "step_number": 1,
+            "description": "1. Extract claim ID CLM-2024-789456 and payer Aetna from the user request."
+          },
+          {
+            "step_number": 2,
+            "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2024-789456', include_history=True).",
+            "tool_call": {
+              "tool": "Get_Facets_ClaimStatus",
+              "parameters": {
+                "claim_id": "CLM-2024-789456",
+                "include_history": true
+              },
+              "response": {
+                "status": "In Review",
+                "submitted_date": "2025-01-21",
+                "adjudication_date": "2025-02-04",
+                "amount": 2456.78
+              }
+            }
+          },
+          {
+            "step_number": 3,
+            "description": "3. Process the claim status response, including submitted date, status, amount, and adjudication date."
+          },
+          {
+            "step_number": 4,
+            "description": "4. Compose a comprehensive response detailing the claim status, payer, claim amount, submitted and expected adjudication dates, and any relevant notes."
+          }
+        ]
+      },
+      "tool_interactions": [
+        {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2024-789456",
+            "include_history": true
+          },
+          "response": {
+            "status": "In Review",
+            "submitted_date": "2025-01-21",
+            "adjudication_date": "2025-02-04",
+            "amount": 2456.78
+          }
+        }
+      ]
+    }
+  }
+]

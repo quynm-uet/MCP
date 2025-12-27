@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-021",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "Why don't I have any signal in my basement office at ACME Manufacturing, 1700 W Roosevelt Rd, Chicago, IL 60608? My account ID is ACME-EMP-23861.",
+  "expected_high_level_answer": "Wi-Fi calling enabled on your account. Connect to home Wi-Fi for full service indoors.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify the reported lack of signal in the ACME Manufacturing basement office at 1700 W Roosevelt Rd, Chicago, IL"
+      },
+      {
+        "step_number": 2,
+        "description": "60608."
+      },
+      {
+        "step_number": 3,
+        "description": "2. Invoke Query_Network_Coverage(lat=41.86538, lng=-87.65132, network_type='4G', address='ACME Manufacturing, 1700 W Roosevelt Rd, Chicago, IL 60608, Basement Office').",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 41.86538,
+            "lng": -87.65132,
+            "network_type": "4G",
+            "address": "ACME Manufacturing, 1700 W Roosevelt Rd, Chicago, IL 60608, Basement Office"
+          },
+          "response": {
+            "coverage_available": false,
+            "signal_strength": "No Signal",
+            "network_types": [
+              "4G",
+              "5G"
+            ],
+            "tower_distance": 2.3
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-EMP-23861', action='add', service_id='WIFI_CALLING', effective_date='2024-06-25').",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-EMP-23861",
+            "action": "add",
+            "service_id": "WIFI_CALLING",
+            "effective_date": "2024-06-25"
+          },
+          "response": {
+            "confirmation_id": "ACME-WSV-48721",
+            "status": "success",
+            "effective_date": "2024-06-25",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "4. Inform the user that Wi-Fi calling has been enabled on their account and instruct them to connect to the ACME Manufacturing Wi-Fi network in the basement office to restore full service indoors."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 41.86538,
+        "lng": -87.65132,
+        "network_type": "4G",
+        "address": "ACME Manufacturing, 1700 W Roosevelt Rd, Chicago, IL 60608, Basement Office"
+      },
+      "response": {
+        "coverage_available": false,
+        "signal_strength": "No Signal",
+        "network_types": [
+          "4G",
+          "5G"
+        ],
+        "tower_distance": 2.3
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-EMP-23861",
+        "action": "add",
+        "service_id": "WIFI_CALLING",
+        "effective_date": "2024-06-25"
+      },
+      "response": {
+        "confirmation_id": "ACME-WSV-48721",
+        "status": "success",
+        "effective_date": "2024-06-25",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

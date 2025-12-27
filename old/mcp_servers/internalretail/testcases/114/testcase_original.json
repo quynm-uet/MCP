@@ -1,0 +1,109 @@
+{
+  "test_case_id": "TC-114",
+  "metadata": {
+    "audience": "Training Coordinator",
+    "category": "Employee Support"
+  },
+  "user_prompt": "I need to verify which employees completed their safety training last quarter.",
+  "expected_high_level_answer": "The following employees completed their Workplace Safety training in Q1 2024: E-1021 (95%) and E-1083 (88%). E-1047 has not completed the training yet. Certification is valid until March 31, 2025.",
+  "intent": "Access Training Materials",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_LMS_Completion"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse training type (\"safety\") and date range (Q1 2024: 2024-01-01 to 2024-03-31) from the user request regarding employee safety training completion.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_LMS_Completion(employee_ids=['ALL'], training_type='safety', date_range={'start': '2024-01-01', 'end': '2024-03-31'}, certification='Workplace Safety') to retrieve company-wide Workplace Safety training completion data.",
+        "tool_call": {
+          "tool": "Query_LMS_Completion",
+          "parameters": {
+            "employee_ids": [
+              "ALL"
+            ],
+            "training_type": "safety",
+            "date_range": {
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            },
+            "certification": "Workplace Safety"
+          },
+          "response": {
+            "completion_data": [
+              {
+                "employee_id": "E-1021",
+                "completed": true,
+                "score": 95,
+                "expiry_date": "2025-03-31"
+              },
+              {
+                "employee_id": "E-1047",
+                "completed": false,
+                "score": 0,
+                "expiry_date": null
+              },
+              {
+                "employee_id": "E-1083",
+                "completed": true,
+                "score": 88,
+                "expiry_date": "2025-03-31"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose summary for the user listing employees who completed training, their scores, expiry dates, and any employees who have not yet completed the training.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_LMS_Completion",
+      "parameters": {
+        "employee_ids": [
+          "ALL"
+        ],
+        "training_type": "safety",
+        "date_range": {
+          "start": "2024-01-01",
+          "end": "2024-03-31"
+        },
+        "certification": "Workplace Safety"
+      },
+      "response": {
+        "completion_data": [
+          {
+            "employee_id": "E-1021",
+            "completed": true,
+            "score": 95,
+            "expiry_date": "2025-03-31"
+          },
+          {
+            "employee_id": "E-1047",
+            "completed": false,
+            "score": 0,
+            "expiry_date": null
+          },
+          {
+            "employee_id": "E-1083",
+            "completed": true,
+            "score": 88,
+            "expiry_date": "2025-03-31"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

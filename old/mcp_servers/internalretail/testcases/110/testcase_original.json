@@ -1,0 +1,196 @@
+{
+  "test_case_id": "TC-110",
+  "metadata": {
+    "audience": "HR Administrator",
+    "category": "Employee Support"
+  },
+  "user_prompt": "I would like to approve Lenny Washington's vacation time from august 12 to 16 at the 2501 store. Could you please let me know if there will be other available employees from the floor department during that time? And are they all sufficiently qualified?",
+  "expected_high_level_answer": "I\u2019ve reviewed your time-off request for August 12\u201316. James King is already scheduled that week, but hasn\u2019t completed the required floor safety certification. Sarah London is certified and working mornings. Based on this, coverage is tight but acceptable \u2014 your request will be submitted.",
+  "intent": "Check Schedule/Shifts",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_LMS_Completion"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse vacation time-off request for Lenny Washington (August 12\u201316, 2024) at store 2501, floor department.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule(date_range={'start': '2024-08-12', 'end': '2024-08-16'}, store_id='2501', department='floor', shift='all') to retrieve scheduled employees and their shifts.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {
+            "date_range": {
+              "start": "2024-08-12",
+              "end": "2024-08-16"
+            },
+            "store_id": "2501",
+            "department": "floor",
+            "shift": "all"
+          },
+          "response": {
+            "schedules": [
+              {
+                "employee_id": "E-1021",
+                "name": "Sarah London",
+                "shift": "morning",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E-1033",
+                "name": "James King",
+                "shift": "all",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "E-1092",
+                "name": "Usher Amizi",
+                "shift": "all",
+                "hours": 0,
+                "confirmed": false
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_LMS_Completion(employee_ids=['E-1021', 'E-1033', 'E-1092'], training_type='floor safety', date_range={'start': '2024-01-01', 'end': '2024-12-31'}, certification='Floor Ops Safety') to verify which scheduled employees have up-to-date floor safety certification.",
+        "tool_call": {
+          "tool": "Query_LMS_Completion",
+          "parameters": {
+            "employee_ids": [
+              "E-1021",
+              "E-1033",
+              "E-1092"
+            ],
+            "training_type": "floor safety",
+            "date_range": {
+              "start": "2024-01-01",
+              "end": "2024-12-31"
+            },
+            "certification": "Floor Ops Safety"
+          },
+          "response": {
+            "completion_data": [
+              {
+                "employee_id": "E-1021",
+                "completed": true,
+                "score": 97,
+                "expiry_date": "2025-01-01"
+              },
+              {
+                "employee_id": "E-1033",
+                "completed": false,
+                "score": 0,
+                "expiry_date": null
+              },
+              {
+                "employee_id": "E-1092",
+                "completed": true,
+                "score": 92,
+                "expiry_date": "2025-01-01"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response to user detailing coverage levels, qualifications of scheduled staff, and proceed with approval if coverage is acceptable.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {
+        "date_range": {
+          "start": "2024-08-12",
+          "end": "2024-08-16"
+        },
+        "store_id": "2501",
+        "department": "floor",
+        "shift": "all"
+      },
+      "response": {
+        "schedules": [
+          {
+            "employee_id": "E-1021",
+            "name": "Sarah London",
+            "shift": "morning",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E-1033",
+            "name": "James King",
+            "shift": "all",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "E-1092",
+            "name": "Usher Amizi",
+            "shift": "all",
+            "hours": 0,
+            "confirmed": false
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_LMS_Completion",
+      "parameters": {
+        "employee_ids": [
+          "E-1021",
+          "E-1033",
+          "E-1092"
+        ],
+        "training_type": "floor safety",
+        "date_range": {
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "certification": "Floor Ops Safety"
+      },
+      "response": {
+        "completion_data": [
+          {
+            "employee_id": "E-1021",
+            "completed": true,
+            "score": 97,
+            "expiry_date": "2025-01-01"
+          },
+          {
+            "employee_id": "E-1033",
+            "completed": false,
+            "score": 0,
+            "expiry_date": null
+          },
+          {
+            "employee_id": "E-1092",
+            "completed": true,
+            "score": 92,
+            "expiry_date": "2025-01-01"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

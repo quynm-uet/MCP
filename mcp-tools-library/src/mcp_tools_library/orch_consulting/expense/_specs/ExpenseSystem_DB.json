@@ -1,0 +1,52 @@
+{
+  "ExpenseReports": {
+    "description": "Expense report headers and approval workflow tracking. Used for managing employee expense submissions, approval routing, and reimbursement processing.",
+    "primary_key": { "field": "report_id", "required": true },
+    "foreign_keys": [
+      { "field": "employee_id", "references": "Workday.Employees.employee_id", "required": true },
+      { "field": "project_code", "references": "SAP.ProjectCodes.project_code", "required": false },
+      { "field": "approver_id", "references": "Workday.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "report_id": { "required": true, "description": "Unique expense report identifier." },
+      "employee_id": { "required": true, "description": "Employee ID who submitted the expense report." },
+      "report_name": { "required": true, "description": "Name/description of the expense report (e.g., 'Client Meeting Travel - Nov 2025', 'Project ABC Expenses')." },
+      "project_code": { "required": false, "description": "Primary project code for billing allocation. Individual items can have different allocations." },
+      "status": { "required": true, "description": "Current report workflow status.", "enum": ["Draft", "Submitted", "Pending Approval", "Approved", "Rejected", "Paid", "Cancelled"] },
+      "approver_id": { "required": false, "description": "Employee ID of current approver (typically project supervisor from Workday.ProjectStaffing)." },
+      "submitted_date": { "required": false, "description": "Date when report was submitted for approval (ISO-8601)." }
+    },
+    "constraints": [
+      "If status='Submitted' or later stages, submitted_date and approver_id must be populated.",
+      "approver_id should be determined dynamically from Workday.ProjectStaffing based on employee's current project assignment.",
+      "Report cannot be submitted if it contains no ExpenseItems.",
+      "Project Partner (from Workday.ProjectStaffing) has ultimate authority to override expense approvals/rejections made by project supervisors."
+    ]
+  },
+  "ExpenseItems": {
+    "description": "Individual expense line items with detailed transaction information and project allocation. Supports expense splitting across multiple projects.",
+    "primary_key": { "field": "item_id", "required": true },
+    "foreign_keys": [
+      { "field": "report_id", "references": "ExpenseReports.report_id", "required": true },
+      { "field": "project_code", "references": "SAP.ProjectCodes.project_code", "required": false }
+    ],
+    "fields": {
+      "item_id": { "required": true, "description": "Unique expense item identifier." },
+      "report_id": { "required": true, "description": "Parent expense report ID." },
+      "expense_date": { "required": true, "description": "Date when expense was incurred (ISO-8601)." },
+      "amount": { "required": true, "description": "Transaction amount (decimal, in original currency)." },
+      "currency": { "required": true, "description": "Currency code (ISO 4217, e.g., USD, EUR, GBP)." },
+      "category": { "required": true, "description": "Expense category for policy compliance and reporting.", "enum": ["Travel - Airfare", "Travel - Hotel", "Travel - Ground Transportation", "Meals & Entertainment", "Client Entertainment", "Office Supplies", "Technology", "Training & Development", "Other"] },
+      "receipt_link": { "required": false, "description": "Link to receipt image/PDF stored in OneDrive or external system." },
+      "project_code": { "required": false, "description": "Project code for billing this expense item. Can differ from report-level project_code for split allocations." },
+      "project_allocation_percent": { "required": false, "description": "Percentage of this expense allocated to the project_code (0-100). For split expenses across multiple projects, create multiple items with same details but different project_code and allocation_percent values." }
+    },
+    "constraints": [
+      "expense_date cannot be in the future.",
+      "amount must be > 0.",
+      "If project_allocation_percent is provided, it must be between 0 and 100.",
+      "receipt_link is required for expenses > $75 per company policy (enforced at submission)."
+    ]
+  }
+}
+

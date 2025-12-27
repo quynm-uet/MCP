@@ -1,0 +1,245 @@
+{
+  "test_case_id": "TC-130",
+  "user_prompt": "We're seeing global delays in polymer parts. Can you confirm if it's due to port issues or failed material tests in China and Germany?",
+  "expected_high_level_answer": "Identifies multiple supply chain bottlenecks including port congestion in Asia and failed LIMS test certificates in Germany for polymer batches. Suggests shifting sourcing to alternate suppliers with valid CoA and faster shipping lanes.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Global Logistics Disruption and Compliance Delay Impact"
+  },
+  "intent": "Partner Global Logistics Disruption and Compliance Delay",
+  "execution_flow": {
+    "tools_sequence": [
+      "Analyze_Logistics_Disruption",
+      "Query_LIMS_Certificate",
+      "Check_QMS_Compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "Asia, Europe, China, Germany",
+          "shipping_mode": "Sea Freight",
+          "product_ids": [
+            "POLY-1120-CHN",
+            "POLY-1120-DEU"
+          ],
+          "urgency_level": "high"
+        },
+        "response": {
+          "delay_reason": "Polymer part shipments delayed due to port congestion in Shenzhen and failed material batch tests at the ACME Polymer Plant in Bremen, Germany.",
+          "avg_delay_days": 12.5,
+          "mitigation_plan": "Shift urgent purchase orders to certified suppliers in South Korea and Eastern Europe with valid CoA and route via Pacific ports with current low congestion. Expedite incoming quality inspection for redirected lots.",
+          "force_majeure": true
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "BREM-20240601-POLY01",
+          "material_code": "ACM-POLY-1120",
+          "test_standards": [
+            "ASTM D638",
+            "ISO 527"
+          ],
+          "date_range": {
+            "from": "2024-06-01",
+            "to": "2024-06-10"
+          },
+          "include_raw_data": true
+        },
+        "response": {
+          "certificate_id": "CoA-287513",
+          "lot_number": "BREM-20240601-POLY01",
+          "material": {
+            "code": "ACM-POLY-1120",
+            "description": "Polyamide 6 high-impact resin",
+            "grade": "HI-Resist"
+          },
+          "manufacture_date": "2024-06-01",
+          "expiry_date": "2026-06-01",
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM D638",
+              "specification": {
+                "min": 60,
+                "max": 90,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 55,
+                "unit": "MPa"
+              },
+              "pass": false
+            },
+            {
+              "test_name": "Elongation at Break",
+              "method": "ASTM D638",
+              "specification": {
+                "min": 4,
+                "max": 15,
+                "unit": "%"
+              },
+              "result": {
+                "value": 4.8,
+                "unit": "%"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "fail",
+          "certified_by": {
+            "name": "Dr. Eva Schröder",
+            "title": "QA Manager, ACME Bremen Polymer Plant",
+            "signature_date": "2024-06-03"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/qadocs/CoA-287513.pdf",
+          "blockchain_hash": "b7ea81cf34fd82be39b2f1759b5a12c6c7f42d14d2c9f3a55e2215d4d98cf88a"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "POLY-1120-DEU"
+          ],
+          "standard": [
+            "ISO 9001:2015"
+          ],
+          "scope": "Polymer Parts Manufacturing - Germany"
+        },
+        "response": {
+          "compliance_status": false,
+          "certificates": [
+            {
+              "standard": "ISO 9001:2015",
+              "certificate_number": "ACME-QMS-2023-1987",
+              "valid_until": "2025-09-30",
+              "scope": "Polymer Parts Manufacturing - Germany"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "Asia, Europe, China, Germany",
+        "shipping_mode": "Sea Freight",
+        "product_ids": [
+          "POLY-1120-CHN",
+          "POLY-1120-DEU"
+        ],
+        "urgency_level": "high"
+      },
+      "response": {
+        "delay_reason": "Polymer part shipments delayed due to port congestion in Shenzhen and failed material batch tests at the ACME Polymer Plant in Bremen, Germany.",
+        "avg_delay_days": 12.5,
+        "mitigation_plan": "Shift urgent purchase orders to certified suppliers in South Korea and Eastern Europe with valid CoA and route via Pacific ports with current low congestion. Expedite incoming quality inspection for redirected lots.",
+        "force_majeure": true
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "BREM-20240601-POLY01",
+        "material_code": "ACM-POLY-1120",
+        "test_standards": [
+          "ASTM D638",
+          "ISO 527"
+        ],
+        "date_range": {
+          "from": "2024-06-01",
+          "to": "2024-06-10"
+        },
+        "include_raw_data": true
+      },
+      "response": {
+        "certificate_id": "CoA-287513",
+        "lot_number": "BREM-20240601-POLY01",
+        "material": {
+          "code": "ACM-POLY-1120",
+          "description": "Polyamide 6 high-impact resin",
+          "grade": "HI-Resist"
+        },
+        "manufacture_date": "2024-06-01",
+        "expiry_date": "2026-06-01",
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM D638",
+            "specification": {
+              "min": 60,
+              "max": 90,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 55,
+              "unit": "MPa"
+            },
+            "pass": false
+          },
+          {
+            "test_name": "Elongation at Break",
+            "method": "ASTM D638",
+            "specification": {
+              "min": 4,
+              "max": 15,
+              "unit": "%"
+            },
+            "result": {
+              "value": 4.8,
+              "unit": "%"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "fail",
+        "certified_by": {
+          "name": "Dr. Eva Schröder",
+          "title": "QA Manager, ACME Bremen Polymer Plant",
+          "signature_date": "2024-06-03"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/qadocs/CoA-287513.pdf",
+        "blockchain_hash": "b7ea81cf34fd82be39b2f1759b5a12c6c7f42d14d2c9f3a55e2215d4d98cf88a"
+      }
+    },
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "POLY-1120-DEU"
+        ],
+        "standard": [
+          "ISO 9001:2015"
+        ],
+        "scope": "Polymer Parts Manufacturing - Germany"
+      },
+      "response": {
+        "compliance_status": false,
+        "certificates": [
+          {
+            "standard": "ISO 9001:2015",
+            "certificate_number": "ACME-QMS-2023-1987",
+            "valid_until": "2025-09-30",
+            "scope": "Polymer Parts Manufacturing - Germany"
+          }
+        ]
+      }
+    }
+  ]
+}

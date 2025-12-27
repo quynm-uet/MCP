@@ -1,0 +1,142 @@
+{
+  "test_case_id": "TC-027",
+  "metadata": {
+    "audience": "Shipping Clerk",
+    "category": "Order Management"
+  },
+  "user_prompt": "Customer wants to ship 800/1000 units now - rest later",
+  "expected_high_level_answer": "SAP block: Customer master (CMR-4481) set to full delivery only per contract terms. EDI 850 specifies no partial shipments. To override: Need email approval uploaded to DMS Customer service ticket via ServiceNow Credit check for split shipment. Without approval shipment will fail EDI 856 validation",
+  "intent": "Order Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "execute_maximo_maintenance",
+      "query_scm_suppliers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to update production schedule and manage orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_partial_shipment",
+            "customer": "CMR-4481",
+            "quantity_requested": 800,
+            "total_quantity": 1000,
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "partial_shipment_blocked": true,
+            "customer_master": "CMR-4481",
+            "contract_terms": "Full delivery only",
+            "edi_850_restriction": "No partial shipments",
+            "required_approvals": [
+              "Email approval to DMS",
+              "ServiceNow ticket",
+              "Credit check for split"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call execute_maximo_maintenance to create or update maintenance work orders",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "action": "check_edi_validation",
+            "shipment_type": "partial",
+            "equipment_id": "EQ-001",
+            "maintenance_type": "preventive"
+          },
+          "response": {
+            "edi_856_validation": "Will fail without approval",
+            "required_documentation": "Customer approval email",
+            "servicenow_ticket": "Required"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call query_scm_suppliers to verify supplier information and delivery status",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "check_shipping_constraints",
+            "customer": "CMR-4481",
+            "supplier_id": "SUP-001"
+          },
+          "response": {
+            "shipping_terms": "Full delivery required",
+            "contract_reference": "MSA-2024-CMR-4481",
+            "override_process": "Customer service approval"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_partial_shipment",
+        "customer": "CMR-4481",
+        "quantity_requested": 800,
+        "total_quantity": 1000,
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "partial_shipment_blocked": true,
+        "customer_master": "CMR-4481",
+        "contract_terms": "Full delivery only",
+        "edi_850_restriction": "No partial shipments",
+        "required_approvals": [
+          "Email approval to DMS",
+          "ServiceNow ticket",
+          "Credit check for split"
+        ]
+      }
+    },
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "action": "check_edi_validation",
+        "shipment_type": "partial",
+        "equipment_id": "EQ-001",
+        "maintenance_type": "preventive"
+      },
+      "response": {
+        "edi_856_validation": "Will fail without approval",
+        "required_documentation": "Customer approval email",
+        "servicenow_ticket": "Required"
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "check_shipping_constraints",
+        "customer": "CMR-4481",
+        "supplier_id": "SUP-001"
+      },
+      "response": {
+        "shipping_terms": "Full delivery required",
+        "contract_reference": "MSA-2024-CMR-4481",
+        "override_process": "Customer service approval",
+        "edi_856_validation": "Will fail without approval",
+        "required_documentation": "Customer approval email",
+        "servicenow_ticket": "Required"
+      }
+    }
+  ]
+}

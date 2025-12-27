@@ -1,0 +1,314 @@
+{
+  "test_case_id": "TC-067",
+  "metadata": {
+    "audience": "Order Management Lead",
+    "category": "Order Management"
+  },
+  "user_prompt": "Analyze failed rush orders in the past 2 weeks - need root cause breakdown and OTIF impact assessment",
+  "expected_high_level_answer": "Rush order failures: 6\nCapacity shortfall: 3\nMaterial hold: 2\nLogistics delay: 1\nOTIF impact: Dropped to 96.1% (target 98%). Recovery action: Add alternate shift on Line 5 + vendor expedite.",
+  "intent": "Status Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "query_wms_inventory",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify failed rush order analysis and OTIF impact assessment",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production to analyze failed rush orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "analyze_order_performance",
+            "order_type": "rush",
+            "status": "failed",
+            "timeframe": "past_2_weeks",
+            "include_root_cause": true
+          },
+          "response": {
+            "period": "2025-05-22 to 2025-06-05",
+            "rush_orders": {
+              "total": 48,
+              "successful": 42,
+              "failed": 6,
+              "failure_rate": 12.5
+            },
+            "root_cause_breakdown": [
+              {
+                "cause": "Capacity shortfall",
+                "count": 3,
+                "details": "Lines 3, 5, and 8 at max capacity during rush periods",
+                "orders": [
+                  "RO-2025-1823",
+                  "RO-2025-1845",
+                  "RO-2025-1867"
+                ]
+              },
+              {
+                "cause": "Material hold",
+                "count": 2,
+                "details": "Critical components on quality hold",
+                "orders": [
+                  "RO-2025-1834",
+                  "RO-2025-1852"
+                ]
+              },
+              {
+                "cause": "Logistics delay",
+                "count": 1,
+                "details": "Carrier capacity constraint for expedited shipping",
+                "orders": [
+                  "RO-2025-1841"
+                ]
+              }
+            ],
+            "otif_metrics": {
+              "current": 96.1,
+              "target": 98.0,
+              "gap": -1.9,
+              "trend": "declining"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_wms_inventory to check material availability issues",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "check_material_holds",
+            "orders": [
+              "RO-2025-1834",
+              "RO-2025-1852"
+            ],
+            "include_alternatives": true
+          },
+          "response": {
+            "material_holds": [
+              {
+                "order": "RO-2025-1834",
+                "material": "COMP-78234",
+                "hold_reason": "Quality inspection failure - dimensional variance",
+                "hold_date": "2025-05-28",
+                "expected_release": "2025-06-07",
+                "alternative_available": true,
+                "alternative_material": "COMP-78234-ALT"
+              },
+              {
+                "order": "RO-2025-1852",
+                "material": "RAW-45678",
+                "hold_reason": "Supplier certification expired",
+                "hold_date": "2025-05-31",
+                "expected_release": "2025-06-06",
+                "alternative_available": false
+              }
+            ],
+            "expedite_options": {
+              "vendor_expedite": {
+                "feasible": true,
+                "lead_time_reduction": "2 days",
+                "cost_impact": "$4,500"
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_quality_data to develop recovery plan",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "otif_recovery",
+            "current_performance": 96.1,
+            "target": 98.0,
+            "root_causes": [
+              "capacity_shortfall",
+              "material_hold",
+              "logistics_delay"
+            ]
+          },
+          "response": {
+            "recovery_plan": {
+              "plan_id": "OTIF-RECOVERY-2025-067",
+              "target_date": "2025-06-20",
+              "actions": [
+                {
+                  "action": "Add alternate shift on Line 5",
+                  "impact": "Additional 120 units/day capacity",
+                  "implementation": "2025-06-07",
+                  "responsible": "Production Manager"
+                },
+                {
+                  "action": "Vendor expedite program",
+                  "impact": "2-day lead time reduction on critical materials",
+                  "implementation": "Immediate",
+                  "responsible": "Supply Chain Manager"
+                },
+                {
+                  "action": "Dedicated rush order cell",
+                  "impact": "Reduce changeover time by 60%",
+                  "implementation": "2025-06-10",
+                  "responsible": "Operations Director"
+                }
+              ],
+              "projected_otif": 98.3,
+              "confidence_level": "High"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize root cause analysis and recovery actions",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "analyze_order_performance",
+        "order_type": "rush",
+        "status": "failed",
+        "timeframe": "past_2_weeks",
+        "include_root_cause": true
+      },
+      "response": {
+        "status": "success",
+        "period": "2025-05-22 to 2025-06-05",
+        "rush_orders": {
+          "total": 48,
+          "successful": 42,
+          "failed": 6,
+          "failure_rate": 12.5
+        },
+        "root_cause_breakdown": [
+          {
+            "cause": "Capacity shortfall",
+            "count": 3,
+            "details": "Lines 3, 5, and 8 at max capacity during rush periods",
+            "orders": [
+              "RO-2025-1823",
+              "RO-2025-1845",
+              "RO-2025-1867"
+            ]
+          },
+          {
+            "cause": "Material hold",
+            "count": 2,
+            "details": "Critical components on quality hold",
+            "orders": [
+              "RO-2025-1834",
+              "RO-2025-1852"
+            ]
+          },
+          {
+            "cause": "Logistics delay",
+            "count": 1,
+            "details": "Carrier capacity constraint for expedited shipping",
+            "orders": [
+              "RO-2025-1841"
+            ]
+          }
+        ],
+        "otif_metrics": {
+          "current": 96.1,
+          "target": 98.0,
+          "gap": -1.9,
+          "trend": "declining"
+        }
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "check_material_holds",
+        "orders": [
+          "RO-2025-1834",
+          "RO-2025-1852"
+        ],
+        "include_alternatives": true
+      },
+      "response": {
+        "status": "success",
+        "material_holds": [
+          {
+            "order": "RO-2025-1834",
+            "material": "COMP-78234",
+            "hold_reason": "Quality inspection failure - dimensional variance",
+            "hold_date": "2025-05-28",
+            "expected_release": "2025-06-07",
+            "alternative_available": true,
+            "alternative_material": "COMP-78234-ALT"
+          },
+          {
+            "order": "RO-2025-1852",
+            "material": "RAW-45678",
+            "hold_reason": "Supplier certification expired",
+            "hold_date": "2025-05-31",
+            "expected_release": "2025-06-06",
+            "alternative_available": false
+          }
+        ],
+        "expedite_options": {
+          "vendor_expedite": {
+            "feasible": true,
+            "lead_time_reduction": "2 days",
+            "cost_impact": "$4,500"
+          }
+        }
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "otif_recovery",
+        "current_performance": 96.1,
+        "target": 98.0,
+        "root_causes": [
+          "capacity_shortfall",
+          "material_hold",
+          "logistics_delay"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "recovery_plan": {
+          "plan_id": "OTIF-RECOVERY-2025-067",
+          "target_date": "2025-06-20",
+          "actions": [
+            {
+              "action": "Add alternate shift on Line 5",
+              "impact": "Additional 120 units/day capacity",
+              "implementation": "2025-06-07",
+              "responsible": "Production Manager"
+            },
+            {
+              "action": "Vendor expedite program",
+              "impact": "2-day lead time reduction on critical materials",
+              "implementation": "Immediate",
+              "responsible": "Supply Chain Manager"
+            },
+            {
+              "action": "Dedicated rush order cell",
+              "impact": "Reduce changeover time by 60%",
+              "implementation": "2025-06-10",
+              "responsible": "Operations Director"
+            }
+          ],
+          "projected_otif": 98.3,
+          "confidence_level": "High"
+        }
+      }
+    }
+  ]
+}

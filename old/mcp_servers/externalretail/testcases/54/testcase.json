@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-054",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "user_prompt": "Can I pause my order ORD583429 for later delivery?",
+  "expected_high_level_answer": "Yes, your order has been paused. You can resume or reschedule delivery from your account within 7 days.",
+  "intent": "Pause Order",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_SAP_ShippingAddress",
+      "Send_Email_Confirmation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Detect intent to delay or pause shipment",
+        "tool_call": {
+          "tool": "Update_SAP_ShippingAddress",
+          "parameters": {
+            "order_id": "ORD583429",
+            "shipment_address": "1845 Valley Mall Blvd, Suite 302, Springfield, IL 62704",
+            "shipment_method": "hold"
+          },
+          "response": {
+            "order_id": "ORD583429",
+            "customer_id": "CUST112900",
+            "order_date": "2024-06-18",
+            "status": "paused",
+            "total_amount": 247.89,
+            "shipment_address": "1845 Valley Mall Blvd, Suite 302, Springfield, IL 62704",
+            "shipment_method": "hold",
+            "timestamp": "2025-06-19T18:00:15.679Z"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Translate into shipment_method='hold / paused'",
+        "tool_call": {
+          "tool": "Send_Email_Confirmation",
+          "parameters": {
+            "to": "customer@emaildomain.com",
+            "subject": "Your Retail Order ORD583429 Has Been Paused",
+            "template": "order_pause_confirmation",
+            "data": {
+              "customer_id": "CUST112900",
+              "order_id": "ORD583429",
+              "order_date": "2024-06-18",
+              "shipment_address": "1845 Valley Mall Blvd, Suite 302, Springfield, IL 62704",
+              "status": "paused",
+              "next_steps": "You can resume or reschedule delivery from your account within 7 days.",
+              "support_url": "https://shopretailco.com/account/orders/ORD583429"
+            }
+          },
+          "response": {
+            "sent": true,
+            "message_id": "MSG7421839",
+            "timestamp": "2025-06-19T18:00:15.679Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_SAP_ShippingAddress",
+      "parameters": {
+        "order_id": "ORD583429",
+        "shipment_address": "1845 Valley Mall Blvd, Suite 302, Springfield, IL 62704",
+        "shipment_method": "hold"
+      },
+      "response": {
+        "order_id": "ORD583429",
+        "customer_id": "CUST112900",
+        "order_date": "2024-06-18",
+        "status": "paused",
+        "total_amount": 247.89,
+        "shipment_address": "1845 Valley Mall Blvd, Suite 302, Springfield, IL 62704",
+        "shipment_method": "hold",
+        "timestamp": "2025-06-19T18:00:15.679Z"
+      }
+    },
+    {
+      "tool": "Send_Email_Confirmation",
+      "parameters": {
+        "to": "customer@emaildomain.com",
+        "subject": "Your Retail Order ORD583429 Has Been Paused",
+        "template": "order_pause_confirmation",
+        "data": {
+          "customer_id": "CUST112900",
+          "order_id": "ORD583429",
+          "order_date": "2024-06-18",
+          "shipment_address": "1845 Valley Mall Blvd, Suite 302, Springfield, IL 62704",
+          "status": "paused",
+          "next_steps": "You can resume or reschedule delivery from your account within 7 days.",
+          "support_url": "https://shopretailco.com/account/orders/ORD583429"
+        }
+      },
+      "response": {
+        "sent": true,
+        "message_id": "MSG7421839",
+        "timestamp": "2025-06-19T18:00:15.679Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+"""Shared fixtures for all sandbox_neobank_support tests."""
+
+import pytest
+from pathlib import Path
+from mcp_core import InMemoryDatabase
+
+
+@pytest.fixture
+def db():
+    """
+    Create a shared database with data from the main SOR source.
+    This fixture loads data from the initial_data directory.
+    """
+    # Path from tests/sandbox_neobank_support/main/ to mcp-tools-library/src/
+    base_path = Path(__file__).parent.parent.parent.parent / "src" / "mcp_tools_library" / "sandbox_neobank_support"
+
+    # Create database with main data source
+    db = InMemoryDatabase(
+        data_dir=None,
+        additional_sources={
+            "main": (
+                str(base_path / "main" / "initial_data"),
+                "mcp_tools_library.sandbox_neobank_support.main.models",
+            ),
+        }
+    )
+
+    return db

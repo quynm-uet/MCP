@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-099",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Member Services"
+  },
+  "user_prompt": "Download my 2024 1095-C form and update my email to john.doe@example.com for notifications",
+  "expected_high_level_answer": "2024 Form 1095-C (ID: #TAX-2025-00103) generated successfully. Email updated to john.doe@example.com",
+  "intent": "Download tax forms",
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_Documents",
+      "Update_Member_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse member ID MEM-2024-109865, tax year 2024, and updated email john.doe@example.com from user request",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Generate_Documents(member_id='MEM-2024-109865', document_type='1095-C', parameters={'tax_year': 2024})",
+        "tool_call": {
+          "tool": "Generate_Documents",
+          "parameters": {
+            "member_id": "MEM-2024-109865",
+            "document_type": "1095-C",
+            "parameters": {
+              "tax_year": 2024
+            }
+          },
+          "response": {
+            "document_id": "TAX-2025-00103",
+            "download_url": "https://portal.healthnetworks.com/documents/2024/1095C/TAX-2025-00103.pdf",
+            "expiration": "2024-08-30T23:59:59Z",
+            "format": "pdf"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Update_Member_Info(member_id='MEM-2024-109865', updates={'email': 'john.doe@example.com'}, effective_date='2024-06-27')",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "MEM-2024-109865",
+            "updates": {
+              "email": "john.doe@example.com"
+            },
+            "effective_date": "2024-06-27"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              "email"
+            ],
+            "confirmation_id": "CNF-20240627-47921",
+            "next_steps": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with generated 2024 Form 1095-C download link and confirmation of email update",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_Documents",
+      "parameters": {
+        "member_id": "MEM-2024-109865",
+        "document_type": "1095-C",
+        "parameters": {
+          "tax_year": 2024
+        }
+      },
+      "response": {
+        "document_id": "TAX-2025-00103",
+        "download_url": "https://portal.healthnetworks.com/documents/2024/1095C/TAX-2025-00103.pdf",
+        "expiration": "2024-08-30T23:59:59Z",
+        "format": "pdf"
+      }
+    },
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "MEM-2024-109865",
+        "updates": {
+          "email": "john.doe@example.com"
+        },
+        "effective_date": "2024-06-27"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          "email"
+        ],
+        "confirmation_id": "CNF-20240627-47921",
+        "next_steps": []
+      }
+    }
+  ]
+}

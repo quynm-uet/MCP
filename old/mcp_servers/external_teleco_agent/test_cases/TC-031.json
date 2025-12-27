@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-031",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "For my account ACME-MFG-ACC-1297, why can’t I remove the insurance right now from my plan for device ACM-CNC-003?",
+  "expected_high_level_answer": "Insurance can’t be removed mid-billing cycle. I’ve scheduled the removal for April 1st—you’ll save $15/month starting then.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Device_Protection",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify device and account details for CNC Milling Machine #3 (device_id='ACM-CNC-003', account_id='ACME-MFG-ACC-1297') based on user question regarding insurance removal."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Device_Protection(device_id='ACM-CNC-003', claim_check=True) to confirm active insurance coverage and eligibility status.",
+        "tool_call": {
+          "tool": "Check_Device_Protection",
+          "parameters": {
+            "device_id": "ACM-CNC-003",
+            "damage_type": null,
+            "claim_check": true
+          },
+          "response": {
+            "protection_active": true,
+            "coverage_type": "Standard Equipment Insurance",
+            "deductible": 250,
+            "claim_eligibility": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='ACME-MFG-ACC-1297', change_type='remove_insurance', effective_date='2024-04-01', services=['Standard Equipment Insurance']) to schedule the removal of insurance effective at the start of the next billing cycle.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME-MFG-ACC-1297",
+            "change_type": "remove_insurance",
+            "effective_date": "2024-04-01",
+            "services": [
+              "Standard Equipment Insurance"
+            ]
+          },
+          "response": {
+            "schedule_id": "svcchg-30942a9b",
+            "confirmation": "Removal of insurance for CNC Milling Machine #3 (asset ID: ACM-CNC-003) is scheduled for April 1st, 2024. Insurance coverage will remain in effect until the end of the current billing cycle.",
+            "reminder_set": true,
+            "billing_preview": {
+              "current_month": {
+                "insurance_fee": 15,
+                "total_due": 287
+              },
+              "next_month": {
+                "insurance_fee": 0,
+                "total_due": 272
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a response explaining that mid-cycle removal is not permitted, confirm insurance will remain active until March 31st, and that the $15/month insurance fee will be discontinued starting April 1st for CNC Milling Machine #3, referencing the scheduled change confirmation."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Device_Protection",
+      "parameters": {
+        "device_id": "ACM-CNC-003",
+        "damage_type": null,
+        "claim_check": true
+      },
+      "response": {
+        "protection_active": true,
+        "coverage_type": "Standard Equipment Insurance",
+        "deductible": 250,
+        "claim_eligibility": true
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME-MFG-ACC-1297",
+        "change_type": "remove_insurance",
+        "effective_date": "2024-04-01",
+        "services": [
+          "Standard Equipment Insurance"
+        ]
+      },
+      "response": {
+        "schedule_id": "svcchg-30942a9b",
+        "confirmation": "Removal of insurance for CNC Milling Machine #3 (asset ID: ACM-CNC-003) is scheduled for April 1st, 2024. Insurance coverage will remain in effect until the end of the current billing cycle.",
+        "reminder_set": true,
+        "billing_preview": {
+          "current_month": {
+            "insurance_fee": 15,
+            "total_due": 287
+          },
+          "next_month": {
+            "insurance_fee": 0,
+            "total_due": 272
+          }
+        }
+      }
+    }
+  ]
+}

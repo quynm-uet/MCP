@@ -1,0 +1,111 @@
+{
+  "Tickets": {
+    "description": "Jira-like issues/tickets for incidents, requests, and changes.",
+    "primary_key": { "field": "ticket_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "ticket_id": { "required": true, "description": "Unique ticket identifier (e.g., TCK-12345)." },
+      "project_key": { "required": false, "description": "Project key for the ticket (e.g., ITSM)." },
+      "issue_type": { "required": false, "description": "Type of ticket (incident/request/change)." },
+      "category": { "required": false, "description": "Ticket category (e.g., Network/VPN, Hardware, Endpoint/Admin, Access, MFA, Access Review)." },
+      "summary": { "required": false, "description": "Short summary/title." },
+      "description": { "required": false, "description": "Detailed description/body." },
+      "requester_id": { "required": false, "description": "Requester (employee) id." },
+      "reporter_id": { "required": false, "description": "Reporter user id." },
+      "assignee_id": { "required": false, "description": "Assignee user id." },
+      "priority": { "required": false, "description": "Priority code (e.g., P3)." },
+      "status": { "required": false, "description": "Workflow status." },
+      "resolution": { "required": false, "description": "Resolution value when closed." },
+      "labels": { "required": false, "description": "Labels/tags array." },
+      "created_at": { "required": false, "description": "Created timestamp (ISO-8601)." },
+      "updated_at": { "required": false, "description": "Last updated timestamp (ISO-8601)." }
+    },
+    "enums": {
+      "issue_type": ["incident", "request", "change"],
+      "priority": ["P3"],
+      "status": ["New", "Open", "In Progress", "Logged", "Scheduled"],
+      "category": ["Network/VPN", "Access", "MFA", "VPN", "Hardware", "Endpoint/Admin", "Access Review"]
+    }
+  },
+  "Comments": {
+    "description": "Comments on tickets.",
+    "primary_key": { "field": "comment_id", "required": true },
+    "foreign_keys": [
+      { "field": "ticket_id", "references": "Tickets.ticket_id", "required": true }
+    ],
+    "fields": {
+      "comment_id": { "required": true, "description": "Unique comment identifier." },
+      "ticket_id": { "required": true, "description": "Parent ticket id." },
+      "body": { "required": true, "description": "Comment body text (may include formatting)." },
+      "author_id": { "required": false, "description": "User id of the author." },
+      "created_at": { "required": false, "description": "Created timestamp (ISO-8601)." },
+      "updated_at": { "required": false, "description": "Last updated timestamp (ISO-8601)." }
+    }
+  },
+  "Watchers": {
+    "description": "Users watching a ticket.",
+    "primary_key": { "field": "id", "required": true },
+    "foreign_keys": [
+      { "field": "ticket_id", "references": "Tickets.ticket_id", "required": true },
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "id": { "required": true, "description": "Synthetic id for the watcher row." },
+      "ticket_id": { "required": true, "description": "Ticket id being watched." },
+      "user_id": { "required": true, "description": "User id of watcher." }
+    }
+  },
+  "IssueLinks": {
+    "description": "Relationships between tickets (e.g., relates, blocks).",
+    "primary_key": { "field": "id", "required": true },
+    "foreign_keys": [
+      { "field": "ticket_id", "references": "Tickets.ticket_id", "required": true }
+    ],
+    "fields": {
+      "id": { "required": true, "description": "Synthetic id for the link row." },
+      "ticket_id": { "required": true, "description": "Source ticket id." },
+      "linked_ticket_id": { "required": true, "description": "Target/related ticket id." },
+      "link_type": { "required": false, "description": "Type of relationship (e.g., relates, blocks, duplicates)." }
+    }
+  },
+  "Fulfillments": {
+    "description": "Hardware/device fulfillment details tied to tickets.",
+    "primary_key": { "field": "ticket_id", "required": true },
+    "foreign_keys": [
+      { "field": "ticket_id", "references": "Tickets.ticket_id", "required": true }
+    ],
+    "fields": {
+      "ticket_id": { "required": true, "description": "Ticket id." },
+      "shipment_tracking": { "required": false, "description": "Shipment tracking number (hardware workflows)." },
+      "assigned_device_id": { "required": false, "description": "Device id associated to the ticket." },
+      "pickup_window.start": { "required": false, "description": "Pickup window start (ISO-8601)." },
+      "pickup_window.end": { "required": false, "description": "Pickup window end (ISO-8601)." }
+    }
+  },
+  "Attachments": {
+    "description": "File attachments linked to tickets.",
+    "primary_key": { "field": "attachment_id", "required": true },
+    "foreign_keys": [
+      { "field": "ticket_id", "references": "Tickets.ticket_id", "required": true }
+    ],
+    "fields": {
+      "attachment_id": { "required": true, "description": "Unique attachment identifier." },
+      "ticket_id": { "required": true, "description": "Parent ticket id." },
+      "file_name": { "required": true, "description": "Name of the file." },
+      "url": { "required": true, "description": "URL to the stored attachment." },
+      "uploaded_by": { "required": false, "description": "User id or email who uploaded." },
+      "uploaded_at": { "required": false, "description": "Upload timestamp (ISO-8601)." }
+    }
+  },
+  "Users": {
+    "description": "Directory of Jira users for lookups and references.",
+    "primary_key": { "field": "user_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "user_id": { "required": true, "description": "Unique user id." },
+      "email": { "required": true, "description": "User email." },
+      "display_name": { "required": false, "description": "Display name." }
+    }
+  }
+}
+

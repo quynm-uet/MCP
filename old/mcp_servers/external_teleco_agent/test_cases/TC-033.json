@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-033",
+  "metadata": {
+    "audience": "External",
+    "category": "Network & Coverage"
+  },
+  "user_prompt": "Why am I only getting 4G when 5G is advertised here? I'm at ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231. Can you also set up notifications for when 5G becomes available? My account ID is acme_mfg_45231.",
+  "expected_high_level_answer": "5G deployment pending in your ZIP 45231. Current 4G LTE speeds average 65 Mbps. 5G expected Q3 2024.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Network_Coverage",
+      "Schedule_Service_Change"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse location and network type (\"ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231\", 5G) from user query."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Query_Network_Coverage(lat=39.2581, lng=-84.5532, network_type='5G', address='ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231').",
+        "tool_call": {
+          "tool": "Query_Network_Coverage",
+          "parameters": {
+            "lat": 39.2581,
+            "lng": -84.5532,
+            "network_type": "5G",
+            "address": "ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231"
+          },
+          "response": {
+            "coverage_available": false,
+            "signal_strength": "No Signal",
+            "network_types": [
+              "4G",
+              "LTE"
+            ],
+            "tower_distance": 2.4
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Schedule_Service_Change(account_id='acme_mfg_45231', change_type='network_notification', effective_date='2024-07-01', services=['5G upgrade']).",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "acme_mfg_45231",
+            "change_type": "network_notification",
+            "effective_date": "2024-07-01",
+            "services": [
+              "5G upgrade"
+            ]
+          },
+          "response": {
+            "schedule_id": "svcchg_5529A1AC",
+            "confirmation": "5G network upgrade for ACME Manufacturing, ZIP 45231, is scheduled for Q3 2024. Notifications will be sent as the deployment date approaches.",
+            "reminder_set": true,
+            "billing_preview": {}
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response explaining that 5G is not yet available at the ACME Manufacturing facility, current 4G LTE speeds are approximately 65 Mbps, and 5G deployment is scheduled for Q3"
+      },
+      {
+        "step_number": 5,
+        "description": "2024. Indicate that notifications will be sent as deployment approaches."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Network_Coverage",
+      "parameters": {
+        "lat": 39.2581,
+        "lng": -84.5532,
+        "network_type": "5G",
+        "address": "ACME Manufacturing, 8424 Acme Rd, Cincinnati, OH 45231"
+      },
+      "response": {
+        "coverage_available": false,
+        "signal_strength": "No Signal",
+        "network_types": [
+          "4G",
+          "LTE"
+        ],
+        "tower_distance": 2.4
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "acme_mfg_45231",
+        "change_type": "network_notification",
+        "effective_date": "2024-07-01",
+        "services": [
+          "5G upgrade"
+        ]
+      },
+      "response": {
+        "schedule_id": "svcchg_5529A1AC",
+        "confirmation": "5G network upgrade for ACME Manufacturing, ZIP 45231, is scheduled for Q3 2024. Notifications will be sent as the deployment date approaches.",
+        "reminder_set": true,
+        "billing_preview": {}
+      }
+    }
+  ]
+}

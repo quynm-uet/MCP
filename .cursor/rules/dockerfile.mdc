@@ -1,0 +1,116 @@
+---
+description: Rules for developing Dockerfiles
+alwaysApply: false
+---
+
+# Dockerfile Development Rules
+
+When developing Dockerfiles, follow these best practices and guidelines to create efficient, secure, and maintainable container images.
+
+## Best Practices Reference
+
+Always consult the best practices documentation in `/docs/contrib/depot/` for language-specific Dockerfile examples and patterns. This directory contains proven patterns for:
+- Python with Poetry (`python.poetry.dockerfile.md`)
+- Python with uv (`python.uv.dockerfile.md`)
+- Node.js (`js.node.dockerfile.md`)
+- Rust (`rust.dockerfile.md`)
+
+## Multi-Stage Builds
+
+Use multi-stage builds to:
+- Separate build dependencies from runtime dependencies
+- Reduce final image size
+- Improve build caching
+- Create cleaner production images
+
+Example structure:
+```dockerfile
+FROM base-image AS base
+# Common environment variables
+
+FROM base AS builder
+# Build dependencies and compilation
+
+FROM base AS production
+# Copy artifacts from builder
+# Runtime configuration
+```
+
+## Layer Optimization
+
+1. **Order layers by change frequency**: Place less frequently changed instructions early
+2. **Combine RUN instructions**: Use `&&` to chain commands in single RUN instructions
+3. **Use .dockerignore**: Exclude unnecessary files from build context
+4. **Copy dependencies before source**: Copy dependency files (requirements.txt, package.json, etc.) before source code for better caching
+
+## Caching Strategies
+
+1. **Use BuildKit cache mounts**: `RUN --mount=type=cache,target=/path/to/cache`
+2. **Pin dependency versions**: Use specific versions for reproducible builds
+3. **Leverage base image caching**: Use consistent base images across stages
+
+## Security Best Practices
+
+1. **Use non-root users**: Create and use dedicated users for running applications. By default name it `runner`
+2. **Use minimal base images**: Prefer slim or alpine variants when possible
+3. **Pin base image versions**: Use specific tags, not `latest`
+4. **Minimize attack surface**: Only install necessary packages
+5. **Use COPY instead of ADD**: Unless you specifically need ADD's features
+
+## Environment Configuration
+
+1. **Set appropriate environment variables**: Configure for production environments
+2. **Use ARG for build-time variables**: Use ENV for runtime variables
+3. **Configure proper working directories**: Use absolute paths with WORKDIR
+
+## Formatting
+
+1. Use matching casing to avoid warnings like `FromAsCasing: 'as' and 'FROM' keywords' casing do not match`
+
+## Language-Specific Patterns
+
+### Python Projects
+- Use virtual environments or uv for dependency management
+- Set `PYTHONUNBUFFERED=1` for proper logging
+- Consider `PYTHONDONTWRITEBYTECODE=1` to avoid .pyc files
+- Use BuildKit cache mounts for pip/uv cache
+
+### Node.js Projects
+- Use `npm ci` for production builds
+- Cache node_modules with BuildKit cache mounts
+- Set `NODE_ENV=production`
+
+## Common Dockerfile Structure
+
+```dockerfile
+# 1. Base stage with common environment
+FROM image:tag AS base
+ENV COMMON_VARS=value
+
+# 2. Builder stage for dependencies
+FROM base AS builder
+RUN install build dependencies
+COPY dependency-files ./
+RUN install dependencies
+
+# 3. Development stage (optional)
+FROM builder AS development
+COPY source code
+# Development-specific configuration
+
+# 4. Production stage
+FROM base AS production
+COPY --from=builder /path/to/deps /path/to/deps
+COPY source code
+EXPOSE port
+USER non-root-user
+CMD ["application-command"]
+```
+
+## Documentation
+
+Document your Dockerfile with:
+- Comments explaining complex RUN instructions
+- ARG descriptions for build-time configuration
+- Stage purposes in multi-stage builds
+- Security considerations and user permissions

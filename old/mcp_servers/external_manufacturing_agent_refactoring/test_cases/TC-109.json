@@ -1,0 +1,330 @@
+{
+  "test_case_id": "TC-109",
+  "user_prompt": "Can I get the latest certificate and CAD files for part 780-2B?",
+  "expected_high_level_answer": "Part #780-2B: Latest PDF drawings and STEP models sent. UL & REACH certificates issued April 2024, valid through April 2026.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Certification and Lifecycle"
+  },
+  "intent": "CAD Files and Certifications",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_PLM_Specifications",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "780-2B",
+          "revision": "D",
+          "include_bom": false,
+          "cad_format": "PDF",
+          "include_drawings": true
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "780-2B",
+              "revision": "D",
+              "description": "High-precision stainless steel mounting bracket",
+              "specifications": {
+                "dimensions": {
+                  "length": 85.0,
+                  "width": 60.0,
+                  "height": 12.5,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 0.42,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "316L",
+                  "finish": "Electropolished",
+                  "hardness": "215 HB"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "Mounting hole Ø8.00 mm",
+                      "tolerance": "±0.02"
+                    }
+                  ]
+                },
+                "mtbf": 85000,
+                "operating_temp": {
+                  "min": -40,
+                  "max": 180,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/docs/parts/780-2B/780-2B_Drawing_RevD.pdf",
+                  "revision": "D",
+                  "release_date": "2024-03-15"
+                },
+                {
+                  "type": "3d_model",
+                  "url": "https://intranet.acme-mfg.com/cad/780-2B/780-2B_RevD.step",
+                  "revision": "D",
+                  "release_date": "2024-03-15"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "UL",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/780-2B/UL_Certificate_Apr2024.pdf"
+                },
+                {
+                  "standard": "REACH",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/780-2B/REACH_Certificate_Apr2024.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "date_range": {
+            "from": "2024-04-01",
+            "to": "2024-06-20"
+          },
+          "include_raw_data": false,
+          "lot_number": "780-2B"
+        },
+        "response": {
+          "certificate_id": "CoA-104237",
+          "lot_number": "L24040219",
+          "material": {
+            "code": "SS316L-PL",
+            "description": "Stainless Steel Plate",
+            "grade": "316L"
+          },
+          "manufacture_date": "2024-04-05",
+          "expiry_date": "2026-04-05",
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM A370",
+              "specification": {
+                "min": 515,
+                "max": 690,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 622,
+                "unit": "MPa"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Hardness (Brinell)",
+              "method": "ASTM E10",
+              "specification": {
+                "min": 150,
+                "max": 220,
+                "unit": "HB"
+              },
+              "result": {
+                "value": 215,
+                "unit": "HB"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Chemical Composition (Cr)",
+              "method": "ASTM E415",
+              "specification": {
+                "min": 16.5,
+                "max": 18.5,
+                "unit": "%"
+              },
+              "result": {
+                "value": 17.2,
+                "unit": "%"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Lisa Tran",
+            "title": "Quality Assurance Manager",
+            "signature_date": "2024-04-06"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/certificates/780-2B/CoA-104237.pdf",
+          "blockchain_hash": "0x984abe12ff0a3c2b78c416df77e60f98b430ab6d162a9cf7f1f08e12bcdd382e"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "780-2B",
+        "revision": "D",
+        "include_bom": false,
+        "cad_format": "PDF",
+        "include_drawings": true
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "780-2B",
+            "revision": "D",
+            "description": "High-precision stainless steel mounting bracket",
+            "specifications": {
+              "dimensions": {
+                "length": 85.0,
+                "width": 60.0,
+                "height": 12.5,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 0.42,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "316L",
+                "finish": "Electropolished",
+                "hardness": "215 HB"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "Mounting hole Ø8.00 mm",
+                    "tolerance": "±0.02"
+                  }
+                ]
+              },
+              "mtbf": 85000,
+              "operating_temp": {
+                "min": -40,
+                "max": 180,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/docs/parts/780-2B/780-2B_Drawing_RevD.pdf",
+                "revision": "D",
+                "release_date": "2024-03-15"
+              },
+              {
+                "type": "3d_model",
+                "url": "https://intranet.acme-mfg.com/cad/780-2B/780-2B_RevD.step",
+                "revision": "D",
+                "release_date": "2024-03-15"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "UL",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/780-2B/UL_Certificate_Apr2024.pdf"
+              },
+              {
+                "standard": "REACH",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/780-2B/REACH_Certificate_Apr2024.pdf"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "date_range": {
+          "from": "2024-04-01",
+          "to": "2024-06-20"
+        },
+        "include_raw_data": false,
+        "lot_number": "780-2B"
+      },
+      "response": {
+        "certificate_id": "CoA-104237",
+        "lot_number": "L24040219",
+        "material": {
+          "code": "SS316L-PL",
+          "description": "Stainless Steel Plate",
+          "grade": "316L"
+        },
+        "manufacture_date": "2024-04-05",
+        "expiry_date": "2026-04-05",
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM A370",
+            "specification": {
+              "min": 515,
+              "max": 690,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 622,
+              "unit": "MPa"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Hardness (Brinell)",
+            "method": "ASTM E10",
+            "specification": {
+              "min": 150,
+              "max": 220,
+              "unit": "HB"
+            },
+            "result": {
+              "value": 215,
+              "unit": "HB"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Chemical Composition (Cr)",
+            "method": "ASTM E415",
+            "specification": {
+              "min": 16.5,
+              "max": 18.5,
+              "unit": "%"
+            },
+            "result": {
+              "value": 17.2,
+              "unit": "%"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Lisa Tran",
+          "title": "Quality Assurance Manager",
+          "signature_date": "2024-04-06"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/certificates/780-2B/CoA-104237.pdf",
+        "blockchain_hash": "0x984abe12ff0a3c2b78c416df77e60f98b430ab6d162a9cf7f1f08e12bcdd382e"
+      }
+    }
+  ]
+}

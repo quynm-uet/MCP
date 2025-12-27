@@ -1,0 +1,453 @@
+{
+  "tool_name": "Update_Dynamics_Pricing",
+  "input_json_schema": {
+    "customer_id": "string",
+    "apply_credit_limit": "boolean",
+    "credit_limit": "number",
+    "currency": "string",
+    "effective_date": "string",
+    "product_id": "string",
+    "new_price": "number",
+    "discount_rate": "number",
+    "check_accounts_receivable": "boolean",
+    "invoice_number": "string",
+    "field_to_update": "string",
+    "new_value": "object",
+    "record_type": "string",
+    "items_list": "array"
+  },
+  "output_json_schema": {
+    "status": "string",
+    "updated_fields": "array",
+    "message": "string",
+    "timestamp": "string" 
+  },
+  "test_cases": [
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-008",
+      "input": {
+        "customer_id": "ACT-78234",
+        "apply_credit_limit": true,
+        "credit_limit": 250000
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "pricing_tier_adjusted_due_to_outstanding_balance"
+        ],
+        "message": "Account ACT-78234 pricing tier and credit standing reviewed; outstanding balance and payment history evaluated. No changes needed—payment history remains excellent (A+ rating).",
+        "timestamp": "2024-03-20T09:15:00Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-010",
+      "input": {
+        "product_id": "PO-2024-11111",
+        "discount_rate": 5,
+        "currency": "USD",
+        "effective_date": "2024-03-18",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "discount"
+        ],
+        "message": "Applied 5% delay compensation discount to PO-2024-11111 per company policy.",
+        "timestamp": "2024-03-18T13:46:19Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-015",
+      "input": {
+        "customer_id": "ACME_MANUFACTURING",
+        "apply_credit_limit": true,
+        "credit_limit": 750000
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "credit_limit",
+          "credit_terms"
+        ],
+        "message": "Credit limit increased for partner ACME Manufacturing: $500,000 to $750,000. New payment terms effective Q2 2024.",
+        "timestamp": "2024-04-10T09:32:22Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-025",
+      "input": {
+        "customer_id": "ACME-00644",
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-23",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "unit_price",
+          "extended_value"
+        ],
+        "message": "Unit pricing and extended value updated for allocated SKUs based on real-time counts.",
+        "timestamp": "2024-06-23T15:41:12Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-027",
+      "input": {
+        "customer_id": "ACME-00644",
+        "currency": "USD",
+        "discount_rate": 15,
+        "effective_date": "2024-06-23",
+        "product_id": "PO-2024-77234"
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "discount_rate"
+        ],
+        "message": "15% volume discount applied to order PO-2024-77234. Original: $45,600. Discount: $6,840. New total: $38,760. Contract pricing tier 3 confirmed for 2024 commitment of 10,000+ units.",
+        "timestamp": "2024-06-23T14:22:41Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-033",
+      "input": {
+        "currency": "USD",
+        "discount_rate": 2,
+        "effective_date": "2024-06-10",
+        "customer_id": "distributor_001",
+        "apply_credit_limit": true,
+        "credit_limit": 1000000
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "payment_terms: Net 60",
+          "early_payment_discount: 2% within 10 days",
+          "deposit_requirement: waived",
+          "credit_history_evaluation: passed",
+          "terms_reference: SPT-2024-0845"
+        ],
+        "message": "Special payment terms applied for distributor order exceeding $500,000. Net 60 days granted, 2% discount for early payment within 10 days, 50% deposit waived based on excellent credit history. Reference: SPT-2024-0845. See documentation at https://intranet.acme-mfg.com/terms/SPT-2024-0845.pdf",
+        "timestamp": "2024-06-10T15:45:00Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-038",
+      "input": {
+        "product_id": "M800_Mar15",
+        "new_price": 2500,
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-03-15",
+        "customer_id": "ACME-00123",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "attendees_count",
+          "total_cost",
+          "training_id",
+          "process_training_registration"
+        ],
+        "message": "Training registration completed for 5 attendees. Total cost $2,500 billed to ACME Manufacturing (Customer ID: ACME-00123).",
+        "timestamp": "2024-02-28T11:45:00-05:00"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-039",
+      "input": {
+        "product_id": "RMX-2401",
+        "new_price": 1032.0,
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-07-01",
+        "customer_id": "ACME-Primary",
+        "apply_credit_limit": true,
+        "credit_limit": 500000
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "base_pricing_increase_3.2_percent",
+          "volume_tiers_adjusted",
+          "tier1_discount_5_percent",
+          "tier2_discount_10_percent",
+          "tier3_discount_15_percent"
+        ],
+        "message": "2024 contract pricing updated for ACME Manufacturing per material cost index and new volume discount tiers (5%/10%/15%).",
+        "timestamp": "2024-06-10T09:16:22Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-040",
+      "input": {
+        "customer_id": "ACME-TX1001",
+        "apply_credit_limit": true,
+        "check_accounts_receivable": true,
+        "invoice_number": "INV-23-9934"
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "accounts_receivable"
+        ],
+        "message": "Past-due invoice INV-23-9934 found for customer ACME-TX1001, balance $12,340, due date 2024-05-15. Credit hold remains until payment received.",
+        "timestamp": "2024-06-15T11:55:00Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-042",
+      "input": {
+        "product_id": "STL-1005CR",
+        "new_price": 2450,
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-07",
+        "customer_id": "ACME-AUTOMOTIVE-DIV",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "SGS Lab Testing Cost",
+          "IATF PPAP3 Documentation",
+          "5-day TAT",
+          "GR&R Analysis",
+          "Cpk Value",
+          "Sample Size"
+        ],
+        "message": "SGS third-party lab cost of $2,450 confirmed for tensile (ASTM E8/E8M), hardness (ASTM E18), PMI (ASTM E1479), 30 samples total as per AIAG MSA, PPAP Level 3 docs included. 5-day turnaround. Results include GR&R study with Cpk ≥1.33.",
+        "timestamp": "2024-06-07T10:23:51Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-046",
+      "input": {
+        "product_id": "A-91751",
+        "new_price": 0,
+        "currency": "USD",
+        "discount_rate": 100,
+        "effective_date": "2024-06-18",
+        "customer_id": "CUST-44521",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "credit_issued",
+          "order_status"
+        ],
+        "message": "Full credit issued for order ORD-118244 due to shipping error SE-2024-445.",
+        "timestamp": "2024-06-18T08:23:11Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-050",
+      "input": {
+        "currency": "USD",
+        "customer_id": "ACME-003517",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "account_status: closed",
+          "final_balance: 3456.78 credit",
+          "open_orders: none",
+          "returns_window_extended: 30 days",
+          "refund_status: initiated (ACH)",
+          "data_retention_policy: 7 years"
+        ],
+        "message": "Account ACME-003517 successfully closed. Final balance: $3,456.78 credit. Refund initiated via ACH (expected within 5-7 days). No open orders remain. Returns window extended by 30 days. Per ACME Manufacturing policy, account data will be securely archived for 7 years.",
+        "timestamp": "2024-06-17T15:23:10Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-055",
+      "input": {
+        "customer_id": "acme-001",
+        "apply_credit_limit": false,
+        "record_type": "account",
+        "account_id": "acme-001",
+        "field_to_update": "billing_contact_info",
+        "new_value": {
+          "name": "Linda Park",
+          "email": "linda.park@acme-mfg.com",
+          "phone": "+1-312-555-8942"
+        }
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "billing_contact_info"
+        ],
+        "message": "Billing contact information for ACME Manufacturing updated to Linda Park (linda.park@acme-mfg.com, +1-312-555-8942) effective immediately.",
+        "timestamp": "2024-06-15T14:32:19Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-060",
+      "input": {
+        "customer_id": "purchasing@distributor.com"
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "account_status",
+          "login_attempts"
+        ],
+        "message": "Partner portal account for purchasing@distributor.com has been unlocked and login attempts reset.",
+        "timestamp": "2024-06-21T10:18:47Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-071",
+      "input": {
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-22",
+        "customer_id": "ACME Aerospace",
+        "apply_credit_limit": false,
+        "items_list": [
+          {
+            "sku": "SKU-44201",
+            "quantity": 40,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-11873",
+            "quantity": 125,
+            "uom": "KG"
+          }
+        ]
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "pricing",
+          "draft_order"
+        ],
+        "message": "Draft order created for customer ACME Aerospace with current pricing: SKU-44201 (40 EA @ $19.30/EA), SKU-11873 (125 KG @ $3.42/KG). Total: $1,359.50.",
+        "timestamp": "2024-06-22T14:41:27Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-080",
+      "input": {
+        "customer_id": "407382",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "credit_terms",
+          "payment_review_status"
+        ],
+        "message": "Net 60 terms application submitted for distributor ID 407382. Finance will review payment history and credit status. Notification will be sent within 5-7 business days.",
+        "timestamp": "2024-06-20T09:11:00Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-085",
+      "input": {
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2025-01-01",
+        "customer_id": "ACME-55210",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "material_cost_index_2025",
+          "volume_pricing_tiers_2025"
+        ],
+        "message": "2025 renewal pricing updated: Material cost increased by 3.2%. New volume pricing tiers applied per contract request.",
+        "timestamp": "2024-06-10T09:17:30Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-089",
+      "input": {
+        "product_id": "A3912-HT",
+        "new_price": 2450,
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-21",
+        "customer_id": "ACME",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "lab_test_price",
+          "turnaround_time",
+          "included_services"
+        ],
+        "message": "SGS Labs IATF 16949 tests (tensile, hardness, PMI) with PPAP Level 3, GR&R and Cpk analysis, updated for ACME Manufacturing. 5-day TAT. Total price: $2,450.",
+        "timestamp": "2024-06-21T14:18:05Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-093",
+      "input": {
+        "product_id": "SO-89421",
+        "new_price": 0,
+        "currency": "USD",
+        "discount_rate": 100,
+        "effective_date": "2024-06-28",
+        "customer_id": "CUST-58110",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "credit_issued",
+          "order_status"
+        ],
+        "message": "Full credit has been applied to order SO-89421 due to shipping error SE-2024-445.",
+        "timestamp": "2024-06-28T14:03:02Z"
+      }
+    },
+    {
+      "tool_name": "Update_Dynamics_Pricing",
+      "test_case_id": "TC-114",
+      "input": {
+        "product_id": "ZXT450",
+        "currency": "USD",
+        "apply_credit_limit": false
+      },
+      "output": {
+        "status": "success",
+        "updated_fields": [
+          "price"
+        ],
+        "message": "Fetched latest real-time price for SKU ZXT450. Current price: $152.45 (USD).",
+        "timestamp": "2024-06-29T09:03:17Z"
+      }
+    }
+  ]
+}

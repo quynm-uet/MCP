@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-061",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "How can I check if my SIM was used after I lost my phone? My device IMEI is 357894562304176 and my account ID is acme_mfg_00123456. I want to see if there was any activity since I lost it.",
+  "expected_high_level_answer": "We detected 1 SMS sent from your line on March 7 at 10:23 PM. No calls or mobile data usage since. Let us know if this wasn't you, and we’ll help you secure your line.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Query_Usage_DataMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse device IMEI (357894562304176) and account ID (acme_mfg_00123456) from the user's request context."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='357894562304176', check_type='data_connection') to check the SIM and device status for the ACME Manufacturing-issued phone.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "357894562304176",
+            "check_type": "data_connection"
+          },
+          "response": {
+            "connection_status": "offline",
+            "last_seen": "2024-03-07T22:23:47Z",
+            "configuration": {
+              "sim_status": "active",
+              "network_operator": "ACME Manufacturing Corporate Cellular"
+            },
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Usage_DataMetrics(account_id='acme_mfg_00123456', metric_type='sms', period='daily') to retrieve recent SMS usage details for the SIM.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "acme_mfg_00123456",
+            "metric_type": "sms",
+            "period": "daily"
+          },
+          "response": {
+            "usage_amount": 1,
+            "usage_unit": "sms",
+            "limit": 1000,
+            "percentage_used": 0.1,
+            "trending": {
+              "last_activity": "2024-03-07T22:23:00Z",
+              "recent_events": [
+                {
+                  "type": "sms",
+                  "timestamp": "2024-03-07T22:23:00Z",
+                  "details": {
+                    "recipient": "+15551234567",
+                    "message_length": 46
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with details on the last device activity, recent SMS events, and notify the user if any suspicious activity is detected, including guidance on securing their ACME Manufacturing line if necessary."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "357894562304176",
+        "check_type": "data_connection"
+      },
+      "response": {
+        "connection_status": "offline",
+        "last_seen": "2024-03-07T22:23:47Z",
+        "configuration": {
+          "sim_status": "active",
+          "network_operator": "ACME Manufacturing Corporate Cellular"
+        },
+        "diagnostics": []
+      }
+    },
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "acme_mfg_00123456",
+        "metric_type": "sms",
+        "period": "daily"
+      },
+      "response": {
+        "usage_amount": 1,
+        "usage_unit": "sms",
+        "limit": 1000,
+        "percentage_used": 0.1,
+        "trending": {
+          "last_activity": "2024-03-07T22:23:00Z",
+          "recent_events": [
+            {
+              "type": "sms",
+              "timestamp": "2024-03-07T22:23:00Z",
+              "details": {
+                "recipient": "+15551234567",
+                "message_length": 46
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

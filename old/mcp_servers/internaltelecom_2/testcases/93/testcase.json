@@ -1,0 +1,232 @@
+{
+  "test_case_id": "TC-093",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Cell Tower Maintenance"
+  },
+  "user_prompt": "Tower ATL-S-115 at 456 Peachtree Industrial Blvd, Atlanta, GA 30318 (coordinates: 33.7925, -84.4277) is showing high latency and packet loss. Before I escalate, is there any planned maintenance in that area? If not, find me the closest available tech with 'RF Troubleshooting' skills for today June 18, 2024.",
+  "expected_high_level_answer": "Tower ATL-S-115 currently has 8% packet loss and 95ms latency. There is no planned maintenance in that area. The closest available technician with 'RF Troubleshooting' skills is Chuck Noris (ID 55678), located 18km away.",
+  "intent": "Cell Tower Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_TowerStatus",
+      "Check_Service_Outage_By_Location",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower ID 'ATL-S-115', location '456 Peachtree Industrial Blvd, Atlanta, GA 30318', and required skill 'RF Troubleshooting' from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['ATL-S-115'], metrics=['packet_loss', 'latency', 'throughput'], timerange='2024-06-18T00:00:00Z/2024-06-18T23:59:59Z') to retrieve current tower performance data.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Service_Outage_By_Location(location={'address': '456 Peachtree Industrial Blvd, Atlanta, GA', 'zip_code': '30318'}, service_type='wireless') to check for any planned or active service outages or maintenance in the area.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 33.7925, 'lon': -84.4277}, skills_required=['RF Troubleshooting'], timeframe='2024-06-18T08:00:00Z/2024-06-18T20:00:00Z') to find the nearest available technician with the required skills.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response including tower status (latency and packet loss), maintenance status, and details of the closest available RF Troubleshooting technician.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "ATL-S-115"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "2024-06-18T00:00:00Z/2024-06-18T23:59:59Z"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "ATL-S-115",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 8,
+                  "latency": 95
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Check_Service_Outage_By_Location with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Service_Outage_By_Location",
+          "parameters": {
+            "location": {
+              "address": "456 Peachtree Industrial Blvd, Atlanta, GA",
+              "zip_code": "30318"
+            },
+            "service_type": "wireless"
+          },
+          "response": {
+            "outages": []
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 33.7925,
+              "lon": -84.4277
+            },
+            "skills_required": [
+              "RF Troubleshooting"
+            ],
+            "timeframe": "2024-06-18T08:00:00Z/2024-06-18T20:00:00Z"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "55678",
+                "name": "Chuck Noris",
+                "distance_km": 18,
+                "skills": [
+                  "RF Troubleshooting",
+                  "Microwave Alignment",
+                  "Tower Climbing"
+                ],
+                "available": true
+              },
+              {
+                "id": "60124",
+                "name": "Priya Das",
+                "distance_km": 22.5,
+                "skills": [
+                  "RF Troubleshooting",
+                  "Fiber Splicing"
+                ],
+                "available": true
+              },
+              {
+                "id": "54019",
+                "name": "Leo Garcia",
+                "distance_km": 30.7,
+                "skills": [
+                  "RF Troubleshooting",
+                  "Equipment Swapping"
+                ],
+                "available": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "ATL-S-115"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "2024-06-18T00:00:00Z/2024-06-18T23:59:59Z"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "ATL-S-115",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 8,
+              "latency": 95
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": "456 Peachtree Industrial Blvd, Atlanta, GA",
+          "zip_code": "30318"
+        },
+        "service_type": "wireless"
+      },
+      "response": {
+        "outages": []
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 33.7925,
+          "lon": -84.4277
+        },
+        "skills_required": [
+          "RF Troubleshooting"
+        ],
+        "timeframe": "2024-06-18T08:00:00Z/2024-06-18T20:00:00Z"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "55678",
+            "name": "Chuck Noris",
+            "distance_km": 18,
+            "skills": [
+              "RF Troubleshooting",
+              "Microwave Alignment",
+              "Tower Climbing"
+            ],
+            "available": true
+          },
+          {
+            "id": "60124",
+            "name": "Priya Das",
+            "distance_km": 22.5,
+            "skills": [
+              "RF Troubleshooting",
+              "Fiber Splicing"
+            ],
+            "available": true
+          },
+          {
+            "id": "54019",
+            "name": "Leo Garcia",
+            "distance_km": 30.7,
+            "skills": [
+              "RF Troubleshooting",
+              "Equipment Swapping"
+            ],
+            "available": false
+          }
+        ]
+      }
+    }
+  ]
+}

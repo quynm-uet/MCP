@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-061",
+  "metadata": {
+    "audience": "CSR Agent",
+    "category": "Member Services Support"
+  },
+  "user_prompt": "Member Williams called upset about claim #CLM-2025-1234. What is its status and any associated authorization details?",
+  "expected_high_level_answer": "Claim status is denied, with details and any associated authorization information.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Facets_ClaimStatus",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse claim ID CLM-2025-1234 from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Facets_ClaimStatus(claim_id='CLM-2025-1234', include_history=True).",
+        "tool_call": {
+          "tool": "Get_Facets_ClaimStatus",
+          "parameters": {
+            "claim_id": "CLM-2025-1234",
+            "include_history": true
+          },
+          "response": {
+            "status": "Denied",
+            "submitted_date": "2025-03-15",
+            "adjudication_date": "2025-03-22",
+            "amount": 1725.5,
+            "claim_id": "CLM-2025-1234",
+            "related_auth_id": "CLM-2025-1234"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_AuthHub_Authorization(auth_id='CLM-2025-1234', include_clinical=False).",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "CLM-2025-1234",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "Denied",
+              "service": "Outpatient Physical Therapy",
+              "valid_through": "2025-03-01",
+              "units_approved": 0,
+              "related_claims": [
+                "CLM-2025-1234"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response with claim status, adjudication details, and any associated authorization information."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Facets_ClaimStatus",
+      "parameters": {
+        "claim_id": "CLM-2025-1234",
+        "include_history": true
+      },
+      "response": {
+        "status": "Denied",
+        "submitted_date": "2025-03-15",
+        "adjudication_date": "2025-03-22",
+        "amount": 1725.5,
+        "claim_id": "CLM-2025-1234",
+        "related_auth_id": "CLM-2025-1234"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "CLM-2025-1234",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "Denied",
+          "service": "Outpatient Physical Therapy",
+          "valid_through": "2025-03-01",
+          "units_approved": 0,
+          "related_claims": [
+            "CLM-2025-1234"
+          ]
+        }
+      }
+    }
+  ]
+}

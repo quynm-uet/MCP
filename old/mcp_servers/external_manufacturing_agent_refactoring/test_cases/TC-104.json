@@ -1,0 +1,264 @@
+{
+  "test_case_id": "TC-104",
+  "user_prompt": "Check if product ABC789 meets latest quality specs and confirm current inventory levels.",
+  "expected_high_level_answer": "Product ABC789 complies with PLM specs. Current inventory is 1200 units available in the warehouse.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Product Specification & Inventory Validation"
+  },
+  "intent": "Product Specs and Inventory",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_PLM_Specifications",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "ABC789",
+          "revision": "D",
+          "include_bom": false
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "ABC789",
+              "revision": "D",
+              "description": "High-precision spindle for CNC assembly, ACME Manufacturing",
+              "specifications": {
+                "dimensions": {
+                  "length": 250,
+                  "width": 80,
+                  "height": 80,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 5.2,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "4140",
+                  "finish": "Black Oxide",
+                  "hardness": "28 HRC"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "spindle runout",
+                      "tolerance": "±0.005"
+                    }
+                  ]
+                },
+                "mtbf": 42000,
+                "operating_temp": {
+                  "min": -10,
+                  "max": 70,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/engineering/drawings/ABC789-D.pdf",
+                  "revision": "D",
+                  "release_date": "2024-04-15"
+                },
+                {
+                  "type": "test_report",
+                  "url": "https://intranet.acme-mfg.com/quality/testreports/ABC789_TR0424.pdf",
+                  "revision": "D",
+                  "release_date": "2024-04-28"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS",
+                  "status": "compliant",
+                  "certificate": "CERT-2024-ABC789-R"
+                },
+                {
+                  "standard": "CE",
+                  "status": "compliant",
+                  "certificate": "CERT-2024-ABC789-CE"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "ABC789"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "ABC789",
+              "gtin": "01234567890123",
+              "description": "High-precision spindle for CNC assembly",
+              "available_qty": 1200,
+              "reserved_qty": 80,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO48621",
+                  "qty": 500,
+                  "eta": "2024-07-04"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "Main Warehouse",
+                  "zone": "A1",
+                  "bin": "B04-07",
+                  "qty": 1200,
+                  "lot_number": "LOT240511"
+                }
+              ],
+              "reorder_point": 600,
+              "safety_stock": 400,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "ABC789",
+        "revision": "D",
+        "include_bom": false
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "ABC789",
+            "revision": "D",
+            "description": "High-precision spindle for CNC assembly, ACME Manufacturing",
+            "specifications": {
+              "dimensions": {
+                "length": 250,
+                "width": 80,
+                "height": 80,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 5.2,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "4140",
+                "finish": "Black Oxide",
+                "hardness": "28 HRC"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "spindle runout",
+                    "tolerance": "±0.005"
+                  }
+                ]
+              },
+              "mtbf": 42000,
+              "operating_temp": {
+                "min": -10,
+                "max": 70,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/engineering/drawings/ABC789-D.pdf",
+                "revision": "D",
+                "release_date": "2024-04-15"
+              },
+              {
+                "type": "test_report",
+                "url": "https://intranet.acme-mfg.com/quality/testreports/ABC789_TR0424.pdf",
+                "revision": "D",
+                "release_date": "2024-04-28"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS",
+                "status": "compliant",
+                "certificate": "CERT-2024-ABC789-R"
+              },
+              {
+                "standard": "CE",
+                "status": "compliant",
+                "certificate": "CERT-2024-ABC789-CE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "ABC789"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "ABC789",
+            "gtin": "01234567890123",
+            "description": "High-precision spindle for CNC assembly",
+            "available_qty": 1200,
+            "reserved_qty": 80,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO48621",
+                "qty": 500,
+                "eta": "2024-07-04"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "Main Warehouse",
+                "zone": "A1",
+                "bin": "B04-07",
+                "qty": 1200,
+                "lot_number": "LOT240511"
+              }
+            ],
+            "reorder_point": 600,
+            "safety_stock": 400,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

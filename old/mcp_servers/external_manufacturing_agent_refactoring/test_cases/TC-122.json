@@ -1,0 +1,276 @@
+{
+  "test_case_id": "TC-122",
+  "user_prompt": "We found a defect in item SKU-55201. Please raise a non-conformance and send latest specs",
+  "expected_high_level_answer": "NCR created for SKU-55201. Latest spec and drawings have been shared from PLM.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Quality Issue & Engineering Specs"
+  },
+  "intent": "Distributor Quality Issue & Engineering Specs",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Query_PLM_Specifications"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "major",
+          "source": "incoming",
+          "reference": {
+            "type": "batch",
+            "id": "BATCH-55201-0624"
+          },
+          "defect_qty": 7,
+          "sample_size": 20,
+          "defect_description": "Surface pitting and scratches found along guide rail, exceeding acceptable limits per spec Rev D.",
+          "spec_requirement": "Surface finish Ra ≤ 0.8 μm, no visible pitting/scratches as per ACME Drawing SKU-55201 Rev D.",
+          "actual_result": "Surface finish measured up to Ra 1.5 μm, visible pitting on three units and scratches on five units.",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-10234",
+          "created_date": "2024-06-18T15:37:00Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Elena Martins",
+            "department": "Quality Assurance",
+            "email": "elena.martins@acme-mfg.com"
+          },
+          "response_due": "2024-06-21T23:59:00Z",
+          "containment_actions": [
+            {
+              "action": "Quarantine all inventory of SKU-55201 at receiving dock and notify production supervisor.",
+              "completed": false,
+              "date": null
+            }
+          ],
+          "d8_required": false,
+          "cost_impact": null
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "SKU-55201",
+          "revision": "D",
+          "spec_category": "mechanical",
+          "include_bom": false,
+          "cad_format": "PDF"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "SKU-55201",
+              "revision": "D",
+              "description": "Precision Linear Guide, 400mm, Stainless Steel, ACME Series",
+              "specifications": {
+                "dimensions": {
+                  "length": 400,
+                  "width": 25,
+                  "height": 15,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 2.8,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "316L",
+                  "finish": "Micro-polished, Passivated",
+                  "hardness": "240 HB"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "guide width",
+                      "tolerance": "±0.015"
+                    },
+                    {
+                      "dimension": "flatness",
+                      "tolerance": "±0.03"
+                    }
+                  ]
+                },
+                "mtbf": 200000,
+                "operating_temp": {
+                  "min": -30,
+                  "max": 120,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://plm.acme-mfg.com/docs/SKU-55201/RevD/linear_guide_drawing.pdf",
+                  "revision": "D",
+                  "release_date": "2024-05-17"
+                },
+                {
+                  "type": "3d_model",
+                  "url": "https://plm.acme-mfg.com/models/SKU-55201/RevD/linear_guide.step",
+                  "revision": "D",
+                  "release_date": "2024-05-17"
+                },
+                {
+                  "type": "datasheet",
+                  "url": "https://plm.acme-mfg.com/datasheets/SKU-55201/RevD/linear_guide_datasheet.pdf",
+                  "revision": "D",
+                  "release_date": "2024-05-17"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS",
+                  "status": "compliant",
+                  "certificate": "https://plm.acme-mfg.com/certificates/SKU-55201/rohs_cert.pdf"
+                },
+                {
+                  "standard": "CE",
+                  "status": "compliant",
+                  "certificate": "https://plm.acme-mfg.com/certificates/SKU-55201/ce_cert.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "major",
+        "source": "incoming",
+        "reference": {
+          "type": "batch",
+          "id": "BATCH-55201-0624"
+        },
+        "defect_qty": 7,
+        "sample_size": 20,
+        "defect_description": "Surface pitting and scratches found along guide rail, exceeding acceptable limits per spec Rev D.",
+        "spec_requirement": "Surface finish Ra ≤ 0.8 μm, no visible pitting/scratches as per ACME Drawing SKU-55201 Rev D.",
+        "actual_result": "Surface finish measured up to Ra 1.5 μm, visible pitting on three units and scratches on five units.",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-10234",
+        "created_date": "2024-06-18T15:37:00Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Elena Martins",
+          "department": "Quality Assurance",
+          "email": "elena.martins@acme-mfg.com"
+        },
+        "response_due": "2024-06-21T23:59:00Z",
+        "containment_actions": [
+          {
+            "action": "Quarantine all inventory of SKU-55201 at receiving dock and notify production supervisor.",
+            "completed": false,
+            "date": null
+          }
+        ],
+        "d8_required": false,
+        "cost_impact": null
+      }
+    },
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "SKU-55201",
+        "revision": "D",
+        "spec_category": "mechanical",
+        "include_bom": false,
+        "cad_format": "PDF"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "SKU-55201",
+            "revision": "D",
+            "description": "Precision Linear Guide, 400mm, Stainless Steel, ACME Series",
+            "specifications": {
+              "dimensions": {
+                "length": 400,
+                "width": 25,
+                "height": 15,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 2.8,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "316L",
+                "finish": "Micro-polished, Passivated",
+                "hardness": "240 HB"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "guide width",
+                    "tolerance": "±0.015"
+                  },
+                  {
+                    "dimension": "flatness",
+                    "tolerance": "±0.03"
+                  }
+                ]
+              },
+              "mtbf": 200000,
+              "operating_temp": {
+                "min": -30,
+                "max": 120,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://plm.acme-mfg.com/docs/SKU-55201/RevD/linear_guide_drawing.pdf",
+                "revision": "D",
+                "release_date": "2024-05-17"
+              },
+              {
+                "type": "3d_model",
+                "url": "https://plm.acme-mfg.com/models/SKU-55201/RevD/linear_guide.step",
+                "revision": "D",
+                "release_date": "2024-05-17"
+              },
+              {
+                "type": "datasheet",
+                "url": "https://plm.acme-mfg.com/datasheets/SKU-55201/RevD/linear_guide_datasheet.pdf",
+                "revision": "D",
+                "release_date": "2024-05-17"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS",
+                "status": "compliant",
+                "certificate": "https://plm.acme-mfg.com/certificates/SKU-55201/rohs_cert.pdf"
+              },
+              {
+                "standard": "CE",
+                "status": "compliant",
+                "certificate": "https://plm.acme-mfg.com/certificates/SKU-55201/ce_cert.pdf"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

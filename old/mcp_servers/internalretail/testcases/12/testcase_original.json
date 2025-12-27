@@ -1,0 +1,124 @@
+{
+  "test_case_id": "TC-012",
+  "metadata": {
+    "audience": "Store Manager",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Freezer unit #3 in grocery is showing temperature fluctuations",
+  "expected_high_level_answer": "Maintenance ticket MT-8947 created for Freezer #3. Current temp: 38\u00b0F (should be 32\u00b0F). Technician dispatched, ETA: 45 minutes. Move perishables to units #4-5.",
+  "intent": "Equipment Malfunction",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Maintenance_Ticket",
+      "Query_WMS_StockLocation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse equipment ID FREEZER-03 and issue details (\"Temperature fluctuations detected; current reading 38\u00b0F (expected 32\u00b0F). Risk to perishable stock.\") from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='FREEZER-03', issue_description='Temperature fluctuations detected; current reading 38\u00b0F (expected 32\u00b0F). Risk to perishable stock.', priority='urgent', location='grocery').",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "FREEZER-03",
+            "issue_description": "Temperature fluctuations detected; current reading 38\u00b0F (expected 32\u00b0F). Risk to perishable stock.",
+            "priority": "urgent",
+            "location": "grocery"
+          },
+          "response": {
+            "ticket_id": "MT-8947",
+            "status": "dispatched",
+            "technician_assigned": "Tech-Johnson",
+            "eta": "2024-11-30T15:45:00Z",
+            "instructions": "Move all perishable stock from Freezer #3 to Freezer #4 and Freezer #5 immediately. Log all item movements in the WMS. Notify department lead of transfer.",
+            "timestamp": "2025-06-23T17:22:50.252Z"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_WMS_StockLocation(sku='perishables', department='grocery', location_type='freezer').",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "sku": "perishables",
+            "department": "grocery",
+            "location_type": "freezer"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "Freezer-4",
+                "bin": "A1",
+                "quantity": 120,
+                "status": "available"
+              },
+              {
+                "zone": "Freezer-5",
+                "bin": "B2",
+                "quantity": 90,
+                "status": "available"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.252Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response including maintenance ticket creation, technician ETA, and instructions to transfer perishables to Freezer #4 and #5.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "FREEZER-03",
+        "issue_description": "Temperature fluctuations detected; current reading 38\u00b0F (expected 32\u00b0F). Risk to perishable stock.",
+        "priority": "urgent",
+        "location": "grocery"
+      },
+      "response": {
+        "ticket_id": "MT-8947",
+        "status": "dispatched",
+        "technician_assigned": "Tech-Johnson",
+        "eta": "2024-11-30T15:45:00Z",
+        "instructions": "Move all perishable stock from Freezer #3 to Freezer #4 and Freezer #5 immediately. Log all item movements in the WMS. Notify department lead of transfer.",
+        "timestamp": "2025-06-23T17:22:50.252Z"
+      }
+    },
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "sku": "perishables",
+        "department": "grocery",
+        "location_type": "freezer"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "Freezer-4",
+            "bin": "A1",
+            "quantity": 120,
+            "status": "available"
+          },
+          {
+            "zone": "Freezer-5",
+            "bin": "B2",
+            "quantity": 90,
+            "status": "available"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.252Z",
+        "success": true
+      }
+    }
+  ]
+}

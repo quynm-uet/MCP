@@ -1,0 +1,43 @@
+name: Manual Test Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      server-name:
+        description: "Name of the mcp_server directory to test"
+        required: true
+        type: choice
+        options:
+          - example-mock-tools-server
+          - external_healthcare_agent
+          - external_healthcare2_agent
+          - external_manufacturing_agent
+          - external_manufacturing_agent_refactoring
+          - external_retail_test
+          - external_teleco_agent
+          - externalretail
+          - internal_healthcare_agent
+          - internalmanufacturing
+          - internalretail
+          - internaltelecom_1
+          - internaltelecom_2
+
+jobs:
+  test-reverse-text-action:
+    name: Test Reverse Text Action
+    runs-on: depot-ubuntu-24.04
+    steps:
+      - name: Test reverse-text action
+        id: reverse
+        uses: toloka-partners/actions/reverse-text@main
+        with:
+          text: "Hello, World!"
+      
+      - name: Display reversed text
+        run: echo "Reversed text is '${{ steps.reverse.outputs.reversed }}'"
+
+  manual-test:
+    name: Manual test for ${{ github.event.inputs.server-name }}
+    uses: ./.github/workflows/run-server-tests.yml
+    with:
+      server-name: ${{ github.event.inputs.server-name }}

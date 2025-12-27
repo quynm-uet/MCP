@@ -1,0 +1,214 @@
+---
+description: 
+globs: **/TC-*-transcript.txt
+alwaysApply: false
+---
+
+# Transcript Evaluation Summary
+
+## Overview
+Guidelines for evaluating agent interaction transcripts to assess quality and generate improvement reports. Evaluation reports should be created as `TC-XXX-evaluation-report.md` in the same directory as test case files. Also create `TC-XXX-evaluation.json`
+
+## Key Concepts
+
+### Validity vs Correctness
+- **Validity**: Agent had fair chance (proper tools, instructions, no system failures)
+- **Correctness**: Agent behaved as expected per test case
+
+### Fair Chance Criteria
+1. Clear agent instructions explaining purpose/capabilities
+2. Accurate tool descriptions with functionality
+3. Combined guidance enables correct task approach
+4. No missing critical information or system failures
+
+## Evaluation Process
+
+### 1. Initial Analysis
+- **Always examine TC-XXX.json as the test definition**
+- Identify test case ID and user prompt
+- Determine expected path (happy/negative)
+- Review golden path expectations
+- Check tool catalog availability
+
+### 2. Validity Assessment
+- Evaluate agent instructions clarity
+- Verify tool descriptions accuracy
+- Compare actual vs expected tool behavior
+- Check for system failures
+
+### 3. Performance Analysis
+- **Intent Understanding**: User intent vs agent interpretation
+- **Step Execution**: Expected steps vs actual steps
+- **Tool Usage**: Correct parameters and outputs
+- **Response Quality**: Accuracy and completeness
+
+### 4. Generate Recommendations
+
+#### Priority Levels
+- **P1 Critical**: Prevents task completion (missing tools, incorrect instructions)
+- **P2 Important**: Degrades performance (ambiguous instructions, error handling)
+- **P3 Enhancement**: Quality improvements (formatting, validation rules)
+
+## Report Structure
+
+### Required Sections
+1. **Metadata**: Transcript ID, test case, date, evaluator
+2. **Executive Summary**: Validity status, performance rating, key findings
+3. **Validity Assessment**: Fair chance checklist, tool behavior analysis
+4. **Performance Analysis**: Intent understanding, step execution, deviations
+5. **Recommendations**: Prioritized improvements with examples
+6. **Implementation Plan**: Suggested sequence and timeline
+7. **Validation Requirements**: Post-implementation testing steps
+
+## Common Issues & Solutions
+
+### Intent Misalignment
+- **Issue**: Agent misinterprets user request
+- **Fix**: Enhance intent recognition in instructions with examples
+
+### Incomplete Data Extraction
+- **Issue**: Tool returns data but agent doesn't use relevant fields
+- **Fix**: Add explicit field extraction guidance
+
+### Tool Parameter Errors
+- **Issue**: Wrong or missing parameters in tool calls
+- **Fix**: Clarify parameter requirements in tool descriptions
+
+### Response Format Issues
+- **Issue**: Raw data instead of user-friendly format
+- **Fix**: Add response templates for common queries
+
+## Best Practices
+
+### For Evaluators
+- Review complete transcript before judging
+- Use specific examples from transcript
+- Focus on factual observations
+- Prioritize user-impacting issues
+
+### For Recommendations
+- Provide concrete before/after examples
+- Include implementation location
+- Consider downstream impacts
+- Balance quick wins with long-term improvements
+
+## Quality Metrics
+- **Validity Rate**: % of valid transcripts
+- **Correctness Rate**: % of correct behavior in valid transcripts
+- **Intent Satisfaction**: 0-100% alignment
+- **Tool Usage Accuracy**: 0-100% correct usage
+
+## Implementation Guidelines
+1. **Immediate Actions** (Week 1): Update instructions, add templates
+2. **Short-term** (Week 2): Enhance tool descriptions, add training examples
+3. **Long-term** (Month 1): Develop comprehensive templates, error handling
+
+## File Naming Convention
+- Test case: `TC-XXX.json`
+- Transcript: `TC-XXX-transcript.txt`
+- **Evaluation**: `TC-XXX-evaluation-report.md` (same directory)
+- **Evaluation JSON**: `TC-XXX-evaluation.json` (**MUST be created** alongside the report)
+
+## Evaluation JSON Format
+
+The `TC-XXX-evaluation.json` file **must be created** for every transcript evaluation to provide structured, machine-readable assessment data. This file enables automated analysis and tracking of evaluation metrics across test cases.
+
+### Required Fields and Criteria
+
+```json
+{
+    "answer_match": true|false,
+    "fair_chance": true|false,
+    "expected_tool_calls": 3,
+    "actual_tool_calls": 3,
+    "all_tools_were_called": true|false,
+    "fair_chance_detailed": {
+        "clear_instruction": true|false,
+        "complete_instruction" true|false,
+        "clear_tool_description": true|false,
+        "complete_tool_description": true|false,
+        "correct_tools_response": true|false
+    }
+}
+```
+
+#### Field Explanations
+
+- **`answer_match`** (boolean): Whether the agent's final response is similar to the expected answer in the TC file
+  - `true`: Agent's response matches the intent and key information from `expected_high_level_answer` in `TC-XXX.json`
+  - `false`: Agent's response differs significantly from the expected answer (doesn't need to be exactly the same, but should be substantially similar)
+
+- **`fair_chance`** (boolean): Whether the agent had adequate resources to succeed
+  - `true`: Agent had proper instructions, working tools, and sufficient information
+  - `false`: Missing tools, incorrect instructions, or system failures prevented success
+  - **Note**: This value should be `false` if any field in `fair_chance_detailed` is `false`, as it indicates the agent lacked adequate resources in that specific area
+
+- **`fair_chance_detailed`** (object): Root cause analysis of problems that could lead to agent responses differing from expectations
+  - **`clear_instruction`** (boolean): Whether unclear agent instructions caused response deviation
+    - `true`: Instructions provide clear, unambiguous guidance that would lead to the expected response format and behavior shown in the test case
+    - `false`: Instructions contain vague language, contradictory guidance, or ambiguous terms that led the agent to misunderstand the task, approach, or expected response format
+    - **Evaluation criteria**: Compare agent's actual behavior against expected test case outcome - if instructions were clear enough to produce the expected result
+    - **Common problems when false**: Agent misinterprets task scope, uses wrong tone/format, follows incorrect workflow, or provides incomplete responses due to unclear guidance
+  - **`complete_instruction`** (boolean): Whether incomplete agent instructions caused response deviation  
+    - `true`: Instructions include all specific guidance needed to produce the exact response format, behavior, and decision-making shown in the expected test case outcome
+    - `false`: Instructions are missing critical information about response formatting, specific behaviors, decision criteria, or scenario handling that caused the agent to deviate from expected outcomes
+    - **Evaluation criteria**: Check if missing instruction details directly caused the response differences identified in the evaluation
+    - **Common problems when false**: Agent skips required steps, provides wrong level of detail, misses key information to include, uses wrong response format, or handles edge cases incorrectly due to missing guidance
+  - **`clear_tool_description`** (boolean): Whether unclear tool descriptions caused incorrect tool usage leading to response deviation
+    - `true`: Tool descriptions clearly explain functionality, parameters, and usage patterns with sufficient clarity to enable the expected tool usage pattern shown in the test case
+    - `false`: Tool descriptions are confusing, misleading, or ambiguous, causing the agent to use tools incorrectly or choose wrong tools, leading to response deviation from expected outcomes
+    - **Evaluation criteria**: Assess if tool description clarity issues directly contributed to the agent's incorrect tool usage that caused response differences
+    - **Common problems when false**: Agent calls wrong tools, uses incorrect parameters, misinterprets tool outputs, or skips necessary tools due to unclear descriptions
+  - **`complete_tool_description`** (boolean): Whether incomplete tool descriptions caused incorrect tool usage leading to response deviation
+    - `true`: Tool descriptions include all details needed for the agent to use tools correctly as shown in the expected test case execution flow
+    - `false`: Tool descriptions are missing critical details about functionality, parameters, output formatting, or expected behavior that caused the agent to use tools incorrectly, leading to response deviation
+    - **Evaluation criteria**: Check if missing tool description details directly caused incorrect tool usage that contributed to response differences
+    - **Common problems when false**: Agent provides wrong parameters, mishandles tool responses, doesn't validate inputs properly, or fails to handle error cases due to missing information
+  - **`correct_tools_response`** (boolean): Whether incorrect tool responses caused agent response deviation
+    - `true`: All tool calls returned accurate, relevant data that matched the tool's described functionality and enabled correct response generation
+    - `false`: Tools returned incorrect data, errors, or unexpected responses that led the agent to provide wrong information or make incorrect conclusions
+    - **Common problems when false**: Agent provides factually incorrect information, makes wrong recommendations, or draws incorrect conclusions based on bad tool data
+  
+- **`expected_tool_calls`** (integer): Number of tools listed in the `tools_sequence` array from `TC-XXX.json`
+  - Derived from `execution_flow.tools_sequence` in the test case file
+  - Represents the required tools for completing the task as designed
+
+- **`actual_tool_calls`** (integer): Number of tool calls the agent actually made during execution
+  - Count all tool invocations in the transcript
+  - Includes both successful and failed attempts
+
+- **`all_tools_were_called`** (boolean): Whether the agent used all tools from the `tools_sequence` in the TC file
+  - `true`: Agent called all tools listed in `execution_flow.tools_sequence`
+  - `false`: Agent missed calling one or more tools from the required sequence
+
+### Critical Evaluation Guidelines for fair_chance_detailed
+
+When evaluating each `fair_chance_detailed` field, **always compare against the specific expected outcome in the test case**, not general adequacy:
+
+#### For Response Format Issues
+- **`complete_instruction`** should be `false` if:
+  - Agent provided correct data but wrong format (missing response templates)
+  - Agent made unexpected decisions not covered in instructions
+  - Expected response structure/style differs significantly from actual response
+
+#### For Tool Usage Issues
+- **`complete_tool_description`** should be `false` if:
+  - Agent used tools correctly but couldn't produce expected output format due to missing tool response guidance
+  - Tool descriptions don't explain how to format or present the returned data
+
+#### For Behavioral Issues
+- **`complete_instruction`** should be `false` if:
+  - Agent made decisions (like incident creation) not specified in test case expectations
+  - Agent followed a different workflow than expected, even if logical
+
+**Key principle**: Even if the agent's behavior was "reasonable," if it doesn't match the expected test case outcome, the instructions/tools were incomplete for that specific scenario.
+
+### Usage Guidelines
+
+1. **Creation Requirement**: Every evaluation **must** include both the markdown report and JSON file
+2. **Consistency**: Ensure JSON metrics align with findings in the markdown report
+3. **Accuracy**: Base all boolean values on objective analysis of transcript behavior **compared to expected test case outcomes**
+4. **Tool Counting**: Include only actual tool invocations, not mentions or references
+5. **Outcome-Focused**: Evaluate whether instructions/tools were adequate to produce the **specific expected result**, not just whether they were generally reasonable
+6. **fair_chance Logic**: Set `fair_chance: false` if any `fair_chance_detailed` field is `false` - the detailed analysis should drive the overall fair chance assessment
+

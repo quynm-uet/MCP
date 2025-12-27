@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-023",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Equipment Requisition"
+  },
+  "user_prompt": "Request spectrum analyzer model SA-6000 for next week's audit",
+  "expected_high_level_answer": "Equipment reserved: SA-6000 S/N:45123. Pickup: Jan 8, 7am, Equipment Room B. Return by: Jan 15",
+  "intent": "Equipment Requisition",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_SAP_Inventory",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse equipment request for spectrum analyzer model SA-6000 and audit dates from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_SAP_Inventory(material_id='SA-6000', warehouse='Telecom Main Facility - Equipment Room B', include_reserved=False) to check availability.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P2', description='Reserve Spectrum Analyzer SA-6000 (S/N:45123) for audit; Pickup: Jan 8, 7am, Equipment Room B. Return by: Jan 15.', assignment_group='Telecom Test Equipment Operations', affected_ci=['SA-6000 S/N:45123']) to reserve the specific equipment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose confirmation with equipment details, reservation dates, pickup location, and ServiceNow ticket number.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_SAP_Inventory with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_SAP_Inventory",
+          "parameters": {
+            "material_id": "SA-6000",
+            "warehouse": "Telecom Main Facility - Equipment Room B",
+            "include_reserved": false
+          },
+          "response": {
+            "inventory": {
+              "material_id": "SA-6000",
+              "available": 3,
+              "reserved": 2,
+              "location": "Telecom Main Facility - Equipment Room B",
+              "reorder_point": 1
+            }
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P2",
+            "description": "Reserve Spectrum Analyzer SA-6000 (S/N:45123) for audit; Pickup: Jan 8, 7am, Equipment Room B. Return by: Jan 15.",
+            "assignment_group": "Telecom Test Equipment Operations",
+            "affected_ci": [
+              "SA-6000 S/N:45123"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0583421",
+            "status": "created",
+            "assigned_to": "Telecom Test Equipment Operations"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_SAP_Inventory",
+      "parameters": {
+        "material_id": "SA-6000",
+        "warehouse": "Telecom Main Facility - Equipment Room B",
+        "include_reserved": false
+      },
+      "response": {
+        "inventory": {
+          "material_id": "SA-6000",
+          "available": 3,
+          "reserved": 2,
+          "location": "Telecom Main Facility - Equipment Room B",
+          "reorder_point": 1
+        }
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P2",
+        "description": "Reserve Spectrum Analyzer SA-6000 (S/N:45123) for audit; Pickup: Jan 8, 7am, Equipment Room B. Return by: Jan 15.",
+        "assignment_group": "Telecom Test Equipment Operations",
+        "affected_ci": [
+          "SA-6000 S/N:45123"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0583421",
+        "status": "created",
+        "assigned_to": "Telecom Test Equipment Operations"
+      }
+    }
+  ]
+}

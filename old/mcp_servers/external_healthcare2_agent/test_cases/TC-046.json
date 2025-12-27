@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-046",
+  "metadata": {
+    "audience": "Member",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Why am I being balance billed? My member ID is MBR-1209381 and the claim ID is CLM-20240603-1512.",
+  "expected_high_level_answer": "Provider billing error identified. They charged non-contracted rates. We're intervening. Do not pay. Reference #BBL-2024-9234.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Claims_Status",
+      "File_Appeal"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse claim ID CLM-20240603-1512 and member ID MBR-1209381 from the user's inquiry about balance billing."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Claims_Status(claim_id='CLM-20240603-1512', member_id='MBR-1209381') to determine the reason for the balance billing.",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "CLM-20240603-1512",
+            "member_id": "MBR-1209381"
+          },
+          "response": {
+            "status": "Denied",
+            "last_updated": "2024-06-03T14:27:19Z",
+            "expected_completion": "2024-06-20",
+            "amount_billed": 3150.0,
+            "amount_approved": 1200.0,
+            "denial_reason": "Provider billed at non-contracted out-of-network rates. Balance billing identified. Member should not be responsible for excess charges. Review initiated."
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke File_Appeal(     member_id='MBR-1209381',     claim_id='CLM-20240603-1512',     appeal_info={         case_type: 'Balance Billing',         reason: 'Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.',         submitted_documents: [             'Provider billing statement',             \"Copy of member's insurance card\",             'Denial notification',             'Itemized explanation of benefits (EOB)'         ],         reference_number: 'BBL-2024-9234'     } )",
+        "tool_call": {
+          "tool": "File_Appeal",
+          "parameters": {
+            "member_id": "MBR-1209381",
+            "claim_id": "CLM-20240603-1512",
+            "appeal_info": {
+              "case_type": "Balance Billing",
+              "reason": "Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.",
+              "submitted_documents": [
+                "Provider billing statement",
+                "Copy of member's insurance card",
+                "Denial notification",
+                "Itemized explanation of benefits (EOB)"
+              ],
+              "reference_number": "BBL-2024-9234"
+            }
+          },
+          "response": {
+            "appeal_id": "AP-439210BB",
+            "case_number": "BBL-2024-9234",
+            "timeline": {
+              "appeal_submitted": "2024-06-03",
+              "review_start": "2024-06-04",
+              "review_estimated_completion": "2024-06-20"
+            },
+            "required_documents": [
+              "Provider billing statement",
+              "Copy of member's insurance card",
+              "Denial notification",
+              "Itemized explanation of benefits (EOB)"
+            ],
+            "status": "In Review"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response advising the member not to pay the balance bill, explain that the provider billed non-contracted rates in error, and provide reference number BBL-2024-9234 for tracking."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "CLM-20240603-1512",
+        "member_id": "MBR-1209381"
+      },
+      "response": {
+        "status": "Denied",
+        "last_updated": "2024-06-03T14:27:19Z",
+        "expected_completion": "2024-06-20",
+        "amount_billed": 3150.0,
+        "amount_approved": 1200.0,
+        "denial_reason": "Provider billed at non-contracted out-of-network rates. Balance billing identified. Member should not be responsible for excess charges. Review initiated."
+      }
+    },
+    {
+      "tool": "File_Appeal",
+      "parameters": {
+        "member_id": "MBR-1209381",
+        "claim_id": "CLM-20240603-1512",
+        "appeal_info": {
+          "case_type": "Balance Billing",
+          "reason": "Provider charged non-contracted, out-of-network rates resulting in member being balance billed. Per plan, member should not be held responsible for these charges.",
+          "submitted_documents": [
+            "Provider billing statement",
+            "Copy of member's insurance card",
+            "Denial notification",
+            "Itemized explanation of benefits (EOB)"
+          ],
+          "reference_number": "BBL-2024-9234"
+        }
+      },
+      "response": {
+        "appeal_id": "AP-439210BB",
+        "case_number": "BBL-2024-9234",
+        "timeline": {
+          "appeal_submitted": "2024-06-03",
+          "review_start": "2024-06-04",
+          "review_estimated_completion": "2024-06-20"
+        },
+        "required_documents": [
+          "Provider billing statement",
+          "Copy of member's insurance card",
+          "Denial notification",
+          "Itemized explanation of benefits (EOB)"
+        ],
+        "status": "In Review"
+      }
+    }
+  ]
+}

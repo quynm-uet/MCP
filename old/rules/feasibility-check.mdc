@@ -1,0 +1,306 @@
+# Test Case Feasibility Check
+
+## Overview
+This document provides guidelines for evaluating test case feasibility by assessing whether an agent has a "fair chance" to succeed based solely on the test case definition, agent instructions, and available tools - **without requiring transcript evaluation**.
+
+# Test Case Feasibility Check
+
+## Overview
+This document provides guidelines for evaluating test case feasibility by assessing whether an agent has a "fair chance" to succeed based solely on the test case definition, agent instructions, and available tools - **without requiring transcript evaluation**.
+
+# Test Case Feasibility Check
+
+## Overview
+This document provides guidelines for evaluating test case feasibility by assessing whether an agent has a "fair chance" to succeed based solely on the test case definition, agent instructions, and available tools - **without requiring transcript evaluation**.
+
+# Test Case Feasibility Check
+
+## Overview
+This document provides guidelines for evaluating test case feasibility by assessing whether an agent has a "fair chance" to succeed based solely on the test case definition, agent instructions, and available tools - **without requiring transcript evaluation**.
+
+Feasibility assessment determines if a test case is properly designed to enable agent success before execution begins.
+
+## Key Concepts
+
+### Feasibility vs Fair Chance
+- **Feasibility**: Pre-execution assessment of whether test case setup enables success
+- **Fair Chance**: Post-execution evaluation including actual tool behavior and system failures
+- **Scope**: Feasibility focuses on design adequacy; fair chance includes execution reality
+
+### Feasibility Assessment Sources
+1. **Test Case Definition** (`TC-XXX.json`)
+2. **Agent Instructions** (agent configuration/prompts)
+3. **Tool Descriptions** (available tool catalog)
+4. **Expected Execution Flow** (golden path requirements)
+
+## Feasibility Evaluation Process
+
+### 1. Test Case Analysis
+- **Load TC-XXX.json** as the primary test definition
+- Identify user prompt and expected high-level answer
+- Review expected tool sequence and parameters
+- Understand the golden path execution flow
+
+### 2. Instruction Adequacy Assessment
+- **Clear Instructions**: Evaluate if agent instructions provide unambiguous guidance
+- **Complete Instructions**: Check if all necessary task guidance is included
+- **Scope Alignment**: Verify instructions cover the test case scenario
+
+### 3. Tool Capability Assessment
+- **Clear Tool Descriptions**: Assess if tool descriptions clearly explain functionality
+- **Complete Tool Descriptions**: Check if all necessary tool details are provided
+- **Tool Coverage**: Verify required tools exist and are accessible
+
+### 4. Integration Analysis
+- **Workflow Feasibility**: Can the agent derive the correct approach from available information?
+- **Parameter Derivability**: Can required tool parameters be determined from context?
+- **Response Generation**: Can expected answer be generated from available tool outputs?
+
+### 5. Response Generation Feasibility Assessment
+- **Tool Output Analysis**: Examine actual tool response data to understand what information is available
+- **Expected Response Mapping**: Compare expected high-level answer requirements against available tool outputs
+- **Gap Identification**: Identify specific information gaps where expected content cannot be derived from tools
+- **Synthesis Evaluation**: Assess whether missing information can be reasonably inferred or requires additional tools
+
+## Feasibility JSON Output
+
+For each test case feasibility check, create a `TC-XXX-feasibility.json` file with the following structure:
+
+```json
+{
+    "test_case_id": "TC-XXX",
+    "feasibility_status": "feasible|questionable|infeasible",
+    "feasibility_score": 0.0-1.0,
+    "feasibility_detailed": {
+        "clear_instruction": true|false,
+        "complete_instruction": true|false,
+        "clear_tool_description": true|false,
+        "complete_tool_description": true|false,
+        "tool_coverage": true|false,
+        "parameter_derivability": true|false,
+        "workflow_coherence": true|false,
+        "response_generation_feasible": true|false
+    },
+    "expected_tool_calls": 3,
+    "available_tools": 5,
+    "missing_tools": [],
+    "response_generation_gaps": []
+}
+```
+
+### Field Definitions
+
+#### Core Assessment Fields
+
+- **`feasibility_status`** (string): Overall feasibility assessment
+  - `"feasible"`: Agent has clear path to success with current setup
+  - `"questionable"`: Some gaps exist but workarounds may be possible  
+  - `"infeasible"`: Critical gaps prevent successful task completion
+
+- **`feasibility_score`** (float): Quantitative feasibility rating (0.0-1.0)
+  - 1.0: Perfect setup, high confidence in agent success
+  - 0.7-0.9: Good setup with minor gaps
+  - 0.4-0.6: Moderate issues requiring attention
+  - 0.0-0.3: Major gaps preventing success
+
+#### Detailed Feasibility Criteria
+
+- **`clear_instruction`** (boolean): Whether agent instructions provide clear, unambiguous guidance
+  - `true`: Instructions use precise language, clear objectives, well-defined scope
+  - `false`: Instructions contain vague terms, ambiguous guidance, or conflicting directions
+  - **Check**: Can agent understand what to do and how to approach the task?
+
+- **`complete_instruction`** (boolean): Whether agent instructions include all necessary guidance
+  - `true`: Instructions cover all scenarios, decision points, and response formats needed for the test case
+  - `false`: Instructions missing critical guidance for task completion, response formatting, or scenario handling
+  - **Check**: Do instructions provide sufficient detail for the specific test case requirements?
+
+- **`clear_tool_description`** (boolean): Whether tool descriptions clearly explain functionality and usage
+  - `true`: Tool descriptions provide clear, understandable explanations of what each tool does
+  - `false`: Tool descriptions are confusing, misleading, or use unclear terminology
+  - **Check**: Can agent understand what each required tool does and when to use it?
+
+- **`complete_tool_description`** (boolean): Whether tool descriptions include all necessary details
+  - `true`: Tool descriptions include all parameters, output formats, and usage patterns needed
+  - `false`: Tool descriptions missing critical details about functionality, parameters, or expected behavior
+  - **Check**: Do tool descriptions provide sufficient detail for correct usage in the test case?
+
+- **`tool_coverage`** (boolean): Whether all required tools are available and accessible
+  - `true`: All tools needed for the expected execution flow are available
+  - `false`: One or more required tools are missing or inaccessible
+  - **Check**: Are all tools from the expected tool sequence available?
+
+- **`parameter_derivability`** (boolean): Whether required tool parameters can be determined from available context
+  - `true`: All required parameters can be derived from user prompt, instructions, or previous tool outputs
+  - `false`: Some required parameters cannot be determined from available information
+  - **Check**: Can agent determine all necessary parameter values?
+
+- **`workflow_coherence`** (boolean): Whether the expected workflow is logically derivable
+  - `true`: Agent can reasonably derive the correct tool sequence and approach from available information
+  - `false`: Expected workflow requires knowledge not provided in instructions or tool descriptions
+  - **Check**: Is the golden path execution flow logically discoverable?
+
+- **`response_generation_feasible`** (boolean): Whether the expected response can be generated from available tool outputs
+  - `true`: Tool outputs contain sufficient data to generate the expected high-level answer
+  - `false`: Significant gaps exist between tool outputs and expected response content
+  - **Check**: Can the expected answer be reasonably constructed from actual tool return data?
+
+#### Quantitative Fields
+
+- **`expected_tool_calls`** (integer): Number of tools in the expected execution sequence
+- **`available_tools`** (integer): Total number of tools available to the agent
+- **`missing_tools`** (array): List of required tools that are not available
+- **`response_generation_gaps`** (array): List of specific information gaps where expected response content cannot be derived from available tool outputs
+
+**Note**: Detailed findings including critical gaps and recommendations are documented in the accompanying `TC-XXX-feasibility-report.md` file.
+
+## Feasibility Check Workflow
+
+### Step 1: Load Test Case
+```bash
+# Load the test case definition
+cat TC-XXX.json | jq '.execution_flow.tools_sequence'
+```
+
+### Step 2: Analyze Instructions
+- Review agent configuration/prompt files
+- Check for clarity and completeness against test case requirements
+- Identify any ambiguous or missing guidance
+
+### Step 3: Evaluate Tool Descriptions
+- Review available tool catalog
+- Check each required tool's description for clarity and completeness
+- Verify all required tools are available
+
+### Step 4: Assess Workflow Derivability
+- Map expected execution flow against available information
+- Check if agent can reasonably derive the correct approach
+- Identify any logical gaps or missing connections
+
+### Step 5: Evaluate Response Generation Feasibility
+- Analyze actual tool output data from test case responses
+- Compare expected high-level answer requirements against available tool data
+- Identify specific information gaps where content cannot be derived
+- Assess whether missing information can be reasonably inferred or synthesized
+
+### Step 6: Generate Feasibility Assessment
+- Calculate feasibility score based on detailed criteria including response generation feasibility
+- Create feasibility JSON file with core metrics and response generation gaps
+- Generate detailed feasibility report in markdown format
+
+## Common Feasibility Issues
+
+### Instruction Problems
+- **Vague Objectives**: "Help the user" vs "Provide billing information and usage statistics"
+- **Missing Response Templates**: No guidance on how to format responses
+- **Scope Ambiguity**: Unclear boundaries of agent capabilities
+
+### Tool Description Problems  
+- **Incomplete Parameters**: Missing required parameter descriptions
+- **Unclear Functionality**: Ambiguous tool purpose or behavior
+- **Missing Usage Patterns**: No examples of when/how to use tools
+
+### Response Generation Problems
+- **Insufficient Tool Outputs**: Tools return limited data that cannot support comprehensive expected responses
+- **Information Gaps**: Expected answers require specific details not available in any tool output
+- **Unrealistic Expectations**: Test cases expect detailed analysis or breakdowns that tools cannot provide
+- **Missing Data Sources**: Required information exists in real systems but is not accessible through available tools
+
+### Workflow Problems
+- **Non-derivable Sequences**: Expected tool chains not logically discoverable
+- **Parameter Gaps**: Required values not available from context
+- **Missing Tools**: Critical functionality not available in tool catalog
+
+## Feasibility Improvement Recommendations
+
+### Priority Levels
+- **P1 Critical**: Prevents task completion (missing tools, unclear objectives)
+- **P2 Important**: Reduces success probability (ambiguous instructions, incomplete descriptions)
+- **P3 Enhancement**: Improves reliability (better examples, clearer formatting)
+
+### Common Fixes
+1. **Add Missing Tools**: Implement required functionality
+2. **Clarify Instructions**: Remove ambiguity, add specific guidance
+3. **Complete Tool Descriptions**: Add missing parameters and usage details
+4. **Provide Examples**: Include usage patterns and response templates
+5. **Improve Parameter Guidance**: Explain how to derive required values
+6. **Enhance Tool Outputs**: Expand tool response data to support expected answer requirements
+7. **Adjust Expected Responses**: Align expected answers with realistic tool output capabilities
+8. **Add Data Sources**: Implement additional tools or enhance existing tools to provide missing information
+
+## Usage Guidelines
+
+1. **Pre-execution Assessment**: Run feasibility checks before executing test cases
+2. **Iterative Improvement**: Use feasibility results to improve test case design
+3. **Quality Gate**: Only execute test cases with feasibility score > 0.7
+4. **Documentation**: Maintain feasibility assessments for test case maintenance
+
+## File Naming Convention
+- Test case: `TC-XXX.json`
+- **Feasibility assessment**: `TC-XXX-feasibility.json` (same directory as test case)
+- **Feasibility report**: `TC-XXX-feasibility-report.md` (detailed findings and recommendations)
+
+## Feasibility Report Structure
+
+The `TC-XXX-feasibility-report.md` file should contain detailed findings and analysis:
+
+```markdown
+# Feasibility Report: TC-XXX
+
+## Missing Tools
+- List of required tools that are not available
+- Impact assessment for each missing tool
+
+## Critical Gaps
+- Critical issues preventing feasibility
+- Detailed explanation of each gap
+- Impact on test case success
+
+## Recommendations
+- Suggested improvements to increase feasibility
+- Priority levels (P1 Critical, P2 Important, P3 Enhancement)
+- Implementation guidance
+
+## Detailed Analysis
+- Specific issues found in instructions
+- Tool description problems
+- Workflow derivability concerns
+- Parameter availability issues
+```
+
+This feasibility check ensures test cases are properly designed for agent success before execution begins, improving test quality and reducing invalid failure scenarios. 
+
+## Response Generation Feasibility Guidelines
+
+### Evaluating Tool Output Adequacy
+
+When assessing response generation feasibility, consider:
+
+1. **Data Completeness**: Do tool outputs contain all data elements referenced in the expected response?
+2. **Detail Level**: Is the granularity of tool data sufficient to support the expected level of detail in responses?
+3. **Analytical Requirements**: Can tools provide the raw data needed for any analysis or calculations expected in responses?
+4. **Context Information**: Do tools provide sufficient context for meaningful interpretation and presentation?
+
+### Common Response Generation Issues
+
+1. **Detailed Breakdowns**: Expected responses include specific breakdowns (e.g., call reasons, performance categories) that tools don't provide
+2. **Operational Analysis**: Expected responses include interpretive analysis that requires more data than tools return
+3. **Recommendations**: Expected responses include specific recommendations that require domain knowledge not available in tool outputs
+4. **Historical Context**: Expected responses reference historical patterns or trends that tools don't provide
+5. **Comparative Analysis**: Expected responses include comparisons against benchmarks or targets not available in tool data
+
+### Response Generation Feasibility Scoring
+
+- **1.0**: Tool outputs fully support expected response generation
+- **0.8-0.9**: Minor gaps that can be reasonably inferred or synthesized
+- **0.6-0.7**: Moderate gaps requiring some creative interpretation
+- **0.4-0.5**: Significant gaps where substantial content cannot be derived
+- **0.0-0.3**: Major gaps where most expected content cannot be generated from available data
+
+### Improving Response Generation Feasibility
+
+1. **Tool Enhancement**: Add missing data fields to tool responses
+2. **Response Alignment**: Adjust expected responses to match available tool capabilities
+3. **Instruction Updates**: Provide guidance on how to synthesize available data into meaningful responses
+4. **Additional Tools**: Implement new tools that provide missing data sources
+5. **Template Guidance**: Provide response templates that work with available tool outputs

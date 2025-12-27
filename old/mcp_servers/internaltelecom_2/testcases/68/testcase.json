@@ -1,0 +1,70 @@
+{
+  "test_case_id": "TC-068",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Tower SF-04B is flapping. I'm not seeing any clear errors in the 'network_events' Splunk index for the last 3 hours. Run an OTDR test on fiber segment FS-4401 which feeds it.        ",
+  "expected_high_level_answer": "Splunk search on 'network_events' returned 0 critical errors. The OTDR test on segment FS-4401 shows a significant reflection event at 1500m with 2.1dB loss, indicating a likely physical fault.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Get_NetworkOps_FiberDiagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the tower identifier (Tower SF-04B) and fiber segment ID (FS-4401) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='host=\"SF-04B\" AND severity>=\"critical\"', index='network_events', timerange='last 3 hours', limit=100) to check for recent critical network events.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='FS-4401', test_type='OTDR') to run an OTDR diagnostic test on the specified fiber segment.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Correlate the absence of critical network events with the OTDR test results to determine if a physical fault is present on the fiber segment.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "host=\"SF-04B\" AND severity>=\"critical\"",
+        "index": "network_events",
+        "timerange": "last 3 hours",
+        "limit": 100
+      },
+      "response": {
+        "results": [],
+        "count": 0
+      }
+    },
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "FS-4401",
+        "test_type": "OTDR"
+      },
+      "response": {
+        "segment_id": "FS-4401",
+        "loss_db": 2.1,
+        "reflections": [
+          {
+            "distance_m": 1500,
+            "loss_db": 2.1
+          }
+        ]
+      }
+    }
+  ]
+}

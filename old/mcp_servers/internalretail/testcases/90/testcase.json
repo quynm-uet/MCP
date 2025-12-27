@@ -1,0 +1,123 @@
+{
+  "test_case_id": "TC-090",
+  "metadata": {
+    "audience": "Sales Agent",
+    "category": "Order Processing "
+  },
+  "user_prompt": "Can you check the backorder status for customer #8420\u2019s recent purchase?",
+  "expected_high_level_answer": "Customer #8420 has 2 items backordered: SKU-29402 (ETA: 3 days), SKU-10399 (ETA: 5 days). Fulfillment scheduled accordingly.",
+  "intent": "Manage Backorders",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 8420 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'customer_id': '8420', 'order_status': 'backordered'}, date_range={'start': '2025-06-01', 'end': '2025-06-30'}, store_id='2145', include_voids=False) to retrieve backordered SKUs and their ETAs.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "customer_id": "8420",
+              "order_status": "backordered"
+            },
+            "date_range": {
+              "start": "2025-06-01",
+              "end": "2025-06-30"
+            },
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "ORD-849201",
+                "sku": "SKU-29402",
+                "amount": 259.99,
+                "payment_type": "CreditCard",
+                "timestamp": "2025-06-17T14:23:00Z",
+                "flags": [
+                  "backorder"
+                ],
+                "backorder": true,
+                "eta": "2025-06-20"
+              },
+              {
+                "trans_id": "ORD-849201",
+                "sku": "SKU-10399",
+                "amount": 79.99,
+                "payment_type": "CreditCard",
+                "timestamp": "2025-06-17T14:23:00Z",
+                "flags": [
+                  "backorder"
+                ],
+                "backorder": true,
+                "eta": "2025-06-22"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Summarize and compose a user-friendly response listing the backordered items, SKUs, and their estimated arrival dates.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "customer_id": "8420",
+          "order_status": "backordered"
+        },
+        "date_range": {
+          "start": "2025-06-01",
+          "end": "2025-06-30"
+        },
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "ORD-849201",
+            "sku": "SKU-29402",
+            "amount": 259.99,
+            "payment_type": "CreditCard",
+            "timestamp": "2025-06-17T14:23:00Z",
+            "flags": [
+              "backorder"
+            ],
+            "backorder": true,
+            "eta": "2025-06-20"
+          },
+          {
+            "trans_id": "ORD-849201",
+            "sku": "SKU-10399",
+            "amount": 79.99,
+            "payment_type": "CreditCard",
+            "timestamp": "2025-06-17T14:23:00Z",
+            "flags": [
+              "backorder"
+            ],
+            "backorder": true,
+            "eta": "2025-06-22"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "test_case_id": "TC-013",
+  "metadata": {
+    "audience": "Member",
+    "category": "Member Services"
+  },
+  "user_prompt": "Update my address to 123 Oak Street San Francisco",
+  "expected_high_level_answer": "Address updated successfully. New member ID cards will arrive at 123 Oak Street,  San Francisco within 5-7 business days.",
+  "intent": "Update member address",
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Member_Info",
+      "Manage_ID_Cards"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the new address \"123 Oak Street, San Francisco, CA 94102\" and member ID \"MEM1234567\" from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Update_Member_Info(member_id='MEM1234567', updates={'address': {'street': '123 Oak Street', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}}, effective_date='2024-06-06')",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "MEM1234567",
+            "updates": {
+              "address": {
+                "street": "123 Oak Street",
+                "city": "San Francisco",
+                "state": "CA",
+                "zip": "94102"
+              }
+            },
+            "effective_date": "2024-06-06"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              "address"
+            ],
+            "confirmation_id": "UPD48273920",
+            "next_steps": [
+              "Your new address (123 Oak Street, San Francisco) is now on file.",
+              "A new member ID card reflecting your updated address will be sent."
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Manage_ID_Cards(member_id='MEM1234567', card_type='physical', delivery_info={'recipient_name': 'Member Name', 'address': {'street': '123 Oak Street', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}})",
+        "tool_call": {
+          "tool": "Manage_ID_Cards",
+          "parameters": {
+            "member_id": "MEM1234567",
+            "card_type": "physical",
+            "delivery_info": {
+              "recipient_name": "Alex Martinez",
+              "address": {
+                "street": "123 Oak Street",
+                "city": "San Francisco",
+                "state": "CA",
+                "zip": "94102"
+              }
+            }
+          },
+          "response": {
+            "order_id": "IDCARD9328742",
+            "digital_card_url": "https://memberportal.careconnecthealth.com/cards/digital/IDCARD9328742",
+            "physical_delivery_date": "2024-06-13",
+            "tracking_info": {
+              "carrier": "FedEx",
+              "tracking_number": "784913287465",
+              "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=784913287465"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response confirming the address update and providing ID card delivery timeline, including FedEx tracking information.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "MEM1234567",
+        "updates": {
+          "address": {
+            "street": "123 Oak Street",
+            "city": "San Francisco",
+            "state": "CA",
+            "zip": "94102"
+          }
+        },
+        "effective_date": "2024-06-06"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          "address"
+        ],
+        "confirmation_id": "UPD48273920",
+        "next_steps": [
+          "Your new address (123 Oak Street, San Francisco) is now on file.",
+          "A new member ID card reflecting your updated address will be sent."
+        ]
+      }
+    },
+    {
+      "tool": "Manage_ID_Cards",
+      "parameters": {
+        "member_id": "MEM1234567",
+        "card_type": "physical",
+        "delivery_info": {
+          "recipient_name": "Alex Martinez",
+          "address": {
+            "street": "123 Oak Street",
+            "city": "San Francisco",
+            "state": "CA",
+            "zip": "94102"
+          }
+        }
+      },
+      "response": {
+        "order_id": "IDCARD9328742",
+        "digital_card_url": "https://memberportal.careconnecthealth.com/cards/digital/IDCARD9328742",
+        "physical_delivery_date": "2024-06-13",
+        "tracking_info": {
+          "carrier": "FedEx",
+          "tracking_number": "784913287465",
+          "tracking_url": "https://www.fedex.com/fedextrack/?trknbr=784913287465"
+        }
+      }
+    }
+  ]
+}

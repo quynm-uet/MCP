@@ -1,0 +1,164 @@
+{
+  "test_case_id": "TC-017",
+  "metadata": {
+    "audience": "Procurement Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Analyze RFQ-2025-88 responses for A36 steel using TCO model including freight and payment terms",
+  "expected_high_level_answer": "TCO Analysis RFQ-2025-88 (1000 tons A36): Supplier D lowest at $1,289/ton delivered (base: $1247+freight $42). Payment: 2/10 net 30. Current: $1,402/ton. Savings: $113k annually. Mill certs per ASTM A6. Dual source with Supplier B recommended per risk policy",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_scm_suppliers",
+      "generate_analytics_reports",
+      "manage_sap_production",
+      "query_wms_inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_scm_suppliers to verify supplier information and delivery status",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "rfq_id": "RFQ-2025-88",
+            "material": "A36 steel",
+            "analysis_type": "tco",
+            "action": "get_supplier_performance"
+          },
+          "response": {
+            "supplier_d_tco": 1289,
+            "base_price": 1247,
+            "freight": 42,
+            "payment_terms": "2/10 net 30",
+            "current_price": 1402,
+            "annual_savings": 113000,
+            "mill_certs": "ASTM A6"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports for data processing",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "tco_analysis",
+            "rfq_id": "RFQ-2025-88",
+            "period": "current_month"
+          },
+          "response": {
+            "recommended_supplier": "Supplier D",
+            "dual_source_recommendation": "Supplier B",
+            "risk_assessment": "Low",
+            "compliance_status": "Mill certs per ASTM A6"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call manage_sap_production to check material availability and specifications",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "check_material_requirements",
+            "material": "A36 steel",
+            "quantity": "1000 tons"
+          },
+          "response": {
+            "annual_usage": "1000 tons",
+            "current_supplier_performance": "Acceptable",
+            "inventory_impact": "Positive"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call query_wms_inventory for data processing",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "material": "A36 steel",
+            "include_forecasts": true,
+            "action": "get_stock_levels"
+          },
+          "response": {
+            "current_stock": "150 tons",
+            "reorder_point": "200 tons",
+            "forecast_demand": "1000 tons annually"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "rfq_id": "RFQ-2025-88",
+        "material": "A36 steel",
+        "analysis_type": "tco",
+        "action": "get_supplier_performance"
+      },
+      "response": {
+        "supplier_d_tco": 1289,
+        "base_price": 1247,
+        "freight": 42,
+        "payment_terms": "2/10 net 30",
+        "current_price": 1402,
+        "annual_savings": 113000,
+        "mill_certs": "ASTM A6"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "tco_analysis",
+        "rfq_id": "RFQ-2025-88",
+        "period": "current_month"
+      },
+      "response": {
+        "recommended_supplier": "Supplier D",
+        "dual_source_recommendation": "Supplier B",
+        "risk_assessment": "Low",
+        "compliance_status": "Mill certs per ASTM A6"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "check_material_requirements",
+        "material": "A36 steel",
+        "quantity": "1000 tons"
+      },
+      "response": {
+        "annual_usage": "1000 tons",
+        "current_supplier_performance": "Acceptable",
+        "inventory_impact": "Positive"
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "material": "A36 steel",
+        "include_forecasts": true,
+        "action": "get_stock_levels"
+      },
+      "response": {
+        "current_stock": "150 tons",
+        "reorder_point": "200 tons",
+        "forecast_demand": "1000 tons annually"
+      }
+    }
+  ]
+}

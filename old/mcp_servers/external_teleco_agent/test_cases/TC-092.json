@@ -1,0 +1,114 @@
+{
+  "test_case_id": "TC-092",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "I've completed payments, can you unlock my iPhone now? My account ID is ACME-CUST-726491 and the device IMEI is 353915102479812.",
+  "expected_high_level_answer": "iPhone unlocked successfully. Confirmation sent via SMS.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse IMEI 353915102479812 and account ID ACME-CUST-726491 from the user's request regarding iPhone unlock."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Device_Status(imei='353915102479812', check_type='settings') to confirm the device status and ensure it is currently carrier-locked.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "353915102479812",
+            "check_type": "settings"
+          },
+          "response": {
+            "connection_status": "online",
+            "last_seen": "2024-06-17T14:23:06Z",
+            "configuration": {
+              "locked_status": "carrier-locked",
+              "model": "iPhone 14",
+              "serial_number": "ACME2024IPH14981",
+              "firmware_version": "iOS 17.5.1"
+            },
+            "diagnostics": [
+              {
+                "test": "network_health",
+                "result": "pass",
+                "timestamp": "2024-06-17T14:21:58Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-CUST-726491', action='modify', service_id='SRV-UNLOCK-IPHONE-14', effective_date='2024-06-17') to process and execute the unlock for the associated iPhone",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-CUST-726491",
+            "action": "modify",
+            "service_id": "SRV-UNLOCK-IPHONE-14",
+            "effective_date": "2024-06-17"
+          },
+          "response": {
+            "confirmation_id": "UNLOCK-ACME-2394785",
+            "status": "success",
+            "effective_date": "2024-06-17",
+            "billing_impact": 0.0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming successful unlock and notify the customer via SMS as per ACME Manufacturing's workflow."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "353915102479812",
+        "check_type": "settings"
+      },
+      "response": {
+        "connection_status": "online",
+        "last_seen": "2024-06-17T14:23:06Z",
+        "configuration": {
+          "locked_status": "carrier-locked",
+          "model": "iPhone 14",
+          "serial_number": "ACME2024IPH14981",
+          "firmware_version": "iOS 17.5.1"
+        },
+        "diagnostics": [
+          {
+            "test": "network_health",
+            "result": "pass",
+            "timestamp": "2024-06-17T14:21:58Z"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-CUST-726491",
+        "action": "modify",
+        "service_id": "SRV-UNLOCK-IPHONE-14",
+        "effective_date": "2024-06-17"
+      },
+      "response": {
+        "confirmation_id": "UNLOCK-ACME-2394785",
+        "status": "success",
+        "effective_date": "2024-06-17",
+        "billing_impact": 0.0
+      }
+    }
+  ]
+}

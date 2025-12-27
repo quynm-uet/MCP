@@ -1,0 +1,150 @@
+{
+  "test_case_id": "TC-036",
+  "metadata": {
+    "audience": "AP Manager",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Reconcile invoice INV-394857 with receiving documents",
+  "expected_high_level_answer": "Invoice INV-394857 reconciled: $47832.50 matches received quantities. 2 price discrepancies found totaling $127.30 in our favor. Approved for payment with adjustment.",
+  "intent": "Invoice Reconciliation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Get_VendorMgmt_Analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse invoice number INV-394857 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='748392017485', store_id='accounts_payable', include_warehouse=False) to verify that received quantities for the items on the invoice match the current store inventory levels.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "748392017485",
+            "store_id": "accounts_payable",
+            "include_warehouse": false
+          },
+          "response": {
+            "sku": "748392017485",
+            "store_stock": 125,
+            "warehouse_stock": 575,
+            "reorder_point": 100,
+            "last_updated": "CURRENT_TIMESTAMP",
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='VEN-572194', metrics=['payment_adjustment'], date_range={'invoice': 'INV-394857'}) to identify any pricing discrepancies and payment adjustments related to the invoice.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "VEN-572194",
+            "metrics": [
+              "payment_adjustment"
+            ],
+            "date_range": {
+              "invoice": "INV-394857"
+            }
+          },
+          "response": {
+            "vendor_id": "VEN-572194",
+            "invoice": "INV-394857",
+            "payment_adjustments": [
+              {
+                "item": "Widget A",
+                "invoice_price": 12.5,
+                "contract_price": 11.85,
+                "difference": 0.65,
+                "quantity": 100,
+                "adjustment": 65.0
+              },
+              {
+                "item": "Widget B",
+                "invoice_price": 8.25,
+                "contract_price": 7.92,
+                "difference": 0.33,
+                "quantity": 190,
+                "adjustment": 62.3
+              }
+            ],
+            "total_adjustment": 127.3,
+            "invoice_total": 47832.5,
+            "adjusted_total": 47705.2,
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response confirming invoice reconciliation: verify that total amounts and received quantities match, highlight the 2 price discrepancies totaling $127.30 in the company's favor, and note approval for payment at the adjusted amount.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "748392017485",
+        "store_id": "accounts_payable",
+        "include_warehouse": false
+      },
+      "response": {
+        "sku": "748392017485",
+        "store_stock": 125,
+        "warehouse_stock": 575,
+        "reorder_point": 100,
+        "last_updated": "CURRENT_TIMESTAMP",
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "VEN-572194",
+        "metrics": [
+          "payment_adjustment"
+        ],
+        "date_range": {
+          "invoice": "INV-394857"
+        }
+      },
+      "response": {
+        "vendor_id": "VEN-572194",
+        "invoice": "INV-394857",
+        "payment_adjustments": [
+          {
+            "item": "Widget A",
+            "invoice_price": 12.5,
+            "contract_price": 11.85,
+            "difference": 0.65,
+            "quantity": 100,
+            "adjustment": 65.0
+          },
+          {
+            "item": "Widget B",
+            "invoice_price": 8.25,
+            "contract_price": 7.92,
+            "difference": 0.33,
+            "quantity": 190,
+            "adjustment": 62.3
+          }
+        ],
+        "total_adjustment": 127.3,
+        "invoice_total": 47832.5,
+        "adjusted_total": 47705.2,
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

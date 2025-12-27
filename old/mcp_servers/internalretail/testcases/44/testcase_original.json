@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-044",
+  "metadata": {
+    "audience": "Bakery Lead",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Calculate ingredient needs for special order - 500 custom cupcakes",
+  "expected_high_level_answer": "Ingredient requirements calculated: 50 lbs flour, 30 lbs sugar, 240 eggs, 20 lbs butter. Current stock sufficient except eggs (need 120 more). Order placed with supplier.",
+  "intent": "Special Order Calculation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_InventoryLevel",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse special order details: 500 custom cupcakes.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_SAP_InventoryLevel(sku='recipe_cupcake', store_id='2145', include_warehouse=True) to retrieve current ingredient stock for Bakery Store #12 and its warehouse.",
+        "tool_call": {
+          "tool": "Get_SAP_InventoryLevel",
+          "parameters": {
+            "sku": "recipe_cupcake",
+            "store_id": "2145",
+            "include_warehouse": true
+          },
+          "response": {
+            "sku": "CUP-FLOUR-50LB",
+            "store_stock": 200,
+            "warehouse_stock": 500,
+            "reorder_point": 75,
+            "last_updated": "2024-06-20T08:43:00Z",
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compare required ingredients for 500 cupcakes (50 lbs flour, 30 lbs sugar, 240 eggs, 20 lbs butter) with available inventory to identify any shortages.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "BAKERY-ORDER",
+            "issue_description": "Order 120 eggs for special cupcake order",
+            "priority": "urgent",
+            "location": "Bakery Store #12, Main Street"
+          },
+          "response": {
+            "sku": "CUP-SUGAR-25LB",
+            "store_stock": 150,
+            "warehouse_stock": 320,
+            "reorder_point": 50,
+            "last_updated": "2024-06-20T08:44:00Z",
+            "timestamp": "2025-06-23T17:22:50.257Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose final response: confirm ingredient calculations, report stock status, and provide supplier order confirmation for 120 eggs with delivery details.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_InventoryLevel",
+      "parameters": {
+        "sku": "recipe_cupcake",
+        "store_id": "2145",
+        "include_warehouse": true
+      },
+      "response": {
+        "sku": "CUP-FLOUR-50LB",
+        "store_stock": 200,
+        "warehouse_stock": 500,
+        "reorder_point": 75,
+        "last_updated": "2024-06-20T08:43:00Z",
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "BAKERY-ORDER",
+        "issue_description": "Order 120 eggs for special cupcake order",
+        "priority": "urgent",
+        "location": "Bakery Store #12, Main Street"
+      },
+      "response": {
+        "sku": "CUP-SUGAR-25LB",
+        "store_stock": 150,
+        "warehouse_stock": 320,
+        "reorder_point": 50,
+        "last_updated": "2024-06-20T08:44:00Z",
+        "timestamp": "2025-06-23T17:22:50.257Z",
+        "success": true
+      }
+    }
+  ]
+}

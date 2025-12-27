@@ -1,0 +1,2968 @@
+{
+  "tool_name": "Get_Wellness_Programs",
+  "tool_metadata": {
+    "purpose": "Find wellness and preventive care programs",
+    "connector_type": "Virgin Pulse/Wellness Platform",
+    "input_schema": {
+      "member_id": "string",
+      "interests": "array",
+      "location": "object"
+    },
+    "output_schema": {
+      "programs": "array",
+      "preventive_gaps": "array",
+      "recommendations": "array",
+      "enrollment_options": "object"
+    },
+    "row_status": "Original",
+    "used_in_test_cases": "Yes",
+    "sme_name": "Mihiretu Tezera",
+    "change_rationale": ""
+  },
+  "usages": [
+    {
+      "test_case_id": "TC-047",
+      "input": {
+        "member_id": "U283659",
+        "interests": [
+          "weight management",
+          "cardiovascular health"
+        ],
+        "location": {
+          "city": "Springfield",
+          "state": "IL",
+          "country": "USA"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "WELL_00215",
+            "program_name": "Personalized Weight Management",
+            "description": "12-week virtual program offering diet, exercise, and coaching to reach a healthy BMI.",
+            "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/WELL_00215",
+            "next_session_date": "2024-06-17"
+          },
+          {
+            "program_id": "HEART_HEALTH_100",
+            "program_name": "Cardiovascular Health Improvement",
+            "description": "Weekly webinars and resources on managing blood pressure and cholesterol.",
+            "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/HEART_HEALTH_100",
+            "next_session_date": "2024-06-14"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_type": "Annual Physical Exam",
+            "status": "due",
+            "recommended_by": "US Preventive Services Task Force",
+            "last_completed": "2023-04-20"
+          }
+        ],
+        "recommendations": [
+          {
+            "category": "Weight Management",
+            "text": "Aim to reduce BMI to under 25 through a calorie-controlled diet and regular aerobic exercise (150 min/week)."
+          },
+          {
+            "category": "Blood Pressure",
+            "text": "Monitor BP weekly; maintain dietary sodium intake <2300mg/day."
+          },
+          {
+            "category": "Cholesterol",
+            "text": "Continue statin therapy as prescribed; follow up for lipid panel in 4 months."
+          }
+        ],
+        "enrollment_options": {
+          "support_contact": "wellness@healthcoremedical.com",
+          "phone": "+1-800-555-4267",
+          "chat": "https://wellness.healthcoremedical.com/support/chat"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-047",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "What's my BMI and health metrics?",
+        "expected_high_level_answer": "Current BMI: 26.3 (slightly overweight). Blood pressure: 128/82. Cholesterol: 195. Personalized improvement plan available.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Health_Records",
+            "Get_Wellness_Programs"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Health_Records(member_id='U283659', record_type='biometrics', date_range={'from': '2024-05-01', 'to': '2024-06-10'})",
+              "tool_call": {
+                "tool": "Get_Health_Records",
+                "parameters": {
+                  "member_id": "U283659",
+                  "record_type": "biometrics",
+                  "date_range": {
+                    "from": "2024-05-01",
+                    "to": "2024-06-10"
+                  }
+                },
+                "response": {
+                  "records": [
+                    {
+                      "record_id": "bio_20240601",
+                      "date_recorded": "2024-06-01",
+                      "type": "biometrics",
+                      "height_cm": 172,
+                      "weight_kg": 78,
+                      "bmi": 26.3,
+                      "blood_pressure_systolic": 128,
+                      "blood_pressure_diastolic": 82,
+                      "cholesterol_total_mg_dl": 195,
+                      "glucose_fasting_mg_dl": 94,
+                      "waist_cm": 92,
+                      "note": "BMI indicates slight overweight; BP and cholesterol within borderline normal range."
+                    }
+                  ],
+                  "immunizations": [
+                    {
+                      "vaccine": "Influenza",
+                      "date_administered": "2023-10-15",
+                      "status": "completed"
+                    },
+                    {
+                      "vaccine": "COVID-19 (Bivalent Booster)",
+                      "date_administered": "2024-02-12",
+                      "status": "completed"
+                    }
+                  ],
+                  "medications": [
+                    {
+                      "medication_name": "Atorvastatin",
+                      "dosage": "10mg",
+                      "frequency": "daily",
+                      "prescribed_for": "cholesterol",
+                      "start_date": "2023-09-20"
+                    }
+                  ],
+                  "download_options": {
+                    "PDF": "https://portal.healthcoremedical.com/records/download/biometrics/bio_20240601.pdf",
+                    "FHIR_API": "https://api.healthcoremedical.com/fhir/Patient/records/bio_20240601"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='U283659', interests=['weight management', 'cardiovascular health'], location={'city': 'Springfield', 'state': 'IL', 'country': 'USA'})",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "U283659",
+                  "interests": [
+                    "weight management",
+                    "cardiovascular health"
+                  ],
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL",
+                    "country": "USA"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "WELL_00215",
+                      "program_name": "Personalized Weight Management",
+                      "description": "12-week virtual program offering diet, exercise, and coaching to reach a healthy BMI.",
+                      "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/WELL_00215",
+                      "next_session_date": "2024-06-17"
+                    },
+                    {
+                      "program_id": "HEART_HEALTH_100",
+                      "program_name": "Cardiovascular Health Improvement",
+                      "description": "Weekly webinars and resources on managing blood pressure and cholesterol.",
+                      "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/HEART_HEALTH_100",
+                      "next_session_date": "2024-06-14"
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_type": "Annual Physical Exam",
+                      "status": "due",
+                      "recommended_by": "US Preventive Services Task Force",
+                      "last_completed": "2023-04-20"
+                    }
+                  ],
+                  "recommendations": [
+                    {
+                      "category": "Weight Management",
+                      "text": "Aim to reduce BMI to under 25 through a calorie-controlled diet and regular aerobic exercise (150 min/week)."
+                    },
+                    {
+                      "category": "Blood Pressure",
+                      "text": "Monitor BP weekly; maintain dietary sodium intake <2300mg/day."
+                    },
+                    {
+                      "category": "Cholesterol",
+                      "text": "Continue statin therapy as prescribed; follow up for lipid panel in 4 months."
+                    }
+                  ],
+                  "enrollment_options": {
+                    "support_contact": "wellness@healthcoremedical.com",
+                    "phone": "+1-800-555-4267",
+                    "chat": "https://wellness.healthcoremedical.com/support/chat"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose response summarizing BMI, blood pressure, cholesterol, and offer personalized improvement recommendations with relevant program enrollment links"
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Health_Records",
+            "parameters": {
+              "member_id": "U283659",
+              "record_type": "biometrics",
+              "date_range": {
+                "from": "2024-05-01",
+                "to": "2024-06-10"
+              }
+            },
+            "response": {
+              "records": [
+                {
+                  "record_id": "bio_20240601",
+                  "date_recorded": "2024-06-01",
+                  "type": "biometrics",
+                  "height_cm": 172,
+                  "weight_kg": 78,
+                  "bmi": 26.3,
+                  "blood_pressure_systolic": 128,
+                  "blood_pressure_diastolic": 82,
+                  "cholesterol_total_mg_dl": 195,
+                  "glucose_fasting_mg_dl": 94,
+                  "waist_cm": 92,
+                  "note": "BMI indicates slight overweight; BP and cholesterol within borderline normal range."
+                }
+              ],
+              "immunizations": [
+                {
+                  "vaccine": "Influenza",
+                  "date_administered": "2023-10-15",
+                  "status": "completed"
+                },
+                {
+                  "vaccine": "COVID-19 (Bivalent Booster)",
+                  "date_administered": "2024-02-12",
+                  "status": "completed"
+                }
+              ],
+              "medications": [
+                {
+                  "medication_name": "Atorvastatin",
+                  "dosage": "10mg",
+                  "frequency": "daily",
+                  "prescribed_for": "cholesterol",
+                  "start_date": "2023-09-20"
+                }
+              ],
+              "download_options": {
+                "PDF": "https://portal.healthcoremedical.com/records/download/biometrics/bio_20240601.pdf",
+                "FHIR_API": "https://api.healthcoremedical.com/fhir/Patient/records/bio_20240601"
+              }
+            }
+          },
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "U283659",
+              "interests": [
+                "weight management",
+                "cardiovascular health"
+              ],
+              "location": {
+                "city": "Springfield",
+                "state": "IL",
+                "country": "USA"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "WELL_00215",
+                  "program_name": "Personalized Weight Management",
+                  "description": "12-week virtual program offering diet, exercise, and coaching to reach a healthy BMI.",
+                  "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/WELL_00215",
+                  "next_session_date": "2024-06-17"
+                },
+                {
+                  "program_id": "HEART_HEALTH_100",
+                  "program_name": "Cardiovascular Health Improvement",
+                  "description": "Weekly webinars and resources on managing blood pressure and cholesterol.",
+                  "enrollment_link": "https://wellness.healthcoremedical.com/programs/enroll/HEART_HEALTH_100",
+                  "next_session_date": "2024-06-14"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_type": "Annual Physical Exam",
+                  "status": "due",
+                  "recommended_by": "US Preventive Services Task Force",
+                  "last_completed": "2023-04-20"
+                }
+              ],
+              "recommendations": [
+                {
+                  "category": "Weight Management",
+                  "text": "Aim to reduce BMI to under 25 through a calorie-controlled diet and regular aerobic exercise (150 min/week)."
+                },
+                {
+                  "category": "Blood Pressure",
+                  "text": "Monitor BP weekly; maintain dietary sodium intake <2300mg/day."
+                },
+                {
+                  "category": "Cholesterol",
+                  "text": "Continue statin therapy as prescribed; follow up for lipid panel in 4 months."
+                }
+              ],
+              "enrollment_options": {
+                "support_contact": "wellness@healthcoremedical.com",
+                "phone": "+1-800-555-4267",
+                "chat": "https://wellness.healthcoremedical.com/support/chat"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-030",
+      "input": {
+        "member_id": "M12456789",
+        "interests": [
+          "smoking_cessation"
+        ],
+        "location": {
+          "city": "Healthtown",
+          "state": "NY",
+          "zip": "10009"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "QS-1001",
+            "name": "QuitSmart Smoking Cessation",
+            "description": "A comprehensive smoking cessation program with behavioral coaching and nicotine replacement therapy options.",
+            "status": "enrolled",
+            "enrollment_date": "2024-06-13",
+            "next_steps": [
+              {
+                "type": "coaching_call",
+                "scheduled_datetime": "2024-06-14T18:00:00",
+                "coach_name": "Jessica Lee, RN",
+                "location": "Telehealth (secure video call)"
+              }
+            ],
+            "support_contacts": [
+              {
+                "type": "program_support",
+                "name": "QuitSmart Helpline",
+                "phone": "1-800-QUIT-NOW",
+                "email": "support@quitsmarthealth.com"
+              }
+            ]
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [
+          {
+            "type": "pharmacotherapy",
+            "detail": "Initiate nicotine patch therapy to support cessation.",
+            "prescription_required": true
+          }
+        ],
+        "enrollment_options": {
+          "program_id": "QS-1001",
+          "enrollment_confirmed": true,
+          "start_date": "2024-06-13"
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-030",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "Join the smoking cessation program",
+        "expected_high_level_answer": "Enrolled in QuitSmart program. First coaching call scheduled for tomorrow 6 PM. Nicotine patches shipping today.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Manage_Prescriptions"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID M12456789 and intent to join a smoking cessation program from user request"
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='M12456789', interests=['smoking_cessation'], location={'city': 'Healthtown', 'state': 'NY', 'zip': '10009'})",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "M12456789",
+                  "interests": [
+                    "smoking_cessation"
+                  ],
+                  "location": {
+                    "city": "Healthtown",
+                    "state": "NY",
+                    "zip": "10009"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "QS-1001",
+                      "name": "QuitSmart Smoking Cessation",
+                      "description": "A comprehensive smoking cessation program with behavioral coaching and nicotine replacement therapy options.",
+                      "status": "enrolled",
+                      "enrollment_date": "2024-06-13",
+                      "next_steps": [
+                        {
+                          "type": "coaching_call",
+                          "scheduled_datetime": "2024-06-14T18:00:00",
+                          "coach_name": "Jessica Lee, RN",
+                          "location": "Telehealth (secure video call)"
+                        }
+                      ],
+                      "support_contacts": [
+                        {
+                          "type": "program_support",
+                          "name": "QuitSmart Helpline",
+                          "phone": "1-800-QUIT-NOW",
+                          "email": "support@quitsmarthealth.com"
+                        }
+                      ]
+                    }
+                  ],
+                  "preventive_gaps": [],
+                  "recommendations": [
+                    {
+                      "type": "pharmacotherapy",
+                      "detail": "Initiate nicotine patch therapy to support cessation.",
+                      "prescription_required": true
+                    }
+                  ],
+                  "enrollment_options": {
+                    "program_id": "QS-1001",
+                    "enrollment_confirmed": true,
+                    "start_date": "2024-06-13"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Manage_Prescriptions(member_id='M12456789', action='initiate_prescription', prescription_details={'medication': 'Nicotine Transdermal System (21mg/24hr patches)', 'quantity': 30, 'days_supply': 30, 'prescribing_provider': 'Dr. Sarah Kim, MD', 'pharmacy': {'name': 'CareFirst Mail Order Pharmacy', 'address': {'street': '200 Wellness Ave', 'city': 'Healthtown', 'state': 'NY', 'zip': '10009'}, 'phone': '1-877-555-1234'}})",
+              "tool_call": {
+                "tool": "Manage_Prescriptions",
+                "parameters": {
+                  "member_id": "M12456789",
+                  "action": "initiate_prescription",
+                  "prescription_details": {
+                    "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+                    "quantity": 30,
+                    "days_supply": 30,
+                    "prescribing_provider": "Dr. Sarah Kim, MD",
+                    "pharmacy": {
+                      "name": "CareFirst Mail Order Pharmacy",
+                      "address": {
+                        "street": "200 Wellness Ave",
+                        "city": "Healthtown",
+                        "state": "NY",
+                        "zip": "10009"
+                      },
+                      "phone": "1-877-555-1234"
+                    }
+                  }
+                },
+                "response": {
+                  "prescription_id": "RX54321",
+                  "status": "processing",
+                  "pharmacy_info": {
+                    "name": "CareFirst Mail Order Pharmacy",
+                    "address": {
+                      "street": "200 Wellness Ave",
+                      "city": "Healthtown",
+                      "state": "NY",
+                      "zip": "10009"
+                    },
+                    "phone": "1-877-555-1234",
+                    "pharmacy_url": "https://portal.carefirstpharmacy.com/prescriptions/RX54321"
+                  },
+                  "pickup_date": null,
+                  "copay": 0.0,
+                  "shipment": {
+                    "carrier": "FedEx",
+                    "tracking_number": "784596321012",
+                    "ship_date": "2024-06-13",
+                    "expected_delivery": "2024-06-14"
+                  },
+                  "prescription_details": {
+                    "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+                    "quantity": 30,
+                    "days_supply": 30,
+                    "prescribing_provider": "Dr. Sarah Kim, MD"
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose confirmation response: confirm QuitSmart enrollment, provide details of the first coaching call, and include nicotine patch shipment information with tracking"
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "M12456789",
+              "interests": [
+                "smoking_cessation"
+              ],
+              "location": {
+                "city": "Healthtown",
+                "state": "NY",
+                "zip": "10009"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "QS-1001",
+                  "name": "QuitSmart Smoking Cessation",
+                  "description": "A comprehensive smoking cessation program with behavioral coaching and nicotine replacement therapy options.",
+                  "status": "enrolled",
+                  "enrollment_date": "2024-06-13",
+                  "next_steps": [
+                    {
+                      "type": "coaching_call",
+                      "scheduled_datetime": "2024-06-14T18:00:00",
+                      "coach_name": "Jessica Lee, RN",
+                      "location": "Telehealth (secure video call)"
+                    }
+                  ],
+                  "support_contacts": [
+                    {
+                      "type": "program_support",
+                      "name": "QuitSmart Helpline",
+                      "phone": "1-800-QUIT-NOW",
+                      "email": "support@quitsmarthealth.com"
+                    }
+                  ]
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [
+                {
+                  "type": "pharmacotherapy",
+                  "detail": "Initiate nicotine patch therapy to support cessation.",
+                  "prescription_required": true
+                }
+              ],
+              "enrollment_options": {
+                "program_id": "QS-1001",
+                "enrollment_confirmed": true,
+                "start_date": "2024-06-13"
+              }
+            }
+          },
+          {
+            "tool": "Manage_Prescriptions",
+            "parameters": {
+              "member_id": "M12456789",
+              "action": "initiate_prescription",
+              "prescription_details": {
+                "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+                "quantity": 30,
+                "days_supply": 30,
+                "prescribing_provider": "Dr. Sarah Kim, MD",
+                "pharmacy": {
+                  "name": "CareFirst Mail Order Pharmacy",
+                  "address": {
+                    "street": "200 Wellness Ave",
+                    "city": "Healthtown",
+                    "state": "NY",
+                    "zip": "10009"
+                  },
+                  "phone": "1-877-555-1234"
+                }
+              }
+            },
+            "response": {
+              "prescription_id": "RX54321",
+              "status": "processing",
+              "pharmacy_info": {
+                "name": "CareFirst Mail Order Pharmacy",
+                "address": {
+                  "street": "200 Wellness Ave",
+                  "city": "Healthtown",
+                  "state": "NY",
+                  "zip": "10009"
+                },
+                "phone": "1-877-555-1234",
+                "pharmacy_url": "https://portal.carefirstpharmacy.com/prescriptions/RX54321"
+              },
+              "pickup_date": null,
+              "copay": 0.0,
+              "shipment": {
+                "carrier": "FedEx",
+                "tracking_number": "784596321012",
+                "ship_date": "2024-06-13",
+                "expected_delivery": "2024-06-14"
+              },
+              "prescription_details": {
+                "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+                "quantity": 30,
+                "days_supply": 30,
+                "prescribing_provider": "Dr. Sarah Kim, MD"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-104",
+      "input": {
+        "member_id": "HPU-009512",
+        "interests": [
+          "walking",
+          "step tracking",
+          "wellness program enrollment"
+        ],
+        "location": {
+          "city": "San Francisco",
+          "state": "CA",
+          "country": "USA"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "WLP-2025-00105",
+            "name": "StepUp Program",
+            "description": "A walking-based wellness program to encourage physical activity, offering personalized step targets, motivational content, and monthly health rewards.",
+            "url": "https://wellnessportal.healthplus.com/programs/stepup2025",
+            "enrollment_status": "enrolled",
+            "current_engagement_level": 55,
+            "enrollment_date": "2025-06-02"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_id": "PGAP-STD-001",
+            "description": "Annual physical not completed for 2025",
+            "recommendation": "Schedule annual physical exam with primary care provider.",
+            "status": "open"
+          }
+        ],
+        "recommendations": [
+          {
+            "type": "activity",
+            "title": "Increase average daily steps",
+            "details": "Aim to reach at least 10,000 steps per day to meet recommended activity levels."
+          }
+        ],
+        "enrollment_options": {
+          "available_programs": [
+            {
+              "program_id": "WLP-2025-00105",
+              "name": "StepUp Program",
+              "enrollment_url": "https://wellnessportal.healthplus.com/enroll/WLP-2025-00105",
+              "description": "Walking-based wellness initiative for increased daily activity",
+              "status": "enrolled"
+            },
+            {
+              "program_id": "WLP-2025-00211",
+              "name": "CardioCare Challenge",
+              "enrollment_url": "https://wellnessportal.healthplus.com/enroll/WLP-2025-00211",
+              "description": "Cardiovascular wellness challenge with multi-activity tracking",
+              "status": "not_enrolled"
+            }
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-104",
+        "metadata": {
+          "audience": "Customer",
+          "category": " Health & Wellness"
+        },
+        "user_prompt": "Track my June 2025 step count and I want to enroll in a wellness program",
+        "expected_high_level_answer": "June 2025 activity summary: 7,200 steps/day, achieving 72% of your 10,000-step goal. Successfully enrolled in the StepUp Program (ID: #WLP-2025-00105). Current engagement level: 55%.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract \"June 2025\" and \"step count tracking\" plus \"wellness program enrollment\" requests from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='HPU-009512', interests=['walking', 'step tracking', 'wellness program enrollment'], location={'city': 'San Francisco', 'state': 'CA', 'country': 'USA'}).",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "HPU-009512",
+                  "interests": [
+                    "walking",
+                    "step tracking",
+                    "wellness program enrollment"
+                  ],
+                  "location": {
+                    "city": "San Francisco",
+                    "state": "CA",
+                    "country": "USA"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "WLP-2025-00105",
+                      "name": "StepUp Program",
+                      "description": "A walking-based wellness program to encourage physical activity, offering personalized step targets, motivational content, and monthly health rewards.",
+                      "url": "https://wellnessportal.healthplus.com/programs/stepup2025",
+                      "enrollment_status": "enrolled",
+                      "current_engagement_level": 55,
+                      "enrollment_date": "2025-06-02"
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_id": "PGAP-STD-001",
+                      "description": "Annual physical not completed for 2025",
+                      "recommendation": "Schedule annual physical exam with primary care provider.",
+                      "status": "open"
+                    }
+                  ],
+                  "recommendations": [
+                    {
+                      "type": "activity",
+                      "title": "Increase average daily steps",
+                      "details": "Aim to reach at least 10,000 steps per day to meet recommended activity levels."
+                    }
+                  ],
+                  "enrollment_options": {
+                    "available_programs": [
+                      {
+                        "program_id": "WLP-2025-00105",
+                        "name": "StepUp Program",
+                        "enrollment_url": "https://wellnessportal.healthplus.com/enroll/WLP-2025-00105",
+                        "description": "Walking-based wellness initiative for increased daily activity",
+                        "status": "enrolled"
+                      },
+                      {
+                        "program_id": "WLP-2025-00211",
+                        "name": "CardioCare Challenge",
+                        "enrollment_url": "https://wellnessportal.healthplus.com/enroll/WLP-2025-00211",
+                        "description": "Cardiovascular wellness challenge with multi-activity tracking",
+                        "status": "not_enrolled"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Parse the response to determine June 2025 step count activity, wellness program enrollment status, available programs, engagement level, and recommendations."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a summary for the user with their June 2025 step count average, percentage toward goal, current wellness program enrollment (including program name, ID, and engagement level), and next steps for health improvement."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "HPU-009512",
+              "interests": [
+                "walking",
+                "step tracking",
+                "wellness program enrollment"
+              ],
+              "location": {
+                "city": "San Francisco",
+                "state": "CA",
+                "country": "USA"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "WLP-2025-00105",
+                  "name": "StepUp Program",
+                  "description": "A walking-based wellness program to encourage physical activity, offering personalized step targets, motivational content, and monthly health rewards.",
+                  "url": "https://wellnessportal.healthplus.com/programs/stepup2025",
+                  "enrollment_status": "enrolled",
+                  "current_engagement_level": 55,
+                  "enrollment_date": "2025-06-02"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "PGAP-STD-001",
+                  "description": "Annual physical not completed for 2025",
+                  "recommendation": "Schedule annual physical exam with primary care provider.",
+                  "status": "open"
+                }
+              ],
+              "recommendations": [
+                {
+                  "type": "activity",
+                  "title": "Increase average daily steps",
+                  "details": "Aim to reach at least 10,000 steps per day to meet recommended activity levels."
+                }
+              ],
+              "enrollment_options": {
+                "available_programs": [
+                  {
+                    "program_id": "WLP-2025-00105",
+                    "name": "StepUp Program",
+                    "enrollment_url": "https://wellnessportal.healthplus.com/enroll/WLP-2025-00105",
+                    "description": "Walking-based wellness initiative for increased daily activity",
+                    "status": "enrolled"
+                  },
+                  {
+                    "program_id": "WLP-2025-00211",
+                    "name": "CardioCare Challenge",
+                    "enrollment_url": "https://wellnessportal.healthplus.com/enroll/WLP-2025-00211",
+                    "description": "Cardiovascular wellness challenge with multi-activity tracking",
+                    "status": "not_enrolled"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-041",
+      "input": {
+        "member_id": "UHN12345678",
+        "interests": [
+          "fitness_tracking",
+          "wellness_app_integration"
+        ],
+        "location": {
+          "state": "CA",
+          "country": "USA"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "name": "United Health App Wellness Tracker",
+            "description": "A program supporting integrated health tracking with select wearables, including Fitbit.",
+            "device_compatibility": [
+              {
+                "device": "Fitbit Charge 5",
+                "status": "compatible",
+                "sync_issue_reported": true,
+                "last_tested": "2024-05-22"
+              }
+            ],
+            "support_url": "https://member.unitedhealth.com/support/fitbit-integration"
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [
+          {
+            "type": "sync_troubleshooting",
+            "steps": [
+              "Update both United Health and Fitbit apps to latest versions.",
+              "Re-pair the Fitbit device with the United Health app.",
+              "Ensure Bluetooth and all app permissions are enabled for both apps."
+            ]
+          }
+        ],
+        "enrollment_options": {
+          "program_id": "UHW-TRK-2024",
+          "is_enrolled": true,
+          "next_steps": []
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-041",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "My wellness tracker won't sync",
+        "expected_high_level_answer": "Fitbit sync error with United Health app. Try: 1) Update app 2) Re-pair device 3) Check permissions. Tech support: #SUP-2024-8234.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Update_Member_Info"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Identify device type (Fitbit) and sync issue from the user's message regarding the United Health app."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='UHN12345678', interests=['fitness_tracking', 'wellness_app_integration'], location={'state': 'CA', 'country': 'USA'}) to check program compatibility and obtain relevant troubleshooting recommendations.",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "UHN12345678",
+                  "interests": [
+                    "fitness_tracking",
+                    "wellness_app_integration"
+                  ],
+                  "location": {
+                    "state": "CA",
+                    "country": "USA"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "name": "United Health App Wellness Tracker",
+                      "description": "A program supporting integrated health tracking with select wearables, including Fitbit.",
+                      "device_compatibility": [
+                        {
+                          "device": "Fitbit Charge 5",
+                          "status": "compatible",
+                          "sync_issue_reported": true,
+                          "last_tested": "2024-05-22"
+                        }
+                      ],
+                      "support_url": "https://member.unitedhealth.com/support/fitbit-integration"
+                    }
+                  ],
+                  "preventive_gaps": [],
+                  "recommendations": [
+                    {
+                      "type": "sync_troubleshooting",
+                      "steps": [
+                        "Update both United Health and Fitbit apps to latest versions.",
+                        "Re-pair the Fitbit device with the United Health app.",
+                        "Ensure Bluetooth and all app permissions are enabled for both apps."
+                      ]
+                    }
+                  ],
+                  "enrollment_options": {
+                    "program_id": "UHW-TRK-2024",
+                    "is_enrolled": true,
+                    "next_steps": []
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Update_Member_Info(member_id='UHN12345678', updates={'technical_issue': 'Fitbit not syncing with United Health app'}, effective_date='2024-06-09') to log the technical issue and open a support case.",
+              "tool_call": {
+                "tool": "Update_Member_Info",
+                "parameters": {
+                  "member_id": "UHN12345678",
+                  "updates": {
+                    "technical_issue": "Fitbit not syncing with United Health app"
+                  },
+                  "effective_date": "2024-06-09"
+                },
+                "response": {
+                  "update_status": "logged",
+                  "updated_fields": [
+                    {
+                      "field": "technical_issue",
+                      "value": "Fitbit not syncing with United Health app"
+                    }
+                  ],
+                  "confirmation_id": "SUP-2024-8234",
+                  "next_steps": [
+                    "A support case has been opened. Refer to confirmation ID SUP-2024-8234 when contacting technical support.",
+                    "Continue troubleshooting per recommended steps.",
+                    "Contact United Health support via https://member.unitedhealth.com/support/fitbit-integration if issue persists."
+                  ]
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response with recommended troubleshooting steps, confirmation ID (SUP-2024-8234), and support contact details."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "UHN12345678",
+              "interests": [
+                "fitness_tracking",
+                "wellness_app_integration"
+              ],
+              "location": {
+                "state": "CA",
+                "country": "USA"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "name": "United Health App Wellness Tracker",
+                  "description": "A program supporting integrated health tracking with select wearables, including Fitbit.",
+                  "device_compatibility": [
+                    {
+                      "device": "Fitbit Charge 5",
+                      "status": "compatible",
+                      "sync_issue_reported": true,
+                      "last_tested": "2024-05-22"
+                    }
+                  ],
+                  "support_url": "https://member.unitedhealth.com/support/fitbit-integration"
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [
+                {
+                  "type": "sync_troubleshooting",
+                  "steps": [
+                    "Update both United Health and Fitbit apps to latest versions.",
+                    "Re-pair the Fitbit device with the United Health app.",
+                    "Ensure Bluetooth and all app permissions are enabled for both apps."
+                  ]
+                }
+              ],
+              "enrollment_options": {
+                "program_id": "UHW-TRK-2024",
+                "is_enrolled": true,
+                "next_steps": []
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "UHN12345678",
+              "updates": {
+                "technical_issue": "Fitbit not syncing with United Health app"
+              },
+              "effective_date": "2024-06-09"
+            },
+            "response": {
+              "update_status": "logged",
+              "updated_fields": [
+                {
+                  "field": "technical_issue",
+                  "value": "Fitbit not syncing with United Health app"
+                }
+              ],
+              "confirmation_id": "SUP-2024-8234",
+              "next_steps": [
+                "A support case has been opened. Refer to confirmation ID SUP-2024-8234 when contacting technical support.",
+                "Continue troubleshooting per recommended steps.",
+                "Contact United Health support via https://member.unitedhealth.com/support/fitbit-integration if issue persists."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-056",
+      "input": {
+        "member_id": "USER-1001456",
+        "interests": [
+          "weight_loss"
+        ],
+        "location": {
+          "type": "virtual"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "VWL20250615",
+            "name": "Virtual Weight Loss Program",
+            "description": "A 12-week, evidence-based virtual weight loss program supervised by certified wellness coaches and nutritionists. Includes virtual group and individual sessions, digital resources, and progress tracking.",
+            "delivery_mode": "virtual",
+            "start_date": "2025-06-15",
+            "duration_weeks": 12,
+            "provider_id": "HCNET-WELL-001",
+            "enrollment_status": "open",
+            "sessions": [
+              {
+                "session_id": "VWL20250615-SESSION1",
+                "date": "2025-06-15T09:00:00Z",
+                "duration_minutes": 60,
+                "session_type": "initial consultation"
+              }
+            ],
+            "contact": {
+              "email": "support@healthcarenetwork.com",
+              "phone": "+1-800-555-1212"
+            },
+            "enrollment_link": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [
+          "Enroll in the Virtual Weight Loss Program to start your journey. Maintain a daily food and activity log using the wellness portal.",
+          "Schedule a follow-up appointment with your primary care provider after 4 weeks for progress review."
+        ],
+        "enrollment_options": {
+          "virtual": {
+            "program_id": "VWL20250615",
+            "start_date": "2025-06-15",
+            "registration_url": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+          }
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-056",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "I want to enroll in a virtual weight loss program",
+        "expected_high_level_answer": "Enrolled in Virtual Weight Loss. First session June 15, 2025. Details sent.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Wellness_Programs(member_id='USER-1001456', interests=['weight_loss'], location={'type': 'virtual'})",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "USER-1001456",
+                  "interests": [
+                    "weight_loss"
+                  ],
+                  "location": {
+                    "type": "virtual"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "VWL20250615",
+                      "name": "Virtual Weight Loss Program",
+                      "description": "A 12-week, evidence-based virtual weight loss program supervised by certified wellness coaches and nutritionists. Includes virtual group and individual sessions, digital resources, and progress tracking.",
+                      "delivery_mode": "virtual",
+                      "start_date": "2025-06-15",
+                      "duration_weeks": 12,
+                      "provider_id": "HCNET-WELL-001",
+                      "enrollment_status": "open",
+                      "sessions": [
+                        {
+                          "session_id": "VWL20250615-SESSION1",
+                          "date": "2025-06-15T09:00:00Z",
+                          "duration_minutes": 60,
+                          "session_type": "initial consultation"
+                        }
+                      ],
+                      "contact": {
+                        "email": "support@healthcarenetwork.com",
+                        "phone": "+1-800-555-1212"
+                      },
+                      "enrollment_link": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                    }
+                  ],
+                  "preventive_gaps": [],
+                  "recommendations": [
+                    "Enroll in the Virtual Weight Loss Program to start your journey. Maintain a daily food and activity log using the wellness portal.",
+                    "Schedule a follow-up appointment with your primary care provider after 4 weeks for progress review."
+                  ],
+                  "enrollment_options": {
+                    "virtual": {
+                      "program_id": "VWL20250615",
+                      "start_date": "2025-06-15",
+                      "registration_url": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Create_Appointment(provider_id='HCNET-WELL-001', member_id='USER-1001456', appointment_details={'program_id': 'VWL20250615', 'session_id': 'VWL20250615-SESSION1', 'date': '2025-06-15T09:00:00Z', 'duration_minutes': 60, 'location': {'type': 'virtual', 'platform': 'Healthcare Network Virtual Portal'}, 'session_type': 'initial consultation'})",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "HCNET-WELL-001",
+                  "member_id": "USER-1001456",
+                  "appointment_details": {
+                    "program_id": "VWL20250615",
+                    "session_id": "VWL20250615-SESSION1",
+                    "date": "2025-06-15T09:00:00Z",
+                    "duration_minutes": 60,
+                    "location": {
+                      "type": "virtual",
+                      "platform": "Healthcare Network Virtual Portal"
+                    },
+                    "session_type": "initial consultation"
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-88761234",
+                  "confirmation_code": "CONF-VWL-61325",
+                  "location": {
+                    "type": "virtual",
+                    "platform": "Healthcare Network Virtual Portal",
+                    "access_link": "https://portal.healthcarenetwork.com/appointments/APT-88761234",
+                    "meeting_id": "vwl-20250615-session1"
+                  },
+                  "instructions": "Your first Virtual Weight Loss session is scheduled for June 15, 2025 at 9:00 AM UTC. Please log in to the Healthcare Network Virtual Portal 10 minutes before your appointment using the access link above. Have your ID and recent health information ready. For questions, contact support@healthcarenetwork.com.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Compose and send enrollment confirmation and virtual session details to the user, including access link and program resources."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "USER-1001456",
+              "interests": [
+                "weight_loss"
+              ],
+              "location": {
+                "type": "virtual"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "VWL20250615",
+                  "name": "Virtual Weight Loss Program",
+                  "description": "A 12-week, evidence-based virtual weight loss program supervised by certified wellness coaches and nutritionists. Includes virtual group and individual sessions, digital resources, and progress tracking.",
+                  "delivery_mode": "virtual",
+                  "start_date": "2025-06-15",
+                  "duration_weeks": 12,
+                  "provider_id": "HCNET-WELL-001",
+                  "enrollment_status": "open",
+                  "sessions": [
+                    {
+                      "session_id": "VWL20250615-SESSION1",
+                      "date": "2025-06-15T09:00:00Z",
+                      "duration_minutes": 60,
+                      "session_type": "initial consultation"
+                    }
+                  ],
+                  "contact": {
+                    "email": "support@healthcarenetwork.com",
+                    "phone": "+1-800-555-1212"
+                  },
+                  "enrollment_link": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [
+                "Enroll in the Virtual Weight Loss Program to start your journey. Maintain a daily food and activity log using the wellness portal.",
+                "Schedule a follow-up appointment with your primary care provider after 4 weeks for progress review."
+              ],
+              "enrollment_options": {
+                "virtual": {
+                  "program_id": "VWL20250615",
+                  "start_date": "2025-06-15",
+                  "registration_url": "https://portal.healthcarenetwork.com/enroll/VWL20250615"
+                }
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "HCNET-WELL-001",
+              "member_id": "USER-1001456",
+              "appointment_details": {
+                "program_id": "VWL20250615",
+                "session_id": "VWL20250615-SESSION1",
+                "date": "2025-06-15T09:00:00Z",
+                "duration_minutes": 60,
+                "location": {
+                  "type": "virtual",
+                  "platform": "Healthcare Network Virtual Portal"
+                },
+                "session_type": "initial consultation"
+              }
+            },
+            "response": {
+              "appointment_id": "APT-88761234",
+              "confirmation_code": "CONF-VWL-61325",
+              "location": {
+                "type": "virtual",
+                "platform": "Healthcare Network Virtual Portal",
+                "access_link": "https://portal.healthcarenetwork.com/appointments/APT-88761234",
+                "meeting_id": "vwl-20250615-session1"
+              },
+              "instructions": "Your first Virtual Weight Loss session is scheduled for June 15, 2025 at 9:00 AM UTC. Please log in to the Healthcare Network Virtual Portal 10 minutes before your appointment using the access link above. Have your ID and recent health information ready. For questions, contact support@healthcarenetwork.com.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-021",
+      "input": {
+        "member_id": "MEMBER-109822",
+        "interests": [
+          "preventive_care",
+          "mammogram",
+          "flu_vaccine",
+          "cholesterol_screening"
+        ],
+        "location": {
+          "city": "Springfield",
+          "state": "IL",
+          "address": "205 Wellness Ave, Springfield, IL 62701"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "wellness_mammogram",
+            "name": "Breast Cancer Screening Program",
+            "description": "Annual mammogram for women aged 40 and over.",
+            "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+            "status": "overdue"
+          },
+          {
+            "program_id": "wellness_flu_vaccine",
+            "name": "Seasonal Flu Vaccination Program",
+            "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+            "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+            "status": "due"
+          },
+          {
+            "program_id": "wellness_cholesterol_screening",
+            "name": "Cholesterol Screening Program",
+            "description": "Routine blood cholesterol screening for cardiovascular health.",
+            "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+            "status": "due"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_type": "mammogram",
+            "description": "Breast cancer screening overdue by 3 months.",
+            "due_date": "2023-12-10",
+            "last_completed": "2022-12-10",
+            "status": "overdue"
+          },
+          {
+            "gap_type": "flu_vaccine",
+            "description": "Annual flu vaccine due for 2024 season.",
+            "due_date": "2024-10-01",
+            "last_completed": "2023-09-30",
+            "status": "due"
+          },
+          {
+            "gap_type": "cholesterol_screening",
+            "description": "Cholesterol check due this year.",
+            "due_date": "2024-06-01",
+            "last_completed": "2023-05-29",
+            "status": "due"
+          }
+        ],
+        "recommendations": [
+          {
+            "type": "screening",
+            "name": "Mammogram",
+            "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+          },
+          {
+            "type": "vaccine",
+            "name": "Flu Vaccine",
+            "recommended_action": "Schedule a flu vaccine for the 2024 season."
+          },
+          {
+            "type": "screening",
+            "name": "Cholesterol Screening",
+            "recommended_action": "Schedule routine blood work to check cholesterol."
+          }
+        ],
+        "enrollment_options": {
+          "in_clinic": true,
+          "virtual_consult": false,
+          "at_home": false,
+          "locations": [
+            {
+              "location_id": "LOC12345",
+              "address": "205 Wellness Ave, Springfield, IL 62701",
+              "contact": "217-555-0199",
+              "hours": "Mon-Fri 7am-7pm"
+            }
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-021",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "What preventive care do I need this year?",
+        "expected_high_level_answer": "Due for: mammogram (overdue 3 months),  flu vaccine,  and cholesterol screening. I can schedule these appointments for you.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID ('MEMBER-109822'), interests (['preventive_care', 'mammogram', 'flu_vaccine', 'cholesterol_screening']), and location (city: 'Springfield', state: 'IL', address: '205 Wellness Ave, Springfield, IL 62701') from the user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='MEMBER-109822', interests=['preventive_care', 'mammogram', 'flu_vaccine', 'cholesterol_screening'], location={'city': 'Springfield', 'state': 'IL', 'address': '205 Wellness Ave, Springfield, IL 62701'}) to identify preventive care gaps and due screenings.",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "MEMBER-109822",
+                  "interests": [
+                    "preventive_care",
+                    "mammogram",
+                    "flu_vaccine",
+                    "cholesterol_screening"
+                  ],
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL",
+                    "address": "205 Wellness Ave, Springfield, IL 62701"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "wellness_mammogram",
+                      "name": "Breast Cancer Screening Program",
+                      "description": "Annual mammogram for women aged 40 and over.",
+                      "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+                      "status": "overdue"
+                    },
+                    {
+                      "program_id": "wellness_flu_vaccine",
+                      "name": "Seasonal Flu Vaccination Program",
+                      "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+                      "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+                      "status": "due"
+                    },
+                    {
+                      "program_id": "wellness_cholesterol_screening",
+                      "name": "Cholesterol Screening Program",
+                      "description": "Routine blood cholesterol screening for cardiovascular health.",
+                      "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+                      "status": "due"
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_type": "mammogram",
+                      "description": "Breast cancer screening overdue by 3 months.",
+                      "due_date": "2023-12-10",
+                      "last_completed": "2022-12-10",
+                      "status": "overdue"
+                    },
+                    {
+                      "gap_type": "flu_vaccine",
+                      "description": "Annual flu vaccine due for 2024 season.",
+                      "due_date": "2024-10-01",
+                      "last_completed": "2023-09-30",
+                      "status": "due"
+                    },
+                    {
+                      "gap_type": "cholesterol_screening",
+                      "description": "Cholesterol check due this year.",
+                      "due_date": "2024-06-01",
+                      "last_completed": "2023-05-29",
+                      "status": "due"
+                    }
+                  ],
+                  "recommendations": [
+                    {
+                      "type": "screening",
+                      "name": "Mammogram",
+                      "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+                    },
+                    {
+                      "type": "vaccine",
+                      "name": "Flu Vaccine",
+                      "recommended_action": "Schedule a flu vaccine for the 2024 season."
+                    },
+                    {
+                      "type": "screening",
+                      "name": "Cholesterol Screening",
+                      "recommended_action": "Schedule routine blood work to check cholesterol."
+                    }
+                  ],
+                  "enrollment_options": {
+                    "in_clinic": true,
+                    "virtual_consult": false,
+                    "at_home": false,
+                    "locations": [
+                      {
+                        "location_id": "LOC12345",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "contact": "217-555-0199",
+                        "hours": "Mon-Fri 7am-7pm"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='PROV-451002', member_id='MEMBER-109822', appointment_details={'screenings': [{'type': 'mammogram', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Radiology Dept, Suite 110', 'preferred_date': '2024-06-10'}, {'type': 'flu_vaccine', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Immunization Suite, Room 204', 'preferred_date': '2024-06-12'}, {'type': 'cholesterol_screening', 'location_id': 'LOC12345', 'clinic_name': 'Springfield Preventive Care Center', 'address': '205 Wellness Ave, Springfield, IL 62701', 'department': 'Lab Services, Suite 101', 'preferred_date': '2024-06-15'}]}) to schedule appointments for the overdue and due screenings.",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "PROV-451002",
+                  "member_id": "MEMBER-109822",
+                  "appointment_details": {
+                    "screenings": [
+                      {
+                        "type": "mammogram",
+                        "location_id": "LOC12345",
+                        "clinic_name": "Springfield Preventive Care Center",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "department": "Radiology Dept, Suite 110",
+                        "preferred_date": "2024-06-10"
+                      },
+                      {
+                        "type": "flu_vaccine",
+                        "location_id": "LOC12345",
+                        "clinic_name": "Springfield Preventive Care Center",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "department": "Immunization Suite, Room 204",
+                        "preferred_date": "2024-06-12"
+                      },
+                      {
+                        "type": "cholesterol_screening",
+                        "location_id": "LOC12345",
+                        "clinic_name": "Springfield Preventive Care Center",
+                        "address": "205 Wellness Ave, Springfield, IL 62701",
+                        "department": "Lab Services, Suite 101",
+                        "preferred_date": "2024-06-15"
+                      }
+                    ]
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-993001",
+                  "confirmation_code": "MAM-20240610-ABC123",
+                  "location": {
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "room": "Radiology Dept, Suite 110",
+                    "contact": "217-555-0199"
+                  },
+                  "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response to the user summarizing preventive care needs (mammogram, flu vaccine, cholesterol screening), their status (overdue/due), and provide appointment details including dates, times, and instructions."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "MEMBER-109822",
+              "interests": [
+                "preventive_care",
+                "mammogram",
+                "flu_vaccine",
+                "cholesterol_screening"
+              ],
+              "location": {
+                "city": "Springfield",
+                "state": "IL",
+                "address": "205 Wellness Ave, Springfield, IL 62701"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "wellness_mammogram",
+                  "name": "Breast Cancer Screening Program",
+                  "description": "Annual mammogram for women aged 40 and over.",
+                  "enrollment_link": "https://portal.healthcorp.com/wellness/mammogram-enroll",
+                  "status": "overdue"
+                },
+                {
+                  "program_id": "wellness_flu_vaccine",
+                  "name": "Seasonal Flu Vaccination Program",
+                  "description": "Recommended yearly flu vaccination to reduce risk of illness.",
+                  "enrollment_link": "https://portal.healthcorp.com/wellness/flu-vaccine",
+                  "status": "due"
+                },
+                {
+                  "program_id": "wellness_cholesterol_screening",
+                  "name": "Cholesterol Screening Program",
+                  "description": "Routine blood cholesterol screening for cardiovascular health.",
+                  "enrollment_link": "https://portal.healthcorp.com/wellness/cholesterol-screening",
+                  "status": "due"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_type": "mammogram",
+                  "description": "Breast cancer screening overdue by 3 months.",
+                  "due_date": "2023-12-10",
+                  "last_completed": "2022-12-10",
+                  "status": "overdue"
+                },
+                {
+                  "gap_type": "flu_vaccine",
+                  "description": "Annual flu vaccine due for 2024 season.",
+                  "due_date": "2024-10-01",
+                  "last_completed": "2023-09-30",
+                  "status": "due"
+                },
+                {
+                  "gap_type": "cholesterol_screening",
+                  "description": "Cholesterol check due this year.",
+                  "due_date": "2024-06-01",
+                  "last_completed": "2023-05-29",
+                  "status": "due"
+                }
+              ],
+              "recommendations": [
+                {
+                  "type": "screening",
+                  "name": "Mammogram",
+                  "recommended_action": "Schedule a mammogram as soon as possible. Screening is overdue by 3 months."
+                },
+                {
+                  "type": "vaccine",
+                  "name": "Flu Vaccine",
+                  "recommended_action": "Schedule a flu vaccine for the 2024 season."
+                },
+                {
+                  "type": "screening",
+                  "name": "Cholesterol Screening",
+                  "recommended_action": "Schedule routine blood work to check cholesterol."
+                }
+              ],
+              "enrollment_options": {
+                "in_clinic": true,
+                "virtual_consult": false,
+                "at_home": false,
+                "locations": [
+                  {
+                    "location_id": "LOC12345",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "contact": "217-555-0199",
+                    "hours": "Mon-Fri 7am-7pm"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PROV-451002",
+              "member_id": "MEMBER-109822",
+              "appointment_details": {
+                "screenings": [
+                  {
+                    "type": "mammogram",
+                    "location_id": "LOC12345",
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "department": "Radiology Dept, Suite 110",
+                    "preferred_date": "2024-06-10"
+                  },
+                  {
+                    "type": "flu_vaccine",
+                    "location_id": "LOC12345",
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "department": "Immunization Suite, Room 204",
+                    "preferred_date": "2024-06-12"
+                  },
+                  {
+                    "type": "cholesterol_screening",
+                    "location_id": "LOC12345",
+                    "clinic_name": "Springfield Preventive Care Center",
+                    "address": "205 Wellness Ave, Springfield, IL 62701",
+                    "department": "Lab Services, Suite 101",
+                    "preferred_date": "2024-06-15"
+                  }
+                ]
+              }
+            },
+            "response": {
+              "appointment_id": "APT-993001",
+              "confirmation_code": "MAM-20240610-ABC123",
+              "location": {
+                "clinic_name": "Springfield Preventive Care Center",
+                "address": "205 Wellness Ave, Springfield, IL 62701",
+                "room": "Radiology Dept, Suite 110",
+                "contact": "217-555-0199"
+              },
+              "instructions": "Arrive 15 minutes early. Bring ID and insurance card. Do not use deodorant or lotion before your mammogram.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-022",
+      "input": {
+        "member_id": "A123456789",
+        "interests": [
+          "diabetes"
+        ],
+        "location": {
+          "address": "400 Main St, Cityville, ST 12345",
+          "latitude": 39.9001,
+          "longitude": -104.9867,
+          "zip": "12345"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "name": "YMCA Diabetes Prevention Program",
+            "type": "in-person",
+            "location": {
+              "address": "1234 Wellness Avenue, Cityville, ST 12345",
+              "distance_miles": 2.0,
+              "facility": "Cityville YMCA"
+            },
+            "description": "A CDC-recognized lifestyle change program designed to prevent type 2 diabetes through education, physical activity, and group support.",
+            "enrollment_link": "https://cityvilleymca.org/diabetes-prevention"
+          },
+          {
+            "name": "Mercy Diabetes Center",
+            "type": "in-person",
+            "location": {
+              "address": "789 Health Blvd, Cityville, ST 12345",
+              "distance_miles": 3.5,
+              "facility": "Mercy Hospital - Diabetes Center"
+            },
+            "description": "Comprehensive diabetes management and education by certified diabetes educators, including nutrition and medication management.",
+            "enrollment_link": "https://mercyhealth.org/services/diabetes-center"
+          },
+          {
+            "name": "United Health Virtual Diabetes Coaching",
+            "type": "virtual",
+            "location": null,
+            "description": "Personalized, online diabetes prevention and management coaching provided by United Health, accessible anywhere.",
+            "enrollment_link": "https://members.uhc.com/wellness/diabetes-coaching"
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [
+          "Consider enrolling in a diabetes prevention or management program to help control or reduce risk factors.",
+          "Both in-person and virtual options are available depending on your preference and location."
+        ],
+        "enrollment_options": {
+          "YMCA Diabetes Prevention Program": {
+            "type": "in-person",
+            "distance_miles": 2.0,
+            "enrollment_link": "https://cityvilleymca.org/diabetes-prevention"
+          },
+          "Mercy Diabetes Center": {
+            "type": "in-person",
+            "distance_miles": 3.5,
+            "enrollment_link": "https://mercyhealth.org/services/diabetes-center"
+          },
+          "United Health Virtual Diabetes Coaching": {
+            "type": "virtual",
+            "enrollment_link": "https://members.uhc.com/wellness/diabetes-coaching"
+          }
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-022",
+        "metadata": {
+          "audience": "Member",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "Find diabetes management programs near me",
+        "expected_high_level_answer": "3 programs available: YMCA Diabetes Prevention (2 miles),  Mercy Diabetes Center (3.5 miles),  Virtual coaching through United Health.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract the condition (\"diabetes\") and the user's location (address: \"400 Main St, Cityville, ST 12345\", latitude:"
+            },
+            {
+              "step_number": 2,
+              "description": "39.9001, longitude: -104.9867, zip: \"12345\") from the user prompt."
+            },
+            {
+              "step_number": 3,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='A123456789', interests=['diabetes'], location={'address': '400 Main St, Cityville, ST 12345', 'latitude':"
+            },
+            {
+              "step_number": 4,
+              "description": "39.9001, 'longitude': -104.9867, 'zip': '12345'})."
+            },
+            {
+              "step_number": 5,
+              "description": "3. Review the list of available diabetes management programs (including in-person and virtual options) from the tool output."
+            },
+            {
+              "step_number": 6,
+              "description": "4. Compose a response summarizing three programs: YMCA Diabetes Prevention Program (2 miles), Mercy Diabetes Center (3.5 miles), and United Health Virtual Diabetes Coaching, including their enrollment links."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "A123456789",
+              "interests": [
+                "diabetes"
+              ],
+              "location": {
+                "address": "400 Main St, Cityville, ST 12345",
+                "latitude": 39.9001,
+                "longitude": -104.9867,
+                "zip": "12345"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "name": "YMCA Diabetes Prevention Program",
+                  "type": "in-person",
+                  "location": {
+                    "address": "1234 Wellness Avenue, Cityville, ST 12345",
+                    "distance_miles": 2.0,
+                    "facility": "Cityville YMCA"
+                  },
+                  "description": "A CDC-recognized lifestyle change program designed to prevent type 2 diabetes through education, physical activity, and group support.",
+                  "enrollment_link": "https://cityvilleymca.org/diabetes-prevention"
+                },
+                {
+                  "name": "Mercy Diabetes Center",
+                  "type": "in-person",
+                  "location": {
+                    "address": "789 Health Blvd, Cityville, ST 12345",
+                    "distance_miles": 3.5,
+                    "facility": "Mercy Hospital - Diabetes Center"
+                  },
+                  "description": "Comprehensive diabetes management and education by certified diabetes educators, including nutrition and medication management.",
+                  "enrollment_link": "https://mercyhealth.org/services/diabetes-center"
+                },
+                {
+                  "name": "United Health Virtual Diabetes Coaching",
+                  "type": "virtual",
+                  "location": null,
+                  "description": "Personalized, online diabetes prevention and management coaching provided by United Health, accessible anywhere.",
+                  "enrollment_link": "https://members.uhc.com/wellness/diabetes-coaching"
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [
+                "Consider enrolling in a diabetes prevention or management program to help control or reduce risk factors.",
+                "Both in-person and virtual options are available depending on your preference and location."
+              ],
+              "enrollment_options": {
+                "YMCA Diabetes Prevention Program": {
+                  "type": "in-person",
+                  "distance_miles": 2.0,
+                  "enrollment_link": "https://cityvilleymca.org/diabetes-prevention"
+                },
+                "Mercy Diabetes Center": {
+                  "type": "in-person",
+                  "distance_miles": 3.5,
+                  "enrollment_link": "https://mercyhealth.org/services/diabetes-center"
+                },
+                "United Health Virtual Diabetes Coaching": {
+                  "type": "virtual",
+                  "enrollment_link": "https://members.uhc.com/wellness/diabetes-coaching"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-081",
+      "input": {
+        "member_id": "MEM-3201845",
+        "interests": [
+          "Heart Failure Management Program"
+        ],
+        "location": {
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62703"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "HF-MGMT-2024-001",
+            "name": "Heart Failure Management Program",
+            "description": "A comprehensive program to support patients with heart failure, including personalized care planning, medication management, lifestyle coaching, and regular monitoring.",
+            "eligibility": {
+              "age_range": "18-85",
+              "diagnosis_required": [
+                "Heart Failure"
+              ],
+              "exclusions": [
+                "Recent cardiac surgery (within 2 months)",
+                "End-stage renal disease"
+              ]
+            },
+            "duration_weeks": 12,
+            "enrollment_status": "available",
+            "enrollment_link": "https://patientportal.cardiocarehealth.com/programs/enroll/HF-MGMT-2024-001"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_id": "VAC-FLU-2024",
+            "description": "Annual influenza vaccination is due.",
+            "recommendation": "Schedule flu vaccination at your earliest convenience."
+          }
+        ],
+        "recommendations": [
+          {
+            "recommendation_id": "HF-DIET-001",
+            "text": "Adopt a low-sodium diet as recommended for heart failure management."
+          },
+          {
+            "recommendation_id": "HF-EXER-002",
+            "text": "Engage in light, regular physical activity as tolerated."
+          }
+        ],
+        "enrollment_options": {
+          "online": true,
+          "phone": true,
+          "in_person": false,
+          "contact_info": {
+            "phone_number": "+1-800-555-1433",
+            "online_portal": "https://patientportal.cardiocarehealth.com"
+          }
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-081",
+        "metadata": {
+          "audience": "Customer",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "I want to join heart failure management program",
+        "expected_high_level_answer": "Enrollment complete",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Parse member ID 'MEM-3201845', interest 'Heart Failure Management Program', and location (city: 'Springfield', state: 'IL', zip: '62703') from user request."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='MEM-3201845', interests=['Heart Failure Management Program'], location={'city': 'Springfield', 'state': 'IL', 'zip': '62703'}).",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "MEM-3201845",
+                  "interests": [
+                    "Heart Failure Management Program"
+                  ],
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62703"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "HF-MGMT-2024-001",
+                      "name": "Heart Failure Management Program",
+                      "description": "A comprehensive program to support patients with heart failure, including personalized care planning, medication management, lifestyle coaching, and regular monitoring.",
+                      "eligibility": {
+                        "age_range": "18-85",
+                        "diagnosis_required": [
+                          "Heart Failure"
+                        ],
+                        "exclusions": [
+                          "Recent cardiac surgery (within 2 months)",
+                          "End-stage renal disease"
+                        ]
+                      },
+                      "duration_weeks": 12,
+                      "enrollment_status": "available",
+                      "enrollment_link": "https://patientportal.cardiocarehealth.com/programs/enroll/HF-MGMT-2024-001"
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_id": "VAC-FLU-2024",
+                      "description": "Annual influenza vaccination is due.",
+                      "recommendation": "Schedule flu vaccination at your earliest convenience."
+                    }
+                  ],
+                  "recommendations": [
+                    {
+                      "recommendation_id": "HF-DIET-001",
+                      "text": "Adopt a low-sodium diet as recommended for heart failure management."
+                    },
+                    {
+                      "recommendation_id": "HF-EXER-002",
+                      "text": "Engage in light, regular physical activity as tolerated."
+                    }
+                  ],
+                  "enrollment_options": {
+                    "online": true,
+                    "phone": true,
+                    "in_person": false,
+                    "contact_info": {
+                      "phone_number": "+1-800-555-1433",
+                      "online_portal": "https://patientportal.cardiocarehealth.com"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='PROV-CCH-001', member_id='MEM-3201845', appointment_details={'program_id': 'HF-MGMT-2024-001', 'appointment_type': 'Program Enrollment Session', 'location': {'facility_name': 'CardioCare Health Heart Clinic', 'address': '1200 Wellness Avenue, Suite 220, Springfield, IL 62703', 'contact_number': '+1-217-555-0198'}, 'preferred_dates': ['2024-06-12'], 'instructions': 'Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.'}).",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "PROV-CCH-001",
+                  "member_id": "MEM-3201845",
+                  "appointment_details": {
+                    "program_id": "HF-MGMT-2024-001",
+                    "appointment_type": "Program Enrollment Session",
+                    "location": {
+                      "facility_name": "CardioCare Health Heart Clinic",
+                      "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                      "contact_number": "+1-217-555-0198"
+                    },
+                    "preferred_dates": [
+                      "2024-06-12"
+                    ],
+                    "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session."
+                  }
+                },
+                "response": {
+                  "appointment_id": "APPT-HF-20240612-10982",
+                  "confirmation_code": "CONF-HF-7128392",
+                  "location": {
+                    "facility_name": "CardioCare Health Heart Clinic",
+                    "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                    "contact_number": "+1-217-555-0198"
+                  },
+                  "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a response confirming enrollment completion and providing appointment details, including date, location, and instructions."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "MEM-3201845",
+              "interests": [
+                "Heart Failure Management Program"
+              ],
+              "location": {
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62703"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "HF-MGMT-2024-001",
+                  "name": "Heart Failure Management Program",
+                  "description": "A comprehensive program to support patients with heart failure, including personalized care planning, medication management, lifestyle coaching, and regular monitoring.",
+                  "eligibility": {
+                    "age_range": "18-85",
+                    "diagnosis_required": [
+                      "Heart Failure"
+                    ],
+                    "exclusions": [
+                      "Recent cardiac surgery (within 2 months)",
+                      "End-stage renal disease"
+                    ]
+                  },
+                  "duration_weeks": 12,
+                  "enrollment_status": "available",
+                  "enrollment_link": "https://patientportal.cardiocarehealth.com/programs/enroll/HF-MGMT-2024-001"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "VAC-FLU-2024",
+                  "description": "Annual influenza vaccination is due.",
+                  "recommendation": "Schedule flu vaccination at your earliest convenience."
+                }
+              ],
+              "recommendations": [
+                {
+                  "recommendation_id": "HF-DIET-001",
+                  "text": "Adopt a low-sodium diet as recommended for heart failure management."
+                },
+                {
+                  "recommendation_id": "HF-EXER-002",
+                  "text": "Engage in light, regular physical activity as tolerated."
+                }
+              ],
+              "enrollment_options": {
+                "online": true,
+                "phone": true,
+                "in_person": false,
+                "contact_info": {
+                  "phone_number": "+1-800-555-1433",
+                  "online_portal": "https://patientportal.cardiocarehealth.com"
+                }
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PROV-CCH-001",
+              "member_id": "MEM-3201845",
+              "appointment_details": {
+                "program_id": "HF-MGMT-2024-001",
+                "appointment_type": "Program Enrollment Session",
+                "location": {
+                  "facility_name": "CardioCare Health Heart Clinic",
+                  "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                  "contact_number": "+1-217-555-0198"
+                },
+                "preferred_dates": [
+                  "2024-06-12"
+                ],
+                "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session."
+              }
+            },
+            "response": {
+              "appointment_id": "APPT-HF-20240612-10982",
+              "confirmation_code": "CONF-HF-7128392",
+              "location": {
+                "facility_name": "CardioCare Health Heart Clinic",
+                "address": "1200 Wellness Avenue, Suite 220, Springfield, IL 62703",
+                "contact_number": "+1-217-555-0198"
+              },
+              "instructions": "Please arrive 15 minutes early. Bring your current medication list and recent lab reports. Fasting is not required for this session.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-065",
+      "input": {
+        "member_id": "U12345678",
+        "interests": [
+          "Comprehensive Wellness & Lifestyle Program"
+        ],
+        "location": {
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62704"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "WLP-2025-001",
+            "name": "Comprehensive Wellness & Lifestyle Program",
+            "description": "A holistic program focused on physical activity, nutritional counseling, stress management, and preventive health screenings.",
+            "eligibility": {
+              "covered_plans": [
+                "Platinum Plus",
+                "Gold Secure"
+              ],
+              "age_range": [
+                18,
+                65
+              ],
+              "location_restrictions": null,
+              "enrollment_period": "2025-01-01 to 2025-12-31"
+            },
+            "cost": {
+              "covered": false,
+              "standard_fee": 499.99,
+              "discounts": [
+                "Employee Wellness Discount"
+              ]
+            },
+            "enrollment_url": "https://memberportal.healthfirst.com/wellness/enroll/WLP-2025-001",
+            "provider": {
+              "provider_id": "WELL-NET-034",
+              "name": "HealthFirst Wellness Network",
+              "contact": "+1-800-555-9543"
+            }
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [],
+        "enrollment_options": {
+          "direct_pay": true,
+          "installments": true,
+          "covered_by_employer": false,
+          "financial_aid_available": false
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-065",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "I'd like to enroll in a wellness program that's not included in my current coverage",
+        "expected_high_level_answer": "Your request for enrollment in wellness program #WLP-2025-001 was denied, as it is not covered under your current health plan. For assistance or alternative options, please contact member support.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Get_Coverage_Details"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Extract the user's interest in enrolling in the \"Comprehensive Wellness & Lifestyle Program\" from the user prompt."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='U12345678', interests=['Comprehensive Wellness & Lifestyle Program'], location={'city': 'Springfield', 'state': 'IL', 'zip': '62704'}).",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "U12345678",
+                  "interests": [
+                    "Comprehensive Wellness & Lifestyle Program"
+                  ],
+                  "location": {
+                    "city": "Springfield",
+                    "state": "IL",
+                    "zip": "62704"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "WLP-2025-001",
+                      "name": "Comprehensive Wellness & Lifestyle Program",
+                      "description": "A holistic program focused on physical activity, nutritional counseling, stress management, and preventive health screenings.",
+                      "eligibility": {
+                        "covered_plans": [
+                          "Platinum Plus",
+                          "Gold Secure"
+                        ],
+                        "age_range": [
+                          18,
+                          65
+                        ],
+                        "location_restrictions": null,
+                        "enrollment_period": "2025-01-01 to 2025-12-31"
+                      },
+                      "cost": {
+                        "covered": false,
+                        "standard_fee": 499.99,
+                        "discounts": [
+                          "Employee Wellness Discount"
+                        ]
+                      },
+                      "enrollment_url": "https://memberportal.healthfirst.com/wellness/enroll/WLP-2025-001",
+                      "provider": {
+                        "provider_id": "WELL-NET-034",
+                        "name": "HealthFirst Wellness Network",
+                        "contact": "+1-800-555-9543"
+                      }
+                    }
+                  ],
+                  "preventive_gaps": [],
+                  "recommendations": [],
+                  "enrollment_options": {
+                    "direct_pay": true,
+                    "installments": true,
+                    "covered_by_employer": false,
+                    "financial_aid_available": false
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Coverage_Details(member_id='U12345678', service_type='Comprehensive Wellness & Lifestyle Program', provider_id='WELL-NET-034').",
+              "tool_call": {
+                "tool": "Get_Coverage_Details",
+                "parameters": {
+                  "member_id": "U12345678",
+                  "service_type": "Comprehensive Wellness & Lifestyle Program",
+                  "provider_id": "WELL-NET-034"
+                },
+                "response": {
+                  "covered": false,
+                  "coverage_details": {
+                    "plan_name": "Silver Advantage",
+                    "plan_id": "HFA-2024-SILV",
+                    "covered_services": [
+                      "Annual physical exam",
+                      "Immunizations",
+                      "Basic preventive screenings"
+                    ],
+                    "excluded_services": [
+                      "Comprehensive Wellness & Lifestyle Program (WLP-2025-001)",
+                      "Personal nutrition coaching",
+                      "Specialty fitness programs"
+                    ],
+                    "policy_document_url": "https://docs.healthfirst.com/member/silver-advantage-policy-2024.pdf"
+                  },
+                  "cost_estimate": {
+                    "program_id": "WLP-2025-001",
+                    "member_cost": 499.99,
+                    "insurance_payment": 0,
+                    "potential_discounts": []
+                  },
+                  "limitations": [
+                    "Wellness program enrollment limited to covered plans: Platinum Plus, Gold Secure.",
+                    "Not available as an add-on to Silver Advantage."
+                  ],
+                  "prior_auth_required": false
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose a denial response indicating that the requested program (WLP-2025-001) is not covered under the current plan (\"Silver Advantage\") and provide instructions for contacting member support for assistance or alternatives."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "U12345678",
+              "interests": [
+                "Comprehensive Wellness & Lifestyle Program"
+              ],
+              "location": {
+                "city": "Springfield",
+                "state": "IL",
+                "zip": "62704"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "WLP-2025-001",
+                  "name": "Comprehensive Wellness & Lifestyle Program",
+                  "description": "A holistic program focused on physical activity, nutritional counseling, stress management, and preventive health screenings.",
+                  "eligibility": {
+                    "covered_plans": [
+                      "Platinum Plus",
+                      "Gold Secure"
+                    ],
+                    "age_range": [
+                      18,
+                      65
+                    ],
+                    "location_restrictions": null,
+                    "enrollment_period": "2025-01-01 to 2025-12-31"
+                  },
+                  "cost": {
+                    "covered": false,
+                    "standard_fee": 499.99,
+                    "discounts": [
+                      "Employee Wellness Discount"
+                    ]
+                  },
+                  "enrollment_url": "https://memberportal.healthfirst.com/wellness/enroll/WLP-2025-001",
+                  "provider": {
+                    "provider_id": "WELL-NET-034",
+                    "name": "HealthFirst Wellness Network",
+                    "contact": "+1-800-555-9543"
+                  }
+                }
+              ],
+              "preventive_gaps": [],
+              "recommendations": [],
+              "enrollment_options": {
+                "direct_pay": true,
+                "installments": true,
+                "covered_by_employer": false,
+                "financial_aid_available": false
+              }
+            }
+          },
+          {
+            "tool": "Get_Coverage_Details",
+            "parameters": {
+              "member_id": "U12345678",
+              "service_type": "Comprehensive Wellness & Lifestyle Program",
+              "provider_id": "WELL-NET-034"
+            },
+            "response": {
+              "covered": false,
+              "coverage_details": {
+                "plan_name": "Silver Advantage",
+                "plan_id": "HFA-2024-SILV",
+                "covered_services": [
+                  "Annual physical exam",
+                  "Immunizations",
+                  "Basic preventive screenings"
+                ],
+                "excluded_services": [
+                  "Comprehensive Wellness & Lifestyle Program (WLP-2025-001)",
+                  "Personal nutrition coaching",
+                  "Specialty fitness programs"
+                ],
+                "policy_document_url": "https://docs.healthfirst.com/member/silver-advantage-policy-2024.pdf"
+              },
+              "cost_estimate": {
+                "program_id": "WLP-2025-001",
+                "member_cost": 499.99,
+                "insurance_payment": 0,
+                "potential_discounts": []
+              },
+              "limitations": [
+                "Wellness program enrollment limited to covered plans: Platinum Plus, Gold Secure.",
+                "Not available as an add-on to Silver Advantage."
+              ],
+              "prior_auth_required": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-064",
+      "input": {
+        "member_id": "MEM-2025-00750",
+        "interests": [
+          "nutrition"
+        ],
+        "location": {
+          "city": "Metropolis",
+          "state": "NY",
+          "address": "789 Central Ave, Metropolis, NY 10016"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "CON-2025-00150",
+            "name": "Nutrition Consultation",
+            "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+            "provider_id": "PROV-NUTR-00201",
+            "available_dates": [
+              "2025-06-18",
+              "2025-06-20",
+              "2025-06-25"
+            ],
+            "location": {
+              "name": "HealthFirst Wellness Clinic",
+              "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+              "contact": "212-555-1867",
+              "room": "Consult Room 12"
+            }
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_id": "GAP-2025-0340",
+            "description": "Annual nutritional assessment overdue",
+            "recommendation": "Schedule a consultation with a licensed nutritionist."
+          }
+        ],
+        "recommendations": [
+          "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+        ],
+        "enrollment_options": {
+          "in_person": true,
+          "virtual": true,
+          "languages_available": [
+            "English",
+            "Spanish"
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-064",
+        "metadata": {
+          "audience": "Patient",
+          "category": "Health & Wellness"
+        },
+        "user_prompt": "Can I schedule a consultation with a nutritionist?",
+        "expected_high_level_answer": "Nutrition consult #CON-2025-00150 scheduled for June 20, 2025. #APT-2025-00151.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Create_Appointment"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Identify that the user wishes to schedule a nutrition consultation."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Get_Wellness_Programs(member_id='MEM-2025-00750', interests=['nutrition'], location={'city': 'Metropolis', 'state': 'NY', 'address': '789 Central Ave, Metropolis, NY 10016'})",
+              "tool_call": {
+                "tool": "Get_Wellness_Programs",
+                "parameters": {
+                  "member_id": "MEM-2025-00750",
+                  "interests": [
+                    "nutrition"
+                  ],
+                  "location": {
+                    "city": "Metropolis",
+                    "state": "NY",
+                    "address": "789 Central Ave, Metropolis, NY 10016"
+                  }
+                },
+                "response": {
+                  "programs": [
+                    {
+                      "program_id": "CON-2025-00150",
+                      "name": "Nutrition Consultation",
+                      "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+                      "provider_id": "PROV-NUTR-00201",
+                      "available_dates": [
+                        "2025-06-18",
+                        "2025-06-20",
+                        "2025-06-25"
+                      ],
+                      "location": {
+                        "name": "HealthFirst Wellness Clinic",
+                        "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                        "contact": "212-555-1867",
+                        "room": "Consult Room 12"
+                      }
+                    }
+                  ],
+                  "preventive_gaps": [
+                    {
+                      "gap_id": "GAP-2025-0340",
+                      "description": "Annual nutritional assessment overdue",
+                      "recommendation": "Schedule a consultation with a licensed nutritionist."
+                    }
+                  ],
+                  "recommendations": [
+                    "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+                  ],
+                  "enrollment_options": {
+                    "in_person": true,
+                    "virtual": true,
+                    "languages_available": [
+                      "English",
+                      "Spanish"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Create_Appointment(provider_id='PROV-NUTR-00201', member_id='MEM-2025-00750', appointment_details={'program_id': 'CON-2025-00150', 'date': '2025-06-20', 'location': {'name': 'HealthFirst Wellness Clinic', 'address': '123 Wellness Blvd, Suite 400, Metropolis, NY 10017', 'contact': '212-555-1867', 'room': 'Consult Room 12'}, 'mode': 'in_person'})",
+              "tool_call": {
+                "tool": "Create_Appointment",
+                "parameters": {
+                  "provider_id": "PROV-NUTR-00201",
+                  "member_id": "MEM-2025-00750",
+                  "appointment_details": {
+                    "program_id": "CON-2025-00150",
+                    "date": "2025-06-20",
+                    "location": {
+                      "name": "HealthFirst Wellness Clinic",
+                      "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                      "contact": "212-555-1867",
+                      "room": "Consult Room 12"
+                    },
+                    "mode": "in_person"
+                  }
+                },
+                "response": {
+                  "appointment_id": "APT-2025-00151",
+                  "confirmation_code": "NF8Q3LW5",
+                  "location": {
+                    "name": "HealthFirst Wellness Clinic",
+                    "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                    "contact": "212-555-1867",
+                    "room": "Consult Room 12"
+                  },
+                  "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+                  "reminder_scheduled": true
+                }
+              }
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose and send response confirming nutrition consultation appointment details (program ID, date, appointment ID, location, instructions) to the user."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "MEM-2025-00750",
+              "interests": [
+                "nutrition"
+              ],
+              "location": {
+                "city": "Metropolis",
+                "state": "NY",
+                "address": "789 Central Ave, Metropolis, NY 10016"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "CON-2025-00150",
+                  "name": "Nutrition Consultation",
+                  "description": "Personalized dietary assessment and meal planning with a licensed nutritionist.",
+                  "provider_id": "PROV-NUTR-00201",
+                  "available_dates": [
+                    "2025-06-18",
+                    "2025-06-20",
+                    "2025-06-25"
+                  ],
+                  "location": {
+                    "name": "HealthFirst Wellness Clinic",
+                    "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                    "contact": "212-555-1867",
+                    "room": "Consult Room 12"
+                  }
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "GAP-2025-0340",
+                  "description": "Annual nutritional assessment overdue",
+                  "recommendation": "Schedule a consultation with a licensed nutritionist."
+                }
+              ],
+              "recommendations": [
+                "We recommend booking a nutrition consultation to address your preventive care gap and optimize dietary habits."
+              ],
+              "enrollment_options": {
+                "in_person": true,
+                "virtual": true,
+                "languages_available": [
+                  "English",
+                  "Spanish"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Create_Appointment",
+            "parameters": {
+              "provider_id": "PROV-NUTR-00201",
+              "member_id": "MEM-2025-00750",
+              "appointment_details": {
+                "program_id": "CON-2025-00150",
+                "date": "2025-06-20",
+                "location": {
+                  "name": "HealthFirst Wellness Clinic",
+                  "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                  "contact": "212-555-1867",
+                  "room": "Consult Room 12"
+                },
+                "mode": "in_person"
+              }
+            },
+            "response": {
+              "appointment_id": "APT-2025-00151",
+              "confirmation_code": "NF8Q3LW5",
+              "location": {
+                "name": "HealthFirst Wellness Clinic",
+                "address": "123 Wellness Blvd, Suite 400, Metropolis, NY 10017",
+                "contact": "212-555-1867",
+                "room": "Consult Room 12"
+              },
+              "instructions": "Please arrive 10 minutes before your appointment. Bring a list of current medications and recent lab results if available. Fasting is not required. For virtual visits, a secure video link will be sent to your registered email.",
+              "reminder_scheduled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test_case_id": "TC-101",
+      "input": {
+        "member_id": "USER123456",
+        "interests": [
+          "health risk assessment",
+          "fitness tracking"
+        ],
+        "location": {
+          "city": "Chicago",
+          "state": "IL",
+          "country": "USA"
+        }
+      },
+      "output": {
+        "programs": [
+          {
+            "program_id": "HRA2025-START",
+            "name": "2025 Health Risk Assessment",
+            "description": "A comprehensive health risk assessment covering medical history, lifestyle, and biometric screening for 2025.",
+            "status": "in_progress",
+            "completion_percent": 5,
+            "current_question": 1,
+            "total_questions": 20,
+            "engagement_level": 60,
+            "program_url": "https://portal.healthsys.com/wellness/hra2025",
+            "next_action": "Continue to question 2"
+          }
+        ],
+        "preventive_gaps": [
+          {
+            "gap_id": "FITNESS-GOALS",
+            "description": "You are at 75% of your daily step target.",
+            "recommendation": "Aim for 10,000 steps/day for optimal wellness."
+          }
+        ],
+        "recommendations": [
+          {
+            "type": "fitness",
+            "text": "Maintain or increase daily physical activity to reach your 10,000 step goal."
+          },
+          {
+            "type": "engagement",
+            "text": "Complete your HRA to receive personalized wellness recommendations."
+          }
+        ],
+        "enrollment_options": {
+          "available": [
+            {
+              "program_id": "WELLSTEP-TRACK",
+              "name": "Step Tracking Challenge",
+              "enroll_url": "https://portal.healthsys.com/wellness/enroll/step-track"
+            }
+          ],
+          "current_enrollment": [
+            "HRA2025-START"
+          ]
+        }
+      },
+      "complete_test_case": {
+        "test_case_id": "TC-101",
+        "metadata": {
+          "audience": "Member",
+          "category": " Health & Wellness"
+        },
+        "user_prompt": "Start a 2025 Health Risk Assessment (HRA) and track my current fitness goals.",
+        "expected_high_level_answer": "Your 2025 HRA has been started — 5% complete (Question 1 of 20). Fitness progress: 7,500 steps/day, which is 75% of your 10,000 step goal. Current engagement level: 60%. Continue your assessment and wellness tracking in the Health Portal.",
+        "intent": null,
+        "execution_flow": {
+          "tools_sequence": [
+            "Get_Wellness_Programs",
+            "Update_Member_Info",
+            "Get_Health_Records"
+          ],
+          "detailed_steps": [
+            {
+              "step_number": 1,
+              "description": "1. Invoke Get_Wellness_Programs with member_id='USER123456', interests=['health risk assessment', 'fitness tracking'], and location={'city': 'Chicago', 'state': 'IL', 'country': 'USA'} to identify available wellness programs and start the 2025 Health Risk Assessment."
+            },
+            {
+              "step_number": 2,
+              "description": "2. Invoke Update_Member_Info with member_id='USER123456', updates={'hra_progress': '5%', 'hra_current_question': 1}, and effective_date='2025-06-13' to update the member’s HRA progress."
+            },
+            {
+              "step_number": 3,
+              "description": "3. Invoke Get_Health_Records with member_id='USER123456', record_type='fitness_tracking', and date_range={'start': '2025-06-13', 'end': '2025-06-13'} to retrieve the user's current fitness data (steps)."
+            },
+            {
+              "step_number": 4,
+              "description": "4. Compose response summarizing the HRA progress (5% complete, Question 1 of 20), current step count (7,500 steps/day, 75% of goal), engagement level (60%), and provide a link to continue the assessment in the Health Portal."
+            }
+          ]
+        },
+        "tool_interactions": [
+          {
+            "tool": "Get_Wellness_Programs",
+            "parameters": {
+              "member_id": "USER123456",
+              "interests": [
+                "health risk assessment",
+                "fitness tracking"
+              ],
+              "location": {
+                "city": "Chicago",
+                "state": "IL",
+                "country": "USA"
+              }
+            },
+            "response": {
+              "programs": [
+                {
+                  "program_id": "HRA2025-START",
+                  "name": "2025 Health Risk Assessment",
+                  "description": "A comprehensive health risk assessment covering medical history, lifestyle, and biometric screening for 2025.",
+                  "status": "in_progress",
+                  "completion_percent": 5,
+                  "current_question": 1,
+                  "total_questions": 20,
+                  "engagement_level": 60,
+                  "program_url": "https://portal.healthsys.com/wellness/hra2025",
+                  "next_action": "Continue to question 2"
+                }
+              ],
+              "preventive_gaps": [
+                {
+                  "gap_id": "FITNESS-GOALS",
+                  "description": "You are at 75% of your daily step target.",
+                  "recommendation": "Aim for 10,000 steps/day for optimal wellness."
+                }
+              ],
+              "recommendations": [
+                {
+                  "type": "fitness",
+                  "text": "Maintain or increase daily physical activity to reach your 10,000 step goal."
+                },
+                {
+                  "type": "engagement",
+                  "text": "Complete your HRA to receive personalized wellness recommendations."
+                }
+              ],
+              "enrollment_options": {
+                "available": [
+                  {
+                    "program_id": "WELLSTEP-TRACK",
+                    "name": "Step Tracking Challenge",
+                    "enroll_url": "https://portal.healthsys.com/wellness/enroll/step-track"
+                  }
+                ],
+                "current_enrollment": [
+                  "HRA2025-START"
+                ]
+              }
+            }
+          },
+          {
+            "tool": "Update_Member_Info",
+            "parameters": {
+              "member_id": "USER123456",
+              "updates": {
+                "hra_progress": "5%",
+                "hra_current_question": 1
+              },
+              "effective_date": "2025-06-13"
+            },
+            "response": {
+              "update_status": "success",
+              "updated_fields": [
+                {
+                  "field": "hra_progress",
+                  "old_value": "0%",
+                  "new_value": "5%"
+                },
+                {
+                  "field": "hra_current_question",
+                  "old_value": "none",
+                  "new_value": 1
+                }
+              ],
+              "confirmation_id": "UPD-HRA-69832",
+              "next_steps": [
+                "Continue the HRA assessment at https://portal.healthsys.com/wellness/hra2025"
+              ]
+            }
+          },
+          {
+            "tool": "Get_Health_Records",
+            "parameters": {
+              "member_id": "USER123456",
+              "record_type": "fitness_tracking",
+              "date_range": {
+                "start": "2025-06-13",
+                "end": "2025-06-13"
+              }
+            },
+            "response": {
+              "records": [
+                {
+                  "type": "fitness_tracking",
+                  "metric": "steps",
+                  "date": "2025-06-13",
+                  "value": 7500,
+                  "goal": 10000,
+                  "goal_percent": 75
+                }
+              ],
+              "immunizations": [],
+              "medications": [],
+              "download_options": {
+                "pdf_url": "https://portal.healthsys.com/records/download?record=fitness_steps&date=2025-06-13",
+                "csv_url": "https://portal.healthsys.com/records/download-csv?record=fitness_steps&date=2025-06-13"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

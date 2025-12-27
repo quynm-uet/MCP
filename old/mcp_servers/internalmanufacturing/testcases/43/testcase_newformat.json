@@ -1,0 +1,267 @@
+{
+  "test_case_id": "TC-043",
+  "metadata": {
+    "audience": "Lean Coordinator",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Validate Cell 7 takt time attainment and line balancing per standard work chart",
+  "expected_high_level_answer": "Cell 7 lean metrics: Takt=5.2min (customer demand) Cycle=4.8min (-8% = good). Line balance: 91% (target 95%). Operator loading: OP1=4.7min OP2=4.8min OP3=4.4min. Standard WIP: 4 units. First pass yield: 97.3%. Andon response: 45sec avg. Recommendation: Redistribute 0.4min from OP2 to OP3",
+  "intent": "Production Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "analyze_quality_data",
+      "generate_analytics_reports"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify Cell 7 and lean metrics requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve Cell 7 production metrics",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "CELL-07",
+            "timeframe": "current_shift",
+            "metrics": [
+              "cycle_time",
+              "takt_time",
+              "line_balance",
+              "operator_loading"
+            ]
+          },
+          "response": {
+            "line_id": "CELL-07",
+            "takt_time": 5.2,
+            "cycle_time": 4.8,
+            "cycle_vs_takt": -7.7,
+            "line_balance": 91,
+            "target_balance": 95,
+            "operator_loading": [
+              {
+                "operator": "OP1",
+                "cycle_time": 4.7,
+                "utilization": 90.4
+              },
+              {
+                "operator": "OP2",
+                "cycle_time": 4.8,
+                "utilization": 92.3
+              },
+              {
+                "operator": "OP3",
+                "cycle_time": 4.4,
+                "utilization": 84.6
+              }
+            ],
+            "standard_wip": 4,
+            "current_wip": 4,
+            "andon_response_time": 45,
+            "shift": "Day Shift"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call analyze_quality_data to get first pass yield data",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "line": "CELL-07",
+            "date_range": "current_shift",
+            "metrics": [
+              "first_pass_yield",
+              "defects"
+            ],
+            "analysis_type": "line_performance"
+          },
+          "response": {
+            "line": "CELL-07",
+            "first_pass_yield": 97.3,
+            "total_units": 450,
+            "passed_units": 438,
+            "defects": 12,
+            "defect_categories": [
+              {
+                "type": "Assembly",
+                "count": 7,
+                "percentage": 58.3
+              },
+              {
+                "type": "Component",
+                "count": 5,
+                "percentage": 41.7
+              }
+            ],
+            "quality_trend": "stable"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call generate_analytics_reports for line balancing recommendations",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "line_balancing_analysis",
+            "line": "CELL-07",
+            "include_recommendations": true
+          },
+          "response": {
+            "line": "CELL-07",
+            "analysis_type": "line_balancing",
+            "current_efficiency": 91,
+            "bottleneck_station": "OP2",
+            "idle_time_analysis": {
+              "OP1": 0.5,
+              "OP2": 0.4,
+              "OP3": 0.8
+            },
+            "recommendations": [
+              {
+                "action": "Redistribute work",
+                "details": "Move 0.4min task from OP2 to OP3",
+                "expected_improvement": "Balance to 94%"
+              },
+              {
+                "action": "Standard work update",
+                "details": "Update standard work chart after redistribution"
+              }
+            ],
+            "projected_results": {
+              "new_balance": 94,
+              "operator_loading_after": {
+                "OP1": 4.7,
+                "OP2": 4.4,
+                "OP3": 4.8
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize lean metrics and provide recommendations",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "CELL-07",
+        "timeframe": "current_shift",
+        "metrics": [
+          "cycle_time",
+          "takt_time",
+          "line_balance",
+          "operator_loading"
+        ]
+      },
+      "response": {
+        "line_id": "CELL-07",
+        "takt_time": 5.2,
+        "cycle_time": 4.8,
+        "cycle_vs_takt": -7.7,
+        "line_balance": 91,
+        "target_balance": 95,
+        "operator_loading": [
+          {
+            "operator": "OP1",
+            "cycle_time": 4.7,
+            "utilization": 90.4
+          },
+          {
+            "operator": "OP2",
+            "cycle_time": 4.8,
+            "utilization": 92.3
+          },
+          {
+            "operator": "OP3",
+            "cycle_time": 4.4,
+            "utilization": 84.6
+          }
+        ],
+        "standard_wip": 4,
+        "current_wip": 4,
+        "andon_response_time": 45,
+        "shift": "Day Shift"
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "line": "CELL-07",
+        "date_range": "current_shift",
+        "metrics": [
+          "first_pass_yield",
+          "defects"
+        ],
+        "analysis_type": "line_performance"
+      },
+      "response": {
+        "line": "CELL-07",
+        "first_pass_yield": 97.3,
+        "total_units": 450,
+        "passed_units": 438,
+        "defects": 12,
+        "defect_categories": [
+          {
+            "type": "Assembly",
+            "count": 7,
+            "percentage": 58.3
+          },
+          {
+            "type": "Component",
+            "count": 5,
+            "percentage": 41.7
+          }
+        ],
+        "quality_trend": "stable"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "line_balancing_analysis",
+        "line": "CELL-07",
+        "include_recommendations": true
+      },
+      "response": {
+        "line": "CELL-07",
+        "analysis_type": "line_balancing",
+        "current_efficiency": 91,
+        "bottleneck_station": "OP2",
+        "idle_time_analysis": {
+          "OP1": 0.5,
+          "OP2": 0.4,
+          "OP3": 0.8
+        },
+        "recommendations": [
+          {
+            "action": "Redistribute work",
+            "details": "Move 0.4min task from OP2 to OP3",
+            "expected_improvement": "Balance to 94%"
+          },
+          {
+            "action": "Standard work update",
+            "details": "Update standard work chart after redistribution"
+          }
+        ],
+        "projected_results": {
+          "new_balance": 94,
+          "operator_loading_after": {
+            "OP1": 4.7,
+            "OP2": 4.4,
+            "OP3": 4.8
+          }
+        }
+      }
+    }
+  ]
+}

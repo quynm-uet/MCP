@@ -1,0 +1,404 @@
+{
+  "test_case_id": "TC-069",
+  "user_prompt": "Is your product packaging recyclable?",
+  "expected_high_level_answer": "Mostly, yes! Our standard boxes and paper void fill are recyclable. We're aiming for 100% recyclable or reusable. Our sustainability page has more specific material info.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Inquire about packaging recyclability",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_SharePoint_ProductCatalog",
+      "Query_PLM_Specifications"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Search product catalog for specifications and alternatives",
+        "tool_call": {
+          "tool": "Search_SharePoint_ProductCatalog"
+        },
+        "parameters": {
+          "query": "packaging recyclability policy",
+          "type": "sustainability_report"
+        },
+        "response": {
+          "results": [
+            {
+              "product_id": "PKG-1001",
+              "product_name": "ACME Standard Corrugated Shipping Box",
+              "model": "BX-CORR-2024",
+              "type": "Shipping Box",
+              "material": "Recycled Kraft Paperboard",
+              "base_part": "BX-SERIES",
+              "specifications": {
+                "weight": "0.85 kg",
+                "dimensions": "400x300x200 mm",
+                "color": "Brown",
+                "power_rating": null,
+                "other_specs": {
+                  "recyclability": "100% curbside recyclable",
+                  "contains_recycled_content": "80% post-consumer",
+                  "reusable": "Yes"
+                }
+              },
+              "alternatives": [
+                {
+                  "product_id": "PKG-1023",
+                  "product_name": "ACME Returnable Poly Mailer",
+                  "model": "PM-REC-22",
+                  "type": "Mailer",
+                  "material": "Recyclable Polyethylene",
+                  "base_part": "PM-SERIES"
+                }
+              ],
+              "availability_status": "Active",
+              "last_updated": "2024-05-17",
+              "catalog_url": "https://intranet.acme-mfg.com/product-catalog/PKG-1001"
+            },
+            {
+              "product_id": "VOID-500",
+              "product_name": "ACME Paper Void Fill",
+              "model": "VF-PAPER-2024",
+              "type": "Packaging Void Fill",
+              "material": "Recycled Paper",
+              "base_part": "VF-SERIES",
+              "specifications": {
+                "weight": "0.15 kg",
+                "dimensions": "Variable",
+                "color": "Brown",
+                "power_rating": null,
+                "other_specs": {
+                  "recyclability": "100% curbside recyclable",
+                  "contains_recycled_content": "100%",
+                  "reusable": "Yes"
+                }
+              },
+              "alternatives": [],
+              "availability_status": "Active",
+              "last_updated": "2024-05-17",
+              "catalog_url": "https://intranet.acme-mfg.com/product-catalog/VOID-500"
+            }
+          ],
+          "total_results": 2,
+          "query_info": {
+            "query": "packaging recyclability policy",
+            "model": null,
+            "type": "sustainability_report",
+            "material": null,
+            "base_part": null
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "PKG-1001",
+          "revision": "latest",
+          "spec_category": "material",
+          "include_bom": false,
+          "cad_format": "PDF"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "PKG-1001",
+              "revision": "E",
+              "description": "Standard Corrugated Shipping Box, 400x300x200mm",
+              "specifications": {
+                "dimensions": {
+                  "length": 400,
+                  "width": 300,
+                  "height": 200,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 0.85,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "Recycled Kraft Paper, 80% post-consumer",
+                  "finish": "Uncoated",
+                  "hardness": null
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": []
+                },
+                "mtbf": null,
+                "operating_temp": {
+                  "min": 0,
+                  "max": 60,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/docs/PKG-1001-datasheet-vE.pdf",
+                  "revision": "E",
+                  "release_date": "2024-02-08"
+                },
+                {
+                  "type": "test_report",
+                  "url": "https://intranet.acme-mfg.com/compliance/recyclability/PKG-1001-report.pdf",
+                  "revision": "E",
+                  "release_date": "2024-02-10"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "ISO 14021",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/certificates/ISO14021-PKG-1001.pdf"
+                }
+              ]
+            },
+            {
+              "part_number": "VOID-500",
+              "revision": "C",
+              "description": "Paper Void Fill, recycled content",
+              "specifications": {
+                "dimensions": {
+                  "length": 1000,
+                  "width": 300,
+                  "height": 0.2,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 0.15,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "100% Recycled Paper",
+                  "finish": "Uncoated",
+                  "hardness": null
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": []
+                },
+                "mtbf": null,
+                "operating_temp": {
+                  "min": 0,
+                  "max": 60,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/docs/VOID-500-datasheet-vC.pdf",
+                  "revision": "C",
+                  "release_date": "2023-09-28"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "ISO 14021",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/certificates/ISO14021-VOID-500.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_SharePoint_ProductCatalog",
+      "parameters": {
+        "query": "packaging recyclability policy",
+        "type": "sustainability_report"
+      },
+      "response": {
+        "results": [
+          {
+            "product_id": "PKG-1001",
+            "product_name": "ACME Standard Corrugated Shipping Box",
+            "model": "BX-CORR-2024",
+            "type": "Shipping Box",
+            "material": "Recycled Kraft Paperboard",
+            "base_part": "BX-SERIES",
+            "specifications": {
+              "weight": "0.85 kg",
+              "dimensions": "400x300x200 mm",
+              "color": "Brown",
+              "power_rating": null,
+              "other_specs": {
+                "recyclability": "100% curbside recyclable",
+                "contains_recycled_content": "80% post-consumer",
+                "reusable": "Yes"
+              }
+            },
+            "alternatives": [
+              {
+                "product_id": "PKG-1023",
+                "product_name": "ACME Returnable Poly Mailer",
+                "model": "PM-REC-22",
+                "type": "Mailer",
+                "material": "Recyclable Polyethylene",
+                "base_part": "PM-SERIES"
+              }
+            ],
+            "availability_status": "Active",
+            "last_updated": "2024-05-17",
+            "catalog_url": "https://intranet.acme-mfg.com/product-catalog/PKG-1001"
+          },
+          {
+            "product_id": "VOID-500",
+            "product_name": "ACME Paper Void Fill",
+            "model": "VF-PAPER-2024",
+            "type": "Packaging Void Fill",
+            "material": "Recycled Paper",
+            "base_part": "VF-SERIES",
+            "specifications": {
+              "weight": "0.15 kg",
+              "dimensions": "Variable",
+              "color": "Brown",
+              "power_rating": null,
+              "other_specs": {
+                "recyclability": "100% curbside recyclable",
+                "contains_recycled_content": "100%",
+                "reusable": "Yes"
+              }
+            },
+            "alternatives": [],
+            "availability_status": "Active",
+            "last_updated": "2024-05-17",
+            "catalog_url": "https://intranet.acme-mfg.com/product-catalog/VOID-500"
+          }
+        ],
+        "total_results": 2,
+        "query_info": {
+          "query": "packaging recyclability policy",
+          "model": null,
+          "type": "sustainability_report",
+          "material": null,
+          "base_part": null
+        }
+      }
+    },
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "PKG-1001",
+        "revision": "latest",
+        "spec_category": "material",
+        "include_bom": false,
+        "cad_format": "PDF"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "PKG-1001",
+            "revision": "E",
+            "description": "Standard Corrugated Shipping Box, 400x300x200mm",
+            "specifications": {
+              "dimensions": {
+                "length": 400,
+                "width": 300,
+                "height": 200,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 0.85,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "Recycled Kraft Paper, 80% post-consumer",
+                "finish": "Uncoated",
+                "hardness": null
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": []
+              },
+              "mtbf": null,
+              "operating_temp": {
+                "min": 0,
+                "max": 60,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/docs/PKG-1001-datasheet-vE.pdf",
+                "revision": "E",
+                "release_date": "2024-02-08"
+              },
+              {
+                "type": "test_report",
+                "url": "https://intranet.acme-mfg.com/compliance/recyclability/PKG-1001-report.pdf",
+                "revision": "E",
+                "release_date": "2024-02-10"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "ISO 14021",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/certificates/ISO14021-PKG-1001.pdf"
+              }
+            ]
+          },
+          {
+            "part_number": "VOID-500",
+            "revision": "C",
+            "description": "Paper Void Fill, recycled content",
+            "specifications": {
+              "dimensions": {
+                "length": 1000,
+                "width": 300,
+                "height": 0.2,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 0.15,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "100% Recycled Paper",
+                "finish": "Uncoated",
+                "hardness": null
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": []
+              },
+              "mtbf": null,
+              "operating_temp": {
+                "min": 0,
+                "max": 60,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/docs/VOID-500-datasheet-vC.pdf",
+                "revision": "C",
+                "release_date": "2023-09-28"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "ISO 14021",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/certificates/ISO14021-VOID-500.pdf"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

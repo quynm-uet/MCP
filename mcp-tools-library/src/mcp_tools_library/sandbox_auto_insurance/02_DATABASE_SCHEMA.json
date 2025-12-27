@@ -1,0 +1,225 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "PolicyAdmin": ["policies", "vehicles", "drivers", "policy_documents"],
+    "Billing": ["billing_accounts"],
+    "Claims": ["claims"],
+    "CRM": ["customers"]
+  },
+  "enums": {
+    "policy_status": [
+      "Active",
+      "In Grace Period",
+      "Pending Cancellation",
+      "Cancelled for Non-Payment",
+      "Lapsed",
+      "Non-Renewed"
+    ],
+    "cancellation_reason": [
+      "User Requested",
+      "Non-Payment",
+      "Underwriting",
+      "Fraud"
+    ],
+    "state": ["CA", "TX", "NY", "FL"],
+    "customer_tier": ["Standard", "Preferred", "Premium"],
+    "driver_status": ["Rated", "Excluded", "Removed"],
+    "vehicle_status": ["Active", "Removed"],
+    "billing_account_status": [
+      "Current",
+      "Past Due",
+      "In Grace Period",
+      "Pending Cancellation",
+      "Cancelled",
+      "Lapsed"
+    ],
+    "claim_type": [
+      "Collision – Single Vehicle",
+      "Collision – Multi-Vehicle",
+      "Collision – Hit and Run",
+      "Collision – Parked Vehicle",
+      "Comprehensive – Theft",
+      "Comprehensive – Vandalism",
+      "Comprehensive – Weather",
+      "Comprehensive – Fire",
+      "Comprehensive – Glass Only",
+      "Comprehensive – Animal Strike",
+      "Liability Only"
+    ],
+    "claim_stage": [
+      "Open – Initial Review",
+      "Open – Investigation",
+      "Open – Repair/Recovery",
+      "Open – Settlement",
+      "Closed – Paid",
+      "Closed – Denied",
+      "Closed – Withdrawn"
+    ],
+    "claim_severity": ["Minor", "Moderate", "Major"],
+    "siu_flag": ["None", "Suspicious Activity Flagged", "Confirmed SIU Referral"],
+    "arrangement_type": ["None", "Extension", "Installment Plan"],
+    "document_type": ["proof_of_insurance", "declarations_page", "id_card"]
+  },
+  "id_conventions": {
+    "policy_id": "POL-##########",
+    "vehicle_id": "VEH-########",
+    "driver_id": "DRV-########",
+    "customer_id": "CUS-########",
+    "billing_account_id": "BIL-########",
+    "claim_id": "CLM-##########",
+    "document_id": "DOC-######"
+  },
+  "tables": [
+    {
+      "name": "customers",
+      "sor": "CRM",
+      "description": "Customer profiles with tier and verification data",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "first_name", "type": "string", "required": true},
+        {"name": "last_name", "type": "string", "required": true},
+        {"name": "date_of_birth", "type": "string", "required": true},
+        {"name": "phone", "type": "string", "required": false},
+        {"name": "tier", "type": "enum.customer_tier", "required": true, "default": "Standard"},
+        {"name": "fraud_flag", "type": "boolean", "required": true, "default": false},
+        {"name": "ssn_last_4", "type": "string", "required": false},
+        {"name": "security_question", "type": "string", "required": false},
+        {"name": "security_answer", "type": "string", "required": false}
+      ],
+      "indexes": [["email"], ["last_name", "date_of_birth"]]
+    },
+    {
+      "name": "policies",
+      "sor": "PolicyAdmin",
+      "description": "Auto insurance policies",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "state", "type": "enum.state", "required": true},
+        {"name": "status", "type": "enum.policy_status", "required": true, "default": "Active"},
+        {"name": "effective_date", "type": "string", "required": true},
+        {"name": "expiration_date", "type": "string", "required": true},
+        {"name": "renewal_date", "type": "string", "required": true},
+        {"name": "cancellation_date", "type": "string", "required": false},
+        {"name": "cancellation_reason", "type": "enum.cancellation_reason", "required": false},
+        {"name": "named_insured_id", "type": "string", "required": true},
+        {"name": "co_insured_id", "type": "string", "required": false},
+        {"name": "automatic_extension_days", "type": "integer", "required": true, "default": 14},
+        {"name": "at_fault_claims_3_years", "type": "integer", "required": true, "default": 0},
+        {"name": "lapse_flag", "type": "boolean", "required": true, "default": false},
+        {"name": "lapse_start", "type": "string", "required": false},
+        {"name": "lapse_end", "type": "string", "required": false}
+      ],
+      "indexes": [["customer_id"], ["status"], ["named_insured_id"]]
+    },
+    {
+      "name": "vehicles",
+      "sor": "PolicyAdmin",
+      "description": "Vehicles on policies",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "policy_id", "type": "string", "required": true},
+        {"name": "vin", "type": "string", "required": true},
+        {"name": "year", "type": "integer", "required": true},
+        {"name": "make", "type": "string", "required": true},
+        {"name": "model", "type": "string", "required": true},
+        {"name": "status", "type": "enum.vehicle_status", "required": true, "default": "Active"},
+        {"name": "effective_date", "type": "string", "required": true},
+        {"name": "removal_date", "type": "string", "required": false},
+        {"name": "date_added_to_policy", "type": "string", "required": true},
+        {"name": "collision_coverage", "type": "boolean", "required": true, "default": true},
+        {"name": "comprehensive_coverage", "type": "boolean", "required": true, "default": true},
+        {"name": "rental_coverage", "type": "boolean", "required": true, "default": false},
+        {"name": "uw_pending", "type": "boolean", "required": true, "default": false}
+      ],
+      "indexes": [["policy_id"], ["vin"]]
+    },
+    {
+      "name": "drivers",
+      "sor": "PolicyAdmin",
+      "description": "Drivers on policies",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "policy_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": false},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "date_of_birth", "type": "string", "required": true},
+        {"name": "license_number", "type": "string", "required": false},
+        {"name": "license_state", "type": "string", "required": false},
+        {"name": "relationship", "type": "string", "required": true},
+        {"name": "status", "type": "enum.driver_status", "required": true, "default": "Rated"},
+        {"name": "effective_date", "type": "string", "required": true},
+        {"name": "removal_date", "type": "string", "required": false},
+        {"name": "is_named_insured", "type": "boolean", "required": true, "default": false},
+        {"name": "is_co_insured", "type": "boolean", "required": true, "default": false},
+        {"name": "uw_pending", "type": "boolean", "required": true, "default": false},
+        {"name": "exclusion_form_required", "type": "boolean", "required": true, "default": false}
+      ],
+      "indexes": [["policy_id"], ["customer_id"], ["name", "date_of_birth"]]
+    },
+    {
+      "name": "policy_documents",
+      "sor": "PolicyAdmin",
+      "description": "Generated policy document links with expiration tracking",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "policy_id", "type": "string", "required": true},
+        {"name": "ticket_id", "type": "string", "required": true},
+        {"name": "document_type", "type": "enum.document_type", "required": true},
+        {"name": "url", "type": "string", "required": true},
+        {"name": "created_at", "type": "string", "required": true},
+        {"name": "expires_at", "type": "string", "required": true}
+      ],
+      "indexes": [["policy_id"], ["ticket_id"]]
+    },
+    {
+      "name": "billing_accounts",
+      "sor": "Billing",
+      "description": "Billing accounts linked to policies",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "policy_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "status", "type": "enum.billing_account_status", "required": true, "default": "Current"},
+        {"name": "monthly_payment", "type": "integer", "required": true},
+        {"name": "past_due_amount", "type": "integer", "required": true, "default": 0},
+        {"name": "current_due_date", "type": "string", "required": true},
+        {"name": "payment_received", "type": "boolean", "required": true, "default": false},
+        {"name": "arrangements_12_months", "type": "integer", "required": true, "default": 0},
+        {"name": "arrangement_type", "type": "enum.arrangement_type", "required": true, "default": "None"},
+        {"name": "new_due_date", "type": "string", "required": false},
+        {"name": "installment_count", "type": "integer", "required": false},
+        {"name": "installment_amount", "type": "integer", "required": false}
+      ],
+      "indexes": [["policy_id"], ["customer_id"], ["status"]]
+    },
+    {
+      "name": "claims",
+      "sor": "Claims",
+      "description": "Insurance claims",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "policy_id", "type": "string", "required": true},
+        {"name": "vehicle_id", "type": "string", "required": false},
+        {"name": "vehicle_vin", "type": "string", "required": false},
+        {"name": "driver_id", "type": "string", "required": false},
+        {"name": "date_of_loss", "type": "string", "required": true},
+        {"name": "loss_location", "type": "string", "required": true},
+        {"name": "claim_type", "type": "enum.claim_type", "required": true},
+        {"name": "claim_stage", "type": "enum.claim_stage", "required": true, "default": "Open – Initial Review"},
+        {"name": "severity", "type": "enum.claim_severity", "required": true, "default": "Moderate"},
+        {"name": "siu_flag", "type": "enum.siu_flag", "required": true, "default": "None"},
+        {"name": "unlisted_driver_flag", "type": "boolean", "required": true, "default": false},
+        {"name": "has_bodily_injury", "type": "boolean", "required": true, "default": false},
+        {"name": "police_report_required", "type": "boolean", "required": true, "default": false},
+        {"name": "police_report_number", "type": "string", "required": false},
+        {"name": "other_party_name", "type": "string", "required": false},
+        {"name": "other_party_phone", "type": "string", "required": false},
+        {"name": "other_party_insurance", "type": "string", "required": false},
+        {"name": "created_date", "type": "string", "required": true}
+      ],
+      "indexes": [["policy_id"], ["vehicle_id"], ["claim_stage"], ["date_of_loss"]]
+    }
+  ]
+}

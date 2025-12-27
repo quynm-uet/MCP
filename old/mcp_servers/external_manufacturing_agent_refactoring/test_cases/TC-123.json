@@ -1,0 +1,192 @@
+{
+  "test_case_id": "TC-123",
+  "user_prompt": "I requested a return for product DEF441. Is it processed and picked up by courier?",
+  "expected_high_level_answer": "RMA has been generated and product has been picked up by FedEx, delivery to facility ETA June 9.",
+  "meta": {
+    "audience": "Customer",
+    "category": "RMA and Shipment Verification"
+  },
+  "intent": "Customer RMA and Shipment Verification",
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_ServiceNow_RMA",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "C-0041",
+          "customer": "ACME Manufacturing",
+          "reason": "Return of part related to case C-0041; requires RMA processing for defective or incorrect item."
+        },
+        "response": {
+          "rma_number": "RMA-20240604-DEF441",
+          "product_sku": "DEF441",
+          "customer": "ACME Manufacturing",
+          "status": "Processed",
+          "created_at": "2024-06-04T10:18:00Z",
+          "processed_at": "2024-06-04T14:35:00Z",
+          "pickup_scheduled": "2024-06-05T09:00:00Z",
+          "pickup_confirmed": true,
+          "pickup_courier": "FedEx",
+          "facility": "ACME Returns Center - Chicago",
+          "notes": "Return for product DEF441 authorized and RMA issued. Pickup by FedEx confirmed."
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "tracking",
+            "value": "778945613422"
+          },
+          "carrier_code": "FDXG",
+          "include_pod": true,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "778945613422",
+          "carrier": {
+            "name": "FedEx",
+            "scac": "FDXG",
+            "mode": "parcel"
+          },
+          "status": "picked_up",
+          "current_location": {
+            "facility": "FedEx Chicago Hub",
+            "city": "Chicago",
+            "country": "USA",
+            "coordinates": {
+              "lat": 41.995,
+              "lng": -87.882
+            }
+          },
+          "eta": "2024-06-09T17:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 8.3,
+            "pieces": 1,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-05T09:15:00Z",
+              "location": "Customer Site - Naperville, IL",
+              "status": "picked_up",
+              "details": "Package received by FedEx driver"
+            },
+            {
+              "timestamp": "2024-06-05T13:45:00Z",
+              "location": "FedEx Chicago Hub",
+              "status": "in_transit",
+              "details": "Package scanned at facility"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "C-0041",
+        "customer": "ACME Manufacturing",
+        "reason": "Return of part related to case C-0041; requires RMA processing for defective or incorrect item."
+      },
+      "response": {
+        "rma_number": "RMA-20240604-DEF441",
+        "product_sku": "DEF441",
+        "customer": "ACME Manufacturing",
+        "status": "Processed",
+        "created_at": "2024-06-04T10:18:00Z",
+        "processed_at": "2024-06-04T14:35:00Z",
+        "pickup_scheduled": "2024-06-05T09:00:00Z",
+        "pickup_confirmed": true,
+        "pickup_courier": "FedEx",
+        "facility": "ACME Returns Center - Chicago",
+        "notes": "Return for product DEF441 authorized and RMA issued. Pickup by FedEx confirmed."
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "tracking",
+          "value": "778945613422"
+        },
+        "carrier_code": "FDXG",
+        "include_pod": true,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "778945613422",
+        "carrier": {
+          "name": "FedEx",
+          "scac": "FDXG",
+          "mode": "parcel"
+        },
+        "status": "picked_up",
+        "current_location": {
+          "facility": "FedEx Chicago Hub",
+          "city": "Chicago",
+          "country": "USA",
+          "coordinates": {
+            "lat": 41.995,
+            "lng": -87.882
+          }
+        },
+        "eta": "2024-06-09T17:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 8.3,
+          "pieces": 1,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-05T09:15:00Z",
+            "location": "Customer Site - Naperville, IL",
+            "status": "picked_up",
+            "details": "Package received by FedEx driver"
+          },
+          {
+            "timestamp": "2024-06-05T13:45:00Z",
+            "location": "FedEx Chicago Hub",
+            "status": "in_transit",
+            "details": "Package scanned at facility"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-110",
+  "user_prompt": "I want to know if my order INV9987 is shipped and whether my payment has been cleared.",
+  "expected_high_level_answer": "Order INV9987 has been shipped. Payment received in full and confirmed by finance.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Multi-System Order Status & Payment Verification"
+  },
+  "intent": "Order Fulfillment & Payment Confirmation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Query_Finance_Payment"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "INV9987",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "INV9987",
+          "status": "shipped",
+          "creation_date": "2024-05-18T10:44:00Z",
+          "items": [
+            {
+              "sku": "ACME-34512",
+              "quantity": 100,
+              "unit_price": 54.25,
+              "uom": "EA"
+            },
+            {
+              "sku": "ACME-82341",
+              "quantity": 20,
+              "unit_price": 320.0,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Fetches payment status, failure reasons, or transaction logs for an order",
+        "tool_call": {
+          "tool": "Query_Finance_Payment"
+        },
+        "parameters": {
+          "order_id": "INV9987"
+        },
+        "response": {
+          "payment_status": "received",
+          "payment_method": "wire_transfer",
+          "failure_reason": null,
+          "last_attempt_date": "2024-05-21"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "INV9987",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "INV9987",
+        "status": "shipped",
+        "creation_date": "2024-05-18T10:44:00Z",
+        "items": [
+          {
+            "sku": "ACME-34512",
+            "quantity": 100,
+            "unit_price": 54.25,
+            "uom": "EA"
+          },
+          {
+            "sku": "ACME-82341",
+            "quantity": 20,
+            "unit_price": 320.0,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Query_Finance_Payment",
+      "parameters": {
+        "order_id": "INV9987"
+      },
+      "response": {
+        "payment_status": "received",
+        "payment_method": "wire_transfer",
+        "failure_reason": null,
+        "last_attempt_date": "2024-05-21"
+      }
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "test_case_id": "TC-005",
+  "metadata": {
+    "audience": "Materials Planner",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Show me the material requirements and supplier lead times for production order ORD-45678. Are all materials available?",
+  "expected_high_level_answer": "For order ORD-45678: Material availability is 95%. Steel-Grade-A has 450/500 units available (50 short) with 3-day lead time. Fasteners-M10 are fully available in stock. Recommend expediting Steel-Grade-A order to meet production schedule.",
+  "intent": "Material Lead Time Query",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_sap_production",
+      "query_scm_suppliers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse order ID (ORD-45678) from user prompt",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_sap_production(action='get_material_requirements', order_id='ORD-45678')",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "get_material_requirements",
+            "order_id": "ORD-45678"
+          },
+          "response": {
+            "order_id": "ORD-45678",
+            "materials_required": [
+              {
+                "material": "Steel-Grade-A",
+                "quantity_required": 500,
+                "quantity_available": 450,
+                "shortage": 50,
+                "unit": "units"
+              },
+              {
+                "material": "Fasteners-M10",
+                "quantity_required": 2000,
+                "quantity_available": 2000,
+                "shortage": 0,
+                "unit": "pieces"
+              }
+            ],
+            "overall_availability": 95,
+            "critical_shortage": "Steel-Grade-A"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scm_suppliers(action='check_lead_times', order_id='ORD-45678')",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "check_lead_times",
+            "order_id": "ORD-45678"
+          },
+          "response": {
+            "order_id": "ORD-45678",
+            "lead_times": [
+              {
+                "material": "Steel-Grade-A",
+                "supplier": "SteelCorp",
+                "lead_time": "3 days",
+                "expedite_available": true,
+                "expedite_lead_time": "1 day"
+              },
+              {
+                "material": "Fasteners-M10",
+                "supplier": "FastenerPro",
+                "lead_time": "In stock",
+                "expedite_available": false
+              }
+            ],
+            "recommendation": "Expedite Steel-Grade-A to meet production schedule"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize material availability and lead time information",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_material_requirements",
+        "order_id": "ORD-45678"
+      },
+      "response": {
+        "order_id": "ORD-45678",
+        "materials_required": [
+          {
+            "material": "Steel-Grade-A",
+            "quantity_required": 500,
+            "quantity_available": 450,
+            "shortage": 50,
+            "unit": "units"
+          },
+          {
+            "material": "Fasteners-M10",
+            "quantity_required": 2000,
+            "quantity_available": 2000,
+            "shortage": 0,
+            "unit": "pieces"
+          }
+        ],
+        "overall_availability": 95,
+        "critical_shortage": "Steel-Grade-A"
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "check_lead_times",
+        "order_id": "ORD-45678"
+      },
+      "response": {
+        "order_id": "ORD-45678",
+        "lead_times": [
+          {
+            "material": "Steel-Grade-A",
+            "supplier": "SteelCorp",
+            "lead_time": "3 days",
+            "expedite_available": true,
+            "expedite_lead_time": "1 day"
+          },
+          {
+            "material": "Fasteners-M10",
+            "supplier": "FastenerPro",
+            "lead_time": "In stock",
+            "expedite_available": false
+          }
+        ],
+        "recommendation": "Expedite Steel-Grade-A to meet production schedule"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "test_case_id": "TC-071",
+  "metadata": {
+    "audience": "Case Manager",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Identify all eligible members with uncontrolled hypertension (HEDIS measure: Controlling High Blood Pressure) and proactively update their care plans to include weekly blood pressure monitoring reminders",
+  "expected_high_level_answer": "Care Plan Update Log - Uncontrolled Hypertension (HEDIS)  MEMBERS IDENTIFIED (Uncontrolled BP): - Total: 150 members  SAMPLE CARE PLANS UPDATED: 1. Patient ID: MEM-BP-001    Care Plan ID: BP-CP-001    Update Status: Success    Updated Service: Weekly BP monitoring reminders 2. Patient ID: MEM-BP-002    Care Plan ID: BP-CP-002    Update Status: Success    Updated Service: Weekly BP monitoring reminders 3. Patient ID: MEM-BP-003    Care Plan ID: BP-CP-003    Update Status: Success    Updated Service: Weekly BP monitoring reminders",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_HEDIS_GapList",
+      "Update_Epic_CarePlan"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse the HEDIS measure \"Controlling High Blood Pressure\" and identify the requirement to find members with uncontrolled hypertension from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_HEDIS_GapList with measure='Controlling High Blood Pressure', status='uncontrolled', and population='all_eligible' to retrieve all eligible members who have uncontrolled blood pressure.",
+        "tool_call": {
+          "tool": "Get_HEDIS_GapList",
+          "parameters": {
+            "measure": "Controlling High Blood Pressure",
+            "status": "uncontrolled",
+            "population": "all_eligible"
+          },
+          "response": {
+            "gaps": [
+              {
+                "member_id": "MEM-BP-001",
+                "gap_type": "Uncontrolled Hypertension",
+                "due_date": "2024-07-01"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. For each selected member requiring a care plan update (e.g., patient_id='MEM-BP-001'), invoke Update_Epic_CarePlan with patient_id='MEM-BP-001', service='Weekly BP monitoring reminders', and frequency='weekly'.",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "MEM-BP-001",
+            "service": "Weekly BP monitoring reminders",
+            "frequency": "weekly"
+          },
+          "response": {
+            "care_plan_id": "BP-CP-001",
+            "status": "Success",
+            "effective_date": "2024-06-20"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compile and formulate a care plan update log that includes the total members identified with uncontrolled hypertension and the status of care plan updates for the sampled members."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_HEDIS_GapList",
+      "parameters": {
+        "measure": "Controlling High Blood Pressure",
+        "status": "uncontrolled",
+        "population": "all_eligible"
+      },
+      "response": {
+        "gaps": [
+          {
+            "member_id": "MEM-BP-001",
+            "gap_type": "Uncontrolled Hypertension",
+            "due_date": "2024-07-01"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "MEM-BP-001",
+        "service": "Weekly BP monitoring reminders",
+        "frequency": "weekly"
+      },
+      "response": {
+        "care_plan_id": "BP-CP-001",
+        "status": "Success",
+        "effective_date": "2024-06-20"
+      }
+    }
+  ]
+}

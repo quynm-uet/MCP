@@ -1,0 +1,248 @@
+{
+  "test_case_id": "TC-030",
+  "metadata": {
+    "audience": "Member",
+    "category": "Health & Wellness"
+  },
+  "user_prompt": "I want to join the smoking cessation program. My member ID is M12456789 and I'm located in Healthtown, NY 10009.",
+  "expected_high_level_answer": "Enrolled in QuitSmart program. First coaching call scheduled for tomorrow 6 PM. Nicotine patches shipping today.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Wellness_Programs",
+      "Manage_Prescriptions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID M12456789, location details, and intent to join a smoking cessation program from user request"
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Wellness_Programs(member_id='M12456789', interests=['smoking_cessation'], location={'city': 'Healthtown', 'state': 'NY', 'zip': '10009'})",
+        "tool_call": {
+          "tool": "Get_Wellness_Programs",
+          "parameters": {
+            "member_id": "M12456789",
+            "interests": [
+              "smoking_cessation"
+            ],
+            "location": {
+              "city": "Healthtown",
+              "state": "NY",
+              "zip": "10009"
+            }
+          },
+          "response": {
+            "programs": [
+              {
+                "program_id": "QS-1001",
+                "name": "QuitSmart Smoking Cessation",
+                "description": "A comprehensive smoking cessation program with behavioral coaching and nicotine replacement therapy options.",
+                "status": "enrolled",
+                "enrollment_date": "2024-06-13",
+                "next_steps": [
+                  {
+                    "type": "coaching_call",
+                    "scheduled_datetime": "2024-06-14T18:00:00",
+                    "coach_name": "Jessica Lee, RN",
+                    "location": "Telehealth (secure video call)"
+                  }
+                ],
+                "support_contacts": [
+                  {
+                    "type": "program_support",
+                    "name": "QuitSmart Helpline",
+                    "phone": "1-800-QUIT-NOW",
+                    "email": "support@quitsmarthealth.com"
+                  }
+                ]
+              }
+            ],
+            "preventive_gaps": [],
+            "recommendations": [
+              {
+                "type": "pharmacotherapy",
+                "detail": "Initiate nicotine patch therapy to support cessation.",
+                "prescription_required": true
+              }
+            ],
+            "enrollment_options": {
+              "program_id": "QS-1001",
+              "enrollment_confirmed": true,
+              "start_date": "2024-06-13"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Manage_Prescriptions(member_id='M12456789', action='initiate_prescription', prescription_details={'medication': 'Nicotine Transdermal System (21mg/24hr patches)', 'quantity': 30, 'days_supply': 30, 'prescribing_provider': 'Dr. Sarah Kim, MD', 'pharmacy': {'name': 'CareFirst Mail Order Pharmacy', 'address': {'street': '200 Wellness Ave', 'city': 'Healthtown', 'state': 'NY', 'zip': '10009'}, 'phone': '1-877-555-1234'}})",
+        "tool_call": {
+          "tool": "Manage_Prescriptions",
+          "parameters": {
+            "member_id": "M12456789",
+            "action": "initiate_prescription",
+            "prescription_details": {
+              "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+              "quantity": 30,
+              "days_supply": 30,
+              "prescribing_provider": "Dr. Sarah Kim, MD",
+              "pharmacy": {
+                "name": "CareFirst Mail Order Pharmacy",
+                "address": {
+                  "street": "200 Wellness Ave",
+                  "city": "Healthtown",
+                  "state": "NY",
+                  "zip": "10009"
+                },
+                "phone": "1-877-555-1234"
+              }
+            }
+          },
+          "response": {
+            "prescription_id": "RX54321",
+            "status": "processing",
+            "pharmacy_info": {
+              "name": "CareFirst Mail Order Pharmacy",
+              "address": {
+                "street": "200 Wellness Ave",
+                "city": "Healthtown",
+                "state": "NY",
+                "zip": "10009"
+              },
+              "phone": "1-877-555-1234",
+              "pharmacy_url": "https://portal.carefirstpharmacy.com/prescriptions/RX54321"
+            },
+            "pickup_date": null,
+            "copay": 0.0,
+            "shipment": {
+              "carrier": "FedEx",
+              "tracking_number": "784596321012",
+              "ship_date": "2024-06-13",
+              "expected_delivery": "2024-06-14"
+            },
+            "prescription_details": {
+              "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+              "quantity": 30,
+              "days_supply": 30,
+              "prescribing_provider": "Dr. Sarah Kim, MD"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose confirmation response: confirm QuitSmart enrollment, provide details of the first coaching call, and include nicotine patch shipment information with tracking"
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Wellness_Programs",
+      "parameters": {
+        "member_id": "M12456789",
+        "interests": [
+          "smoking_cessation"
+        ],
+        "location": {
+          "city": "Healthtown",
+          "state": "NY",
+          "zip": "10009"
+        }
+      },
+      "response": {
+        "programs": [
+          {
+            "program_id": "QS-1001",
+            "name": "QuitSmart Smoking Cessation",
+            "description": "A comprehensive smoking cessation program with behavioral coaching and nicotine replacement therapy options.",
+            "status": "enrolled",
+            "enrollment_date": "2024-06-13",
+            "next_steps": [
+              {
+                "type": "coaching_call",
+                "scheduled_datetime": "2024-06-14T18:00:00",
+                "coach_name": "Jessica Lee, RN",
+                "location": "Telehealth (secure video call)"
+              }
+            ],
+            "support_contacts": [
+              {
+                "type": "program_support",
+                "name": "QuitSmart Helpline",
+                "phone": "1-800-QUIT-NOW",
+                "email": "support@quitsmarthealth.com"
+              }
+            ]
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [
+          {
+            "type": "pharmacotherapy",
+            "detail": "Initiate nicotine patch therapy to support cessation.",
+            "prescription_required": true
+          }
+        ],
+        "enrollment_options": {
+          "program_id": "QS-1001",
+          "enrollment_confirmed": true,
+          "start_date": "2024-06-13"
+        }
+      }
+    },
+    {
+      "tool": "Manage_Prescriptions",
+      "parameters": {
+        "member_id": "M12456789",
+        "action": "initiate_prescription",
+        "prescription_details": {
+          "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+          "quantity": 30,
+          "days_supply": 30,
+          "prescribing_provider": "Dr. Sarah Kim, MD",
+          "pharmacy": {
+            "name": "CareFirst Mail Order Pharmacy",
+            "address": {
+              "street": "200 Wellness Ave",
+              "city": "Healthtown",
+              "state": "NY",
+              "zip": "10009"
+            },
+            "phone": "1-877-555-1234"
+          }
+        }
+      },
+      "response": {
+        "prescription_id": "RX54321",
+        "status": "processing",
+        "pharmacy_info": {
+          "name": "CareFirst Mail Order Pharmacy",
+          "address": {
+            "street": "200 Wellness Ave",
+            "city": "Healthtown",
+            "state": "NY",
+            "zip": "10009"
+          },
+          "phone": "1-877-555-1234",
+          "pharmacy_url": "https://portal.carefirstpharmacy.com/prescriptions/RX54321"
+        },
+        "pickup_date": null,
+        "copay": 0.0,
+        "shipment": {
+          "carrier": "FedEx",
+          "tracking_number": "784596321012",
+          "ship_date": "2024-06-13",
+          "expected_delivery": "2024-06-14"
+        },
+        "prescription_details": {
+          "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+          "quantity": 30,
+          "days_supply": 30,
+          "prescribing_provider": "Dr. Sarah Kim, MD"
+        }
+      }
+    }
+  ]
+}

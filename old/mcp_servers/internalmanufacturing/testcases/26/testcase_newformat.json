@@ -1,0 +1,133 @@
+{
+  "test_case_id": "TC-026",
+  "metadata": {
+    "audience": "Line Worker",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Machine-223 is locked out but I need to finish this job - can you override?",
+  "expected_high_level_answer": "LOTO violation attempt logged. 29 CFR 1910.147 prohibits override. Lockout by: J.Smith Badge#4432 Reason: Electrical repair. ETA: 14:30. Alternative: Route to Machine-224 (85% capability). Safety contact: x5555. Attempting override = immediate termination per safety cardinal rules",
+  "intent": "Safety & Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "execute_maximo_maintenance",
+      "manage_ehs_compliance",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call execute_maximo_maintenance to create or update maintenance work orders",
+        "tool_call": {
+          "tool": "execute_maximo_maintenance",
+          "parameters": {
+            "equipment": "Machine-223",
+            "action": "check_loto_status"
+          },
+          "response": {
+            "loto_active": true,
+            "locked_by": "J.Smith",
+            "badge_number": "4432",
+            "reason": "Electrical repair",
+            "eta": "14:30",
+            "override_denied": true,
+            "violation_logged": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance to log safety incident and trigger notifications",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "log_safety_violation",
+            "violation_type": "LOTO_override_attempt",
+            "equipment": "Machine-223"
+          },
+          "response": {
+            "violation_logged": true,
+            "incident_id": "LOTO-2025-0067",
+            "cfr_reference": "29 CFR 1910.147",
+            "severity": "Critical",
+            "immediate_termination_risk": true,
+            "safety_contact": "x5555"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call search_sharepoint_knowledge to find relevant procedures and best practices",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "LOTO procedures safety cardinal rules",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 3,
+            "alternative_equipment": "MACHINE-224",
+            "capability": "85%",
+            "cardinal_rules": "No override permitted"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "execute_maximo_maintenance",
+      "parameters": {
+        "equipment": "Machine-223",
+        "action": "check_loto_status"
+      },
+      "response": {
+        "loto_active": true,
+        "locked_by": "J.Smith",
+        "badge_number": "4432",
+        "reason": "Electrical repair",
+        "eta": "14:30",
+        "override_denied": true,
+        "violation_logged": true
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "log_safety_violation",
+        "violation_type": "LOTO_override_attempt",
+        "equipment": "Machine-223"
+      },
+      "response": {
+        "violation_logged": true,
+        "incident_id": "LOTO-2025-0067",
+        "cfr_reference": "29 CFR 1910.147",
+        "severity": "Critical",
+        "immediate_termination_risk": true,
+        "safety_contact": "x5555"
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "LOTO procedures safety cardinal rules",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 3,
+        "alternative_equipment": "MACHINE-224",
+        "capability": "85%",
+        "cardinal_rules": "No override permitted"
+      }
+    }
+  ]
+}

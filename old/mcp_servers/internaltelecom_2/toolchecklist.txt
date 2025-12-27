@@ -1,0 +1,74 @@
+# **TOOL QUALITY CHECKLIST - FOCUSED VERSION**
+
+## **🎯 CORE PRINCIPLE**
+Tools should:
+1. Accept parameters that testcases provide
+2. Return responses with data needed for expected answers
+3. Not cause errors when called by the agent
+
+## **✅ ESSENTIAL IMPLEMENTATION**
+
+### **1. Parameter Acceptance**
+- [ ] Accept all parameter variations used in testcases
+- [ ] Handle wrong parameter types gracefully (e.g., list vs string)
+- [ ] Provide sensible defaults for optional parameters
+
+### **2. Response Structure**
+- [ ] Include all fields referenced in testcase expected answers
+- [ ] Return data in format that testcases expect
+- [ ] Always include success/timestamp fields
+
+### **3. Mock Data Coverage**
+- [ ] Return meaningful data for test entities (order IDs, product names)
+- [ ] Responses should enable expected answer generation
+- [ ] Don't return empty/null responses if testcase needs data
+
+## **❌ WHAT NOT TO FIX**
+
+### **Don't Over-Engineer If:**
+- Tool already returns mock responses that work
+- Parameter validation is good enough for testcases
+- Response format is close enough to expectations
+
+### **Common Over-Engineering:**
+- Complex validation when simple checks suffice
+- Perfect data consistency when mocks are adequate
+- Exact timestamp matching when format is acceptable
+
+## **🔧 MINIMAL FIXES**
+
+### **Parameter Type Handling:**
+```python
+# Handle both string and list for vendor_id
+if isinstance(vendor_id, list):
+    vendor_id = vendor_id[0] if vendor_id else None
+```
+
+### **Response Data Addition:**
+```python
+# Add missing fields needed by testcases
+return {
+    "vendors": [
+        {"id": "VEN-001", "price": 3.20, "delivery": "48hr"}
+    ],
+    "success": True,
+    "timestamp": current_time
+}
+```
+
+### **Default Values:**
+```python
+# Provide defaults when parameters missing
+return_type = return_type or "refund"
+send_email = send_email if send_email is not None else True
+```
+
+## **📋 QUICK VALIDATION**
+
+For each tool, verify:
+1. **No TypeErrors** when called with testcase parameters
+2. **Response contains fields** needed for expected answers
+3. **Reasonable mock data** returned for test scenarios
+
+If tool works for testcases → Don't change it
+If tool fails → Fix only the specific issue

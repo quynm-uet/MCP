@@ -1,0 +1,116 @@
+{
+  "test_case_id": "TC-082",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "I was wrongly charged twice this month for my ACME Manufacturing account ACME-MFG-001, can you fix it?",
+  "expected_high_level_answer": "Duplicate $79 charge identified and reversed. Refund will reflect in 3–5 business days.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_Charge_Reversal",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Process_Charge_Reversal(transaction_id='CHG-57962B', amount=79.0, reason='Duplicate charge for June 2024 Monthly Service Subscription – ACME Manufacturing', charge_type='service_subscription')",
+        "tool_call": {
+          "tool": "Process_Charge_Reversal",
+          "parameters": {
+            "transaction_id": "CHG-57962B",
+            "amount": 79.0,
+            "reason": "Duplicate charge for June 2024 Monthly Service Subscription – ACME Manufacturing",
+            "charge_type": "service_subscription"
+          },
+          "response": {
+            "reversal_id": "RVL-231106-ACME",
+            "amount_reversed": 79.0,
+            "credit_date": "2024-06-19",
+            "notification_sent": true
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='ACME-MFG-001', billing_cycle='current')",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACME-MFG-001",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-202406-4573",
+            "amount_due": 0.0,
+            "due_date": "2024-06-30",
+            "balance": 0.0,
+            "charges": [
+              {
+                "charge_id": "CHG-57962A",
+                "amount": 79.0,
+                "date": "2024-06-05",
+                "description": "Monthly Service Subscription – ACME Manufacturing"
+              },
+              {
+                "charge_id": "CHG-57962B",
+                "amount": 79.0,
+                "date": "2024-06-05",
+                "description": "Monthly Service Subscription – ACME Manufacturing"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose response confirming duplicate $79 charge was identified and reversed, with a refund expected to reflect in 3–5 business days, and note that ACME Manufacturing’s June 2024 invoice is now settled."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_Charge_Reversal",
+      "parameters": {
+        "transaction_id": "CHG-57962B",
+        "amount": 79.0,
+        "reason": "Duplicate charge for June 2024 Monthly Service Subscription – ACME Manufacturing",
+        "charge_type": "service_subscription"
+      },
+      "response": {
+        "reversal_id": "RVL-231106-ACME",
+        "amount_reversed": 79.0,
+        "credit_date": "2024-06-19",
+        "notification_sent": true
+      }
+    },
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACME-MFG-001",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-202406-4573",
+        "amount_due": 0.0,
+        "due_date": "2024-06-30",
+        "balance": 0.0,
+        "charges": [
+          {
+            "charge_id": "CHG-57962A",
+            "amount": 79.0,
+            "date": "2024-06-05",
+            "description": "Monthly Service Subscription – ACME Manufacturing"
+          },
+          {
+            "charge_id": "CHG-57962B",
+            "amount": 79.0,
+            "date": "2024-06-05",
+            "description": "Monthly Service Subscription – ACME Manufacturing"
+          }
+        ]
+      }
+    }
+  ]
+}

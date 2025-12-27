@@ -1,0 +1,178 @@
+{
+  "test_case_id": "TC-125",
+  "user_prompt": "My container ORD-11900 is late. Why",
+  "expected_high_level_answer": "Order ORD-11900 delayed due to flood in transit route (Asia). Alternate airfreight suggested for urgent delivery",
+  "meta": {
+    "audience": "Customer",
+    "category": "Shipment Delay and Root Cause Analysis"
+  },
+  "intent": "Customer Shipment Delay and Root Cause Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Analyze_Logistics_Disruption"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "container",
+            "value": "ORD-11900"
+          },
+          "carrier_code": "APFL",
+          "include_pod": false,
+          "include_customs": true
+        },
+        "response": {
+          "tracking_number": "ORD-11900",
+          "carrier": {
+            "name": "Asia-Pacific Freight Lines",
+            "scac": "APFL",
+            "mode": "ocean"
+          },
+          "status": "exception",
+          "current_location": {
+            "facility": "Ho Chi Minh Port",
+            "city": "Ho Chi Minh City",
+            "country": "Vietnam",
+            "coordinates": {
+              "lat": 10.762622,
+              "lng": 106.660172
+            }
+          },
+          "eta": "2024-06-18T23:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Standard Ocean",
+          "dimensions": {
+            "weight": 12750,
+            "pieces": 1,
+            "pallets": 15
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-13T08:15:00Z",
+              "location": "Ho Chi Minh Port, Vietnam",
+              "status": "exception",
+              "details": "Container held at port due to severe flooding impacting transport routes."
+            },
+            {
+              "timestamp": "2024-06-10T22:40:00Z",
+              "location": "Port of Singapore, Singapore",
+              "status": "in_transit",
+              "details": "Departed en route to Ho Chi Minh City."
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "cleared",
+            "cleared_date": "2024-06-09T16:00:00Z"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "Asia (Southern Vietnam)",
+          "shipping_mode": "ocean",
+          "urgency_level": "urgent"
+        },
+        "response": {
+          "delay_reason": "Flooding has caused road closures and port congestion on major transit routes through southern Vietnam.",
+          "avg_delay_days": 5,
+          "mitigation_plan": "Recommend transferring critical components to airfreight via ACME-approved carrier (AsiaExpress Air Cargo). Expedite bookings to minimize further delay.",
+          "force_majeure": true
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "container",
+          "value": "ORD-11900"
+        },
+        "carrier_code": "APFL",
+        "include_pod": false,
+        "include_customs": true
+      },
+      "response": {
+        "tracking_number": "ORD-11900",
+        "carrier": {
+          "name": "Asia-Pacific Freight Lines",
+          "scac": "APFL",
+          "mode": "ocean"
+        },
+        "status": "exception",
+        "current_location": {
+          "facility": "Ho Chi Minh Port",
+          "city": "Ho Chi Minh City",
+          "country": "Vietnam",
+          "coordinates": {
+            "lat": 10.762622,
+            "lng": 106.660172
+          }
+        },
+        "eta": "2024-06-18T23:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Standard Ocean",
+        "dimensions": {
+          "weight": 12750,
+          "pieces": 1,
+          "pallets": 15
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-13T08:15:00Z",
+            "location": "Ho Chi Minh Port, Vietnam",
+            "status": "exception",
+            "details": "Container held at port due to severe flooding impacting transport routes."
+          },
+          {
+            "timestamp": "2024-06-10T22:40:00Z",
+            "location": "Port of Singapore, Singapore",
+            "status": "in_transit",
+            "details": "Departed en route to Ho Chi Minh City."
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "cleared",
+          "cleared_date": "2024-06-09T16:00:00Z"
+        }
+      }
+    },
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "Asia (Southern Vietnam)",
+        "shipping_mode": "ocean",
+        "urgency_level": "urgent"
+      },
+      "response": {
+        "delay_reason": "Flooding has caused road closures and port congestion on major transit routes through southern Vietnam.",
+        "avg_delay_days": 5,
+        "mitigation_plan": "Recommend transferring critical components to airfreight via ACME-approved carrier (AsiaExpress Air Cargo). Expedite bookings to minimize further delay.",
+        "force_majeure": true
+      }
+    }
+  ]
+}

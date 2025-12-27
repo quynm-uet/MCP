@@ -1,0 +1,180 @@
+{
+  "test_case_id": "TC-064",
+  "metadata": {
+    "audience": "Pharmacy Benefit Managers (PBMs)",
+    "category": "Drug Interaction & Formulary Coverage"
+  },
+  "user_prompt": "Check for interactions between warfarin and amiodarone for patient 11223, and confirm if both are covered under Silver plan",
+  "expected_high_level_answer": "Drug Interaction: • Severity: Major, Drugs: warfarin + amiodarone,  Clinical Impact: Increased bleeding risk,  Monitoring: Frequent INR checks Formulary Coverage:  • Warfarin: Tier 1,  Copay: 5,  Prior Auth: No  • Amiodarone: Tier 2,  Copay:20,  Prior Auth: Yes",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_FirstDatabank_Interactions",
+      "Get_Formulary_Coverage"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Check_FirstDatabank_Interactions(drugs=['warfarin', 'amiodarone'], patient_factors={'patient_id': '11223'})",
+        "tool_call": {
+          "tool": "Check_FirstDatabank_Interactions",
+          "parameters": {
+            "drugs": [
+              "warfarin",
+              "amiodarone"
+            ],
+            "patient_factors": {
+              "patient_id": "11223"
+            }
+          },
+          "response": {
+            "interactions": [
+              {
+                "severity": "Major",
+                "drugs": [
+                  "warfarin",
+                  "amiodarone"
+                ],
+                "clinical_impact": "Amiodarone inhibits the metabolism of warfarin, leading to increased warfarin plasma concentrations and a significant risk of increased bleeding.",
+                "monitoring": "Frequent INR monitoring and warfarin dose adjustments are recommended during concomitant use."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Formulary_Coverage(drug='warfarin', plan='Silver')",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "warfarin",
+            "strength": null,
+            "plan": "Silver"
+          },
+          "response": {
+            "tier": 1,
+            "copay": 5,
+            "prior_auth_required": false,
+            "alternatives": [],
+            "deductible_applies": false,
+            "plan": "Silver",
+            "drug": "warfarin",
+            "strength": null,
+            "formulary_status": "Preferred Generic",
+            "quantity_limit": "30 tablets per month",
+            "generic_available": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Formulary_Coverage(drug='amiodarone', plan='Silver')",
+        "tool_call": {
+          "tool": "Get_Formulary_Coverage",
+          "parameters": {
+            "drug": "amiodarone",
+            "strength": null,
+            "plan": "Silver"
+          },
+          "response": {
+            "tier": 2,
+            "copay": 20.0,
+            "prior_auth_required": true,
+            "alternatives": [],
+            "deductible_applies": true,
+            "plan": "Silver",
+            "drug": "amiodarone",
+            "strength": null,
+            "formulary_status": "Non-Preferred Brand",
+            "pa_criteria": [
+              "Documented cardiac arrhythmia",
+              "Failed first-line antiarrhythmic therapy",
+              "Cardiology consultation required"
+            ],
+            "quantity_limit": "60 tablets per month",
+            "generic_available": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response summarizing drug interaction severity, clinical impact, monitoring recommendations, and formulary coverage details for both warfarin and amiodarone under the Silver plan."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_FirstDatabank_Interactions",
+      "parameters": {
+        "drugs": [
+          "warfarin",
+          "amiodarone"
+        ],
+        "patient_factors": {
+          "patient_id": "11223"
+        }
+      },
+      "response": {
+        "interactions": [
+          {
+            "severity": "Major",
+            "drugs": [
+              "warfarin",
+              "amiodarone"
+            ],
+            "clinical_impact": "Amiodarone inhibits the metabolism of warfarin, leading to increased warfarin plasma concentrations and a significant risk of increased bleeding.",
+            "monitoring": "Frequent INR monitoring and warfarin dose adjustments are recommended during concomitant use."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "warfarin",
+        "strength": null,
+        "plan": "Silver"
+      },
+      "response": {
+        "tier": 1,
+        "copay": 5,
+        "prior_auth_required": false,
+        "alternatives": [],
+        "deductible_applies": false,
+        "plan": "Silver",
+        "drug": "warfarin",
+        "strength": null,
+        "formulary_status": "Preferred Generic",
+        "quantity_limit": "30 tablets per month",
+        "generic_available": true
+      }
+    },
+    {
+      "tool": "Get_Formulary_Coverage",
+      "parameters": {
+        "drug": "amiodarone",
+        "strength": null,
+        "plan": "Silver"
+      },
+      "response": {
+        "tier": 2,
+        "copay": 20.0,
+        "prior_auth_required": true,
+        "alternatives": [],
+        "deductible_applies": true,
+        "plan": "Silver",
+        "drug": "amiodarone",
+        "strength": null,
+        "formulary_status": "Non-Preferred Brand",
+        "pa_criteria": [
+          "Documented cardiac arrhythmia",
+          "Failed first-line antiarrhythmic therapy",
+          "Cardiology consultation required"
+        ],
+        "quantity_limit": "60 tablets per month",
+        "generic_available": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-057",
+  "metadata": {
+    "audience": "Partner",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Can you check the prior authorization status for my client’s CT scan and confirm it’s covered under their current benefits?",
+  "expected_high_level_answer": "Prior Authorization PA-2025-00104 for CT scan  was approved, effective June 10, 2025. This service is covered under the client’s current plan. Additional claim details available in the portal.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Coverage_Details",
+      "Get_Claims_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract member_id ('M1029485'), service_type ('CT Scan'), and provider_id ('ValleyDiagnostic001') from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Coverage_Details(member_id='M1029485', service_type='CT Scan', provider_id='ValleyDiagnostic001') to confirm the CT scan is covered under the client’s current benefits.",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "M1029485",
+            "service_type": "CT Scan",
+            "provider_id": "ValleyDiagnostic001"
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "plan_name": "SilverCare Plus PPO",
+              "effective_date": "2025-01-01",
+              "member_id": "M1029485",
+              "service_type": "CT Scan",
+              "service_code": "70450",
+              "coverage_percentage": 80,
+              "deductible_remaining": 250.0,
+              "out_of_pocket_max": 4000.0,
+              "provider_network": "In Network",
+              "notes": "Pre-authorization required for all advanced imaging procedures. CT scan is covered under the member's current benefits with applicable copay and deductible."
+            },
+            "cost_estimate": {
+              "estimated_allowed_amount": 1200.0,
+              "member_responsibility": 240.0,
+              "plan_payment": 960.0,
+              "copay": 50.0,
+              "coinsurance": 20.0
+            },
+            "limitations": [
+              "Pre-authorization required for advanced imaging.",
+              "Limit: 2 CT scans per benefit year."
+            ],
+            "prior_auth_required": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Claims_Status(claim_id='PA-2025-00104', member_id='M1029485') to verify the status of the prior authorization for the CT scan.",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "PA-2025-00104",
+            "member_id": "M1029485"
+          },
+          "response": {
+            "status": "Approved",
+            "last_updated": "2025-06-10T09:15:32Z",
+            "expected_completion": "2025-06-10",
+            "amount_billed": 1200.0,
+            "amount_approved": 1200.0,
+            "denial_reason": "",
+            "claim_id": "PA-2025-00104",
+            "prior_auth_number": "PA-2025-00104",
+            "service_type": "CT Scan",
+            "authorization_effective_date": "2025-06-10",
+            "member_id": "M1029485",
+            "additional_details": "Prior Authorization approved for outpatient CT scan of abdomen and pelvis at Valley Diagnostic Center. Valid through 2025-07-10. View full documentation at https://portal.silvercarehealth.com/claims/PA-2025-00104"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and return a response confirming prior authorization approval and coverage status, including any relevant coverage details and claim documentation links."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "M1029485",
+        "service_type": "CT Scan",
+        "provider_id": "ValleyDiagnostic001"
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "plan_name": "SilverCare Plus PPO",
+          "effective_date": "2025-01-01",
+          "member_id": "M1029485",
+          "service_type": "CT Scan",
+          "service_code": "70450",
+          "coverage_percentage": 80,
+          "deductible_remaining": 250.0,
+          "out_of_pocket_max": 4000.0,
+          "provider_network": "In Network",
+          "notes": "Pre-authorization required for all advanced imaging procedures. CT scan is covered under the member's current benefits with applicable copay and deductible."
+        },
+        "cost_estimate": {
+          "estimated_allowed_amount": 1200.0,
+          "member_responsibility": 240.0,
+          "plan_payment": 960.0,
+          "copay": 50.0,
+          "coinsurance": 20.0
+        },
+        "limitations": [
+          "Pre-authorization required for advanced imaging.",
+          "Limit: 2 CT scans per benefit year."
+        ],
+        "prior_auth_required": true
+      }
+    },
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "PA-2025-00104",
+        "member_id": "M1029485"
+      },
+      "response": {
+        "status": "Approved",
+        "last_updated": "2025-06-10T09:15:32Z",
+        "expected_completion": "2025-06-10",
+        "amount_billed": 1200.0,
+        "amount_approved": 1200.0,
+        "denial_reason": "",
+        "claim_id": "PA-2025-00104",
+        "prior_auth_number": "PA-2025-00104",
+        "service_type": "CT Scan",
+        "authorization_effective_date": "2025-06-10",
+        "member_id": "M1029485",
+        "additional_details": "Prior Authorization approved for outpatient CT scan of abdomen and pelvis at Valley Diagnostic Center. Valid through 2025-07-10. View full documentation at https://portal.silvercarehealth.com/claims/PA-2025-00104"
+      }
+    }
+  ]
+}

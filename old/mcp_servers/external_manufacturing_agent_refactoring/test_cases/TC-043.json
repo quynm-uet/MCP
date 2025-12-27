@@ -1,0 +1,205 @@
+{
+  "test_case_id": "TC-043",
+  "user_prompt": "Forecast accuracy has been poor - need improvement",
+  "expected_high_level_answer": "Forecast accuracy currently 68% (target: 85%). Analysis shows seasonal patterns missed. Implementing ML-based forecasting with your POS data integration. Weekly S&OP meetings scheduled. Accuracy improvement expected within 30 days.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Improve Forecast Accuracy",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Configure_EDI_AS2",
+      "Schedule_Teams_Meeting"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "ORD-394275",
+          "include_history": true,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "ORD-394275",
+          "status": "delivered",
+          "creation_date": "2024-05-10T13:22:00Z",
+          "items": [
+            {
+              "sku": "SKU-AX1200",
+              "quantity": 1500,
+              "unit_price": 12.75,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-BZ4921",
+              "quantity": 600,
+              "unit_price": 25.5,
+              "uom": "EA"
+            }
+          ],
+          "holds": [
+            {
+              "type": "quality",
+              "reason": "Inspection delay on SKU-BZ4921 (seasonal demand spike not forecasted)",
+              "resolution_eta": "2024-05-13T17:00:00Z"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Configure EDI AS2 connections for B2B integration",
+        "tool_call": {
+          "tool": "Configure_EDI_AS2"
+        },
+        "parameters": {
+          "partner": "RetailCo",
+          "protocol": "AS2",
+          "document_types": [
+            "POS_SALES"
+          ],
+          "test_mode": false
+        },
+        "response": {
+          "connection_id": "edi_as2_conn_3418",
+          "status": "active",
+          "certificates": {
+            "acme_cert_serial": "ACMEFCT20240415",
+            "partner_cert_serial": "PARTNERQCS20240501"
+          },
+          "test_results": {
+            "inbound": "passed",
+            "outbound": "passed"
+          },
+          "go_live_date": "2024-06-05"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "To schedule a Microsoft Teams meeting by specifying the meeting details such as attendees, subject, start and end time, and location.",
+        "tool_call": {
+          "tool": "Schedule_Teams_Meeting"
+        },
+        "parameters": {
+          "organizer": "amanda.roe@acme-mfg.com",
+          "participants": [
+            "maria.lopez@sales.acme-mfg.com",
+            "david.chen@ops.acme-mfg.com",
+            "sophia.lee@planning.acme-mfg.com",
+            "alex.johnson@retailco.com"
+          ],
+          "start_time": "2024-06-07T15:00:00Z",
+          "end_time": "2024-06-07T16:00:00Z",
+          "subject": "Weekly S&OP - Forecast Review",
+          "body": "Regular weekly S&OP session to review forecasting accuracy, discuss improvements, and analyze sales and operations performance in partnership with RetailCo.",
+          "location": "Conference Room B & Teams Online",
+          "is_online_meeting": true
+        },
+        "response": {
+          "meeting_id": "SOP-20240607-1",
+          "join_url": "https://teams.acme-mfg.com/meetings/SOP-20240607-1",
+          "conference_id": "452199",
+          "organizer": "amanda.roe@acme-mfg.com",
+          "start_time": "2024-06-07T15:00:00Z",
+          "end_time": "2024-06-07T16:00:00Z",
+          "subject": "Weekly S&OP - Forecast Review",
+          "status": "scheduled"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "ORD-394275",
+        "include_history": true,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "ORD-394275",
+        "status": "delivered",
+        "creation_date": "2024-05-10T13:22:00Z",
+        "items": [
+          {
+            "sku": "SKU-AX1200",
+            "quantity": 1500,
+            "unit_price": 12.75,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-BZ4921",
+            "quantity": 600,
+            "unit_price": 25.5,
+            "uom": "EA"
+          }
+        ],
+        "holds": [
+          {
+            "type": "quality",
+            "reason": "Inspection delay on SKU-BZ4921 (seasonal demand spike not forecasted)",
+            "resolution_eta": "2024-05-13T17:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Configure_EDI_AS2",
+      "parameters": {
+        "partner": "RetailCo",
+        "protocol": "AS2",
+        "document_types": [
+          "POS_SALES"
+        ],
+        "test_mode": false
+      },
+      "response": {
+        "connection_id": "edi_as2_conn_3418",
+        "status": "active",
+        "certificates": {
+          "acme_cert_serial": "ACMEFCT20240415",
+          "partner_cert_serial": "PARTNERQCS20240501"
+        },
+        "test_results": {
+          "inbound": "passed",
+          "outbound": "passed"
+        },
+        "go_live_date": "2024-06-05"
+      }
+    },
+    {
+      "tool": "Schedule_Teams_Meeting",
+      "parameters": {
+        "organizer": "amanda.roe@acme-mfg.com",
+        "participants": [
+          "maria.lopez@sales.acme-mfg.com",
+          "david.chen@ops.acme-mfg.com",
+          "sophia.lee@planning.acme-mfg.com",
+          "alex.johnson@retailco.com"
+        ],
+        "start_time": "2024-06-07T15:00:00Z",
+        "end_time": "2024-06-07T16:00:00Z",
+        "subject": "Weekly S&OP - Forecast Review",
+        "body": "Regular weekly S&OP session to review forecasting accuracy, discuss improvements, and analyze sales and operations performance in partnership with RetailCo.",
+        "location": "Conference Room B & Teams Online",
+        "is_online_meeting": true
+      },
+      "response": {
+        "meeting_id": "SOP-20240607-1",
+        "join_url": "https://teams.acme-mfg.com/meetings/SOP-20240607-1",
+        "conference_id": "452199",
+        "organizer": "amanda.roe@acme-mfg.com",
+        "start_time": "2024-06-07T15:00:00Z",
+        "end_time": "2024-06-07T16:00:00Z",
+        "subject": "Weekly S&OP - Forecast Review",
+        "status": "scheduled"
+      }
+    }
+  ]
+}

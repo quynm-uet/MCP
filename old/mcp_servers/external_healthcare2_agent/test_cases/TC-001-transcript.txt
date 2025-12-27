@@ -1,0 +1,123 @@
+ /Users/serg-v/2-project-m-copilot-mock-tools (2-project-m-copilot-mock-tools)> scripts/cli_wrapper.sh 
+[0;34mℹ️  Starting server in 'external_healthcare2_agent'...[0m
+[0;34mℹ️  Server started with PID: 21704[0m
+[0;34mℹ️  Waiting for server to be ready...[0m
+warning: `VIRTUAL_ENV=/Users/serg-v/2-project-m-copilot-mock-tools/testcase-workflow-cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+INFO:src.utils:Loading test cases from 77 files in /Users/serg-v/2-project-m-copilot-mock-tools/external_healthcare2_agent/src/../test_cases
+INFO:src.utils:Loaded 77 test cases with 26 tool types
+DEBUG:mcp.server.lowlevel.server:Initializing server 'ehc2-tools-server'
+DEBUG:mcp.server.lowlevel.server:Registering handler for ListToolsRequest
+DEBUG:mcp.server.lowlevel.server:Registering handler for CallToolRequest
+DEBUG:asyncio:Using selector: KqueueSelector
+INFO:     Started server process [21707]
+INFO:     Waiting for application startup.
+INFO:mcp.server.streamable_http_manager:StreamableHTTP session manager started
+INFO:src.app:Application started with multiple MCP endpoints!
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8081 (Press CTRL+C to quit)
+INFO:src.app:Incoming request: GET http://localhost:8081/health
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:52949 - "GET /health HTTP/1.1" 200 OK
+[0;32m✅ Server is ready![0m
+[0;34mℹ️  Running CLI MCP client...[0m
+[0;34mℹ️  Executing: uv run cli_mcp_client --model anthropic --test-case ../external_healthcare2_agent/test_cases/TC-001.json --server http://localhost:8081/mcp-all/[0m
+warning: `VIRTUAL_ENV=/Users/serg-v/2-project-m-copilot-mock-tools/testcase-workflow-cli/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+🚀 [34mStarting CLI MCP Client[0m
+   Model: [32manthropic[0m
+   Server: [4;32mhttp://localhost:8081/mcp-all/[0m
+   Test cases: [1;32m1[0m
+
+📋 [1mRunning test case [0m[1;36m1[0m[1m/[0m[1;36m1[0m[1m: TC-[0m[1;36m001.j[0m[1mson[0m
+
+================================================================================
+[1;34mTest Case: TC-[0m[1;34m001[0m
+[2mMetadata: [0m[1;2m{[0m[2;32m'audience'[0m[2m: [0m[2;32m'Member'[0m[2m, [0m[2;32m'category'[0m[2m: [0m[2;32m'Claims & Benefits'[0m[1;2m}[0m
+================================================================================
+INFO:src.app:Incoming request: POST http://localhost:8081/mcp-all/
+/Users/serg-v/2-project-m-copilot-mock-tools/external_healthcare2_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:52952 - "POST /mcp-all/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":0,"result":{"protocolVersion":"2025-03-26","capabilities":{"experimental":{},"tools":{"listChanged":false}},"serverInfo":{"name":"ehc2-tools-server","version":"1.9.3"}}}\r\n\r\n'
+INFO:src.app:Incoming request: POST http://localhost:8081/mcp-all/
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+INFO:src.app:Response status: 202
+INFO:     127.0.0.1:52954 - "POST /mcp-all/ HTTP/1.1" 202 Accepted
+DEBUG:mcp.server.lowlevel.server:Received message: root=InitializedNotification(method='notifications/initialized', params=None, jsonrpc='2.0')
+INFO:src.app:Incoming request: POST http://localhost:8081/mcp-all/
+/Users/serg-v/2-project-m-copilot-mock-tools/external_healthcare2_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+DEBUG:mcp.server.lowlevel.server:Received message: <mcp.shared.session.RequestResponder object at 0x103ab3b10>
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+DEBUG:mcp.server.lowlevel.server:Dispatching request of type ListToolsRequest
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:52956 - "POST /mcp-all/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.lowlevel.server:Response sent
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"Check_Port_Eligibility","description":"Checks if a phone number is eligible to be ported from the current carrier","inputSchema":{"type":"object","required":["phone_number","current_carrier","account_number"],"properties":{"phone_number":{"type":"string","description":"Phone number in E.164 format (+1XXXXXXXXXX)","pattern":"^\\\\+1[0-9]{10}$"},"current_carrier":{"type":"string","description":"Current carrier code (e.g., VZW, VERIZON, ACME)","minLength":2,"maxLength":20},"account_number":{"type":"string","description":"Account number with current carrier (numeric or alphanumeric)","minLength":1,"maxLength":50}}}},{"name":"Get_Claims_Status","description":"Retrieve claim status and processing details","inputSchema":{"type":"object","required":["claim_id"],"properties":{"claim_id":{"type":"string","description":"Unique identifier for the insurance claim"},"member_id":{"type":"string","description":"Optional member identifier for additional context"}}}}]}}\r\n\r\n'
+
+[32m📧 Connected to MCP server[0m
+[32m🔧 Available tools: [0m[1;32m2[0m
+
+[1;36m👤 User:[0m
+[36m╭─[0m[36m──────────────────────────────────────────────────────────────────────────────────────────────────[0m[36m User Prompt [0m[36m───────────────────────────────────────────────────────────────────────────────────────────────────[0m[36m─╮[0m
+[36m│[0m What's the status of my MRI claim CLM-2024-78432 from last week?                                                                                                                                                   [36m│[0m
+[36m╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+
+[1;32m🤖 Assistant [0m[1;32m([0m[1;32mAnthropic[0m[1;32m)[0m[1;32m:[0m
+[32m╭─[0m[32m────────────────────────────────────────────────────────────────────────────────────────────────────[0m[32m Response [0m[32m────────────────────────────────────────────────────────────────────────────────────────────────────[0m[32m─╮[0m
+[32m│[0m I'll help you check the status of your MRI claim using the Get_Claims_Status function. I have the claim ID you provided (CLM-2024-78432).                                                                          [32m│[0m
+[32m╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+
+[1;33m🔧 Tool Calls:[0m
+
+  [33mCalling tool:[0m [1mGet_Claims_Status[0m
+  [2mArguments: [0m[1;2m{[0m[2;32m'claim_id'[0m[2m: [0m[2;32m'CLM-2024-78432'[0m[1;2m}[0m
+INFO:src.app:Incoming request: POST http://localhost:8081/mcp-all/
+/Users/serg-v/2-project-m-copilot-mock-tools/external_healthcare2_agent/.venv/lib/python3.13/site-packages/jose/backends/rsa_backend.py:208: UserWarning: Attempting to verify a message with a private key. This is not recommended.
+  warnings.warn("Attempting to verify a message with a private key. " "This is not recommended.")
+DEBUG:mcp.server.streamable_http_manager:Stateless mode: Creating new transport for this request
+DEBUG:mcp.server.lowlevel.server:Received message: <mcp.shared.session.RequestResponder object at 0x103b64050>
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+DEBUG:mcp.server.lowlevel.server:Dispatching request of type CallToolRequest
+INFO:src.app:Conversation ID: cli-mcp-client-session
+INFO:src.app:Found parameter match in test case TC-001 (optional member_id)
+INFO:src.app:Response status: 200
+INFO:     127.0.0.1:52959 - "POST /mcp-all/ HTTP/1.1" 200 OK
+DEBUG:mcp.server.lowlevel.server:Response sent
+DEBUG:mcp.server.streamable_http:Closing SSE writer
+DEBUG:sse_starlette.sse:chunk: b'event: message\r\ndata: {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\\n  \\"status\\": \\"Under Review\\",\\n  \\"last_updated\\": \\"2024-03-04T15:22:00Z\\",\\n  \\"expected_completion\\": \\"2024-03-08\\",\\n  \\"amount_billed\\": 1525.0,\\n  \\"amount_approved\\": null,\\n  \\"denial_reason\\": null\\n}"}],"isError":false}}\r\n\r\n'
+  [32m✅ Tool result:[0m
+  [1;2m{[0m[2;32m'status'[0m[2m: [0m[2;32m'Under Review'[0m[2m, [0m[2;32m'last_updated'[0m[2m: [0m[2;32m'2024-03-04T15:22:00Z'[0m[2m, [0m[2;32m'expected_completion'[0m[2m: [0m[2;32m'2024-03-08'[0m[2m, [0m[2;32m'amount_billed'[0m[2m: [0m[1;2;36m1525.0[0m[2m, [0m[2;32m'amount_approved'[0m[2m: [0m[2;3;35mNone[0m[2m, [0m[2;32m'denial_reason'[0m[2m: [0m[2;3;35mNone[0m[1;2m}[0m
+
+[1;32m🤖 Assistant [0m[1;32m([0m[1;32mAnthropic[0m[1;32m)[0m[1;32m:[0m
+[32m╭─[0m[32m────────────────────────────────────────────────────────────────────────────────────────────────────[0m[32m Response [0m[32m────────────────────────────────────────────────────────────────────────────────────────────────────[0m[32m─╮[0m
+[32m│[0m I've retrieved the status of your MRI claim (CLM-2024-78432). Here are the details:                                                                                                                                [32m│[0m
+[32m│[0m                                                                                                                                                                                                                    [32m│[0m
+[32m│[0m - Status: Under Review                                                                                                                                                                                             [32m│[0m
+[32m│[0m - Last Updated: March 4, 2024 at 3:22 PM UTC                                                                                                                                                                       [32m│[0m
+[32m│[0m - Expected Completion Date: March 8, 2024                                                                                                                                                                          [32m│[0m
+[32m│[0m - Amount Billed: $1,525.00                                                                                                                                                                                         [32m│[0m
+[32m│[0m - Amount Approved: Pending (not yet determined)                                                                                                                                                                    [32m│[0m
+[32m│[0m                                                                                                                                                                                                                    [32m│[0m
+[32m│[0m Your claim is currently being processed and is under review. The insurance company expects to complete their review by March 8, 2024. While the billed amount is $1,525.00, the approved amount will be determined [32m│[0m
+[32m│[0m once the review is complete.                                                                                                                                                                                       [32m│[0m
+[32m│[0m                                                                                                                                                                                                                    [32m│[0m
+[32m│[0m Is there anything else you'd like to know about your claim?                                                                                                                                                        [32m│[0m
+[32m╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+
+[2mConversation completed in [0m[1;2;36m2[0m[2m [0m[1;2;35miteration[0m[1;2m([0m[2ms[0m[1;2m)[0m
+[0;32m✅ CLI MCP client completed successfully![0m
+[0;34mℹ️  CLI test suite completed for 'external_healthcare2_agent/test_cases/TC-001.json'[0m
+[0;32m✅ Transcript saved to: external_healthcare2_agent/test_cases/TC-001-transcript.txt[0m
+[0;34mℹ️  Shutting down server (PID: 21704)...[0m
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:src.app:Application shutting down...
+INFO:mcp.server.streamable_http_manager:StreamableHTTP session manager shutting down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [21707]
+[0;32m✅ Server shut down successfully[0m

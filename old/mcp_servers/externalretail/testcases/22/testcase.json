@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-022",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Promotions & Loyalty"
+  },
+  "user_prompt": "Can I use promo code SUMMER2024?",
+  "expected_high_level_answer": "Promo code SUMMER2024 is invalid. Reason: Not first order. Try SAVE10 for returning customers.",
+  "intent": "Handle Invalid Promo Code",
+  "execution_flow": {
+    "tools_sequence": [
+      "Validate_PromoCode",
+      "Search_Knowledge_Base"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse promo code SUMMER2024 from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Validate_PromoCode(code='SUMMER2024') to check if the promo code is valid.",
+        "tool_call": {
+          "tool": "Validate_PromoCode",
+          "parameters": {
+            "code": "SUMMER2024",
+            "apply_to_cart": false
+          },
+          "response": {
+            "valid": false,
+            "invalid_reason": "Not first order",
+            "timestamp": "2025-06-19T18:00:15.674Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Since the code is invalid due to \"Not first order\", search for alternative promotions by invoking Search_Knowledge_Base(query='current promotions deals', category='promotions').",
+        "tool_call": {
+          "tool": "Search_Knowledge_Base",
+          "parameters": {
+            "query": "current promotions deals",
+            "category": "promotions",
+            "limit": 5,
+            "include_metadata": true
+          },
+          "response": {
+            "results": [
+              {
+                "title": "Current Deals",
+                "content": "Use code SAVE10 for 10% off your next purchase if you are a returning customer. Limited time only.",
+                "url": "www.retailco.com/deals/current",
+                "relevance": 0.9
+              }
+            ],
+            "timestamp": "2025-06-19T18:00:15.675Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response indicating SUMMER2024 is invalid for non-first orders and suggest using SAVE10 for returning customers, including a relevant link to www.retailco.com/deals/current.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Validate_PromoCode",
+      "parameters": {
+        "code": "SUMMER2024",
+        "apply_to_cart": false
+      },
+      "response": {
+        "valid": false,
+        "invalid_reason": "Not first order",
+        "timestamp": "2025-06-19T18:00:15.674Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_Knowledge_Base",
+      "parameters": {
+        "query": "current promotions deals",
+        "category": "promotions",
+        "limit": 5,
+        "include_metadata": true
+      },
+      "response": {
+        "results": [
+          {
+            "title": "Current Deals",
+            "content": "Use code SAVE10 for 10% off your next purchase if you are a returning customer. Limited time only.",
+            "url": "www.retailco.com/deals/current",
+            "relevance": 0.9
+          }
+        ],
+        "timestamp": "2025-06-19T18:00:15.675Z",
+        "success": true
+      }
+    }
+  ]
+}

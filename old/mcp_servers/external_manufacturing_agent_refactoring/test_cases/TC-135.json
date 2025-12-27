@@ -1,0 +1,244 @@
+{
+  "test_case_id": "TC-135",
+  "user_prompt": "We need to raise an RMA for case C-0041 and double-check the part spec for revision B of 88217.",
+  "expected_high_level_answer": "RMA created with return label, and PLM specs for rev B retrieved with tolerance and CAD drawing.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Return (RMA) and Engineering Specifications"
+  },
+  "intent": "Partner Return (RMA) and Engineering Specifications",
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_ServiceNow_RMA",
+      "Query_PLM_Specifications"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "C-0042",
+          "reason": "Return of part related to case C-0042; requires RMA processing for defective or incorrect item."
+        },
+        "response": {
+          "rma_number": "RMA-52487",
+          "case_id": "C-0042",
+          "status": "Created",
+          "return_label_url": "https://portal.acme-mfg.com/rma/labels/RMA-52487.pdf",
+          "date_created": "2024-06-11",
+          "customer": "ACME Manufacturing",
+          "return_address": "ACME Manufacturing Returns Center, 1520 Parkway Dr, Building 4, Austin, TX 78754, USA"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "88217",
+          "revision": "B",
+          "spec_category": "mechanical",
+          "include_bom": false,
+          "cad_format": "PDF"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "88217",
+              "revision": "B",
+              "description": "Stainless steel precision shaft, 12mm x 80mm, Rev B (tight tolerance)",
+              "specifications": {
+                "dimensions": {
+                  "length": 80.0,
+                  "width": 12.0,
+                  "height": null,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 0.185,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "316L",
+                  "finish": "Electropolished",
+                  "hardness": "225 HB"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "Diameter (Ø12mm)",
+                      "tolerance": "±0.005"
+                    },
+                    {
+                      "dimension": "Length (80mm)",
+                      "tolerance": "±0.02"
+                    }
+                  ]
+                },
+                "mtbf": 90000,
+                "operating_temp": {
+                  "min": -20,
+                  "max": 120,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/plm/drawings/88217-B.pdf",
+                  "revision": "B",
+                  "release_date": "2024-03-21"
+                },
+                {
+                  "type": "3d_model",
+                  "url": "https://intranet.acme-mfg.com/plm/models/88217-B.step",
+                  "revision": "B",
+                  "release_date": "2024-03-21"
+                },
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/plm/datasheets/88217-B.pdf",
+                  "revision": "B",
+                  "release_date": "2024-03-20"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/rohs/88217.pdf"
+                },
+                {
+                  "standard": "REACH",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/compliance/reach/88217.pdf"
+                },
+                {
+                  "standard": "CE",
+                  "status": "pending",
+                  "certificate": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "C-0042",
+        "reason": "Return of part related to case C-0042; requires RMA processing for defective or incorrect item."
+      },
+      "response": {
+        "rma_number": "RMA-52487",
+        "case_id": "C-0042",
+        "status": "Created",
+        "return_label_url": "https://portal.acme-mfg.com/rma/labels/RMA-52487.pdf",
+        "date_created": "2024-06-11",
+        "customer": "ACME Manufacturing",
+        "return_address": "ACME Manufacturing Returns Center, 1520 Parkway Dr, Building 4, Austin, TX 78754, USA"
+      }
+    },
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "88217",
+        "revision": "B",
+        "spec_category": "mechanical",
+        "include_bom": false,
+        "cad_format": "PDF"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "88217",
+            "revision": "B",
+            "description": "Stainless steel precision shaft, 12mm x 80mm, Rev B (tight tolerance)",
+            "specifications": {
+              "dimensions": {
+                "length": 80.0,
+                "width": 12.0,
+                "height": null,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 0.185,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "316L",
+                "finish": "Electropolished",
+                "hardness": "225 HB"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "Diameter (Ø12mm)",
+                    "tolerance": "±0.005"
+                  },
+                  {
+                    "dimension": "Length (80mm)",
+                    "tolerance": "±0.02"
+                  }
+                ]
+              },
+              "mtbf": 90000,
+              "operating_temp": {
+                "min": -20,
+                "max": 120,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/plm/drawings/88217-B.pdf",
+                "revision": "B",
+                "release_date": "2024-03-21"
+              },
+              {
+                "type": "3d_model",
+                "url": "https://intranet.acme-mfg.com/plm/models/88217-B.step",
+                "revision": "B",
+                "release_date": "2024-03-21"
+              },
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/plm/datasheets/88217-B.pdf",
+                "revision": "B",
+                "release_date": "2024-03-20"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/rohs/88217.pdf"
+              },
+              {
+                "standard": "REACH",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/compliance/reach/88217.pdf"
+              },
+              {
+                "standard": "CE",
+                "status": "pending",
+                "certificate": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

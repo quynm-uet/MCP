@@ -1,0 +1,65 @@
+{
+  "test_case_id": "TC-068",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Can I change the primary number on my account ACME-000112 to 617-555-9834?",
+  "expected_high_level_answer": "Primary number changed to 617-555-9834. All account alerts will now go to this number.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID \"ACME-000112\" and new primary number \"617-555-9834\" from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME-000112', action='modify', service_id='primary_contact_number', effective_date='2024-06-18').",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-000112",
+            "action": "modify",
+            "service_id": "primary_contact_number",
+            "effective_date": "2024-06-18"
+          },
+          "response": {
+            "confirmation_id": "PN-20240618-ACME-000112",
+            "status": "changed",
+            "effective_date": "2024-06-18",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Billing_CurrentInvoice(account_id='ACME-000112', billing_cycle='current')."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming the primary number has been changed to 617-555-9834 and that all account alerts will now go to this number, including any relevant billing information for ACME Manufacturing."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-000112",
+        "action": "modify",
+        "service_id": "primary_contact_number",
+        "effective_date": "2024-06-18"
+      },
+      "response": {
+        "confirmation_id": "PN-20240618-ACME-000112",
+        "status": "changed",
+        "effective_date": "2024-06-18",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "test_case_id": "TC-022",
+  "metadata": {
+    "audience": "Production Planner",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Need to schedule 50000 units of XYZ-440 RUSH for tomorrow!!",
+  "expected_high_level_answer": "Capacity constraint violation: Takt time 74s = 1167 units/shift × 3 shifts = 3501 units/day max. Current WIP: 12000. Recommend: Split order per finite scheduling. Expedite with overtime achieves 42000 units. Balance 8000 units on 06/05. Customer notification required per SLA",
+  "intent": "Production Scheduling",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "manage_sap_production"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve current production metrics and OEE data",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "product": "XYZ-440",
+            "analysis_type": "capacity_check",
+            "quantity_requested": 50000,
+            "timeframe": "tomorrow",
+            "line_id": "LINE-01",
+            "equipment_id": "LINE-01",
+            "metrics": [
+              "production",
+              "efficiency"
+            ]
+          },
+          "response": {
+            "takt_time_seconds": 74,
+            "units_per_shift": 1167,
+            "shifts_per_day": 3,
+            "max_daily_capacity": 3501,
+            "current_wip": 12000,
+            "capacity_constraint": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to update production schedule and manage orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "evaluate_rush_order",
+            "product": "XYZ-440",
+            "quantity": 50000,
+            "deadline": "tomorrow",
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "feasibility": "Partial",
+            "max_achievable_tomorrow": 42000,
+            "overtime_required": true,
+            "balance_quantity": 8000,
+            "balance_date": "2025-06-05",
+            "customer_notification_required": true,
+            "sla_reference": "Standard SLA"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "product": "XYZ-440",
+        "analysis_type": "capacity_check",
+        "quantity_requested": 50000,
+        "timeframe": "tomorrow",
+        "line_id": "LINE-01",
+        "equipment_id": "EQ-001",
+        "metrics": [
+          "production",
+          "efficiency"
+        ]
+      },
+      "response": {
+        "takt_time_seconds": 74,
+        "units_per_shift": 1167,
+        "shifts_per_day": 3,
+        "max_daily_capacity": 3501,
+        "current_wip": 12000,
+        "capacity_constraint": true
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "evaluate_rush_order",
+        "product": "XYZ-440",
+        "quantity": 50000,
+        "deadline": "tomorrow",
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "feasibility": "Partial",
+        "max_achievable_tomorrow": 42000,
+        "overtime_required": true,
+        "balance_quantity": 8000,
+        "balance_date": "2025-06-05",
+        "customer_notification_required": true,
+        "sla_reference": "Standard SLA"
+      }
+    }
+  ]
+}

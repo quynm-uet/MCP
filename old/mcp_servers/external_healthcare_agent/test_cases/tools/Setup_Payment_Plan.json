@@ -1,0 +1,109 @@
+{
+  "tool_name": "Setup_Payment_Plan",
+  "input_json_schema": {
+    "member_id": "string",
+    "balance": "decimal",
+    "plan_options": {
+      "number_of_payments": "number",
+      "interest_rate": "number",
+      "first_payment_due": "string",
+      "monthly_payment": "number",
+      "late_fee": "number",
+      "prepayment_penalty": "number",
+      "provisional_credit": "boolean",
+      "provisional_credit_amount": "number",
+      "credit_issue_due_within_hours": "number",
+      "repayment_terms": "string"
+    }
+  },
+  "output_json_schema": {
+    "plan_id": "string",
+    "monthly_payment": "decimal",
+    "terms": "object",
+    "first_payment": "date",
+    "agreement_url": "string"
+  },
+  "test_cases": [
+    {
+      "tool_name": "Setup_Payment_Plan",
+      "test_case_id": "TC-035",
+      "input": {
+        "member_id": "CFH123456",
+        "balance": 2400.0,
+        "plan_options": {
+          "number_of_payments": 6,
+          "interest_rate": 0.0,
+          "first_payment_due": "2024-04-01",
+          "monthly_payment": 400.0,
+          "late_fee": 0.0,
+          "prepayment_penalty": 0.0
+        }
+      },
+      "output": {
+        "plan_id": "PLN-20240315-0021",
+        "monthly_payment": 400.0,
+        "terms": {
+          "total_balance": 2400.0,
+          "number_of_payments": 6,
+          "interest_rate": 0.0,
+          "payment_schedule": [
+            {
+              "due_date": "2024-04-01",
+              "amount_due": 400.0
+            },
+            {
+              "due_date": "2024-05-01",
+              "amount_due": 400.0
+            },
+            {
+              "due_date": "2024-06-01",
+              "amount_due": 400.0
+            },
+            {
+              "due_date": "2024-07-01",
+              "amount_due": 400.0
+            },
+            {
+              "due_date": "2024-08-01",
+              "amount_due": 400.0
+            },
+            {
+              "due_date": "2024-09-01",
+              "amount_due": 400.0
+            }
+          ],
+          "late_fee": 0.0,
+          "prepayment_penalty": 0.0,
+          "additional_notes": "No interest or fees will be charged for the duration of the plan."
+        },
+        "first_payment": "2024-04-01",
+        "agreement_url": "https://portal.carefirsthealth.com/paymentplans/PLN-20240315-0021"
+      }
+    },
+    {
+      "tool_name": "Setup_Payment_Plan",
+      "test_case_id": "TC-040",
+      "input": {
+        "member_id": "MBR-12203847",
+        "balance": 450.0,
+        "plan_options": {
+          "provisional_credit": true,
+          "provisional_credit_amount": 450.0,
+          "credit_issue_due_within_hours": 48,
+          "repayment_terms": "Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed."
+        }
+      },
+      "output": {
+        "plan_id": "PPLN-2005328",
+        "monthly_payment": 0.0,
+        "terms": {
+          "provisional_credit": 450.0,
+          "credit_issued_within_hours": 48,
+          "repayment_terms": "Provisional credit does not require repayment unless dispute is denied. If denied, balance will be reinstated and a new payment plan discussed."
+        },
+        "first_payment": null,
+        "agreement_url": "https://billing.lakeshorehealth.org/credits/DSP-2024-7234/provisional-credit"
+      }
+    }
+  ]
+}

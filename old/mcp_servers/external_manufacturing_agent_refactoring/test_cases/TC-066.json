@@ -1,0 +1,166 @@
+{
+  "test_case_id": "TC-066",
+  "user_prompt": "Never got tracking for my order PO-2024-77888.",
+  "expected_high_level_answer": "So sorry about that! Let me grab it. Order PO-2024-77888 shipped FedEx on March 12th, tracking #7834902999. It's out for delivery today by 5 PM. I just resent the shipping confirmation email too.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Missing tracking information",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "PO-2024-77888"
+          },
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "7834902999",
+          "carrier": {
+            "name": "FedEx",
+            "scac": "FDXE",
+            "mode": "parcel"
+          },
+          "status": "out_for_delivery",
+          "current_location": {
+            "facility": "FedEx Distribution Center - Chicago",
+            "city": "Chicago",
+            "country": "USA",
+            "coordinates": {
+              "lat": 41.8781,
+              "lng": -87.6298
+            }
+          },
+          "eta": "2024-06-14T17:00:00-05:00",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 8.2,
+            "pieces": 1,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-12T14:15:00-05:00",
+              "location": "ACME Manufacturing Main Warehouse, Elk Grove Village, IL",
+              "status": "picked_up",
+              "details": "Shipment picked up from ACME Manufacturing"
+            },
+            {
+              "timestamp": "2024-06-13T06:32:00-05:00",
+              "location": "FedEx Distribution Center - Chicago",
+              "status": "in_transit",
+              "details": "Arrived at Chicago sort facility"
+            },
+            {
+              "timestamp": "2024-06-14T08:45:00-05:00",
+              "location": "FedEx Distribution Center - Chicago",
+              "status": "out_for_delivery",
+              "details": "Courier out for delivery"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "PO-2024-77888"
+        },
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "7834902999",
+        "carrier": {
+          "name": "FedEx",
+          "scac": "FDXE",
+          "mode": "parcel"
+        },
+        "status": "out_for_delivery",
+        "current_location": {
+          "facility": "FedEx Distribution Center - Chicago",
+          "city": "Chicago",
+          "country": "USA",
+          "coordinates": {
+            "lat": 41.8781,
+            "lng": -87.6298
+          }
+        },
+        "eta": "2024-06-14T17:00:00-05:00",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 8.2,
+          "pieces": 1,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-12T14:15:00-05:00",
+            "location": "ACME Manufacturing Main Warehouse, Elk Grove Village, IL",
+            "status": "picked_up",
+            "details": "Shipment picked up from ACME Manufacturing"
+          },
+          {
+            "timestamp": "2024-06-13T06:32:00-05:00",
+            "location": "FedEx Distribution Center - Chicago",
+            "status": "in_transit",
+            "details": "Arrived at Chicago sort facility"
+          },
+          {
+            "timestamp": "2024-06-14T08:45:00-05:00",
+            "location": "FedEx Distribution Center - Chicago",
+            "status": "out_for_delivery",
+            "details": "Courier out for delivery"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

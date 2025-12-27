@@ -1,0 +1,169 @@
+{
+  "test_case_id": "TC-028",
+  "user_prompt": "Get proof of delivery for order shipped last week",
+  "expected_high_level_answer": "POD retrieved for order PO-2024-54421. Delivered 03/01/2024 at 2:47 PM. Signed by: J. Smith. 3 pallets received in good condition. GPS coordinates: 41.8781°N, 87.6298°W. Photos attached.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Retrieve Delivery Proof",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "PO-2024-54421"
+          },
+          "carrier_code": "MWFS",
+          "include_pod": true,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z8F3Y0003421845",
+          "carrier": {
+            "name": "Midwest Freight Solutions",
+            "scac": "MWFS",
+            "mode": "ltl"
+          },
+          "status": "delivered",
+          "current_location": {
+            "facility": "ACME Customer - Chicago Distribution Center",
+            "city": "Chicago",
+            "country": "USA",
+            "coordinates": {
+              "lat": 41.8781,
+              "lng": -87.6298
+            }
+          },
+          "eta": "2024-03-01T14:00:00-06:00",
+          "actual_delivery": "2024-03-01T14:47:00-06:00",
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 1560.0,
+            "pieces": 15,
+            "pallets": 3
+          },
+          "events": [
+            {
+              "timestamp": "2024-02-27T09:36:00-06:00",
+              "location": "ACME Manufacturing Main Plant - Dock 4",
+              "status": "picked_up",
+              "details": "Shipment picked up from ACME Manufacturing by Midwest Freight Solutions."
+            },
+            {
+              "timestamp": "2024-02-28T13:11:00-06:00",
+              "location": "MWFS Regional Hub - Joliet, IL",
+              "status": "in_transit",
+              "details": "Shipment arrived at regional distribution hub."
+            },
+            {
+              "timestamp": "2024-03-01T09:02:00-06:00",
+              "location": "Chicago, IL",
+              "status": "out_for_delivery",
+              "details": "Shipment loaded onto delivery vehicle."
+            },
+            {
+              "timestamp": "2024-03-01T14:47:00-06:00",
+              "location": "ACME Customer - Chicago Distribution Center",
+              "status": "delivered",
+              "details": "3 pallets delivered in good condition. Signed by: J. Smith."
+            }
+          ],
+          "pod": {
+            "signature": "J. Smith",
+            "timestamp": "2024-03-01T14:47:00-06:00",
+            "image_url": "https://intranet.acme-mfg.com/pod/PO-2024-54421/signature_JSmith_20240301.png"
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "PO-2024-54421"
+        },
+        "carrier_code": "MWFS",
+        "include_pod": true,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z8F3Y0003421845",
+        "carrier": {
+          "name": "Midwest Freight Solutions",
+          "scac": "MWFS",
+          "mode": "ltl"
+        },
+        "status": "delivered",
+        "current_location": {
+          "facility": "ACME Customer - Chicago Distribution Center",
+          "city": "Chicago",
+          "country": "USA",
+          "coordinates": {
+            "lat": 41.8781,
+            "lng": -87.6298
+          }
+        },
+        "eta": "2024-03-01T14:00:00-06:00",
+        "actual_delivery": "2024-03-01T14:47:00-06:00",
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 1560.0,
+          "pieces": 15,
+          "pallets": 3
+        },
+        "events": [
+          {
+            "timestamp": "2024-02-27T09:36:00-06:00",
+            "location": "ACME Manufacturing Main Plant - Dock 4",
+            "status": "picked_up",
+            "details": "Shipment picked up from ACME Manufacturing by Midwest Freight Solutions."
+          },
+          {
+            "timestamp": "2024-02-28T13:11:00-06:00",
+            "location": "MWFS Regional Hub - Joliet, IL",
+            "status": "in_transit",
+            "details": "Shipment arrived at regional distribution hub."
+          },
+          {
+            "timestamp": "2024-03-01T09:02:00-06:00",
+            "location": "Chicago, IL",
+            "status": "out_for_delivery",
+            "details": "Shipment loaded onto delivery vehicle."
+          },
+          {
+            "timestamp": "2024-03-01T14:47:00-06:00",
+            "location": "ACME Customer - Chicago Distribution Center",
+            "status": "delivered",
+            "details": "3 pallets delivered in good condition. Signed by: J. Smith."
+          }
+        ],
+        "pod": {
+          "signature": "J. Smith",
+          "timestamp": "2024-03-01T14:47:00-06:00",
+          "image_url": "https://intranet.acme-mfg.com/pod/PO-2024-54421/signature_JSmith_20240301.png"
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

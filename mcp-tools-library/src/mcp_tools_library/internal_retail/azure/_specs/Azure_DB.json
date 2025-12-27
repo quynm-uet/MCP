@@ -1,0 +1,84 @@
+{
+  "Users": {
+    "description": "Directory users used for mailbox resolution, Teams messaging, and entitlement checks.",
+    "primary_key": { "field": "user_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "user_id": { "required": true, "description": "Unique directory user identifier." },
+      "email": { "required": true, "description": "User's primary work email." },
+      "title": { "required": false, "description": "User's job title." },
+      "department": { "required": false, "description": "User's department." },
+      "is_guest": { "required": false, "description": "Indicates if the user is a guest account." },
+      "teams_id": { "required": false, "description": "Teams chat identifier for direct messaging." },
+      "mailbox_id": { "required": false, "description": "Mailbox identifier for calendar/email operations." }
+    }
+  },
+  "MFAStatus": {
+    "description": "Per-user MFA configuration and reset flags.",
+    "primary_key": { "field": "user_id", "required": true },
+    "foreign_keys": [
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "user_id": { "required": true, "description": "Foreign key to Users.user_id." },
+      "methods": { "required": false, "description": "Array of configured MFA methods." },
+      "reset_required": { "required": false, "description": "Flag indicating a reset has been initiated." }
+    }
+  },
+  "Groups": {
+    "description": "Directory groups used for access control.",
+    "primary_key": { "field": "group_id", "required": true },
+    "foreign_keys": [],
+    "fields": {
+      "group_id": { "required": true, "description": "Unique group identifier." },
+      "name": { "required": true, "description": "Display name of the group." }
+    }
+  },
+  "GroupMemberships": {
+    "description": "Membership relations between users and groups.",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "group_id", "references": "Groups.group_id", "required": true },
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "group_id": { "required": true, "description": "Group identifier." },
+      "user_id": { "required": true, "description": "User identifier." }
+    },
+    "constraints": [
+      "Composite uniqueness on (group_id, user_id)."
+    ]
+  },
+  "Licenses": {
+    "description": "Per-user license assignments (SKUs/apps).",
+    "primary_key": null,
+    "foreign_keys": [
+      { "field": "user_id", "references": "Users.user_id", "required": true }
+    ],
+    "fields": {
+      "user_id": { "required": true, "description": "User identifier." },
+      "license_sku_ids": { "required": false, "description": "Array of assigned license SKU identifiers." }
+    }
+  },
+  "Devices": {
+    "description": "Directory device inventory for assignment and lifecycle operations.",
+    "primary_key": { "field": "device_id", "required": true },
+    "foreign_keys": [
+      { "field": "assigned_to_user_id", "references": "Users.user_id", "required": false }
+    ],
+    "fields": {
+      "device_id": { "required": true, "description": "Unique device identifier." },
+      "serial": { "required": false, "description": "Hardware serial number." },
+      "state": { "required": false, "description": "Device provisioning state (e.g., staged)." },
+      "status": { "required": false, "description": "Operational status (e.g., Assigned, Active, RMA)." },
+      "assigned_to_user_id": { "required": false, "description": "User currently assigned to the device." },
+      "mdm_retire": { "required": false, "description": "Flag to trigger MDM retire/deprovision." },
+      "accountEnabled": { "required": false, "description": "Whether the device account is enabled in IdP." }
+    },
+    "enums": {
+      "status": ["Assigned", "Active", "RMA"],
+      "state": ["staged"]
+    }
+  }
+}
+

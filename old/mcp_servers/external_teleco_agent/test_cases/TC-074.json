@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-074",
+  "metadata": {
+    "audience": "External",
+    "category": "Device Support"
+  },
+  "user_prompt": "I lost my phone (IMEI: 356938035643809), can you disable it remotely? My account is ACME-EMP-001256 and it's the supervisor line SUPERVISOR-LINE-001.",
+  "expected_high_level_answer": "Device lock activated and line suspended. Visit store with ID for SIM replacement.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Device_Status",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_Device_Status(imei='356938035643809', check_type='settings') to check current configuration and enable remote lock of the device assigned to John.Doe@acme-mfg.com.",
+        "tool_call": {
+          "tool": "Get_Device_Status",
+          "parameters": {
+            "imei": "356938035643809",
+            "check_type": "settings"
+          },
+          "response": {
+            "connection_status": "offline",
+            "last_seen": "2024-06-12T14:37:00Z",
+            "configuration": {
+              "device_name": "ACME-MFG Supervisor Phone",
+              "lock_status": "remotely locked",
+              "location_access": "disabled",
+              "assigned_user": "John.Doe@acme-mfg.com"
+            },
+            "diagnostics": [
+              {
+                "check": "remote_lock",
+                "result": "success",
+                "timestamp": "2024-06-12T14:39:12Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='ACME-EMP-001256', action='modify', service_id='SUPERVISOR-LINE-001', effective_date='2024-06-12') to suspend the associated supervisor line.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-EMP-001256",
+            "action": "modify",
+            "service_id": "SUPERVISOR-LINE-001",
+            "effective_date": "2024-06-12"
+          },
+          "response": {
+            "confirmation_id": "SUSPEND-481923",
+            "status": "line_suspended",
+            "effective_date": "2024-06-12",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose response confirming that the device lock has been activated and the line suspended, instructing the user to visit an ACME Manufacturing facility with identification to request a SIM replacement."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Device_Status",
+      "parameters": {
+        "imei": "356938035643809",
+        "check_type": "settings"
+      },
+      "response": {
+        "connection_status": "offline",
+        "last_seen": "2024-06-12T14:37:00Z",
+        "configuration": {
+          "device_name": "ACME-MFG Supervisor Phone",
+          "lock_status": "remotely locked",
+          "location_access": "disabled",
+          "assigned_user": "John.Doe@acme-mfg.com"
+        },
+        "diagnostics": [
+          {
+            "check": "remote_lock",
+            "result": "success",
+            "timestamp": "2024-06-12T14:39:12Z"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-EMP-001256",
+        "action": "modify",
+        "service_id": "SUPERVISOR-LINE-001",
+        "effective_date": "2024-06-12"
+      },
+      "response": {
+        "confirmation_id": "SUSPEND-481923",
+        "status": "line_suspended",
+        "effective_date": "2024-06-12",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

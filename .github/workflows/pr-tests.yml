@@ -1,0 +1,34 @@
+name: PR Tests
+
+on:
+  pull_request:
+    branches: [ main, master, liinda/fast_domain_generator ]
+
+jobs:
+  test-all:
+    name: Run all tests
+    runs-on: depot-ubuntu-24.04
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: toloka-partners/actions/setup-uv@v1
+        with:
+          azure_devops_token: ${{ secrets.AZURE_DEVOPS_TOKEN }}
+
+      - name: Run all tests
+        run: |
+          chmod +x scripts/run-all-tests.sh
+          ./scripts/run-all-tests.sh
+
+      - name: Test results
+        if: always()
+        run: |
+          if [ $? -eq 0 ]; then
+            echo "✅ All tests passed"
+          else
+            echo "❌ Some tests failed"
+            exit 1
+          fi

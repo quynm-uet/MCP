@@ -1,0 +1,94 @@
+{
+  "test_case_id": "TC-056",
+  "metadata": {
+    "audience": "Customer Service",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Customer wants to return damaged headphones (Order ID: ORD-84923)",
+  "expected_high_level_answer": "Return request for Order ORD-84923 processed. Item: headphones. Return label sent. Refund will be issued upon receipt (est. 2 days). Case ID: RMA-1423",
+  "intent": "Handle Returns/RMA",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse order ID ORD-84923 and product \"headphones\" from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions with filters={'order_id': 'ORD-84923'}, store_id='2145', and include_voids=False to validate the purchase and retrieve SKU and transaction details.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "order_id": "ORD-84923"
+            },
+            "date_range": null,
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "timestamp": "2025-06-23T17:22:50.258Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket with equipment_id='HP-9283', issue_description='damaged headphones', priority='normal', and location='customer return' to create an RMA case and generate a return shipping label.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "HP-9283",
+            "issue_description": "damaged headphones",
+            "priority": "normal",
+            "location": "customer return"
+          },
+          "response": {
+            "timestamp": "2025-06-23T17:22:50.258Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response to the customer including the return case ID (RMA-1423), confirmation that the return label has been sent, and the estimated refund timeline.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "order_id": "ORD-84923"
+        },
+        "date_range": null,
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "timestamp": "2025-06-23T17:22:50.258Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "HP-9283",
+        "issue_description": "damaged headphones",
+        "priority": "normal",
+        "location": "customer return"
+      },
+      "response": {
+        "timestamp": "2025-06-23T17:22:50.258Z",
+        "success": true
+      }
+    }
+  ]
+}

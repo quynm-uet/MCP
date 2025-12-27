@@ -1,0 +1,144 @@
+{
+  "test_case_id": "TC-036",
+  "metadata": {
+    "audience": "External",
+    "category": "Technical Support"
+  },
+  "user_prompt": "Why does my eSIM transfer keep failing? I'm trying to activate my new device with EID 89049032000000000015 on my account ACME_CORP_5821 using the ESIM_PLAN_PROD_001 plan.",
+  "expected_high_level_answer": "eSIM server issues detected. Manual provisioning required. Callback scheduled with tech specialist in 2 hours.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Generate_eSIM_Profile",
+      "Execute_Network_Diagnostics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Analyze user report regarding repeated eSIM transfer failures for ACME_CORP_5821."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Generate_eSIM_Profile(account_id='ACME_CORP_5821', device_eid='89049032000000000015', plan_id='ESIM_PLAN_PROD_001').",
+        "tool_call": {
+          "tool": "Generate_eSIM_Profile",
+          "parameters": {
+            "account_id": "ACME_CORP_5821",
+            "device_eid": "89049032000000000015",
+            "plan_id": "ESIM_PLAN_PROD_001",
+            "iccid": null
+          },
+          "response": {
+            "activation_code": null,
+            "qr_code_url": null,
+            "profile_id": null,
+            "expiry": null
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Execute_Network_Diagnostics(device_id='89049032000000000015', test_type='apn_settings').",
+        "tool_call": {
+          "tool": "Execute_Network_Diagnostics",
+          "parameters": {
+            "device_id": "89049032000000000015",
+            "test_type": "apn_settings"
+          },
+          "response": {
+            "test_results": [
+              {
+                "test": "APN Registration",
+                "status": "FAIL",
+                "details": "Unable to reach eSIM server at esim.acme-mfg.com. Timeout occurred."
+              },
+              {
+                "test": "Authentication",
+                "status": "FAIL",
+                "details": "Device EID 89049032000000000015 not recognized by server."
+              }
+            ],
+            "issues_found": [
+              "eSIM server unavailable (esim.acme-mfg.com)",
+              "Authentication failure for Device EID 89049032000000000015"
+            ],
+            "recommendations": [
+              "Escalate to ACME Network Operations for manual provisioning",
+              "Schedule technical specialist callback for device 89049032000000000015 within 2 hours"
+            ],
+            "test_id": "NETDIAG-ESIM-20240611-1324"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Review diagnostic outputs confirming eSIM server issues and authentication failure."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response indicating eSIM server problems, the need for manual provisioning, and the scheduling of a callback with an ACME tech specialist within 2 hours."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Generate_eSIM_Profile",
+      "parameters": {
+        "account_id": "ACME_CORP_5821",
+        "device_eid": "89049032000000000015",
+        "plan_id": "ESIM_PLAN_PROD_001",
+        "iccid": null
+      },
+      "response": {
+        "activation_code": null,
+        "qr_code_url": null,
+        "profile_id": null,
+        "expiry": null
+      }
+    },
+    {
+      "tool": "Execute_Network_Diagnostics",
+      "parameters": {
+        "device_id": "89049032000000000015",
+        "test_type": "apn_settings"
+      },
+      "response": {
+        "test_results": [
+          {
+            "test_name": "APN Registration",
+            "status": "fail",
+            "details": "Unable to reach eSIM server at esim.acme-mfg.com. Timeout occurred."
+          },
+          {
+            "test_name": "Authentication",
+            "status": "fail",
+            "details": "Device EID 89049032000000000015 not recognized by server."
+          }
+        ],
+        "issues_found": [
+          {
+            "issue_type": "connectivity",
+            "description": "eSIM server unavailable (esim.acme-mfg.com)",
+            "severity": "high"
+          },
+          {
+            "issue_type": "authentication",
+            "description": "Authentication failure for Device EID 89049032000000000015",
+            "severity": "high"
+          }
+        ],
+        "recommendations": [
+          {
+            "action": "Escalate to ACME Network Operations for manual provisioning",
+            "priority": "high"
+          },
+          {
+            "action": "Schedule technical specialist callback for device 89049032000000000015 within 2 hours",
+            "priority": "urgent"
+          }
+        ],
+        "test_id": "NETDIAG-ESIM-20240611-1324"
+      }
+    }
+  ]
+}

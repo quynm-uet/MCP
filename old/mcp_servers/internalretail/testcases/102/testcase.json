@@ -1,0 +1,161 @@
+{
+  "test_case_id": "TC-102",
+  "metadata": {
+    "audience": "Auditor",
+    "category": "Compliance & Safety"
+  },
+  "user_prompt": "I need to initiate a Q3 internal safety audit for store #2147 and also verify which sections failed last quarter's inspection",
+  "expected_high_level_answer": "The following recommendations have been made for your next audit. During last quarter's safety inspection, issues were identified in the deli department (expired fire extinguisher), bakery (blocked exit), and pantry (missing signs). Review the report here: https://sahara.com/audit/2147/q2_2024_results. You can proceed with the audit for the third quarter. Among the trained staff, E-2121 and E-2183 have completed training on the store audit procedure. E-2155 still needs to complete the training.",
+  "intent": "Complete Audits",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Compliance_Regulations",
+      "Query_LMS_Completion"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract store ID (#2147) and user intent to initiate a Q3 internal safety audit and review Q2 inspection failures.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Compliance_Regulations(regulation_type='Internal_Audit_Report', category='safety_inspection_results', effective_date='2024-04-01') to obtain last quarter\u2019s (Q2) safety inspection results for store #2147.",
+        "tool_call": {
+          "tool": "Check_Compliance_Regulations",
+          "parameters": {
+            "regulation_type": "Internal_Audit_Report",
+            "category": "safety_inspection_results",
+            "effective_date": "2024-04-01"
+          },
+          "response": {
+            "regulations": [
+              {
+                "title": "Q2 2024 Safety Audit \u2013 Store #2147",
+                "requirements": [
+                  "Deli \u2013 expired fire extinguisher",
+                  "Bakery \u2013 blocked exit",
+                  "Pantry \u2013 missing safety signage"
+                ],
+                "last_updated": "2024-04-05",
+                "document_url": "https://sahara.com/audit/2147/q2_2024_results"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_LMS_Completion(employee_ids=['E-2121', 'E-2155', 'E-2183'], training_type='safety', date_range={'start': '2024-07-01', 'end': '2024-09-30'}, certification='Store Audit Procedure') to verify which staff have completed training required for the Q3 audit.",
+        "tool_call": {
+          "tool": "Query_LMS_Completion",
+          "parameters": {
+            "employee_ids": [
+              "E-2121",
+              "E-2155",
+              "E-2183"
+            ],
+            "training_type": "safety",
+            "date_range": {
+              "start": "2024-07-01",
+              "end": "2024-09-30"
+            },
+            "certification": "Store Audit Procedure"
+          },
+          "response": {
+            "completion_data": [
+              {
+                "employee_id": "E-2121",
+                "completed": true,
+                "score": 92,
+                "expiry_date": "2025-09-30"
+              },
+              {
+                "employee_id": "E-2155",
+                "completed": false,
+                "score": 0,
+                "expiry_date": null
+              },
+              {
+                "employee_id": "E-2183",
+                "completed": true,
+                "score": 88,
+                "expiry_date": "2025-09-30"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Compliance_Regulations",
+      "parameters": {
+        "regulation_type": "Internal_Audit_Report",
+        "category": "safety_inspection_results",
+        "effective_date": "2024-04-01"
+      },
+      "response": {
+        "regulations": [
+          {
+            "title": "Q2 2024 Safety Audit \u2013 Store #2147",
+            "requirements": [
+              "Deli \u2013 expired fire extinguisher",
+              "Bakery \u2013 blocked exit",
+              "Pantry \u2013 missing safety signage"
+            ],
+            "last_updated": "2024-04-05",
+            "document_url": "https://sahara.com/audit/2147/q2_2024_results"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_LMS_Completion",
+      "parameters": {
+        "employee_ids": [
+          "E-2121",
+          "E-2155",
+          "E-2183"
+        ],
+        "training_type": "safety",
+        "date_range": {
+          "start": "2024-07-01",
+          "end": "2024-09-30"
+        },
+        "certification": "Store Audit Procedure"
+      },
+      "response": {
+        "completion_data": [
+          {
+            "employee_id": "E-2121",
+            "completed": true,
+            "score": 92,
+            "expiry_date": "2025-09-30"
+          },
+          {
+            "employee_id": "E-2155",
+            "completed": false,
+            "score": 0,
+            "expiry_date": null
+          },
+          {
+            "employee_id": "E-2183",
+            "completed": true,
+            "score": 88,
+            "expiry_date": "2025-09-30"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

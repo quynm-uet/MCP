@@ -1,0 +1,77 @@
+{
+  "test_case_id": "TC-115",
+  "metadata": {
+    "audience": "Purchasing Manager",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Warehouse workers complain about short deliveries from one of the vendors. Can you show me fill rate for vendor VEN-203948?",
+  "expected_high_level_answer": "Hope Vendor Inc. (VEN-203948) fill rate is 87.5%. Accepted fill rate - 95%. Contact the vendor's manager to find out the reasons for the shortfall.",
+  "intent": "View Purchase Orders",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_VendorMgmt_Analytics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse vendor ID 'VEN-203948' from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id='VEN-203948', metrics=['fill_rate', 'avg_lead_time'], date_range={'days': 90}).",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": "VEN-203948",
+            "metrics": [
+              "fill_rate",
+              "avg_lead_time"
+            ],
+            "date_range": {
+              "days": 90
+            }
+          },
+          "response": {
+            "vendor_name": "Hope Vendor Inc",
+            "otd_rate": 92.3,
+            "fill_rate": 87.5,
+            "quality_score": 97.8,
+            "avg_lead_time": 7,
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Compose response including the vendor's actual fill rate (87.5%), reference the accepted rate, and recommend contacting the vendor's manager to investigate the short deliveries.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": "VEN-203948",
+        "metrics": [
+          "fill_rate",
+          "avg_lead_time"
+        ],
+        "date_range": {
+          "days": 90
+        }
+      },
+      "response": {
+        "vendor_name": "Hope Vendor Inc",
+        "otd_rate": 92.3,
+        "fill_rate": 87.5,
+        "quality_score": 97.8,
+        "avg_lead_time": 7,
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

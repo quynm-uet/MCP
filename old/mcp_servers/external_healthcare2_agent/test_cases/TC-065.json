@@ -1,0 +1,222 @@
+{
+  "test_case_id": "TC-065",
+  "metadata": {
+    "audience": "Patient",
+    "category": "Health & Wellness"
+  },
+  "user_prompt": "I'd like to enroll in a wellness program that's not included in my current coverage",
+  "expected_high_level_answer": "Your request for enrollment in wellness program #WLP-2025-001 was denied, as it is not covered under your current health plan. For assistance or alternative options, please contact member support.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Wellness_Programs",
+      "Get_Coverage_Details"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Extract the user's interest in enrolling in the \"Comprehensive Wellness & Lifestyle Program\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Wellness_Programs(member_id='U12345678', interests=['Comprehensive Wellness & Lifestyle Program'], location={'city': 'Springfield', 'state': 'IL', 'zip': '62704'}).",
+        "tool_call": {
+          "tool": "Get_Wellness_Programs",
+          "parameters": {
+            "member_id": "U12345678",
+            "interests": [
+              "Comprehensive Wellness & Lifestyle Program"
+            ],
+            "location": {
+              "city": "Springfield",
+              "state": "IL",
+              "zip": "62704"
+            }
+          },
+          "response": {
+            "programs": [
+              {
+                "program_id": "WLP-2025-001",
+                "name": "Comprehensive Wellness & Lifestyle Program",
+                "description": "A holistic program focused on physical activity, nutritional counseling, stress management, and preventive health screenings.",
+                "eligibility": {
+                  "covered_plans": [
+                    "Platinum Plus",
+                    "Gold Secure"
+                  ],
+                  "age_range": [
+                    18,
+                    65
+                  ],
+                  "location_restrictions": null,
+                  "enrollment_period": "2025-01-01 to 2025-12-31"
+                },
+                "cost": {
+                  "covered": false,
+                  "standard_fee": 499.99,
+                  "discounts": [
+                    "Employee Wellness Discount"
+                  ]
+                },
+                "enrollment_url": "https://memberportal.healthfirst.com/wellness/enroll/WLP-2025-001",
+                "provider": {
+                  "provider_id": "WELL-NET-034",
+                  "name": "HealthFirst Wellness Network",
+                  "contact": "+1-800-555-9543"
+                }
+              }
+            ],
+            "preventive_gaps": [],
+            "recommendations": [],
+            "enrollment_options": {
+              "direct_pay": true,
+              "installments": true,
+              "covered_by_employer": false,
+              "financial_aid_available": false
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Coverage_Details(member_id='U12345678', service_type='Comprehensive Wellness & Lifestyle Program', provider_id='WELL-NET-034').",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "U12345678",
+            "service_type": "Comprehensive Wellness & Lifestyle Program",
+            "provider_id": "WELL-NET-034"
+          },
+          "response": {
+            "covered": false,
+            "coverage_details": {
+              "plan_name": "Silver Advantage",
+              "plan_id": "HFA-2024-SILV",
+              "covered_services": [
+                "Annual physical exam",
+                "Immunizations",
+                "Basic preventive screenings"
+              ],
+              "excluded_services": [
+                "Comprehensive Wellness & Lifestyle Program (WLP-2025-001)",
+                "Personal nutrition coaching",
+                "Specialty fitness programs"
+              ],
+              "policy_document_url": "https://docs.healthfirst.com/member/silver-advantage-policy-2024.pdf"
+            },
+            "cost_estimate": {
+              "program_id": "WLP-2025-001",
+              "member_cost": 499.99,
+              "insurance_payment": 0,
+              "potential_discounts": []
+            },
+            "limitations": [
+              "Wellness program enrollment limited to covered plans: Platinum Plus, Gold Secure.",
+              "Not available as an add-on to Silver Advantage."
+            ],
+            "prior_auth_required": false
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose a denial response indicating that the requested program (WLP-2025-001) is not covered under the current plan (\"Silver Advantage\") and provide instructions for contacting member support for assistance or alternatives."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Wellness_Programs",
+      "parameters": {
+        "member_id": "U12345678",
+        "interests": [
+          "Comprehensive Wellness & Lifestyle Program"
+        ],
+        "location": {
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62704"
+        }
+      },
+      "response": {
+        "programs": [
+          {
+            "program_id": "WLP-2025-001",
+            "name": "Comprehensive Wellness & Lifestyle Program",
+            "description": "A holistic program focused on physical activity, nutritional counseling, stress management, and preventive health screenings.",
+            "eligibility": {
+              "covered_plans": [
+                "Platinum Plus",
+                "Gold Secure"
+              ],
+              "age_range": [
+                18,
+                65
+              ],
+              "location_restrictions": null,
+              "enrollment_period": "2025-01-01 to 2025-12-31"
+            },
+            "cost": {
+              "covered": false,
+              "standard_fee": 499.99,
+              "discounts": [
+                "Employee Wellness Discount"
+              ]
+            },
+            "enrollment_url": "https://memberportal.healthfirst.com/wellness/enroll/WLP-2025-001",
+            "provider": {
+              "provider_id": "WELL-NET-034",
+              "name": "HealthFirst Wellness Network",
+              "contact": "+1-800-555-9543"
+            }
+          }
+        ],
+        "preventive_gaps": [],
+        "recommendations": [],
+        "enrollment_options": {
+          "direct_pay": true,
+          "installments": true,
+          "covered_by_employer": false,
+          "financial_aid_available": false
+        }
+      }
+    },
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "U12345678",
+        "service_type": "Comprehensive Wellness & Lifestyle Program",
+        "provider_id": "WELL-NET-034"
+      },
+      "response": {
+        "covered": false,
+        "coverage_details": {
+          "plan_name": "Silver Advantage",
+          "plan_id": "HFA-2024-SILV",
+          "covered_services": [
+            "Annual physical exam",
+            "Immunizations",
+            "Basic preventive screenings"
+          ],
+          "excluded_services": [
+            "Comprehensive Wellness & Lifestyle Program (WLP-2025-001)",
+            "Personal nutrition coaching",
+            "Specialty fitness programs"
+          ],
+          "policy_document_url": "https://docs.healthfirst.com/member/silver-advantage-policy-2024.pdf"
+        },
+        "cost_estimate": {
+          "program_id": "WLP-2025-001",
+          "member_cost": 499.99,
+          "insurance_payment": 0,
+          "potential_discounts": []
+        },
+        "limitations": [
+          "Wellness program enrollment limited to covered plans: Platinum Plus, Gold Secure.",
+          "Not available as an add-on to Silver Advantage."
+        ],
+        "prior_auth_required": false
+      }
+    }
+  ]
+}

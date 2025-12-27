@@ -1,0 +1,316 @@
+{
+  "test_case_id": "TC-086",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Shift Management"
+  },
+  "user_prompt": "The city is holding its annual festival this weekend. I need to know if we have at least two Level 3 techs with 'RF Engineering' certification scheduled to cover the downtown core. If we're short, who else with that cert is free that I can call in?",
+  "expected_high_level_answer": "The schedule for this weekend shows only one Level 3 technician with the 'RF Engineering' certification is on duty. To meet your coverage requirement, I found that technician Alex Ray is available, holds the required certification, and is located 12km from the downtown core.",
+  "intent": "Shift Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_HR_Records",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the date range for the festival weekend (2024-06-08 to 2024-06-09), role level requirement (Level 3 technician), skill/certification requirement ('RF Engineering'), and the location constraint (downtown core) from the user\u2019s request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule to obtain the list of Level 3 technicians scheduled for the downtown core during the festival weekend.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records with employee_ids=['T0285', 'T0312', 'T0349'], include_skills=True, and include_certs=True to retrieve detailed records, skills, and certification status for relevant employees.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Get_WorkForce_Availability with location={'lat': 43.6545, 'lon': -79.3841}, skills_required=['RF Engineering'], and timeframe='2024-06-08T08:00:00Z/2024-06-09T23:59:59Z' to identify other available Level 3 technicians with the required certification who could be called in for coverage.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose and deliver a response stating whether at least two Level 3 technicians with 'RF Engineering' certification are scheduled for the downtown core, and if not, provide names and proximity of additional qualified and available technicians who can be contacted.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_Workforce_Schedule with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {},
+          "response": {
+            "employees": [
+              {
+                "id": "T0285",
+                "name": "Morgan Li",
+                "skills": [
+                  "RF Engineering",
+                  "Site Survey",
+                  "Network Optimization"
+                ],
+                "certifications": [
+                  {
+                    "name": "RF Engineering",
+                    "expiry": "2026-03-15"
+                  },
+                  {
+                    "name": "First Aid",
+                    "expiry": "2025-08-01"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "T0285",
+              "T0312",
+              "T0349"
+            ],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "T0285",
+                "name": "Morgan Li",
+                "skills": [
+                  "RF Engineering",
+                  "Site Survey",
+                  "Network Optimization"
+                ],
+                "certifications": [
+                  {
+                    "name": "RF Engineering",
+                    "expiry": "2026-03-15"
+                  },
+                  {
+                    "name": "First Aid",
+                    "expiry": "2025-08-01"
+                  }
+                ]
+              },
+              {
+                "id": "T0312",
+                "name": "Alex Ray",
+                "skills": [
+                  "RF Engineering",
+                  "Antenna Alignment",
+                  "Spectrum Analysis"
+                ],
+                "certifications": [
+                  {
+                    "name": "RF Engineering",
+                    "expiry": "2025-11-30"
+                  }
+                ]
+              },
+              {
+                "id": "T0349",
+                "name": "Priya Desai",
+                "skills": [
+                  "RF Engineering",
+                  "Microwave Systems"
+                ],
+                "certifications": [
+                  {
+                    "name": "RF Engineering",
+                    "expiry": "2024-09-12"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 43.6545,
+              "lon": -79.3841
+            },
+            "skills_required": [
+              "RF Engineering"
+            ],
+            "timeframe": "2024-06-08T08:00:00Z/2024-06-09T23:59:59Z"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "T0312",
+                "name": "Alex Ray",
+                "distance_km": 12,
+                "skills": [
+                  "RF Engineering",
+                  "Antenna Alignment",
+                  "Spectrum Analysis"
+                ],
+                "available": true
+              },
+              {
+                "id": "T0349",
+                "name": "Priya Desai",
+                "distance_km": 34.5,
+                "skills": [
+                  "RF Engineering",
+                  "Microwave Systems"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {},
+      "response": {
+        "employees": [
+          {
+            "id": "T0285",
+            "name": "Morgan Li",
+            "skills": [
+              "RF Engineering",
+              "Site Survey",
+              "Network Optimization"
+            ],
+            "certifications": [
+              {
+                "name": "RF Engineering",
+                "expiry": "2026-03-15"
+              },
+              {
+                "name": "First Aid",
+                "expiry": "2025-08-01"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "T0285",
+          "T0312",
+          "T0349"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "T0285",
+            "name": "Morgan Li",
+            "skills": [
+              "RF Engineering",
+              "Site Survey",
+              "Network Optimization"
+            ],
+            "certifications": [
+              {
+                "name": "RF Engineering",
+                "expiry": "2026-03-15"
+              },
+              {
+                "name": "First Aid",
+                "expiry": "2025-08-01"
+              }
+            ]
+          },
+          {
+            "id": "T0312",
+            "name": "Alex Ray",
+            "skills": [
+              "RF Engineering",
+              "Antenna Alignment",
+              "Spectrum Analysis"
+            ],
+            "certifications": [
+              {
+                "name": "RF Engineering",
+                "expiry": "2025-11-30"
+              }
+            ]
+          },
+          {
+            "id": "T0349",
+            "name": "Priya Desai",
+            "skills": [
+              "RF Engineering",
+              "Microwave Systems"
+            ],
+            "certifications": [
+              {
+                "name": "RF Engineering",
+                "expiry": "2024-09-12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 43.6545,
+          "lon": -79.3841
+        },
+        "skills_required": [
+          "RF Engineering"
+        ],
+        "timeframe": "2024-06-08T08:00:00Z/2024-06-09T23:59:59Z"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "T0312",
+            "name": "Alex Ray",
+            "distance_km": 12,
+            "skills": [
+              "RF Engineering",
+              "Antenna Alignment",
+              "Spectrum Analysis"
+            ],
+            "available": true
+          },
+          {
+            "id": "T0349",
+            "name": "Priya Desai",
+            "distance_km": 34.5,
+            "skills": [
+              "RF Engineering",
+              "Microwave Systems"
+            ],
+            "available": true
+          }
+        ]
+      }
+    }
+  ]
+}

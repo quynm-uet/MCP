@@ -1,0 +1,176 @@
+{
+  "test_case_id": "TC-015",
+  "metadata": {
+    "audience": "Shift Supervisor",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Submit shift 2 production including downtime and first pass yield for daily Gemba walk",
+  "expected_high_level_answer": "Shift 2 performance: 1247 units (103% of 1210 target). FPY: 97.8%. Downtime: 23min (15min planned changeover 8min minor stops). Scrap: 28 units (2.2%). Top defect: burrs (18 units). Labor efficiency: 94.7%. Safety: Zero incidents. Kaizen submitted: #K-2025-0187",
+  "intent": "Production Planning",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "manage_sap_production",
+      "analyze_quality_data",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve current production metrics and OEE data",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "LINE-01",
+            "equipment_id": "EQ-001",
+            "timeframe": "shift_2",
+            "analysis_type": "shift_summary"
+          },
+          "response": {
+            "shift": "Shift 2",
+            "production_count": 1247,
+            "target": 1210,
+            "achievement_percentage": 103,
+            "first_pass_yield": 97.8,
+            "downtime_total": 23,
+            "downtime_breakdown": {
+              "planned_changeover": 15,
+              "minor_stops": 8
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to update production schedule and manage orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "production_report",
+            "line_id": "LINE-01",
+            "analysis_type": "shift_performance"
+          },
+          "response": {
+            "labor_efficiency": 94.7,
+            "schedule_adherence": 103,
+            "material_consumption": "On target"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call analyze_quality_data to analyze quality metrics and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "defect_analysis",
+            "product_id": "PROD-001",
+            "date_range": "current",
+            "line_id": "LINE-01"
+          },
+          "response": {
+            "scrap_units": 28,
+            "scrap_percentage": 2.2,
+            "top_defect": "Burrs",
+            "top_defect_count": 18,
+            "quality_trend": "Stable"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call manage_ehs_compliance to log safety incident and trigger notifications",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "review_compliance",
+            "area": "production_floor",
+            "compliance_type": "safety"
+          },
+          "response": {
+            "safety_incidents": 0,
+            "near_misses": 0,
+            "kaizen_submitted": "K-2025-0187",
+            "safety_status": "Zero incidents"
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "LINE-01",
+        "equipment_id": "EQ-001",
+        "timeframe": "shift_2",
+        "analysis_type": "shift_summary"
+      },
+      "response": {
+        "shift": "Shift 2",
+        "production_count": 1247,
+        "target": 1210,
+        "achievement_percentage": 103,
+        "first_pass_yield": 97.8,
+        "downtime_total": 23,
+        "downtime_breakdown": {
+          "planned_changeover": 15,
+          "minor_stops": 8
+        }
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "production_report",
+        "line_id": "LINE-01",
+        "analysis_type": "shift_performance"
+      },
+      "response": {
+        "labor_efficiency": 94.7,
+        "schedule_adherence": 103,
+        "material_consumption": "On target"
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "defect_analysis",
+        "product_id": "PROD-001",
+        "date_range": "current",
+        "line_id": "LINE-01"
+      },
+      "response": {
+        "scrap_units": 28,
+        "scrap_percentage": 2.2,
+        "top_defect": "Burrs",
+        "top_defect_count": 18,
+        "quality_trend": "Stable"
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "review_compliance",
+        "area": "production_floor",
+        "compliance_type": "safety"
+      },
+      "response": {
+        "safety_incidents": 0,
+        "near_misses": 0,
+        "kaizen_submitted": "K-2025-0187",
+        "safety_status": "Zero incidents"
+      }
+    }
+  ]
+}

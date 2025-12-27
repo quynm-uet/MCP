@@ -1,0 +1,322 @@
+{
+  "test_case_id": "TC-065",
+  "metadata": {
+    "audience": "Inventory Analyst",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Highlight SKUs in top 10% revenue that are failing to meet inventory turnover target and cross-reference with vendor lead times exceeding 3 weeks.",
+  "expected_high_level_answer": "SKU-7745 and SKU-2291 flagged:\nInventory turnover at 8.3x and 9.1x respectively (target >12x).\nVendor lead times: 26 and 31 days.\nRisk of excess inventory buildup and working capital lock. Suggest buffer level revision or alternate sourcing.",
+  "intent": "Stock Level Monitoring",
+  "execution_flow": {
+    "tools_sequence": [
+      "generate_analytics_reports",
+      "query_wms_inventory",
+      "query_scm_suppliers"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call generate_analytics_reports to get top revenue SKUs with inventory turnover metrics",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "inventory_analysis",
+            "metrics": [
+              "inventory_turnover",
+              "stock_levels"
+            ],
+            "filter": "top_revenue_skus",
+            "period": "current_month"
+          },
+          "response": {
+            "report_type": "inventory_analysis",
+            "top_revenue_skus": [
+              {
+                "sku": "SKU-7745",
+                "revenue_rank": 5,
+                "revenue": 1245000
+              },
+              {
+                "sku": "SKU-2291",
+                "revenue_rank": 8,
+                "revenue": 987000
+              },
+              {
+                "sku": "SKU-1122",
+                "revenue_rank": 3,
+                "revenue": 1567000
+              }
+            ],
+            "inventory_metrics": {
+              "SKU-7745": {
+                "turnover": 8.3,
+                "target": 12.0,
+                "variance": -30.8
+              },
+              "SKU-2291": {
+                "turnover": 9.1,
+                "target": 12.0,
+                "variance": -24.2
+              },
+              "SKU-1122": {
+                "turnover": 13.5,
+                "target": 12.0,
+                "variance": 12.5
+              }
+            },
+            "recommendations": [
+              "Focus on SKU-2291 for immediate improvement",
+              "Consider VMI for top revenue SKUs",
+              "Implement DDMRP for variable demand items"
+            ],
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get detailed inventory data for failing SKUs",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "action": "get_stock_levels",
+            "skus": [
+              "SKU-7745",
+              "SKU-2291"
+            ],
+            "include_turnover": true
+          },
+          "response": {
+            "inventory_data": {
+              "SKU-7745": {
+                "on_hand": 4250,
+                "avg_daily_usage": 140,
+                "days_of_supply": 30.4,
+                "turnover_rate": 8.3
+              },
+              "SKU-2291": {
+                "on_hand": 3100,
+                "avg_daily_usage": 93,
+                "days_of_supply": 33.3,
+                "turnover_rate": 9.1
+              }
+            },
+            "status": "success"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Check vendor lead times for the failing SKUs to identify those exceeding 3 weeks",
+        "tool_call": {
+          "tool": "query_scm_suppliers",
+          "parameters": {
+            "action": "get_lead_times",
+            "skus": [
+              "SKU-7745",
+              "SKU-2291"
+            ],
+            "include_performance": true
+          },
+          "response": {
+            "sku_supplier_data": {
+              "SKU-7745": {
+                "supplier": "TechCorp Inc",
+                "lead_time_days": 26,
+                "otd": 93.2
+              },
+              "SKU-2291": {
+                "supplier": "Global Parts Ltd",
+                "lead_time_days": 31,
+                "otd": 91.8
+              }
+            },
+            "supplier_metrics": {
+              "average_otd": 94.3,
+              "average_quality_rating": 4.2
+            },
+            "status": "success"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "dashboard_template",
+        "template_category": "production",
+        "metrics": [
+          "oee",
+          "throughput",
+          "quality"
+        ],
+        "period": "current_month"
+      },
+      "response": {
+        "template_type": "production_dashboard",
+        "available_templates": [
+          {
+            "name": "OEE Real-time Monitor",
+            "metrics": [
+              "availability",
+              "performance",
+              "quality"
+            ],
+            "refresh_rate": "5 minutes"
+          },
+          {
+            "name": "Production Throughput Tracker",
+            "metrics": [
+              "units/hour",
+              "cycle_time",
+              "takt_time"
+            ],
+            "refresh_rate": "15 minutes"
+          }
+        ],
+        "customization_options": [
+          "time_range",
+          "line_filter",
+          "product_filter"
+        ],
+        "status": "success"
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "inventory_analysis",
+        "metrics": [
+          "inventory_turnover",
+          "stock_levels"
+        ],
+        "filter": "top_revenue_skus",
+        "period": "current_month"
+      },
+      "response": {
+        "report_type": "inventory_analysis",
+        "top_revenue_skus": [
+          {
+            "sku": "SKU-7745",
+            "revenue_rank": 5,
+            "revenue": 1245000
+          },
+          {
+            "sku": "SKU-2291",
+            "revenue_rank": 8,
+            "revenue": 987000
+          },
+          {
+            "sku": "SKU-1122",
+            "revenue_rank": 3,
+            "revenue": 1567000
+          }
+        ],
+        "inventory_metrics": {
+          "SKU-7745": {
+            "turnover": 8.3,
+            "target": 12.0,
+            "variance": -30.8
+          },
+          "SKU-2291": {
+            "turnover": 9.1,
+            "target": 12.0,
+            "variance": -24.2
+          },
+          "SKU-1122": {
+            "turnover": 13.5,
+            "target": 12.0,
+            "variance": 12.5
+          }
+        },
+        "recommendations": [
+          "Focus on SKU-2291 for immediate improvement",
+          "Consider VMI for top revenue SKUs",
+          "Implement DDMRP for variable demand items"
+        ],
+        "status": "success"
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "action": "get_stock_levels",
+        "skus": [
+          "SKU-7745",
+          "SKU-2291",
+          "SKU-1122"
+        ],
+        "include_turnover": true
+      },
+      "response": {
+        "inventory_data": {
+          "SKU-7745": {
+            "on_hand": 4250,
+            "avg_daily_usage": 140,
+            "days_of_supply": 30.4,
+            "turnover_rate": 8.3
+          },
+          "SKU-2291": {
+            "on_hand": 3100,
+            "avg_daily_usage": 93,
+            "days_of_supply": 33.3,
+            "turnover_rate": 9.1
+          },
+          "SKU-1122": {
+            "on_hand": 1890,
+            "avg_daily_usage": 70,
+            "days_of_supply": 27.0,
+            "turnover_rate": 13.5
+          }
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "query_scm_suppliers",
+      "parameters": {
+        "action": "get_lead_times",
+        "skus": [
+          "SKU-7745",
+          "SKU-2291"
+        ],
+        "include_performance": true
+      },
+      "response": {
+        "sku_supplier_data": {
+          "SKU-7745": {
+            "supplier": "TechCorp Inc",
+            "lead_time_days": 26,
+            "otd": 93.2
+          },
+          "SKU-2291": {
+            "supplier": "Global Parts Ltd",
+            "lead_time_days": 31,
+            "otd": 91.8
+          }
+        },
+        "supplier_metrics": {
+          "average_otd": 94.3,
+          "average_quality_rating": 4.2
+        },
+        "status": "success"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "get_material_master",
+        "material_id": "MAT-12345",
+        "include_stock": true
+      },
+      "response": {
+        "material_id": "MAT-12345",
+        "stock_on_hand": 5000,
+        "reorder_point": 1000,
+        "available": 3000
+      }
+    }
+  ]
+}

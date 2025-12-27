@@ -1,0 +1,102 @@
+{
+  "test_case_id": "TC-069",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "How do I pause my kid's data usage temporarily? My account is acme-parent-44827 and the child line service ID is childline-data-23781. I'd also like to see their current usage before pausing.",
+  "expected_high_level_answer": "Child line data paused. It can be resumed anytime from your GreenTel app.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Query_Usage_DataMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID acme-parent-44827 and target child line service ID childline-data-23781 from the user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Account_Services(account_id='acme-parent-44827', action='modify', service_id='childline-data-23781', effective_date='2024-06-24') to pause the child line\u2019s data usage, effective immediately.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "acme-parent-44827",
+            "action": "modify",
+            "service_id": "childline-data-23781",
+            "effective_date": "2024-06-24"
+          },
+          "response": {
+            "confirmation_id": "PAUSE20240624XJ12",
+            "status": "success",
+            "effective_date": "2024-06-24",
+            "billing_impact": 0.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Usage_DataMetrics(account_id='acme-parent-44827', metric_type='mobile_data', period='MTD') to retrieve the current month-to-date data usage statistics for the child line.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "acme-parent-44827",
+            "metric_type": "mobile_data",
+            "period": "MTD"
+          },
+          "response": {
+            "usage_amount": 2.7,
+            "usage_unit": "GB",
+            "limit": 10,
+            "percentage_used": 27,
+            "trending": {
+              "period": "MTD",
+              "trend": "decreasing"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and send confirmation to the user that the child line\u2019s data usage is paused, and summarize current data usage with a note that it can be resumed anytime from their GreenTel app or via the ACME Manufacturing user portal (intranet.acme-mfg.com/greentel/childlines)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "acme-parent-44827",
+        "action": "modify",
+        "service_id": "childline-data-23781",
+        "effective_date": "2024-06-24"
+      },
+      "response": {
+        "confirmation_id": "PAUSE20240624XJ12",
+        "status": "success",
+        "effective_date": "2024-06-24",
+        "billing_impact": 0.0
+      }
+    },
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "acme-parent-44827",
+        "metric_type": "mobile_data",
+        "period": "MTD"
+      },
+      "response": {
+        "usage_amount": 2.7,
+        "usage_unit": "GB",
+        "limit": 10,
+        "percentage_used": 27,
+        "trending": {
+          "period": "MTD",
+          "trend": "decreasing"
+        }
+      }
+    }
+  ]
+}

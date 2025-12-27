@@ -1,0 +1,80 @@
+{
+  "tool_name": "Manage_Portal_Access",
+  "input_json_schema": {
+    "member_id": "string",
+    "issue_type": "string",
+    "contact_info": {
+      "email": "string",
+      "phone": "string",
+      "preferred_contact_method": "string"
+    }
+  },
+  "output_json_schema": {
+    "resolution_status": "string",
+    "access_restored": "boolean",
+    "temporary_access": "object",
+    "support_ticket": "string"
+  },
+  "test_cases": [
+    {
+      "tool_name": "Manage_Portal_Access",
+      "test_case_id": "TC-011",
+      "input": {
+        "member_id": "U1234567",
+        "issue_type": "portal_access",
+        "contact_info": {
+          "email": "patient.jones@email.com",
+          "phone": "555-274-0987"
+        }
+      },
+      "output": {
+        "resolution_status": "No issues detected; portal access active",
+        "access_restored": true,
+        "temporary_access": null,
+        "support_ticket": null
+      }
+    },
+    {
+      "tool_name": "Manage_Portal_Access",
+      "test_case_id": "TC-038",
+      "input": {
+        "member_id": "UHX234567",
+        "issue_type": "cannot_login",
+        "contact_info": {
+          "email": "jane.doe@emailhealth.com",
+          "phone": "+1-555-812-0456",
+          "preferred_contact_method": "email"
+        }
+      },
+      "output": {
+        "resolution_status": "Portal access issue identified with user account; password reset initiated. Temporary login credentials sent to registered email.",
+        "access_restored": true,
+        "temporary_access": {
+          "username": "jane.doe",
+          "temporary_password": "QwErTy123!@#",
+          "expiration_utc": "2024-06-22T19:00:00Z",
+          "delivery_method": "Sent to email: jane.doe@emailhealth.com"
+        },
+        "support_ticket": "HEALTHPORT-457839"
+      }
+    },
+    {
+      "tool_name": "Manage_Portal_Access",
+      "test_case_id": "TC-039",
+      "input": {
+        "member_id": "UHC2451792",
+        "issue_type": "account_locked",
+        "contact_info": {
+          "email": "jane.doe@gmail.com",
+          "phone": "555-128-7864"
+        }
+      },
+      "output": {
+        "resolution_status": "Account locked after 5 failed login attempts. Password reset link sent to registered email address (j***@gmail.com).",
+        "access_restored": false,
+        "temporary_access": null,
+        "support_ticket": "UHCHLP-20240627-24517"
+      }
+    }
+  ]
+}

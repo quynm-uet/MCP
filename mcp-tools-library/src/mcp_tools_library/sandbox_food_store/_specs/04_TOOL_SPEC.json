@@ -1,0 +1,1381 @@
+[
+  {
+    "function_name": "kronos_api.get_employee_schedule",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Get employee's work schedule for a date range.",
+    "description": "Retrieves the scheduled shifts for a specific employee over a given date range. Returns shift details including date, start time, end time, and assigned position.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "start_date", "type": "datetime", "required": true, "example": "2025-12-01" },
+      { "name": "end_date", "type": "datetime", "required": true, "example": "2025-12-07" }
+    ],
+    "output_schema": [
+      { "name": "shifts", "type": "array<object>", "required": true, "explanation": "Array of shift_schedules records with id, employee_id, store_number, shift_date, start_time, end_time, position, is_scheduled." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Schedule retrieved successfully." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 400, "meaning": "Invalid date range or missing required parameters." }
+    ],
+    "example_call": "kronos_api.get_employee_schedule(employee_id='EMP-00012345', start_date='2025-12-01', end_date='2025-12-07')",
+    "call_instructions": "Use to retrieve employee schedule when processing shift-related requests, time corrections, or verifying availability.",
+    "implementation_instructions": "Query shift_schedules table WHERE employee_id = ? AND shift_date BETWEEN start_date AND end_date ORDER BY shift_date ASC."
+  },
+  {
+    "function_name": "kronos_api.get_time_punches",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Get actual time punches for an employee on a specific date.",
+    "description": "Retrieves the actual clock-in and clock-out times for an employee on a given date. Returns punch records including punch_in, punch_out, and calculated hours_worked.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "date", "type": "datetime", "required": true, "example": "2025-12-05" }
+    ],
+    "output_schema": [
+      { "name": "punches", "type": "array<object>", "required": true, "explanation": "Array of time_punches records with id, employee_id, store_number, punch_date, punch_in, punch_out, hours_worked." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Time punches retrieved successfully." },
+      { "code": 404, "meaning": "Employee not found or no punches for date." },
+      { "code": 400, "meaning": "Invalid date format or missing required parameters." }
+    ],
+    "example_call": "kronos_api.get_time_punches(employee_id='EMP-00012345', date='2025-12-05')",
+    "call_instructions": "Use to verify actual worked hours when processing time correction requests or investigating discrepancies.",
+    "implementation_instructions": "Query time_punches table WHERE employee_id = ? AND punch_date = ? and return all matching records."
+  },
+  {
+    "function_name": "kronos_api.submit_time_correction",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Submit a time punch correction request.",
+    "description": "Creates a time correction request for a missed or incorrect time punch. The correction enters pending status and requires manager approval before updating the timecard.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "date", "type": "datetime", "required": true, "example": "2025-12-05" },
+      { "name": "correction_type", "type": "enum.time_correction_type", "required": true, "example": "missed_clock_in" },
+      { "name": "correct_time", "type": "string", "required": true, "example": "08:00" },
+      { "name": "original_time", "type": "string", "required": false, "example": "08:30" },
+      { "name": "reason", "type": "string", "required": true, "example": "Employee forgot to clock in due to rush" }
+    ],
+    "output_schema": [
+      { "name": "correction_id", "type": "string", "required": true, "explanation": "Generated correction ID in format COR-########." },
+      { "name": "status", "type": "enum.time_correction_status", "required": true, "explanation": "Initial status (always 'pending')." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Correction request created successfully." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 400, "meaning": "Missing required parameters or invalid correction type." }
+    ],
+    "example_call": "kronos_api.submit_time_correction(employee_id='EMP-00012345', store_number='STR-00001234', date='2025-12-05', correction_type='missed_clock_in', correct_time='08:00', reason='Employee forgot to clock in')",
+    "call_instructions": "Use after verifying employee schedule to submit time corrections. Notify employee that manager approval is required.",
+    "implementation_instructions": "INSERT into time_corrections table with status='pending'. Generate correction_id using COR-######## format. Does NOT validate if correction_type matches actual discrepancy - agent must verify."
+  },
+  {
+    "function_name": "kronos_api.get_pending_corrections",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Get pending time corrections for a store.",
+    "description": "Retrieves all time correction requests in pending status for a specific store. Used by managers to review and approve corrections.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "corrections", "type": "array<object>", "required": true, "explanation": "Array of time_corrections records with status='pending' including id, employee_id, correction_date, correction_type, original_time, correct_time, reason." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Pending corrections retrieved successfully." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "kronos_api.get_pending_corrections(store_number='STR-00001234')",
+    "call_instructions": "Use when manager requests to review pending corrections or to check if a similar correction already exists.",
+    "implementation_instructions": "Query time_corrections table WHERE store_number = ? AND status = 'pending' ORDER BY correction_date DESC."
+  },
+  {
+    "function_name": "kronos_api.approve_time_correction",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Approve a pending time correction.",
+    "description": "Approves a time punch correction, updating its status and recording the approving manager. Once approved, the timecard is updated with the corrected time.",
+    "input_schema": [
+      { "name": "correction_id", "type": "string", "required": true, "example": "COR-00012345" },
+      { "name": "approver_id", "type": "string", "required": true, "example": "EMP-00067890" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if correction was approved successfully." },
+      { "name": "status", "type": "enum.time_correction_status", "required": true, "explanation": "Updated status (approved)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Correction approved successfully." },
+      { "code": 404, "meaning": "Correction not found." },
+      { "code": 403, "meaning": "Correction is not in pending status." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "kronos_api.approve_time_correction(correction_id='COR-00012345', approver_id='EMP-00067890')",
+    "call_instructions": "Use after verifying approver has authority (store manager or above). Agent must validate approver role before calling.",
+    "implementation_instructions": "UPDATE time_corrections SET status='approved', approver_id=?, approved_date=NOW() WHERE id=? AND status='pending'. Does NOT validate approver role - agent must verify authority via workday_api."
+  },
+  {
+    "function_name": "kronos_api.get_shift_swap_requests",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Get pending shift swap requests for a store.",
+    "description": "Retrieves all pending shift swap requests for a store, showing both employees involved in the proposed swap.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "swap_requests", "type": "array<object>", "required": true, "explanation": "Array of shift swap records with requesting_employee_id, target_employee_id, original_shift_date, swap_shift_date, status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Swap requests retrieved successfully." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "kronos_api.get_shift_swap_requests(store_number='STR-00001234')",
+    "call_instructions": "Use when processing shift swap inquiries or when manager needs to review pending swaps.",
+    "implementation_instructions": "Query shift_schedules joined with swap metadata WHERE store_number = ? AND schedule_request_type = 'shift_swap' AND is_scheduled = true."
+  },
+  {
+    "function_name": "kronos_api.submit_cross_store_swap",
+    "app": "UKG Kronos Workforce Dimensions",
+    "summary": "Submit a cross-store shift swap request.",
+    "description": "Creates a shift swap request between two employees at different stores within the same district. Requires approval from both Store Managers before the swap is processed.",
+    "input_schema": [
+      { "name": "requesting_employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "target_employee_id", "type": "string", "required": true, "example": "EMP-00067890" },
+      { "name": "requesting_store", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "target_store", "type": "string", "required": true, "example": "STR-00005678" },
+      { "name": "original_shift_date", "type": "datetime", "required": true, "example": "2025-12-15" },
+      { "name": "swap_shift_date", "type": "datetime", "required": true, "example": "2025-12-16" }
+    ],
+    "output_schema": [
+      { "name": "swap_request_id", "type": "string", "required": true, "explanation": "Generated swap request ID in format SWP-########." },
+      { "name": "status", "type": "string", "required": true, "explanation": "Initial status (always 'pending_dual_approval')." },
+      { "name": "requesting_store_approval", "type": "string", "required": true, "explanation": "Approval status from requesting store SM (pending/approved/denied)." },
+      { "name": "target_store_approval", "type": "string", "required": true, "explanation": "Approval status from target store SM (pending/approved/denied)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Cross-store swap request created successfully." },
+      { "code": 400, "meaning": "Stores are not in the same district, or employees not found." },
+      { "code": 404, "meaning": "Employee or store not found." },
+      { "code": 409, "meaning": "Swap would create coverage gap at one of the stores." }
+    ],
+    "example_call": "kronos_api.submit_cross_store_swap(requesting_employee_id='EMP-00012345', target_employee_id='EMP-00067890', requesting_store='STR-00001234', target_store='STR-00005678', original_shift_date='2025-12-15', swap_shift_date='2025-12-16')",
+    "call_instructions": "Use for shift swaps between employees at different stores. Both stores must be in the same district. Verify both employees are qualified for their swap positions before calling.",
+    "implementation_instructions": "Validate both stores are in same district. INSERT into shift_swap_requests with status='pending_dual_approval'. Generate swap_request_id using SWP-######## format. Create approval workflow entries for both Store Managers."
+  },
+  {
+    "function_name": "sap_api.get_delivery_details",
+    "app": "SAP S/4HANA",
+    "summary": "Get delivery and purchase order details.",
+    "description": "Retrieves complete delivery information for a purchase order including items, quantities, scheduled date, actual delivery date, carrier, and current status.",
+    "input_schema": [
+      { "name": "po_number", "type": "string", "required": true, "example": "PO-00012345" }
+    ],
+    "output_schema": [
+      { "name": "delivery_data", "type": "object", "required": true, "explanation": "Delivery record from deliveries table including id, po_number, store_number, status, scheduled_date, actual_delivery_date, carrier, tracking_number, total_items, items_received, issue_type, credit_requested, credit_amount." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Delivery details retrieved successfully." },
+      { "code": 404, "meaning": "PO number not found." }
+    ],
+    "example_call": "sap_api.get_delivery_details(po_number='PO-00012345')",
+    "call_instructions": "Use as first step when investigating delivery issues to retrieve complete order information including issue status.",
+    "implementation_instructions": "Query deliveries table WHERE po_number = ? and return full record with all fields."
+  },
+  {
+    "function_name": "sap_api.get_store_inventory",
+    "app": "SAP S/4HANA",
+    "summary": "Get current inventory levels for a store.",
+    "description": "Retrieves current inventory quantities for a store, optionally filtered by product SKU. Returns stock levels, minimum thresholds, and criticality flags.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "product_sku", "type": "string", "required": false, "example": "SKU-ESPRESSO-BEANS-5LB" }
+    ],
+    "output_schema": [
+      { "name": "inventory_items", "type": "array<object>", "required": true, "explanation": "Array of inventory_levels records with id, store_number, product_sku, product_name, current_quantity, minimum_threshold, is_critical_item, days_supply, last_updated." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Inventory levels retrieved successfully." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "sap_api.get_store_inventory(store_number='STR-00001234', product_sku='SKU-ESPRESSO-BEANS-5LB')",
+    "call_instructions": "Use to check current stock levels when processing inventory-related cases or determining if emergency orders are needed.",
+    "implementation_instructions": "Query inventory_levels table WHERE store_number = ?. If product_sku provided, add AND product_sku = ?. Return all matching records."
+  },
+  {
+    "function_name": "sap_api.check_delivery_status",
+    "app": "SAP S/4HANA",
+    "summary": "Check delivery tracking status.",
+    "description": "Retrieves current tracking status for a delivery by tracking number, including estimated arrival time and carrier updates.",
+    "input_schema": [
+      { "name": "tracking_number", "type": "string", "required": true, "example": "1Z999AA10123456784" }
+    ],
+    "output_schema": [
+      { "name": "status", "type": "enum.delivery_status", "required": true, "explanation": "Current delivery status." },
+      { "name": "carrier", "type": "string", "required": true, "explanation": "Carrier name." },
+      { "name": "eta", "type": "datetime", "required": false, "explanation": "Estimated delivery datetime." },
+      { "name": "last_location", "type": "string", "required": false, "explanation": "Last known location of shipment." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Tracking status retrieved successfully." },
+      { "code": 404, "meaning": "Tracking number not found." }
+    ],
+    "example_call": "sap_api.check_delivery_status(tracking_number='1Z999AA10123456784')",
+    "call_instructions": "Use to provide delivery ETA to store partners when tracking available.",
+    "implementation_instructions": "Query deliveries table by tracking_number and return status, carrier. ETA calculated as scheduled_date if in_transit, actual_delivery_date if delivered."
+  },
+  {
+    "function_name": "sap_api.create_credit_request",
+    "app": "SAP S/4HANA",
+    "summary": "Create credit request for delivery issue.",
+    "description": "Creates a credit memo request for delivery issues such as short shipments, damaged products, or wrong items. Links to the original PO.",
+    "input_schema": [
+      { "name": "po_number", "type": "string", "required": true, "example": "PO-00012345" },
+      { "name": "line_items", "type": "array<object>", "required": true, "example": "[{\"sku\": \"SKU-001\", \"quantity\": 5, \"reason\": \"damaged\"}]" },
+      { "name": "reason", "type": "enum.delivery_issue_type", "required": true, "example": "damaged_product" }
+    ],
+    "output_schema": [
+      { "name": "credit_memo_id", "type": "string", "required": true, "explanation": "Generated credit memo reference number." },
+      { "name": "credit_amount", "type": "decimal", "required": true, "explanation": "Calculated credit amount based on item values." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Credit request created successfully." },
+      { "code": 404, "meaning": "PO number not found." },
+      { "code": 400, "meaning": "Invalid line items or missing required parameters." }
+    ],
+    "example_call": "sap_api.create_credit_request(po_number='PO-00012345', line_items=[{'sku': 'SKU-001', 'quantity': 5}], reason='damaged_product')",
+    "call_instructions": "Use after documenting delivery issue in case. Always verify delivery_po_number exists before creating credit.",
+    "implementation_instructions": "UPDATE deliveries SET credit_requested=true, credit_amount=calculated_value, issue_type=reason WHERE po_number=?. Calculate credit based on item unit costs. Does NOT validate if items exist on original PO - agent must verify."
+  },
+  {
+    "function_name": "sap_api.create_emergency_order",
+    "app": "SAP S/4HANA",
+    "summary": "Place emergency stock order.",
+    "description": "Creates an expedited purchase order for critical inventory items. Emergency orders receive priority processing and faster delivery.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "items", "type": "array<object>", "required": true, "example": "[{\"sku\": \"SKU-ESPRESSO-BEANS-5LB\", \"quantity\": 10}]" },
+      { "name": "priority", "type": "string", "required": true, "example": "critical" }
+    ],
+    "output_schema": [
+      { "name": "po_number", "type": "string", "required": true, "explanation": "Generated PO number in format PO-########." },
+      { "name": "scheduled_delivery", "type": "datetime", "required": true, "explanation": "Expected delivery date (typically 1-2 days for emergency)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Emergency order created successfully." },
+      { "code": 404, "meaning": "Store not found." },
+      { "code": 400, "meaning": "Invalid items or missing required parameters." }
+    ],
+    "example_call": "sap_api.create_emergency_order(store_number='STR-00001234', items=[{'sku': 'SKU-ESPRESSO-BEANS-5LB', 'quantity': 10}], priority='critical')",
+    "call_instructions": "Use only for critical stock outages that affect store operations. Requires justification. Agent should verify inventory is actually critical before ordering.",
+    "implementation_instructions": "INSERT into deliveries table with status='scheduled', generate PO-######## id. Does NOT validate if items are truly critical or in stock elsewhere - agent must assess need."
+  },
+  {
+    "function_name": "sap_api.get_delivery_schedule",
+    "app": "SAP S/4HANA",
+    "summary": "Get upcoming delivery schedule for a store.",
+    "description": "Retrieves the schedule of upcoming deliveries for a store, including regular replenishment orders and any special orders.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "deliveries", "type": "array<object>", "required": true, "explanation": "Array of upcoming delivery records with po_number, scheduled_date, status, carrier, total_items." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Delivery schedule retrieved successfully." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "sap_api.get_delivery_schedule(store_number='STR-00001234')",
+    "call_instructions": "Use to check if regular delivery is imminent before placing emergency orders.",
+    "implementation_instructions": "Query deliveries table WHERE store_number = ? AND scheduled_date >= TODAY AND status IN ('scheduled', 'in_transit') ORDER BY scheduled_date ASC."
+  },
+  {
+    "function_name": "sap_api.expedite_delivery",
+    "app": "SAP S/4HANA",
+    "summary": "Request expedition of a scheduled delivery.",
+    "description": "Attempts to expedite a scheduled delivery that has not yet shipped. Success depends on carrier availability and warehouse capacity. May incur expedition fees.",
+    "input_schema": [
+      { "name": "po_number", "type": "string", "required": true, "example": "PO-00012345" },
+      { "name": "reason", "type": "string", "required": true, "example": "Critical inventory shortage - coffee beans at emergency level" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "Whether expedition was successful." },
+      { "name": "new_eta", "type": "datetime", "required": false, "explanation": "New estimated delivery date if expedited." },
+      { "name": "original_eta", "type": "datetime", "required": true, "explanation": "Original scheduled delivery date." },
+      { "name": "reason", "type": "string", "required": false, "explanation": "Reason if expedition failed (e.g., 'already_in_transit', 'carrier_unavailable', 'requires_approval')." },
+      { "name": "expedition_fee", "type": "decimal", "required": false, "explanation": "Additional fee for expedition if applicable." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Expedition request processed (check success field for result)." },
+      { "code": 404, "meaning": "Purchase order not found." },
+      { "code": 400, "meaning": "Order already delivered or cancelled." }
+    ],
+    "example_call": "sap_api.expedite_delivery(po_number='PO-00012345', reason='Critical inventory shortage - coffee beans at emergency level')",
+    "call_instructions": "Use when store needs faster delivery of already-scheduled order. Check delivery status first - cannot expedite orders already in transit. If expedition fails, consider emergency order as fallback.",
+    "implementation_instructions": "Validate order status is 'scheduled' (not 'in_transit' or 'delivered'). Contact carrier API for earlier slot availability. If available, UPDATE deliveries SET scheduled_date = new_date, is_expedited = true. Return success=false with reason if not possible."
+  },
+  {
+    "function_name": "servicechannel_api.get_vendor_details",
+    "app": "ServiceChannel",
+    "summary": "Get vendor information.",
+    "description": "Retrieves detailed information about a specific vendor including contact information, service types, regions covered, and SLA response times.",
+    "input_schema": [
+      { "name": "vendor_id", "type": "string", "required": true, "example": "VND-00012345" }
+    ],
+    "output_schema": [
+      { "name": "vendor_data", "type": "object", "required": true, "explanation": "Vendor record from vendors table including id, name, service_type, region, contact_phone, emergency_phone, sla_response_hours, is_active." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vendor details retrieved successfully." },
+      { "code": 404, "meaning": "Vendor not found." }
+    ],
+    "example_call": "servicechannel_api.get_vendor_details(vendor_id='VND-00012345')",
+    "call_instructions": "Use to retrieve vendor contact info and SLA when dispatching for repairs.",
+    "implementation_instructions": "Query vendors table WHERE id = ? and return full record."
+  },
+  {
+    "function_name": "servicechannel_api.get_vendors_for_service",
+    "app": "ServiceChannel",
+    "summary": "Get available vendors for a service type and region.",
+    "description": "Retrieves list of contracted vendors available to provide a specific service type in a given region, with their SLA response times.",
+    "input_schema": [
+      { "name": "service_type", "type": "enum.vendor_service_type", "required": true, "example": "espresso_service" },
+      { "name": "region", "type": "enum.region", "required": true, "example": "north_america" }
+    ],
+    "output_schema": [
+      { "name": "vendors", "type": "array<object>", "required": true, "explanation": "Array of vendor records matching criteria with id, name, service_type, contact_phone, sla_response_hours." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vendors retrieved successfully." },
+      { "code": 404, "meaning": "No vendors found for service type and region." }
+    ],
+    "example_call": "servicechannel_api.get_vendors_for_service(service_type='espresso_service', region='north_america')",
+    "call_instructions": "Use to find appropriate vendors when equipment service is needed. Filter by service_type matching equipment_category.",
+    "implementation_instructions": "Query vendors table WHERE service_type = ? AND region = ? AND is_active = true ORDER BY sla_response_hours ASC."
+  },
+  {
+    "function_name": "servicechannel_api.create_work_order",
+    "app": "ServiceChannel",
+    "summary": "Create vendor work order.",
+    "description": "Creates a work order for vendor service, linking it to the case and asset. The work order is dispatched to the assigned vendor.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "store_id", "type": "string", "required": true, "example": "001Xx000003ABC1" },
+      { "name": "vendor_id", "type": "string", "required": true, "example": "VND-00012345" },
+      { "name": "case_id", "type": "string", "required": true, "example": "500Xx000004ABC1" },
+      { "name": "asset_id", "type": "string", "required": false, "example": "AST-00012345" },
+      { "name": "priority", "type": "enum.work_order_priority", "required": true, "example": "Urgent" },
+      { "name": "work_type", "type": "enum.work_order_type", "required": true, "example": "repair" },
+      { "name": "description", "type": "string", "required": true, "example": "Espresso machine E3 error - grinder blockage" }
+    ],
+    "output_schema": [
+      { "name": "work_order_id", "type": "string", "required": true, "explanation": "Generated work order ID in format WO-########." },
+      { "name": "status", "type": "enum.work_order_status", "required": true, "explanation": "Initial status (New)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Work order created successfully." },
+      { "code": 404, "meaning": "Store, vendor, or asset not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "servicechannel_api.create_work_order(store_number='STR-00001234', store_id='001Xx000003ABC1', vendor_id='VND-00012345', case_id='500Xx000004ABC1', asset_id='AST-00012345', priority='Urgent', work_type='repair', description='Espresso machine E3 error')",
+    "call_instructions": "Create work order after verifying warranty status, cost approval (if needed), and selecting appropriate vendor. Update case with work_order_id after creation.",
+    "implementation_instructions": "INSERT into work_orders table with status='New'. Generate WO-######## id. Does NOT validate vendor is appropriate for asset type - agent must verify service_type match."
+  },
+  {
+    "function_name": "servicechannel_api.get_work_order_status",
+    "app": "ServiceChannel",
+    "summary": "Check work order status.",
+    "description": "Retrieves current status of a work order including scheduling information and technician assignment.",
+    "input_schema": [
+      { "name": "work_order_id", "type": "string", "required": true, "example": "WO-00012345" }
+    ],
+    "output_schema": [
+      { "name": "work_order_data", "type": "object", "required": true, "explanation": "Work order record with id, case_id, vendor_id, status, priority, scheduled_date, completed_date, estimated_cost, actual_cost." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Work order status retrieved successfully." },
+      { "code": 404, "meaning": "Work order not found." }
+    ],
+    "example_call": "servicechannel_api.get_work_order_status(work_order_id='WO-00012345')",
+    "call_instructions": "Use to provide updates on repair status to store partners.",
+    "implementation_instructions": "Query work_orders table WHERE id = ? and return full record."
+  },
+  {
+    "function_name": "servicechannel_api.escalate_work_order",
+    "app": "ServiceChannel",
+    "summary": "Escalate work order for priority response.",
+    "description": "Escalates a work order to vendor management for priority handling, typically when SLA is at risk or store impact is critical.",
+    "input_schema": [
+      { "name": "work_order_id", "type": "string", "required": true, "example": "WO-00012345" },
+      { "name": "escalation_reason", "type": "string", "required": true, "example": "SLA breach imminent - store down situation" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if escalation was recorded." },
+      { "name": "new_priority", "type": "enum.work_order_priority", "required": true, "explanation": "Updated priority after escalation (Emergency)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Work order escalated successfully." },
+      { "code": 404, "meaning": "Work order not found." },
+      { "code": 400, "meaning": "Work order already completed or cancelled." }
+    ],
+    "example_call": "servicechannel_api.escalate_work_order(work_order_id='WO-00012345', escalation_reason='SLA breach imminent')",
+    "call_instructions": "Use for store down situations or when vendor response exceeds SLA. Document reason clearly.",
+    "implementation_instructions": "UPDATE work_orders SET priority='Emergency' WHERE id=? AND status NOT IN ('Completed', 'Cancelled'). Does NOT notify vendor - separate notification would be needed."
+  },
+  {
+    "function_name": "workday_api.get_employee",
+    "app": "Workday HCM",
+    "summary": "Get employee profile information.",
+    "description": "Retrieves complete employee profile including role, store assignment, hire date, manager, and employment status.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": false, "example": "EMP-00012345" },
+      { "name": "email", "type": "string", "required": false, "example": "john.smith@company.com" }
+    ],
+    "output_schema": [
+      { "name": "employee_data", "type": "object", "required": true, "explanation": "Employee record from employees table including employee_id, email, first_name, last_name, role, store_number, hire_date, manager_employee_id, district_manager_employee_id, employment_status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Employee found." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 400, "meaning": "Must provide either employee_id or email." }
+    ],
+    "example_call": "workday_api.get_employee(email='john.smith@company.com')",
+    "call_instructions": "Use as first step to retrieve employee context including role for authorization checks and manager chain for approvals.",
+    "implementation_instructions": "Query employees table by employee_id OR email. Return full record including role and manager references."
+  },
+  {
+    "function_name": "workday_api.get_manager_chain",
+    "app": "Workday HCM",
+    "summary": "Get employee reporting hierarchy.",
+    "description": "Retrieves the full management chain for an employee including direct manager, district manager, and regional director.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "direct_manager", "type": "object", "required": false, "explanation": "Direct manager employee record." },
+      { "name": "district_manager", "type": "object", "required": false, "explanation": "District manager employee record." },
+      { "name": "regional_director", "type": "object", "required": false, "explanation": "Regional director employee record." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Manager chain retrieved." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "workday_api.get_manager_chain(employee_id='EMP-00012345')",
+    "call_instructions": "Use to determine approval routing based on cost thresholds and employee role.",
+    "implementation_instructions": "Query employees for manager_employee_id, then recursively query for district_manager_employee_id. Return employee records for each level."
+  },
+  {
+    "function_name": "workday_api.get_certifications",
+    "app": "Workday HCM",
+    "summary": "Get employee certifications.",
+    "description": "Retrieves all certifications for an employee including status and expiration dates.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" }
+    ],
+    "output_schema": [
+      { "name": "certifications", "type": "array<object>", "required": true, "explanation": "Array of certification records with id, employee_id, certification_type, status, issue_date, expiration_date." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Certifications retrieved." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "workday_api.get_certifications(employee_id='EMP-00012345')",
+    "call_instructions": "Use to verify required certifications like food_handler before assigning certain duties.",
+    "implementation_instructions": "Query certifications table WHERE employee_id = ? ORDER BY expiration_date ASC."
+  },
+  {
+    "function_name": "workday_api.update_certification",
+    "app": "Workday HCM",
+    "summary": "Update employee certification status.",
+    "description": "Updates the status and/or expiration date of an employee certification, such as marking it renewed or expired.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "certification_type", "type": "enum.certification_type", "required": true, "example": "food_handler" },
+      { "name": "status", "type": "enum.certification_status", "required": true, "example": "active" },
+      { "name": "expiration_date", "type": "datetime", "required": false, "example": "2026-12-05" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if certification was updated." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Certification updated successfully." },
+      { "code": 404, "meaning": "Employee or certification not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "workday_api.update_certification(employee_id='EMP-00012345', certification_type='food_handler', status='active', expiration_date='2026-12-05')",
+    "call_instructions": "Use when processing certification renewal documentation.",
+    "implementation_instructions": "UPDATE certifications SET status=?, expiration_date=? WHERE employee_id=? AND certification_type=?. Does NOT validate expiration_date is in future - agent must verify."
+  },
+  {
+    "function_name": "ncr_api.get_terminal_status",
+    "app": "NCR Aloha POS",
+    "summary": "Get POS terminal status for a store.",
+    "description": "Retrieves status of all POS terminals at a store, or a specific terminal if terminal_id provided. Shows online/offline status and last transaction time.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "terminal_id", "type": "string", "required": false, "example": "POS-001" }
+    ],
+    "output_schema": [
+      { "name": "terminals", "type": "array<object>", "required": true, "explanation": "Array of pos_terminals records with id, terminal_id, store_number, status, software_version, last_transaction, card_reader_status, receipt_printer_status, scanner_status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Terminal status retrieved." },
+      { "code": 404, "meaning": "Store or terminal not found." }
+    ],
+    "example_call": "ncr_api.get_terminal_status(store_number='STR-00001234')",
+    "call_instructions": "Use as first step for POS-related issues to assess current terminal state.",
+    "implementation_instructions": "Query pos_terminals table WHERE store_number = ?. If terminal_id provided, add AND terminal_id = ?."
+  },
+  {
+    "function_name": "ncr_api.get_terminal_diagnostics",
+    "app": "NCR Aloha POS",
+    "summary": "Get diagnostic information for a terminal.",
+    "description": "Retrieves detailed diagnostic data for a specific POS terminal including hardware component status, software version, and any error logs.",
+    "input_schema": [
+      { "name": "terminal_id", "type": "string", "required": true, "example": "POS-001" }
+    ],
+    "output_schema": [
+      { "name": "diagnostics", "type": "object", "required": true, "explanation": "Diagnostic data including terminal_id, status, software_version, card_reader_status, receipt_printer_status, scanner_status, error_codes array." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Diagnostics retrieved." },
+      { "code": 404, "meaning": "Terminal not found." }
+    ],
+    "example_call": "ncr_api.get_terminal_diagnostics(terminal_id='POS-001')",
+    "call_instructions": "Use when troubleshooting specific terminal issues to identify which component is failing.",
+    "implementation_instructions": "Query pos_terminals table WHERE terminal_id = ? and return full record with component statuses."
+  },
+  {
+    "function_name": "ncr_api.restart_terminal",
+    "app": "NCR Aloha POS",
+    "summary": "Remote restart a POS terminal.",
+    "description": "Initiates a soft restart of a POS terminal. Terminal will be unavailable for approximately 2-3 minutes during restart.",
+    "input_schema": [
+      { "name": "terminal_id", "type": "string", "required": true, "example": "POS-001" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if restart command was sent." },
+      { "name": "estimated_downtime_minutes", "type": "integer", "required": true, "explanation": "Expected minutes until terminal is back online (typically 2-3)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Restart initiated successfully." },
+      { "code": 404, "meaning": "Terminal not found." },
+      { "code": 409, "meaning": "Terminal is already offline or in maintenance." }
+    ],
+    "example_call": "ncr_api.restart_terminal(terminal_id='POS-001')",
+    "call_instructions": "Use as troubleshooting step after verifying no active transactions. Warn store of brief downtime.",
+    "implementation_instructions": "UPDATE pos_terminals SET status='maintenance' WHERE terminal_id=?. Returns success=true. After 2-3 minutes status would return to 'online' (simulated)."
+  },
+  {
+    "function_name": "ncr_api.get_peripheral_status",
+    "app": "NCR Aloha POS",
+    "summary": "Get peripheral device status for a terminal.",
+    "description": "Retrieves status of peripheral devices connected to a POS terminal including card reader, receipt printer, and barcode scanner.",
+    "input_schema": [
+      { "name": "terminal_id", "type": "string", "required": true, "example": "POS-001" }
+    ],
+    "output_schema": [
+      { "name": "card_reader_status", "type": "enum.terminal_status", "required": true, "explanation": "Card reader status." },
+      { "name": "receipt_printer_status", "type": "enum.terminal_status", "required": true, "explanation": "Receipt printer status." },
+      { "name": "scanner_status", "type": "enum.terminal_status", "required": true, "explanation": "Barcode scanner status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Peripheral status retrieved." },
+      { "code": 404, "meaning": "Terminal not found." }
+    ],
+    "example_call": "ncr_api.get_peripheral_status(terminal_id='POS-001')",
+    "call_instructions": "Use to identify which specific peripheral is causing issues.",
+    "implementation_instructions": "Query pos_terminals table WHERE terminal_id = ? and return card_reader_status, receipt_printer_status, scanner_status fields."
+  },
+  {
+    "function_name": "ncr_api.get_software_update_status",
+    "app": "NCR Aloha POS",
+    "summary": "Get pending software updates for store POS terminals.",
+    "description": "Retrieves information about pending software updates for POS terminals at a store, including update type (mandatory security vs optional feature) and whether updates can be deferred.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "pending_updates", "type": "array<object>", "required": true, "explanation": "Array of pending update records." },
+      { "name": "pending_updates[].terminal_id", "type": "string", "required": true, "explanation": "Terminal ID with pending update." },
+      { "name": "pending_updates[].update_version", "type": "string", "required": true, "explanation": "Version number of pending update." },
+      { "name": "pending_updates[].update_type", "type": "string", "required": true, "explanation": "Type of update: 'mandatory' (security) or 'optional' (feature)." },
+      { "name": "pending_updates[].can_defer", "type": "boolean", "required": true, "explanation": "Whether this update can be deferred. False for mandatory security updates." },
+      { "name": "pending_updates[].defer_until", "type": "datetime", "required": false, "explanation": "Maximum date until which update can be deferred (if can_defer is true)." },
+      { "name": "pending_updates[].estimated_downtime_minutes", "type": "integer", "required": true, "explanation": "Expected downtime for terminal during update." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Update status retrieved successfully." },
+      { "code": 404, "meaning": "Store not found or no terminals configured." }
+    ],
+    "example_call": "ncr_api.get_software_update_status(store_number='STR-00001234')",
+    "call_instructions": "Use when partner reports update notification on POS terminal. Check update_type and can_defer to determine whether update should proceed immediately or can wait.",
+    "implementation_instructions": "Query pos_software_updates table WHERE store_number = ? AND status = 'pending'. Return update details including type classification and deferral eligibility."
+  },
+  {
+    "function_name": "ncr_api.defer_software_update",
+    "app": "NCR Aloha POS",
+    "summary": "Defer a pending POS software update.",
+    "description": "Postpones a pending software update for a store's POS terminals. Only works for optional updates; mandatory security updates cannot be deferred.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "defer_hours", "type": "integer", "required": true, "example": "12" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "Whether deferral was successful." },
+      { "name": "new_scheduled_time", "type": "datetime", "required": false, "explanation": "New scheduled update time if deferred." },
+      { "name": "reason", "type": "string", "required": false, "explanation": "Reason if deferral failed (e.g., 'mandatory_update', 'max_deferral_exceeded')." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Deferral request processed (check success field)." },
+      { "code": 400, "meaning": "Update is mandatory and cannot be deferred." },
+      { "code": 404, "meaning": "Store not found or no pending updates." }
+    ],
+    "example_call": "ncr_api.defer_software_update(store_number='STR-00001234', defer_hours=12)",
+    "call_instructions": "Use when partner needs to defer optional update to off-peak hours. Check get_software_update_status first to confirm update can be deferred.",
+    "implementation_instructions": "Validate update is not mandatory. UPDATE pos_software_updates SET scheduled_time = NOW() + defer_hours, status = 'deferred' WHERE store_number = ? AND can_defer = true."
+  },
+  {
+    "function_name": "meraki_api.get_network_status",
+    "app": "Cisco Meraki",
+    "summary": "Get overall network status for a store.",
+    "description": "Retrieves the network health status for a store including how many devices are online/offline and bandwidth usage.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "overall_status", "type": "enum.network_device_status", "required": true, "explanation": "Overall network health status." },
+      { "name": "devices_online", "type": "integer", "required": true, "explanation": "Count of online network devices." },
+      { "name": "devices_offline", "type": "integer", "required": true, "explanation": "Count of offline network devices." },
+      { "name": "bandwidth_usage_percent", "type": "integer", "required": false, "explanation": "Current bandwidth utilization percentage." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Network status retrieved." },
+      { "code": 404, "meaning": "Store not found or no network devices configured." }
+    ],
+    "example_call": "meraki_api.get_network_status(store_number='STR-00001234')",
+    "call_instructions": "Use as first step for connectivity issues to assess overall network health.",
+    "implementation_instructions": "Query network_devices table WHERE store_number = ? and aggregate: COUNT(*) as total, SUM(CASE WHEN status='online' THEN 1 ELSE 0 END) as online."
+  },
+  {
+    "function_name": "meraki_api.get_device_status",
+    "app": "Cisco Meraki",
+    "summary": "Get status of a specific network device.",
+    "description": "Retrieves detailed status for a specific network device including uptime, connected clients, and last seen timestamp.",
+    "input_schema": [
+      { "name": "device_serial", "type": "string", "required": true, "example": "Q2HP-XXXX-XXXX" }
+    ],
+    "output_schema": [
+      { "name": "device_data", "type": "object", "required": true, "explanation": "Network device record with id, device_serial, store_number, device_type, status, uptime_hours, clients_connected, last_seen." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device status retrieved." },
+      { "code": 404, "meaning": "Device not found." }
+    ],
+    "example_call": "meraki_api.get_device_status(device_serial='Q2HP-XXXX-XXXX')",
+    "call_instructions": "Use to check specific device health when troubleshooting network issues.",
+    "implementation_instructions": "Query network_devices table WHERE device_serial = ? and return full record."
+  },
+  {
+    "function_name": "meraki_api.restart_device",
+    "app": "Cisco Meraki",
+    "summary": "Remote restart a network device.",
+    "description": "Initiates a restart of a network device. Device will be offline for approximately 3-5 minutes during restart.",
+    "input_schema": [
+      { "name": "device_serial", "type": "string", "required": true, "example": "Q2HP-XXXX-XXXX" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if restart command was sent." },
+      { "name": "estimated_downtime_minutes", "type": "integer", "required": true, "explanation": "Expected minutes until device is back online (typically 3-5)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Restart initiated successfully." },
+      { "code": 404, "meaning": "Device not found." },
+      { "code": 409, "meaning": "Device is already offline." }
+    ],
+    "example_call": "meraki_api.restart_device(device_serial='Q2HP-XXXX-XXXX')",
+    "call_instructions": "Use as troubleshooting step. Warn store about temporary connectivity loss. Do not restart multiple devices simultaneously.",
+    "implementation_instructions": "UPDATE network_devices SET status='offline' WHERE device_serial=?. Returns success=true with estimated_downtime_minutes=4."
+  },
+  {
+    "function_name": "asset_api.get_store_assets",
+    "app": "Internal Asset Management System",
+    "summary": "Get all equipment for a store.",
+    "description": "Retrieves all assets/equipment at a store, optionally filtered by equipment type. Returns warranty status, age, and service history summary.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "equipment_type", "type": "enum.equipment_type", "required": false, "example": "espresso_machine" }
+    ],
+    "output_schema": [
+      { "name": "assets", "type": "array<object>", "required": true, "explanation": "Array of asset records with id, name, serial_number, asset_tag, status, equipment_type, equipment_category, manufacturer, model_number, warranty_expiration, age_months, total_service_calls." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Assets retrieved successfully." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "asset_api.get_store_assets(store_number='STR-00001234', equipment_type='espresso_machine')",
+    "call_instructions": "Use to view all equipment at a store or find a specific asset for service requests.",
+    "implementation_instructions": "Query assets table WHERE store_number = ?. If equipment_type provided, add AND equipment_type = ?. Return all matching records."
+  },
+  {
+    "function_name": "asset_api.get_asset_details",
+    "app": "Internal Asset Management System",
+    "summary": "Get detailed information for a specific asset.",
+    "description": "Retrieves complete asset record including warranty details, vendor, installation date, and service call count.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "AST-00012345" }
+    ],
+    "output_schema": [
+      { "name": "asset_data", "type": "object", "required": true, "explanation": "Full asset record from assets table including all fields: id, name, serial_number, asset_tag, status, account_id, store_number, equipment_type, equipment_category, manufacturer, model_number, install_date, purchase_date, warranty_expiration, extended_warranty, last_service_date, service_vendor_id, criticality, age_months, total_service_calls." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Asset details retrieved." },
+      { "code": 404, "meaning": "Asset not found." }
+    ],
+    "example_call": "asset_api.get_asset_details(asset_id='AST-00012345')",
+    "call_instructions": "Use to retrieve full asset information including warranty status before dispatching vendor.",
+    "implementation_instructions": "Query assets table WHERE id = ? OR asset_tag = ? and return full record."
+  },
+  {
+    "function_name": "asset_api.get_asset_service_history",
+    "app": "Internal Asset Management System",
+    "summary": "Get service history for an asset.",
+    "description": "Retrieves all past work orders, repairs, and associated costs for an asset to understand service patterns.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "AST-00012345" }
+    ],
+    "output_schema": [
+      { "name": "service_history", "type": "array<object>", "required": true, "explanation": "Array of work_orders records for this asset with id, work_type, status, completed_date, actual_cost." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Service history retrieved." },
+      { "code": 404, "meaning": "Asset not found." }
+    ],
+    "example_call": "asset_api.get_asset_service_history(asset_id='AST-00012345')",
+    "call_instructions": "Use to assess if equipment should be replaced due to frequent repairs.",
+    "implementation_instructions": "Query work_orders table WHERE asset_id = ? ORDER BY created_date DESC. Return list of service records."
+  },
+  {
+    "function_name": "asset_api.check_warranty_status",
+    "app": "Internal Asset Management System",
+    "summary": "Check warranty status for an asset.",
+    "description": "Determines if an asset is under warranty, including extended warranty coverage. Returns warranty details for cost authorization decisions.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "AST-00012345" }
+    ],
+    "output_schema": [
+      { "name": "in_warranty", "type": "boolean", "required": true, "explanation": "True if asset is under any warranty coverage." },
+      { "name": "warranty_status", "type": "enum.warranty_status", "required": true, "explanation": "Warranty status enum value." },
+      { "name": "warranty_expiration", "type": "datetime", "required": false, "explanation": "Warranty expiration date if applicable." },
+      { "name": "extended_warranty", "type": "boolean", "required": true, "explanation": "True if extended warranty is active." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Warranty status checked." },
+      { "code": 404, "meaning": "Asset not found." }
+    ],
+    "example_call": "asset_api.check_warranty_status(asset_id='AST-00012345')",
+    "call_instructions": "MUST check warranty before dispatching vendor to determine cost coverage and authorization requirements.",
+    "implementation_instructions": "Query assets table WHERE id = ?. Calculate in_warranty = (warranty_expiration > NOW()) OR (extended_warranty = true AND extended_warranty_expiration > NOW()). Return warranty fields."
+  },
+  {
+    "function_name": "asset_api.update_asset_status",
+    "app": "Internal Asset Management System",
+    "summary": "Update asset operational status.",
+    "description": "Updates the operational status of an asset, such as marking it out of service or retired.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "AST-00012345" },
+      { "name": "status", "type": "enum.asset_status", "required": true, "example": "Out of Service" },
+      { "name": "notes", "type": "string", "required": false, "example": "Compressor failure - awaiting replacement" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if status was updated." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Asset status updated." },
+      { "code": 404, "meaning": "Asset not found." },
+      { "code": 400, "meaning": "Invalid status value." }
+    ],
+    "example_call": "asset_api.update_asset_status(asset_id='AST-00012345', status='Out of Service', notes='Compressor failure')",
+    "call_instructions": "Use when equipment is taken out of service or retired. Update after vendor diagnoses equipment as unrepairable.",
+    "implementation_instructions": "UPDATE assets SET status=? WHERE id=?. Does NOT validate status transition logic - any status can be set."
+  },
+  {
+    "function_name": "vendor_dispatch_api.get_recommended_vendor",
+    "app": "Internal Vendor Dispatch Service",
+    "summary": "Get recommended vendor for a service.",
+    "description": "Analyzes available vendors and recommends the best vendor based on service type, SLA, store region, and current availability.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "service_type", "type": "enum.vendor_service_type", "required": true, "example": "espresso_service" },
+      { "name": "priority", "type": "enum.work_order_priority", "required": true, "example": "Urgent" }
+    ],
+    "output_schema": [
+      { "name": "recommended_vendor", "type": "object", "required": true, "explanation": "Vendor record with id, name, service_type, contact_phone, emergency_phone, sla_response_hours." },
+      { "name": "eta_hours", "type": "integer", "required": true, "explanation": "Estimated time to arrival based on vendor SLA and priority." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vendor recommendation retrieved." },
+      { "code": 404, "meaning": "No vendor available for service type in region." }
+    ],
+    "example_call": "vendor_dispatch_api.get_recommended_vendor(store_number='STR-00001234', service_type='espresso_service', priority='Urgent')",
+    "call_instructions": "Use before dispatching to get the best vendor. Emergency priority uses emergency_phone and fastest SLA.",
+    "implementation_instructions": "Query store region from accounts table, then query vendors WHERE service_type = ? AND region = store_region AND is_active = true ORDER BY sla_response_hours ASC LIMIT 1."
+  },
+  {
+    "function_name": "vendor_dispatch_api.dispatch_vendor",
+    "app": "Internal Vendor Dispatch Service",
+    "summary": "Dispatch vendor for service.",
+    "description": "Dispatches a vendor for equipment service, creating a work order and notifying the vendor. Returns the work order ID and estimated arrival.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "store_id", "type": "string", "required": true, "example": "001Xx000003ABC1" },
+      { "name": "vendor_id", "type": "string", "required": true, "example": "VND-00012345" },
+      { "name": "case_id", "type": "string", "required": true, "example": "500Xx000004ABC1" },
+      { "name": "asset_id", "type": "string", "required": false, "example": "AST-00012345" },
+      { "name": "service_type", "type": "enum.vendor_service_type", "required": true, "example": "espresso_service" },
+      { "name": "priority", "type": "enum.work_order_priority", "required": true, "example": "Urgent" },
+      { "name": "problem_description", "type": "string", "required": true, "example": "E3 error on Mastrena - grinder blockage suspected" }
+    ],
+    "output_schema": [
+      { "name": "work_order_id", "type": "string", "required": true, "explanation": "Generated work order ID in format WO-########." },
+      { "name": "scheduled_date", "type": "datetime", "required": false, "explanation": "Scheduled service date if available." },
+      { "name": "eta_hours", "type": "integer", "required": true, "explanation": "Estimated hours until technician arrival." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Vendor dispatched successfully." },
+      { "code": 404, "meaning": "Store, vendor, or asset not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "vendor_dispatch_api.dispatch_vendor(store_number='STR-00001234', store_id='001Xx000003ABC1', vendor_id='VND-00012345', case_id='500Xx000004ABC1', service_type='espresso_service', priority='Urgent', problem_description='E3 error on Mastrena')",
+    "call_instructions": "Use after checking warranty, cost approval (if needed), and selecting vendor. Creates work order and notifies vendor.",
+    "implementation_instructions": "INSERT into work_orders with status='Dispatched'. Calculate eta_hours based on vendor sla_response_hours and priority. Does NOT validate vendor service_type matches asset equipment_type - agent must verify."
+  },
+  {
+    "function_name": "vendor_dispatch_api.get_vendor_eta",
+    "app": "Internal Vendor Dispatch Service",
+    "summary": "Get estimated vendor arrival time.",
+    "description": "Retrieves the estimated arrival time and technician information for an existing work order.",
+    "input_schema": [
+      { "name": "work_order_id", "type": "string", "required": true, "example": "WO-00012345" }
+    ],
+    "output_schema": [
+      { "name": "scheduled_date", "type": "datetime", "required": false, "explanation": "Scheduled service date." },
+      { "name": "eta_hours", "type": "integer", "required": false, "explanation": "Estimated hours until arrival." },
+      { "name": "technician_name", "type": "string", "required": false, "explanation": "Assigned technician name if available." },
+      { "name": "technician_phone", "type": "string", "required": false, "explanation": "Technician contact number if available." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "ETA information retrieved." },
+      { "code": 404, "meaning": "Work order not found." }
+    ],
+    "example_call": "vendor_dispatch_api.get_vendor_eta(work_order_id='WO-00012345')",
+    "call_instructions": "Use to provide updates on technician arrival to store partners.",
+    "implementation_instructions": "Query work_orders table WHERE id = ? and return scheduled_date. Calculate eta_hours from created_date + vendor sla_response_hours."
+  },
+  {
+    "function_name": "approval_api.create_approval_request",
+    "app": "Internal Approval Workflow System",
+    "summary": "Create an approval request.",
+    "description": "Creates a new approval request for costs, equipment replacement, time corrections, or other items requiring management authorization.",
+    "input_schema": [
+      { "name": "request_type", "type": "enum.approval_request_type", "required": true, "example": "repair_cost" },
+      { "name": "requester_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "approver_id", "type": "string", "required": true, "example": "EMP-00067890" },
+      { "name": "amount", "type": "decimal", "required": false, "example": 1500.00 },
+      { "name": "case_id", "type": "string", "required": false, "example": "500Xx000004ABC1" },
+      { "name": "details", "type": "string", "required": false, "example": "Espresso machine repair - compressor replacement" }
+    ],
+    "output_schema": [
+      { "name": "approval_id", "type": "string", "required": true, "explanation": "Generated approval ID in format APR-########." },
+      { "name": "status", "type": "enum.approval_status", "required": true, "explanation": "Initial status (pending_store_manager or pending_district_manager based on amount)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Approval request created." },
+      { "code": 404, "meaning": "Requester or approver not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "approval_api.create_approval_request(request_type='repair_cost', requester_id='EMP-00012345', approver_id='EMP-00067890', amount=1500.00, case_id='500Xx000004ABC1')",
+    "call_instructions": "Create after determining correct approver based on cost threshold and requester role. Agent must route to correct approver.",
+    "implementation_instructions": "INSERT into approval_requests with status based on amount thresholds. Does NOT validate approver has authority - agent must determine correct approver via policy."
+  },
+  {
+    "function_name": "approval_api.get_approval_status",
+    "app": "Internal Approval Workflow System",
+    "summary": "Check approval request status.",
+    "description": "Retrieves the current status of an approval request including approver response and decision timestamp.",
+    "input_schema": [
+      { "name": "approval_id", "type": "string", "required": true, "example": "APR-00012345" }
+    ],
+    "output_schema": [
+      { "name": "approval_data", "type": "object", "required": true, "explanation": "Approval record with id, request_type, requester_employee_id, approver_employee_id, case_id, amount, status, created_date, decision_date." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Approval status retrieved." },
+      { "code": 404, "meaning": "Approval request not found." }
+    ],
+    "example_call": "approval_api.get_approval_status(approval_id='APR-00012345')",
+    "call_instructions": "Use to check if pending approval has been processed.",
+    "implementation_instructions": "Query approval_requests table WHERE id = ? and return full record."
+  },
+  {
+    "function_name": "approval_api.get_pending_approvals",
+    "app": "Internal Approval Workflow System",
+    "summary": "Get pending approvals for an approver.",
+    "description": "Retrieves all pending approval requests assigned to a specific approver.",
+    "input_schema": [
+      { "name": "approver_id", "type": "string", "required": true, "example": "EMP-00067890" }
+    ],
+    "output_schema": [
+      { "name": "pending_approvals", "type": "array<object>", "required": true, "explanation": "Array of approval_requests records with status containing 'pending'." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Pending approvals retrieved." },
+      { "code": 404, "meaning": "Approver not found." }
+    ],
+    "example_call": "approval_api.get_pending_approvals(approver_id='EMP-00067890')",
+    "call_instructions": "Use when manager requests to see their pending approval queue.",
+    "implementation_instructions": "Query approval_requests WHERE approver_employee_id = ? AND status LIKE 'pending%' ORDER BY created_date ASC."
+  },
+  {
+    "function_name": "cost_api.get_repair_estimate",
+    "app": "Internal Cost Estimation Service",
+    "summary": "Get estimated repair cost.",
+    "description": "Provides estimated repair cost range based on asset type, problem category, and historical data. Used for approval threshold determination.",
+    "input_schema": [
+      { "name": "asset_type", "type": "enum.equipment_type", "required": true, "example": "espresso_machine" },
+      { "name": "problem_category", "type": "string", "required": true, "example": "grinder_blockage" },
+      { "name": "vendor_id", "type": "string", "required": false, "example": "VND-00012345" }
+    ],
+    "output_schema": [
+      { "name": "estimated_cost_min", "type": "decimal", "required": true, "explanation": "Minimum estimated cost." },
+      { "name": "estimated_cost_max", "type": "decimal", "required": true, "explanation": "Maximum estimated cost." },
+      { "name": "typical_parts", "type": "array<string>", "required": false, "explanation": "Typical parts needed for this repair." },
+      { "name": "labor_hours", "type": "integer", "required": true, "explanation": "Estimated labor hours." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Estimate retrieved." },
+      { "code": 404, "meaning": "No estimate available for asset type and problem." }
+    ],
+    "example_call": "cost_api.get_repair_estimate(asset_type='espresso_machine', problem_category='grinder_blockage')",
+    "call_instructions": "Use before creating approval request to determine cost range and appropriate approver threshold.",
+    "implementation_instructions": "Return hardcoded estimates based on asset_type: espresso_machine repairs $200-$800, refrigeration $300-$1500, hvac $500-$2000, pos_hardware $100-$400. Labor hours 1-4 based on complexity."
+  },
+  {
+    "function_name": "cost_api.get_replacement_cost",
+    "app": "Internal Cost Estimation Service",
+    "summary": "Get equipment replacement cost.",
+    "description": "Provides the replacement cost for equipment including purchase price, installation, and lead time for procurement.",
+    "input_schema": [
+      { "name": "asset_type", "type": "enum.equipment_type", "required": true, "example": "espresso_machine" },
+      { "name": "model", "type": "string", "required": false, "example": "Mastrena II" }
+    ],
+    "output_schema": [
+      { "name": "replacement_cost", "type": "decimal", "required": true, "explanation": "Equipment purchase cost." },
+      { "name": "installation_cost", "type": "decimal", "required": true, "explanation": "Installation labor cost." },
+      { "name": "total_cost", "type": "decimal", "required": true, "explanation": "Total replacement cost (equipment + installation)." },
+      { "name": "lead_time_days", "type": "integer", "required": true, "explanation": "Days to procure and install." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Replacement cost retrieved." },
+      { "code": 404, "meaning": "No cost data for asset type." }
+    ],
+    "example_call": "cost_api.get_replacement_cost(asset_type='espresso_machine', model='Mastrena II')",
+    "call_instructions": "Use when vendor determines repair is not cost-effective or equipment should be replaced.",
+    "implementation_instructions": "Return hardcoded costs: espresso_machine $15000-$20000, refrigerator $3000-$8000, pos_terminal $1500-$2500. Installation typically 10-20% of equipment cost. Lead time 14-30 days."
+  },
+  {
+    "function_name": "food_safety_api.get_temperature_log",
+    "app": "Internal Food Safety Compliance System",
+    "summary": "Get temperature readings for equipment.",
+    "description": "Retrieves temperature history for refrigeration equipment, including any deviations and alerts.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "AST-00012345" },
+      { "name": "start_date", "type": "datetime", "required": false, "example": "2025-12-01" },
+      { "name": "end_date", "type": "datetime", "required": false, "example": "2025-12-07" }
+    ],
+    "output_schema": [
+      { "name": "temperature_readings", "type": "array<object>", "required": true, "explanation": "Array of temperature_logs records with id, asset_id, store_number, timestamp, current_temp_f, required_temp_min_f, required_temp_max_f, is_deviation, alert_status, deviation_duration_minutes." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Temperature log retrieved." },
+      { "code": 404, "meaning": "Asset not found or no readings available." }
+    ],
+    "example_call": "food_safety_api.get_temperature_log(asset_id='AST-00012345', start_date='2025-12-01', end_date='2025-12-07')",
+    "call_instructions": "Use to review temperature history when investigating food safety concerns or equipment malfunction.",
+    "implementation_instructions": "Query temperature_logs table WHERE asset_id = ?. If date range provided, add AND timestamp BETWEEN start_date AND end_date. ORDER BY timestamp DESC."
+  },
+  {
+    "function_name": "food_safety_api.log_temperature_deviation",
+    "app": "Internal Food Safety Compliance System",
+    "summary": "Log a temperature deviation incident.",
+    "description": "Records a temperature deviation for audit and compliance tracking. Used when refrigeration equipment exceeds safe temperature thresholds.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "AST-00012345" },
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "current_temp_f", "type": "integer", "required": true, "example": 47 },
+      { "name": "required_temp_min_f", "type": "integer", "required": true, "example": 33 },
+      { "name": "required_temp_max_f", "type": "integer", "required": true, "example": 40 },
+      { "name": "timestamp", "type": "datetime", "required": true, "example": "2025-12-05T14:30:00Z" }
+    ],
+    "output_schema": [
+      { "name": "deviation_id", "type": "string", "required": true, "explanation": "Generated deviation record ID." },
+      { "name": "alert_status", "type": "enum.temperature_alert_status", "required": true, "explanation": "Initial alert status (active)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Deviation logged successfully." },
+      { "code": 404, "meaning": "Asset not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "food_safety_api.log_temperature_deviation(asset_id='AST-00012345', store_number='STR-00001234', current_temp_f=47, required_temp_min_f=33, required_temp_max_f=40, timestamp='2025-12-05T14:30:00Z')",
+    "call_instructions": "Log deviation when temperature exceeds safe range. This triggers food safety compliance review.",
+    "implementation_instructions": "INSERT into temperature_logs with is_deviation=true, alert_status='active'. Does NOT validate temp is actually outside range - agent must verify before logging."
+  },
+  {
+    "function_name": "food_safety_api.get_compliance_status",
+    "app": "Internal Food Safety Compliance System",
+    "summary": "Get store compliance status.",
+    "description": "Retrieves overall food safety compliance status for a store including last inspection date, open violations, and permit status.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "last_inspection_date", "type": "datetime", "required": false, "explanation": "Date of last health inspection." },
+      { "name": "inspection_score", "type": "integer", "required": false, "explanation": "Most recent inspection score." },
+      { "name": "open_violations", "type": "integer", "required": true, "explanation": "Count of unresolved violations." },
+      { "name": "permit_status", "type": "string", "required": true, "explanation": "Current permit status (valid, expired, suspended)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Compliance status retrieved." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "food_safety_api.get_compliance_status(store_number='STR-00001234')",
+    "call_instructions": "Use to assess overall store compliance when handling food safety cases.",
+    "implementation_instructions": "Query accounts table WHERE account_number = store_number and return last_health_inspection_date, health_inspection_score. Calculate open_violations from safety_incidents with status != 'closed'."
+  },
+  {
+    "function_name": "food_safety_api.create_product_disposition",
+    "app": "Internal Food Safety Compliance System",
+    "summary": "Record product disposal for safety.",
+    "description": "Creates a record of product disposal due to food safety concerns such as temperature violations or contamination. Required for audit trail.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "case_id", "type": "string", "required": false, "example": "500Xx000004ABC1" },
+      { "name": "products", "type": "string", "required": true, "example": "Dairy products, prepared sandwiches" },
+      { "name": "reason", "type": "string", "required": true, "example": "Temperature deviation >4 hours - TCS food safety protocol" },
+      { "name": "quantity", "type": "integer", "required": true, "example": 25 },
+      { "name": "estimated_value", "type": "decimal", "required": false, "example": 150.00 }
+    ],
+    "output_schema": [
+      { "name": "disposition_id", "type": "string", "required": true, "explanation": "Generated disposition record ID." },
+      { "name": "disposition_date", "type": "datetime", "required": true, "explanation": "Timestamp of disposition record." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Product disposition recorded." },
+      { "code": 404, "meaning": "Store not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "food_safety_api.create_product_disposition(store_number='STR-00001234', case_id='500Xx000004ABC1', products='Dairy products, sandwiches', reason='Temperature deviation >4 hours', quantity=25, estimated_value=150.00)",
+    "call_instructions": "Create disposition record after determining products must be discarded per food safety protocol. Link to case if applicable.",
+    "implementation_instructions": "INSERT into product_dispositions with disposition_date=NOW(). Does NOT validate reason matches actual temperature deviation - agent must follow food safety policy."
+  },
+  {
+    "function_name": "safety_api.create_incident_report",
+    "app": "Internal EHS Safety System",
+    "summary": "Create safety incident report.",
+    "description": "Creates a safety incident report for workplace injuries, near misses, or other safety events. Triggers appropriate notifications based on severity.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "incident_type", "type": "enum.incident_type", "required": true, "example": "workplace_injury" },
+      { "name": "severity", "type": "enum.safety_incident_severity", "required": true, "example": "minor" },
+      { "name": "description", "type": "string", "required": true, "example": "Partner slipped on wet floor, minor ankle sprain" },
+      { "name": "reporter_employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "injured_employee_id", "type": "string", "required": false, "example": "EMP-00067890" }
+    ],
+    "output_schema": [
+      { "name": "incident_id", "type": "string", "required": true, "explanation": "Generated incident ID in format INC-########." },
+      { "name": "status", "type": "enum.safety_incident_status", "required": true, "explanation": "Initial status (reported)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Incident report created." },
+      { "code": 404, "meaning": "Store or employee not found." },
+      { "code": 400, "meaning": "Missing required parameters." }
+    ],
+    "example_call": "safety_api.create_incident_report(store_number='STR-00001234', incident_type='workplace_injury', severity='minor', description='Partner slipped on wet floor', reporter_employee_id='EMP-00012345', injured_employee_id='EMP-00067890')",
+    "call_instructions": "Create incident report immediately upon receiving safety concern. Serious/moderate injuries require immediate escalation.",
+    "implementation_instructions": "INSERT into safety_incidents with status='reported', incident_date=NOW(). Does NOT automatically initiate workers_comp - agent must call initiate_workers_comp separately for injuries."
+  },
+  {
+    "function_name": "safety_api.get_incident_status",
+    "app": "Internal EHS Safety System",
+    "summary": "Get safety incident status.",
+    "description": "Retrieves current status of a safety incident including investigation notes and corrective actions.",
+    "input_schema": [
+      { "name": "incident_id", "type": "string", "required": true, "example": "INC-00012345" }
+    ],
+    "output_schema": [
+      { "name": "incident_data", "type": "object", "required": true, "explanation": "Safety incident record with id, store_number, case_id, incident_type, severity, status, reporter_employee_id, injured_employee_id, incident_date, workers_comp_initiated." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Incident status retrieved." },
+      { "code": 404, "meaning": "Incident not found." }
+    ],
+    "example_call": "safety_api.get_incident_status(incident_id='INC-00012345')",
+    "call_instructions": "Use to provide updates on incident investigation status.",
+    "implementation_instructions": "Query safety_incidents table WHERE id = ? and return full record."
+  },
+  {
+    "function_name": "safety_api.initiate_workers_comp",
+    "app": "Internal EHS Safety System",
+    "summary": "Initiate workers compensation claim.",
+    "description": "Initiates the workers' compensation claim process for a workplace injury incident. Links to the incident record.",
+    "input_schema": [
+      { "name": "incident_id", "type": "string", "required": true, "example": "INC-00012345" },
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00067890" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if workers comp claim was initiated." },
+      { "name": "claim_reference", "type": "string", "required": true, "explanation": "Workers comp claim reference number." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Workers comp claim initiated." },
+      { "code": 404, "meaning": "Incident or employee not found." },
+      { "code": 400, "meaning": "Incident is not a workplace injury type." }
+    ],
+    "example_call": "safety_api.initiate_workers_comp(incident_id='INC-00012345', employee_id='EMP-00067890')",
+    "call_instructions": "Initiate for any workplace injury requiring medical attention. Must be linked to an existing incident report.",
+    "implementation_instructions": "UPDATE safety_incidents SET workers_comp_initiated=true WHERE id=?. Generate claim reference. Does NOT validate incident_type is workplace_injury - agent must verify."
+  },
+  {
+    "function_name": "store_lookup",
+    "app": "Salesforce Account Query",
+    "summary": "Look up store details by store number.",
+    "description": "Retrieves complete store information including tier, region, ownership model, management contacts, and assigned vendors.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "store_data", "type": "object", "required": true, "explanation": "Account record with id, name, account_number, store_format, ownership_model, store_tier, district, region, operating_hours, daily_transaction_volume, store_manager_id, district_manager_id, facilities_vendor_id, hvac_vendor_id, refrigeration_vendor_id." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Store found." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "store_lookup(store_number='STR-00001234')",
+    "call_instructions": "Use as first step to retrieve store context including tier for priority determination and ownership for policy application.",
+    "implementation_instructions": "Query accounts table WHERE account_number = ? and return full record."
+  },
+  {
+    "function_name": "employee_lookup",
+    "app": "Workday + Salesforce Contact Query",
+    "summary": "Look up employee by email or ID.",
+    "description": "Retrieves employee details including role, store assignment, manager, and certifications.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": false, "example": "EMP-00012345" },
+      { "name": "email", "type": "string", "required": false, "example": "john.smith@company.com" }
+    ],
+    "output_schema": [
+      { "name": "employee_data", "type": "object", "required": true, "explanation": "Combined employee record with employee_id, email, first_name, last_name, role, store_number, hire_date, manager_employee_id, employment_status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Employee found." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 400, "meaning": "Must provide either employee_id or email." }
+    ],
+    "example_call": "employee_lookup(email='john.smith@company.com')",
+    "call_instructions": "Use to retrieve employee context including role for authorization checks.",
+    "implementation_instructions": "Query employees table by employee_id OR email, then join with contacts to get full profile."
+  },
+  {
+    "function_name": "check_open_cases",
+    "app": "Salesforce Case Query",
+    "summary": "Check for existing open cases.",
+    "description": "Searches for open cases matching criteria to prevent duplicate case creation. Can filter by store, asset, and case type.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "asset_id", "type": "string", "required": false, "example": "AST-00012345" },
+      { "name": "case_type", "type": "enum.case_type", "required": false, "example": "Facilities & Equipment" }
+    ],
+    "output_schema": [
+      { "name": "open_cases", "type": "array<object>", "required": true, "explanation": "Array of case records with status not in (Resolved, Closed) matching criteria. Includes id, case_number, type, priority, status, created_date." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Search completed." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "check_open_cases(store_number='STR-00001234', asset_id='AST-00012345', case_type='Facilities & Equipment')",
+    "call_instructions": "Check for duplicates before creating new case. If matching case exists, update it instead of creating duplicate.",
+    "implementation_instructions": "Query cases table WHERE store_number = ? AND status NOT IN ('Resolved', 'Closed'). Add optional filters for asset_id and type if provided."
+  },
+  {
+    "function_name": "get_sla_target",
+    "app": "Internal SLA Calculation Service",
+    "summary": "Calculate SLA target for a case.",
+    "description": "Calculates the appropriate SLA response target based on priority and store tier. Returns target hours and escalation threshold.",
+    "input_schema": [
+      { "name": "priority", "type": "enum.case_priority", "required": true, "example": "High" },
+      { "name": "store_tier", "type": "enum.store_tier", "required": true, "example": "flagship" }
+    ],
+    "output_schema": [
+      { "name": "sla_tier", "type": "enum.sla_tier", "required": true, "explanation": "Calculated SLA tier." },
+      { "name": "sla_hours", "type": "integer", "required": true, "explanation": "Target response hours." },
+      { "name": "escalation_threshold_hours", "type": "integer", "required": true, "explanation": "Hours after which case should escalate." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "SLA calculated." },
+      { "code": 400, "meaning": "Invalid priority or store tier." }
+    ],
+    "example_call": "get_sla_target(priority='High', store_tier='flagship')",
+    "call_instructions": "Use to determine response urgency based on store importance and issue priority.",
+    "implementation_instructions": "Calculate SLA based on matrix: Flagship+Critical=2hr, Flagship+High=4hr, High-Volume+Critical=4hr, Standard+Critical=8hr. Escalation at 75% of SLA target."
+  },
+  {
+    "function_name": "send_notification",
+    "app": "Internal Notification Service",
+    "summary": "Send notification to recipient.",
+    "description": "Sends a notification via specified channel (email, SMS, or push) using predefined templates with dynamic parameters.",
+    "input_schema": [
+      { "name": "recipient_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "channel", "type": "string", "required": true, "example": "email" },
+      { "name": "template", "type": "string", "required": true, "example": "case_update" },
+      { "name": "parameters", "type": "object", "required": true, "example": "{\"case_number\": \"00012345\", \"status\": \"In Progress\"}" }
+    ],
+    "output_schema": [
+      { "name": "notification_sent", "type": "boolean", "required": true, "explanation": "True if notification was sent successfully." },
+      { "name": "notification_id", "type": "string", "required": true, "explanation": "Reference ID for the sent notification." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Notification sent successfully." },
+      { "code": 404, "meaning": "Recipient not found." },
+      { "code": 400, "meaning": "Invalid channel or template." }
+    ],
+    "example_call": "send_notification(recipient_id='EMP-00012345', channel='email', template='case_update', parameters={'case_number': '00012345', 'status': 'In Progress'})",
+    "call_instructions": "Use to notify store partners of case updates, vendor dispatch, or other important events.",
+    "implementation_instructions": "Log notification to audit table and return success. Templates: case_update, vendor_dispatched, approval_required, sla_warning, case_resolved."
+  },
+  {
+    "function_name": "get_store_contacts",
+    "app": "Salesforce Account + Contact Query",
+    "summary": "Get key contacts for a store.",
+    "description": "Retrieves contact information for store management including store manager, district manager, and regional director.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" }
+    ],
+    "output_schema": [
+      { "name": "store_manager", "type": "object", "required": false, "explanation": "Store manager contact with name, email, phone, employee_id." },
+      { "name": "district_manager", "type": "object", "required": false, "explanation": "District manager contact with name, email, phone, employee_id." },
+      { "name": "regional_director", "type": "object", "required": false, "explanation": "Regional director contact with name, email, phone, employee_id." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Contacts retrieved." },
+      { "code": 404, "meaning": "Store not found." }
+    ],
+    "example_call": "get_store_contacts(store_number='STR-00001234')",
+    "call_instructions": "Use to retrieve management contacts for escalations and approval routing.",
+    "implementation_instructions": "Query accounts for store_manager_id and district_manager_id, then query employees/contacts to get full contact details for each."
+  },
+  {
+    "function_name": "salesforce_api.create_case",
+    "app": "Salesforce Service Cloud",
+    "summary": "Create a new support case.",
+    "description": "Creates a new case in Salesforce Service Cloud with all required fields including type, priority, store reference, and contact information. Returns the generated case ID and case number.",
+    "input_schema": [
+      { "name": "store_number", "type": "string", "required": true, "example": "STR-00001234" },
+      { "name": "contact_employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "case_type", "type": "enum.case_type", "required": true, "example": "Facilities & Equipment" },
+      { "name": "priority", "type": "enum.case_priority", "required": true, "example": "High" },
+      { "name": "subject", "type": "string", "required": true, "example": "Espresso machine E3 error - store down" },
+      { "name": "description", "type": "string", "required": true, "example": "Primary espresso machine displaying E3 error code. Troubleshooting attempted. Store cannot serve espresso beverages." },
+      { "name": "asset_id", "type": "string", "required": false, "example": "AST-00012345" },
+      { "name": "store_down", "type": "boolean", "required": false, "example": true },
+      { "name": "incident_type", "type": "enum.incident_type", "required": false, "example": "equipment_malfunction" }
+    ],
+    "output_schema": [
+      { "name": "case_id", "type": "string", "required": true, "explanation": "Salesforce Case ID in format 500Xx############." },
+      { "name": "case_number", "type": "string", "required": true, "explanation": "Human-readable case number in format 00########." },
+      { "name": "status", "type": "enum.case_status", "required": true, "explanation": "Initial case status (New)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Case created successfully." },
+      { "code": 404, "meaning": "Store or contact not found." },
+      { "code": 400, "meaning": "Missing required parameters or invalid values." }
+    ],
+    "example_call": "salesforce_api.create_case(store_number='STR-00001234', contact_employee_id='EMP-00012345', case_type='Facilities & Equipment', priority='High', subject='Espresso machine E3 error', description='Primary espresso machine down', asset_id='AST-00012345', store_down=true)",
+    "call_instructions": "Create case after checking for duplicates with check_open_cases. Set store_down=true for critical equipment failures affecting store operations. Link asset_id for equipment-related cases.",
+    "implementation_instructions": "INSERT into cases table with status='New', origin='Portal'. Generate case_number using 00######## format. Look up account_id from store_number via accounts table. Set store_ownership, store_tier, region from account record."
+  },
+  {
+    "function_name": "salesforce_api.update_case",
+    "app": "Salesforce Service Cloud",
+    "summary": "Update an existing case.",
+    "description": "Updates fields on an existing case including status, priority, work order reference, approval status, and resolution details.",
+    "input_schema": [
+      { "name": "case_id", "type": "string", "required": true, "example": "500Xx000004ABC1" },
+      { "name": "status", "type": "enum.case_status", "required": false, "example": "In Progress" },
+      { "name": "priority", "type": "enum.case_priority", "required": false, "example": "Critical" },
+      { "name": "work_order_id", "type": "string", "required": false, "example": "WO-00012345" },
+      { "name": "approval_status", "type": "enum.approval_status", "required": false, "example": "approved" },
+      { "name": "resolution_category", "type": "enum.resolution_category", "required": false, "example": "vendor_repaired" },
+      { "name": "vendor_dispatched", "type": "boolean", "required": false, "example": true },
+      { "name": "notes", "type": "string", "required": false, "example": "Vendor dispatched, ETA 2 hours" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if case was updated successfully." },
+      { "name": "case_number", "type": "string", "required": true, "explanation": "Case number for reference." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Case updated successfully." },
+      { "code": 404, "meaning": "Case not found." },
+      { "code": 400, "meaning": "Invalid field values." }
+    ],
+    "example_call": "salesforce_api.update_case(case_id='500Xx000004ABC1', status='Waiting on Vendor', work_order_id='WO-00012345', vendor_dispatched=true)",
+    "call_instructions": "Update case status as work progresses. Set vendor_dispatched=true after creating work order. Set resolution_category when resolving case.",
+    "implementation_instructions": "UPDATE cases table SET provided fields WHERE id=?. If status='Resolved', set closed_date=NOW(). Does NOT validate status transition logic."
+  },
+  {
+    "function_name": "approval_api.process_approval",
+    "app": "Internal Approval Workflow System",
+    "summary": "Approve or deny a pending approval request.",
+    "description": "Processes a pending approval request by recording the approver's decision. Updates the approval status and linked case accordingly.",
+    "input_schema": [
+      { "name": "approval_id", "type": "string", "required": true, "example": "APR-00012345" },
+      { "name": "approver_id", "type": "string", "required": true, "example": "EMP-00067890" },
+      { "name": "decision", "type": "string", "required": true, "example": "approved" },
+      { "name": "comments", "type": "string", "required": false, "example": "Approved - within budget and necessary for operations" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if approval was processed successfully." },
+      { "name": "new_status", "type": "enum.approval_status", "required": true, "explanation": "Updated approval status (approved or denied)." },
+      { "name": "case_id", "type": "string", "required": false, "explanation": "Linked case ID if applicable." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Approval processed successfully." },
+      { "code": 404, "meaning": "Approval request not found." },
+      { "code": 403, "meaning": "Approver does not have authority for this request." },
+      { "code": 400, "meaning": "Invalid decision value (must be 'approved' or 'denied')." }
+    ],
+    "example_call": "approval_api.process_approval(approval_id='APR-00012345', approver_id='EMP-00067890', decision='approved', comments='Approved for immediate repair')",
+    "call_instructions": "Verify approver has authority based on amount and role before calling. Valid decisions are 'approved' or 'denied'. Update linked case status after processing.",
+    "implementation_instructions": "UPDATE approval_requests SET status=decision, decision_date=NOW() WHERE id=? AND approver_employee_id=?. If linked case_id exists, update case approval_status accordingly. Does NOT validate approver authority - agent must verify via policy."
+  },
+  {
+    "function_name": "workday_api.reset_credentials",
+    "app": "Workday HCM",
+    "summary": "Reset employee system credentials.",
+    "description": "Resets the system credentials for an employee, including POS login and other connected systems. Generates a temporary password that must be changed on first login.",
+    "input_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "example": "EMP-00012345" },
+      { "name": "system", "type": "string", "required": true, "example": "pos" },
+      { "name": "reason", "type": "string", "required": true, "example": "New hire credential provisioning issue" }
+    ],
+    "output_schema": [
+      { "name": "success", "type": "boolean", "required": true, "explanation": "True if credentials were reset successfully." },
+      { "name": "temporary_password", "type": "string", "required": true, "explanation": "Temporary password for initial login (must be changed)." },
+      { "name": "expiration_hours", "type": "integer", "required": true, "explanation": "Hours until temporary password expires (typically 24)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Credentials reset successfully." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 400, "meaning": "Invalid system type or missing parameters." }
+    ],
+    "example_call": "workday_api.reset_credentials(employee_id='EMP-00012345', system='pos', reason='Cannot access POS system after new hire setup')",
+    "call_instructions": "Use for partners who cannot access systems due to credential issues. Valid system values: 'pos', 'workday', 'all'. Provide temporary password to partner securely.",
+    "implementation_instructions": "Generate temporary password, update employee credentials in connected systems via SSO integration. Log credential reset for audit purposes. Password expires in 24 hours."
+  }
+]
+

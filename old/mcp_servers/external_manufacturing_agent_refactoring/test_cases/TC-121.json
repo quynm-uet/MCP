@@ -1,0 +1,290 @@
+{
+  "test_case_id": "TC-121",
+  "user_prompt": "I need to check if SKU-99991 is available and has valid CoA",
+  "expected_high_level_answer": "SKU-99991 is available across 3 locations and CoA is valid until Dec 2025.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Inventory & Quality Certification"
+  },
+  "intent": "Partner Inventory & Quality Certification",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_WMS_Inventory",
+      "Query_LIMS_Certificate"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "SKU-99991"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "SKU-99991",
+              "gtin": "00345678901231",
+              "description": "HDPE Resin, Medical Grade",
+              "available_qty": 19850,
+              "reserved_qty": 6500,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-247891",
+                  "qty": 8000,
+                  "eta": "2024-07-12"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME Main Distribution Center",
+                  "zone": "A1",
+                  "bin": "R03-B07",
+                  "qty": 9450,
+                  "lot_number": "LOT-240612A"
+                },
+                {
+                  "warehouse": "ACME East Plant",
+                  "zone": "Receiving",
+                  "bin": "Pallet-22",
+                  "qty": 6550,
+                  "lot_number": "LOT-240612A"
+                },
+                {
+                  "warehouse": "ACME Finished Goods - North",
+                  "zone": "FG-Z4",
+                  "bin": "FG-417",
+                  "qty": 3850,
+                  "lot_number": "LOT-240612A"
+                }
+              ],
+              "reorder_point": 5000,
+              "safety_stock": 2000,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "LOT-240612A",
+          "material_code": "SKU-99991",
+          "test_standards": [
+            "ASTM"
+          ],
+          "include_raw_data": false
+        },
+        "response": {
+          "certificate_id": "CoA-115487",
+          "lot_number": "LOT-240612A",
+          "material": {
+            "code": "SKU-99991",
+            "description": "HDPE Resin, Medical Grade",
+            "grade": "USP Class VI"
+          },
+          "manufacture_date": "2024-06-12",
+          "expiry_date": "2025-12-31",
+          "test_results": [
+            {
+              "test_name": "Melt Flow Index",
+              "method": "ASTM D1238",
+              "specification": {
+                "min": 7.0,
+                "max": 9.5,
+                "unit": "g/10min"
+              },
+              "result": {
+                "value": 8.2,
+                "unit": "g/10min"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Density",
+              "method": "ASTM D792",
+              "specification": {
+                "min": 0.945,
+                "max": 0.955,
+                "unit": "g/cm3"
+              },
+              "result": {
+                "value": 0.95,
+                "unit": "g/cm3"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM D638",
+              "specification": {
+                "min": 27.0,
+                "max": 34.0,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 29.6,
+                "unit": "MPa"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "Dr. Jessica P. Rowe",
+            "title": "QC Manager",
+            "signature_date": "2024-06-13"
+          },
+          "pdf_url": "https://intranet.acme-mfg.com/labdocs/CoA-115487.pdf",
+          "blockchain_hash": "0x8fdc4ea92ba14b87be19c7345e524ccd"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "SKU-99991"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "SKU-99991",
+            "gtin": "00345678901231",
+            "description": "HDPE Resin, Medical Grade",
+            "available_qty": 19850,
+            "reserved_qty": 6500,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-247891",
+                "qty": 8000,
+                "eta": "2024-07-12"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME Main Distribution Center",
+                "zone": "A1",
+                "bin": "R03-B07",
+                "qty": 9450,
+                "lot_number": "LOT-240612A"
+              },
+              {
+                "warehouse": "ACME East Plant",
+                "zone": "Receiving",
+                "bin": "Pallet-22",
+                "qty": 6550,
+                "lot_number": "LOT-240612A"
+              },
+              {
+                "warehouse": "ACME Finished Goods - North",
+                "zone": "FG-Z4",
+                "bin": "FG-417",
+                "qty": 3850,
+                "lot_number": "LOT-240612A"
+              }
+            ],
+            "reorder_point": 5000,
+            "safety_stock": 2000,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "LOT-240612A",
+        "material_code": "SKU-99991",
+        "test_standards": [
+          "ASTM"
+        ],
+        "include_raw_data": false
+      },
+      "response": {
+        "certificate_id": "CoA-115487",
+        "lot_number": "LOT-240612A",
+        "material": {
+          "code": "SKU-99991",
+          "description": "HDPE Resin, Medical Grade",
+          "grade": "USP Class VI"
+        },
+        "manufacture_date": "2024-06-12",
+        "expiry_date": "2025-12-31",
+        "test_results": [
+          {
+            "test_name": "Melt Flow Index",
+            "method": "ASTM D1238",
+            "specification": {
+              "min": 7.0,
+              "max": 9.5,
+              "unit": "g/10min"
+            },
+            "result": {
+              "value": 8.2,
+              "unit": "g/10min"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Density",
+            "method": "ASTM D792",
+            "specification": {
+              "min": 0.945,
+              "max": 0.955,
+              "unit": "g/cm3"
+            },
+            "result": {
+              "value": 0.95,
+              "unit": "g/cm3"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM D638",
+            "specification": {
+              "min": 27.0,
+              "max": 34.0,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 29.6,
+              "unit": "MPa"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "Dr. Jessica P. Rowe",
+          "title": "QC Manager",
+          "signature_date": "2024-06-13"
+        },
+        "pdf_url": "https://intranet.acme-mfg.com/labdocs/CoA-115487.pdf",
+        "blockchain_hash": "0x8fdc4ea92ba14b87be19c7345e524ccd"
+      }
+    }
+  ]
+}

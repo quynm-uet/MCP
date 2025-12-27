@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-005",
+  "metadata": {
+    "audience": "CSR Representative",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Customer order ORD-8473921 shows as delivered but they claim they didn't receive it",
+  "expected_high_level_answer": "Order ORD-8473921 delivered 11/27 at 2:47 PM. POD shows signature 'J.Smith'. GPS coordinates match delivery address. Initiating investigation ticket.",
+  "intent": "Delivery Verification",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse order ID ORD-8473921 from the customer's message.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions with filters: order_id='ORD-8473921', date_range={'start': '2024-11-26', 'end': '2024-11-28'}, store_id='online', include_voids=False to retrieve order transaction and delivery status.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "order_id": "ORD-8473921"
+            },
+            "date_range": {
+              "start": "2024-11-26",
+              "end": "2024-11-28"
+            },
+            "store_id": "online",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "ORD-8473921",
+                "amount": 127.45,
+                "payment_type": "credit",
+                "timestamp": "2024-11-27T14:47:00Z",
+                "delivery_status": "delivered",
+                "flags": [
+                  "signature_captured"
+                ],
+                "delivery_proof": {
+                  "signature": "J.Smith",
+                  "gps": {
+                    "lat": 40.712776,
+                    "lon": -74.005974
+                  },
+                  "address_match": true
+                }
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket to create investigation ticket for missing delivery claim.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "DELIVERY-INVESTIGATION",
+            "issue_description": "Customer claims non-receipt of order ORD-8473921 delivered 11/27 at 2:47 PM. POD shows signature J.Smith. GPS coordinates match delivery address.",
+            "priority": "high",
+            "location": "Customer Service"
+          },
+          "response": {
+            "ticket_id": "MT-8921",
+            "status": "open",
+            "technician_assigned": "Field Investigation Team",
+            "estimated_response_time": "24-48 hours",
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing delivery status, proof of delivery (signature 'J.Smith', GPS coordinates, and delivery photo), and initiate an investigation ticket.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "order_id": "ORD-8473921"
+        },
+        "date_range": {
+          "start": "2024-11-26",
+          "end": "2024-11-28"
+        },
+        "store_id": "online",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "ORD-8473921",
+            "amount": 127.45,
+            "payment_type": "credit",
+            "timestamp": "2024-11-27T14:47:00Z",
+            "delivery_status": "delivered",
+            "flags": [
+              "signature_captured"
+            ],
+            "delivery_proof": {
+              "signature": "J.Smith",
+              "gps": {
+                "lat": 40.712776,
+                "lon": -74.005974
+              },
+              "address_match": true
+            }
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "DELIVERY-INVESTIGATION",
+        "issue_description": "Customer claims non-receipt of order ORD-8473921 delivered 11/27 at 2:47 PM. POD shows signature J.Smith. GPS coordinates match delivery address.",
+        "priority": "high",
+        "location": "Customer Service"
+      },
+      "response": {
+        "ticket_id": "MT-8921",
+        "status": "open",
+        "technician_assigned": "Field Investigation Team",
+        "estimated_response_time": "24-48 hours",
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

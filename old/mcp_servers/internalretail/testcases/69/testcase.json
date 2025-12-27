@@ -1,0 +1,120 @@
+{
+  "test_case_id": "TC-069",
+  "metadata": {
+    "audience": "Store Associate",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Do we have any stock left for the limited edition gaming headset in audio section?",
+  "expected_high_level_answer": "Yes, 9 units in stock. Located in Zone D3, Bin A12.",
+  "intent": "Check Item Stock and location",
+  "execution_flow": {
+    "tools_sequence": [
+      "Search_ProductMaster_Catalog",
+      "Query_WMS_StockLocation"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse product name \"limited edition gaming headset\" and category \"audio\" from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Search_ProductMaster_Catalog(search_term='limited edition gaming headset', category='audio', active_only=True) to find the corresponding product SKU.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "search_term": "limited edition gaming headset",
+            "category": "audio",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "992384018472",
+                "name": "Gaming Pro X Headset",
+                "category": "audio",
+                "price": 149.99,
+                "status": "active"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_WMS_StockLocation(sku='992384018472', department='audio', location_type='store') to check current stock level and location.",
+        "tool_call": {
+          "tool": "Query_WMS_StockLocation",
+          "parameters": {
+            "sku": "992384018472",
+            "department": "audio",
+            "location_type": "store"
+          },
+          "response": {
+            "locations": [
+              {
+                "zone": "D3",
+                "bin": "A12",
+                "quantity": 9,
+                "status": "available"
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response with available stock quantity and specific storage location (zone and bin) for the product in the audio section.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "search_term": "limited edition gaming headset",
+        "category": "audio",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "992384018472",
+            "name": "Gaming Pro X Headset",
+            "category": "audio",
+            "price": 149.99,
+            "status": "active"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_WMS_StockLocation",
+      "parameters": {
+        "sku": "992384018472",
+        "department": "audio",
+        "location_type": "store"
+      },
+      "response": {
+        "locations": [
+          {
+            "zone": "D3",
+            "bin": "A12",
+            "quantity": 9,
+            "status": "available"
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

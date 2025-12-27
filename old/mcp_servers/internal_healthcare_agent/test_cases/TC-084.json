@@ -1,0 +1,112 @@
+{
+  "test_case_id": "TC-084",
+  "metadata": {
+    "audience": "Quality Coordinator",
+    "category": "Compliance & Quality"
+  },
+  "user_prompt": "Show me open HEDIS gaps for mammography screening in women age 50-74 and create incident reports for quality improvement",
+  "expected_high_level_answer": "Quality Gap Management HEDIS Mammography Gaps: • Member ID: M123456, Gap Type: mammography_overdue, Due Date: 2024-12-15 • Member ID: M234567, Gap Type: mammography_overdue, Due Date: 2024-11-20 • Member ID: M345678, Gap Type: mammography_overdue, Due Date: 2024-10-30 Quality Improvement Incidents: • Incident ID: QI-2025-0156, Created: 2025-01-30T15:00:00Z, Assigned To: Quality Manager • Incident ID: QI-2025-0157, Created: 2025-01-30T15:01:00Z, Assigned To: Quality Manager Action: Patient outreach campaign initiated for overdue screenings",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_HEDIS_GapList",
+      "Create_GRC_Incident"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Invoke Get_HEDIS_GapList(measure='mammography_screening', status='open', population='women_age_50_74') to retrieve the list of members with open mammography screening gaps.",
+        "tool_call": {
+          "tool": "Get_HEDIS_GapList",
+          "parameters": {
+            "measure": "mammography_screening",
+            "status": "open",
+            "population": "women_age_50_74"
+          },
+          "response": {
+            "gaps": [
+              {
+                "member_id": "M123456",
+                "gap_type": "mammography_overdue",
+                "due_date": "2024-12-15"
+              },
+              {
+                "member_id": "M234567",
+                "gap_type": "mammography_overdue",
+                "due_date": "2024-11-20"
+              },
+              {
+                "member_id": "M345678",
+                "gap_type": "mammography_overdue",
+                "due_date": "2024-10-30"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_GRC_Incident(type='quality_improvement', description='Initiate patient outreach campaign for members overdue for mammography screening per HEDIS gap identification. Focus on closing gaps for members: M123456 (due 2024-12-15), M234567 (due 2024-11-20), M345678 (due 2024-10-30).', severity='moderate') to create quality improvement incidents for addressing the identified screening gaps.",
+        "tool_call": {
+          "tool": "Create_GRC_Incident",
+          "parameters": {
+            "type": "quality_improvement",
+            "description": "Initiate patient outreach campaign for members overdue for mammography screening per HEDIS gap identification. Focus on closing gaps for members: M123456 (due 2024-12-15), M234567 (due 2024-11-20), M345678 (due 2024-10-30).",
+            "severity": "moderate"
+          },
+          "response": {
+            "incident_id": "QI-2025-0156",
+            "created_date": "2025-01-30T15:00:00Z",
+            "assigned_to": "Quality Manager"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Compose a summary report listing the identified HEDIS mammography screening gaps and the corresponding incident IDs created for quality improvement, including action plan details for patient outreach."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_HEDIS_GapList",
+      "parameters": {
+        "measure": "mammography_screening",
+        "status": "open",
+        "population": "women_age_50_74"
+      },
+      "response": {
+        "gaps": [
+          {
+            "member_id": "M123456",
+            "gap_type": "mammography_overdue",
+            "due_date": "2024-12-15"
+          },
+          {
+            "member_id": "M234567",
+            "gap_type": "mammography_overdue",
+            "due_date": "2024-11-20"
+          },
+          {
+            "member_id": "M345678",
+            "gap_type": "mammography_overdue",
+            "due_date": "2024-10-30"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_GRC_Incident",
+      "parameters": {
+        "type": "quality_improvement",
+        "description": "Initiate patient outreach campaign for members overdue for mammography screening per HEDIS gap identification. Focus on closing gaps for members: M123456 (due 2024-12-15), M234567 (due 2024-11-20), M345678 (due 2024-10-30).",
+        "severity": "moderate"
+      },
+      "response": {
+        "incident_id": "QI-2025-0156",
+        "created_date": "2025-01-30T15:00:00Z",
+        "assigned_to": "Quality Manager"
+      }
+    }
+  ]
+}

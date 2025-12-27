@@ -1,0 +1,186 @@
+{
+  "test_case_id": "TC-105",
+  "metadata": {
+    "audience": "Returns Desk Supervisor",
+    "category": "Order Processing"
+  },
+  "user_prompt": "We\u2019re seeing an unusually high number of returns for electronics this jule. Can you pull data on recent returns and check if there\u2019s a recurring product issue?",
+  "expected_high_level_answer": "Returns in the electronics department for July indicate a potential issue with Bluetooth Soundbar X200 (SKU EL-5983), which was returned twice within a week. Recommend flagging this item for QA review and notifying the vendor support team for inspection.",
+  "intent": "Handle Returns/RMA",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions",
+      "Search_ProductMaster_Catalog"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to investigate the spike in electronics returns for July.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'department': 'electronics', 'flags': ['returned']}, date_range={'start': '2024-07-01', 'end': '2024-07-31'}, store_id='ALL', include_voids=False) to retrieve all returned transactions in the electronics department during July.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "department": "electronics",
+              "flags": [
+                "returned"
+              ]
+            },
+            "date_range": {
+              "start": "2024-07-01",
+              "end": "2024-07-31"
+            },
+            "store_id": "ALL",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "TXN-78123",
+                "sku": "EL-5983",
+                "amount": 149.99,
+                "payment_type": "credit_card",
+                "timestamp": "2024-07-03T13:45:00",
+                "flags": [
+                  "returned"
+                ]
+              },
+              {
+                "trans_id": "TXN-78155",
+                "sku": "EL-5983",
+                "amount": 149.99,
+                "payment_type": "credit_card",
+                "timestamp": "2024-07-05T16:17:00",
+                "flags": [
+                  "returned"
+                ]
+              },
+              {
+                "trans_id": "TXN-78210",
+                "sku": "EL-6041",
+                "amount": 199.99,
+                "payment_type": "debit_card",
+                "timestamp": "2024-07-07T10:33:00",
+                "flags": [
+                  "returned"
+                ]
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Review the transaction results to identify SKUs with multiple returns in a short period, indicating a recurring product issue.",
+        "tool_call": {
+          "tool": "Search_ProductMaster_Catalog",
+          "parameters": {
+            "search_term": "EL-5983",
+            "category": "electronics",
+            "active_only": true
+          },
+          "response": {
+            "products": [
+              {
+                "sku": "EL-5983",
+                "name": "Bluetooth Soundbar X200",
+                "category": "electronics",
+                "price": 149.99,
+                "status": "active"
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.261Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a report summarizing findings, recommend flagging the product for QA review, and advise notifying the vendor support team for further inspection.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "department": "electronics",
+          "flags": [
+            "returned"
+          ]
+        },
+        "date_range": {
+          "start": "2024-07-01",
+          "end": "2024-07-31"
+        },
+        "store_id": "ALL",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "TXN-78123",
+            "sku": "EL-5983",
+            "amount": 149.99,
+            "payment_type": "credit_card",
+            "timestamp": "2024-07-03T13:45:00",
+            "flags": [
+              "returned"
+            ]
+          },
+          {
+            "trans_id": "TXN-78155",
+            "sku": "EL-5983",
+            "amount": 149.99,
+            "payment_type": "credit_card",
+            "timestamp": "2024-07-05T16:17:00",
+            "flags": [
+              "returned"
+            ]
+          },
+          {
+            "trans_id": "TXN-78210",
+            "sku": "EL-6041",
+            "amount": 199.99,
+            "payment_type": "debit_card",
+            "timestamp": "2024-07-07T10:33:00",
+            "flags": [
+              "returned"
+            ]
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_ProductMaster_Catalog",
+      "parameters": {
+        "search_term": "EL-5983",
+        "category": "electronics",
+        "active_only": true
+      },
+      "response": {
+        "products": [
+          {
+            "sku": "EL-5983",
+            "name": "Bluetooth Soundbar X200",
+            "category": "electronics",
+            "price": 149.99,
+            "status": "active"
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.261Z",
+        "success": true
+      }
+    }
+  ]
+}

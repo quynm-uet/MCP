@@ -1,0 +1,188 @@
+{
+  "test_case_id": "TC-080",
+  "metadata": {
+    "audience": "Member",
+    "category": "Claims & Benefits"
+  },
+  "user_prompt": "Can you ellaborate association of benefits applied to my abdominal surgery",
+  "expected_high_level_answer": "Primary: United, Secondary: Employer, Plan: $1000 balance billed to secondary.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Coverage_Details",
+      "Get_Claims_Status"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID (UHC-4455332211), service type (Abdominal Surgery), and provider ID (PROV-321556700) from user query."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Coverage_Details(member_id='UHC-4455332211', service_type='Abdominal Surgery', provider_id='PROV-321556700').",
+        "tool_call": {
+          "tool": "Get_Coverage_Details",
+          "parameters": {
+            "member_id": "UHC-4455332211",
+            "service_type": "Abdominal Surgery",
+            "provider_id": "PROV-321556700"
+          },
+          "response": {
+            "covered": true,
+            "coverage_details": {
+              "primary_insurance": {
+                "company": "UnitedHealthcare",
+                "policy_number": "UHC123456789",
+                "group_number": "GRP789012",
+                "member_id": "UHC-4455332211",
+                "plan_type": "PPO",
+                "coverage_percent": 80,
+                "deductible": 1000,
+                "deductible_met": 1000,
+                "out_of_pocket_max": 5000,
+                "out_of_pocket_accumulated": 2500,
+                "coinsurance": 20,
+                "copay": 250,
+                "limitations": [
+                  "Pre-authorization required for major abdominal surgery",
+                  "Maximum annual benefit: Unlimited"
+                ]
+              },
+              "secondary_insurance": {
+                "company": "ABC Corp Employee Health",
+                "policy_number": "EMP222333444",
+                "group_number": "EMPGRP5678",
+                "member_id": "EMP-9988776655",
+                "plan_type": "Supplemental",
+                "coverage_percent": 100,
+                "deductible": 0,
+                "out_of_pocket_max": 0,
+                "coinsurance": 0,
+                "copay": 0,
+                "limitations": [
+                  "Covers balances after primary adjudication, except for non-covered services",
+                  "No prior authorization required for supplemental coverage"
+                ]
+              }
+            },
+            "cost_estimate": {
+              "total_estimated_cost": 12000,
+              "covered_by_primary": 8800,
+              "member_responsibility_primary": 2200,
+              "covered_by_secondary": 1200,
+              "member_balance_billed": 1000
+            },
+            "limitations": [
+              "Primary: UnitedHealthcare PPO plan standard surgery coverage policies apply",
+              "Secondary: Only eligible for costs not covered by primary except exclusions"
+            ],
+            "prior_auth_required": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Parse claim ID (CLM-20240610-11001) and member ID (UHC-4455332211) for claims lookup."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_Claims_Status(claim_id='CLM-20240610-11001', member_id='UHC-4455332211').",
+        "tool_call": {
+          "tool": "Get_Claims_Status",
+          "parameters": {
+            "claim_id": "CLM-20240610-11001",
+            "member_id": "UHC-4455332211"
+          },
+          "response": {
+            "status": "Processed",
+            "last_updated": "2024-06-10T15:32:22Z",
+            "expected_completion": "2024-06-11",
+            "amount_billed": 12000.0,
+            "amount_approved": 11000.0,
+            "denial_reason": ""
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response summarizing the coordination of benefits for abdominal surgery: outline primary (UnitedHealthcare) and secondary (ABC Corp Employee Health) coverage, describe what each plan covered, and specify the member’s remaining balance billed to secondary."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Coverage_Details",
+      "parameters": {
+        "member_id": "UHC-4455332211",
+        "service_type": "Abdominal Surgery",
+        "provider_id": "PROV-321556700"
+      },
+      "response": {
+        "covered": true,
+        "coverage_details": {
+          "primary_insurance": {
+            "company": "UnitedHealthcare",
+            "policy_number": "UHC123456789",
+            "group_number": "GRP789012",
+            "member_id": "UHC-4455332211",
+            "plan_type": "PPO",
+            "coverage_percent": 80,
+            "deductible": 1000,
+            "deductible_met": 1000,
+            "out_of_pocket_max": 5000,
+            "out_of_pocket_accumulated": 2500,
+            "coinsurance": 20,
+            "copay": 250,
+            "limitations": [
+              "Pre-authorization required for major abdominal surgery",
+              "Maximum annual benefit: Unlimited"
+            ]
+          },
+          "secondary_insurance": {
+            "company": "ABC Corp Employee Health",
+            "policy_number": "EMP222333444",
+            "group_number": "EMPGRP5678",
+            "member_id": "EMP-9988776655",
+            "plan_type": "Supplemental",
+            "coverage_percent": 100,
+            "deductible": 0,
+            "out_of_pocket_max": 0,
+            "coinsurance": 0,
+            "copay": 0,
+            "limitations": [
+              "Covers balances after primary adjudication, except for non-covered services",
+              "No prior authorization required for supplemental coverage"
+            ]
+          }
+        },
+        "cost_estimate": {
+          "total_estimated_cost": 12000,
+          "covered_by_primary": 8800,
+          "member_responsibility_primary": 2200,
+          "covered_by_secondary": 1200,
+          "member_balance_billed": 1000
+        },
+        "limitations": [
+          "Primary: UnitedHealthcare PPO plan standard surgery coverage policies apply",
+          "Secondary: Only eligible for costs not covered by primary except exclusions"
+        ],
+        "prior_auth_required": true
+      }
+    },
+    {
+      "tool": "Get_Claims_Status",
+      "parameters": {
+        "claim_id": "CLM-20240610-11001",
+        "member_id": "UHC-4455332211"
+      },
+      "response": {
+        "status": "Processed",
+        "last_updated": "2024-06-10T15:32:22Z",
+        "expected_completion": "2024-06-11",
+        "amount_billed": 12000.0,
+        "amount_approved": 11000.0,
+        "denial_reason": ""
+      }
+    }
+  ]
+}

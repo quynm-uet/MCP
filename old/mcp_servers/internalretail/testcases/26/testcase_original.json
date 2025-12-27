@@ -1,0 +1,180 @@
+{
+  "test_case_id": "TC-026",
+  "metadata": {
+    "audience": "Buyer",
+    "category": "Supplier Management"
+  },
+  "user_prompt": "Which suppliers can fulfill urgent order for 500 units of hand sanitizer by Monday?",
+  "expected_high_level_answer": "3 suppliers available for rush order: VEN-3847 (McKesson) - $3.20/unit, 48hr delivery. VEN-9203 (Cardinal) - $3.35/unit, 24hr. VEN-7362 (AmerisourceBergen) - $3.15/unit, 72hr.",
+  "intent": "Rush Order Sourcing",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_VendorMgmt_Analytics",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse product (\"hand sanitizer\"), quantity (500 units), urgency (by Monday), and deadline (2024-06-10) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_VendorMgmt_Analytics(vendor_id=['VEN-3847', 'VEN-9203', 'VEN-7362'], metrics=['rush_capability', 'inventory', 'unit_price', 'delivery_time'], date_range={'product': 'hand_sanitizer', 'qty': 500}) to identify which vendors offer rush fulfillment, available inventory, pricing, and delivery times for the requested quantity of hand sanitizer.",
+        "tool_call": {
+          "tool": "Get_VendorMgmt_Analytics",
+          "parameters": {
+            "vendor_id": [
+              "VEN-3847",
+              "VEN-9203",
+              "VEN-7362"
+            ],
+            "metrics": [
+              "rush_capability",
+              "inventory",
+              "unit_price",
+              "delivery_time"
+            ],
+            "date_range": {
+              "product": "hand_sanitizer",
+              "qty": 500
+            }
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "VEN-3847",
+                "period": "2024-06-06",
+                "revenue": 1600,
+                "transactions": 500,
+                "yoy_change": 0.05
+              },
+              {
+                "store_id": "VEN-9203",
+                "period": "2024-06-06",
+                "revenue": 1675,
+                "transactions": 500,
+                "yoy_change": 0.04
+              },
+              {
+                "store_id": "VEN-7362",
+                "period": "2024-06-06",
+                "revenue": 1575,
+                "transactions": 500,
+                "yoy_change": 0.03
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.253Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['VEN-3847', 'VEN-9203', 'VEN-7362'], date_range={'urgent': True, 'product': 'hand_sanitizer', 'qty': 500, 'deadline': '2024-06-10'}, metrics=['stock_levels'], group_by='vendor') to confirm current stock levels and ability to meet the urgent delivery requirement for each vendor.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "VEN-3847",
+              "VEN-9203",
+              "VEN-7362"
+            ],
+            "date_range": {
+              "urgent": true,
+              "product": "hand_sanitizer",
+              "qty": 500,
+              "deadline": "2024-06-10"
+            },
+            "metrics": [
+              "stock_levels"
+            ],
+            "group_by": "vendor"
+          },
+          "response": {
+            "timestamp": "2025-06-23T17:22:50.253Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose the response listing the available suppliers, their pricing per unit, and the expected delivery times to answer the user\u2019s request.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_VendorMgmt_Analytics",
+      "parameters": {
+        "vendor_id": [
+          "VEN-3847",
+          "VEN-9203",
+          "VEN-7362"
+        ],
+        "metrics": [
+          "rush_capability",
+          "inventory",
+          "unit_price",
+          "delivery_time"
+        ],
+        "date_range": {
+          "product": "hand_sanitizer",
+          "qty": 500
+        }
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "VEN-3847",
+            "period": "2024-06-06",
+            "revenue": 1600,
+            "transactions": 500,
+            "yoy_change": 0.05
+          },
+          {
+            "store_id": "VEN-9203",
+            "period": "2024-06-06",
+            "revenue": 1675,
+            "transactions": 500,
+            "yoy_change": 0.04
+          },
+          {
+            "store_id": "VEN-7362",
+            "period": "2024-06-06",
+            "revenue": 1575,
+            "transactions": 500,
+            "yoy_change": 0.03
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.253Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "VEN-3847",
+          "VEN-9203",
+          "VEN-7362"
+        ],
+        "date_range": {
+          "urgent": true,
+          "product": "hand_sanitizer",
+          "qty": 500,
+          "deadline": "2024-06-10"
+        },
+        "metrics": [
+          "stock_levels"
+        ],
+        "group_by": "vendor"
+      },
+      "response": {
+        "timestamp": "2025-06-23T17:22:50.253Z",
+        "success": true
+      }
+    }
+  ]
+}

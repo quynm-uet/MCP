@@ -1,0 +1,238 @@
+{
+  "test_case_id": "TC-088",
+  "metadata": {
+    "audience": "Safety Coordinator",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "Log forklift incident near Dock 3 and generate real-time sensor snapshot for verification",
+  "expected_high_level_answer": "Incident ID #2025-0632 created. IoT sensor (CAM_3) detected sudden brake near Dock 3 at 08:32. RCA to follow per BBS process.",
+  "intent": "Safety & Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "query_scada_system_data",
+      "get_azure_iot_analytics",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance to log forklift safety incident near Dock 3",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "create_incident",
+            "incident_type": "forklift_incident",
+            "location": "Dock 3",
+            "severity": "medium"
+          },
+          "response": {
+            "incident_id": "2025-0632",
+            "status": "Created",
+            "severity": "Medium",
+            "location": "Dock 3",
+            "incident_type": "Forklift Incident",
+            "sensor_verification": {
+              "camera": "CAM_3",
+              "detection": "Sudden brake event",
+              "timestamp": "08:32",
+              "verified": true
+            },
+            "bbs_process": {
+              "initiated": true,
+              "rca_status": "To follow"
+            },
+            "notifications_sent": [
+              "Safety Manager",
+              "Dock Supervisor",
+              "EHS Team"
+            ],
+            "immediate_actions": [
+              "Area secured",
+              "Operator interviewed",
+              "Equipment inspected"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call query_scada_system_data for real-time sensor snapshot",
+        "tool_call": {
+          "tool": "query_scada_system_data",
+          "parameters": {
+            "equipment_id": "DOCK-03",
+            "include_sensors": true,
+            "metrics": [
+              "camera",
+              "motion"
+            ]
+          },
+          "response": {
+            "equipment_status": "Active",
+            "sensor_readings": {
+              "camera": "CAM_3",
+              "motion_detected": true,
+              "event_type": "sudden_brake",
+              "timestamp": "08:32"
+            },
+            "verification_status": "Incident confirmed"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call get_azure_iot_analytics for additional sensor data analysis",
+        "tool_call": {
+          "tool": "get_azure_iot_analytics",
+          "parameters": {
+            "analysis_type": "incident_verification",
+            "equipment_id": "DOCK-03"
+          },
+          "response": {
+            "status": "success",
+            "anomalies_detected": 1,
+            "risk_level": "medium",
+            "sensor_health": "good",
+            "incident_confirmed": true
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call search_sharepoint_knowledge to find relevant procedures and best practices",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "TPM best practices OEE improvement",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "TPM Best Practices",
+                "relevance": 0.95,
+                "summary": "Autonomous maintenance implementation guide",
+                "url": "sharepoint/tpm-guide.pdf"
+              },
+              {
+                "title": "SMED Procedures",
+                "relevance": 0.88,
+                "summary": "Quick changeover techniques",
+                "url": "sharepoint/smed-procedures.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "create_incident",
+        "incident_type": "forklift_incident",
+        "location": "Dock 3",
+        "severity": "medium"
+      },
+      "response": {
+        "incident_id": "2025-0632",
+        "status": "Created",
+        "severity": "Medium",
+        "location": "Dock 3",
+        "incident_type": "Forklift Incident",
+        "sensor_verification": {
+          "camera": "CAM_3",
+          "detection": "Sudden brake event",
+          "timestamp": "08:32",
+          "verified": true
+        },
+        "bbs_process": {
+          "initiated": true,
+          "rca_status": "To follow"
+        },
+        "notifications_sent": [
+          "Safety Manager",
+          "Dock Supervisor",
+          "EHS Team"
+        ],
+        "immediate_actions": [
+          "Area secured",
+          "Operator interviewed",
+          "Equipment inspected"
+        ]
+      }
+    },
+    {
+      "tool": "query_scada_system_data",
+      "parameters": {
+        "equipment_id": "DOCK-03",
+        "include_sensors": true,
+        "metrics": [
+          "camera",
+          "motion"
+        ]
+      },
+      "response": {
+        "equipment_status": "Active",
+        "sensor_readings": {
+          "camera": "CAM_3",
+          "motion_detected": true,
+          "event_type": "sudden_brake",
+          "timestamp": "08:32"
+        },
+        "verification_status": "Incident confirmed"
+      }
+    },
+    {
+      "tool": "get_azure_iot_analytics",
+      "parameters": {
+        "analysis_type": "incident_verification",
+        "equipment_id": "DOCK-03"
+      },
+      "response": {
+        "status": "success",
+        "anomalies_detected": 1,
+        "risk_level": "medium",
+        "sensor_health": "good",
+        "incident_confirmed": true
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "TPM best practices OEE improvement",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "TPM Best Practices",
+            "relevance": 0.95,
+            "summary": "Autonomous maintenance implementation guide",
+            "url": "sharepoint/tpm-guide.pdf"
+          },
+          {
+            "title": "SMED Procedures",
+            "relevance": 0.88,
+            "summary": "Quick changeover techniques",
+            "url": "sharepoint/smed-procedures.pdf"
+          }
+        ]
+      }
+    }
+  ]
+}

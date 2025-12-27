@@ -1,0 +1,128 @@
+{
+  "test_case_id": "TC-100",
+  "metadata": {
+    "audience": "Case Manager",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Update care plan for patient Wilson to include home health nursing services with HOME-HEALTH-TEAM and schedule their first appointment with available nurses starting February 3, 2025",
+  "expected_high_level_answer": "Home Health Care Coordination Care Plan Update - Patient Wilson: • Care Plan ID: CP-2025-HH889 • Status: updated • Effective Date: 2025-02-03 • Service: Home health nursing - skilled nursing visits • Frequency: 3x weekly for 4 weeks Available Home Health Appointments: • 2025-02-05 10:00-11:00: Nurse Sarah Martinez (Initial Assessment) • 2025-02-07 14:30-15:30: Nurse Michael Chen (Follow-up visit) • 2025-02-10 09:00-10:00: Nurse Lisa Rodriguez (Medication review) Home health care coordination completed with skilled nursing team assigned",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Epic_CarePlan",
+      "Search_Epic_AppointmentSlots"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify patient Wilson's patient ID (\"WILSON-001\") and the requested service (\"Home health nursing - skilled nursing visits\") with a frequency of 3 times weekly for 4 weeks, from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Update_Epic_CarePlan(patient_id='WILSON-001', service='Home health nursing - skilled nursing visits', frequency='3x weekly for 4 weeks').",
+        "tool_call": {
+          "tool": "Update_Epic_CarePlan",
+          "parameters": {
+            "patient_id": "WILSON-001",
+            "service": "Home health nursing - skilled nursing visits",
+            "frequency": "3x weekly for 4 weeks",
+            "provider": null
+          },
+          "response": {
+            "care_plan_id": "CP-2025-HH889",
+            "status": "updated",
+            "effective_date": "2025-02-03"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Extract care plan update confirmation, care_plan_id, status, and effective_date from the Update_Epic_CarePlan response."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Search_Epic_AppointmentSlots(provider_id='HOME-HEALTH-TEAM', slot_type='nursing_visit', date='2025-02-03').",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "HOME-HEALTH-TEAM",
+            "slot_type": "nursing_visit",
+            "date": "2025-02-03",
+            "duration": null
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-02-05T10:00:00",
+                "end_time": "2025-02-05T11:00:00",
+                "location": "Wilson Residence - 42 Oakwood Drive, Riverside"
+              },
+              {
+                "start_time": "2025-02-07T14:30:00",
+                "end_time": "2025-02-07T15:30:00",
+                "location": "Wilson Residence - 42 Oakwood Drive, Riverside"
+              },
+              {
+                "start_time": "2025-02-10T09:00:00",
+                "end_time": "2025-02-10T10:00:00",
+                "location": "Wilson Residence - 42 Oakwood Drive, Riverside"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Extract available home health nursing appointment slots from the Search_Epic_AppointmentSlots response."
+      },
+      {
+        "step_number": 6,
+        "description": "6. Compose the response confirming the care plan update for patient Wilson and provide details of the first available home health nursing appointment."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Update_Epic_CarePlan",
+      "parameters": {
+        "patient_id": "WILSON-001",
+        "service": "Home health nursing - skilled nursing visits",
+        "frequency": "3x weekly for 4 weeks",
+        "provider": null
+      },
+      "response": {
+        "care_plan_id": "CP-2025-HH889",
+        "status": "updated",
+        "effective_date": "2025-02-03"
+      }
+    },
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "HOME-HEALTH-TEAM",
+        "slot_type": "nursing_visit",
+        "date": "2025-02-03",
+        "duration": null
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-02-05T10:00:00",
+            "end_time": "2025-02-05T11:00:00",
+            "location": "Wilson Residence - 42 Oakwood Drive, Riverside"
+          },
+          {
+            "start_time": "2025-02-07T14:30:00",
+            "end_time": "2025-02-07T15:30:00",
+            "location": "Wilson Residence - 42 Oakwood Drive, Riverside"
+          },
+          {
+            "start_time": "2025-02-10T09:00:00",
+            "end_time": "2025-02-10T10:00:00",
+            "location": "Wilson Residence - 42 Oakwood Drive, Riverside"
+          }
+        ]
+      }
+    }
+  ]
+}

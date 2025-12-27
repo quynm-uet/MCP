@@ -1,0 +1,430 @@
+{
+  "version": "1.0",
+  "sor_map": {
+    "Zendesk": ["tickets", "users", "articles"],
+    "OMS": ["orders", "order_line_items", "shipments"],
+    "CDP": ["customer_profiles", "membership_records"],
+    "RMS": ["rma_records"],
+    "Inventory": ["inventory_records", "products"],
+    "Payment": ["payment_transactions", "refunds"],
+    "Promotions": ["active_promotions", "discount_applications"],
+    "Warranty": ["warranty_contracts", "warranty_claims"],
+    "Installation": ["installation_jobs"],
+    "Shipping": ["carrier_tracking"]
+  },
+  "enums": {
+    "ticket_status": ["new", "open", "pending", "on-hold", "solved", "closed"],
+    "ticket_priority": ["low", "normal", "high", "urgent"],
+    "ticket_type": ["question", "incident", "task"],
+    "issue_category": ["order_status", "returns_exchanges", "product_defect", "payment_billing", "installation_service", "warranty_claim", "cancellation", "modification", "discount_inquiry"],
+    "resolution_type": ["information_provided", "return_processed", "exchange_processed", "refund_issued", "order_cancelled", "order_modified", "warranty_claim_filed", "installation_rescheduled", "discount_corrected"],
+    "root_cause": ["carrier_delay", "warehouse_error", "manufacturer_defect", "installation_error", "damage_in_transit", "customer_error", "pricing_error", "system_error", "out_of_stock"],
+    "customer_tier": ["standard", "plus_member", "vip"],
+    "behavioral_segment": ["regular", "opportunist", "bonus_hunter"],
+    "order_status": ["pending_payment", "processing", "shipped", "installation_scheduled", "delivered", "cancelled"],
+    "payment_status": ["authorized", "declined", "pending_authorization", "failed"],
+    "rma_status": ["pending", "approved", "shipped_to_warehouse", "received", "refunded", "cancelled"],
+    "rma_return_reason": ["defective", "wrong_item_received", "changed_mind", "not_as_expected", "damaged_in_transit"],
+    "order_cancellation_reason": ["customer_request", "payment_failed", "address_undeliverable", "out_of_stock"],
+    "refund_reason": ["rma_processed", "discount_correction", "late_delivery_compensation", "partial_refund_minor_defect", "shipping_downgrade", "order_cancelled"],
+    "charge_reason": ["shipping_upgrade", "reship_fee", "installation_cancelled_shipping"],
+    "warranty_claim_status": ["pending", "approved", "in_progress", "completed", "denied"],
+    "warranty_issue_type": ["product_not_functioning", "component_failed", "performance_degradation", "accidental_damage"],
+    "installation_job_status": ["scheduled", "in_progress", "completed", "cancelled", "issue_reported"],
+    "installation_reschedule_reason": ["customer_request", "workmanship_issue", "technician_unavailable", "weather_delay"],
+    "installation_cancellation_reason": ["customer_wants_ship_only", "customer_cancelled_order", "product_incompatible", "address_inaccessible"],
+    "points_adjustment_reason": ["refund_return", "service_recovery", "manual_adjustment"],
+    "tracking_status": ["pending", "in_transit", "delayed", "delivered", "exception", "returned_to_sender"],
+    "product_category": ["electronics", "appliances", "smart_home", "audio_video", "computing", "gaming", "wearables", "networking"],
+    "fulfillment_type": ["warehouse", "drop_ship"],
+    "shipping_speed": ["standard", "expedited", "next_day"],
+    "discount_type": ["percentage", "fixed_amount", "bogo", "bundle", "loyalty_pricing"],
+    "warranty_type": ["manufacturer", "extended_warranty", "protection_plan"],
+    "installation_service_type": ["appliance_basic", "appliance_advanced", "tv_mounting"]
+  },
+  "id_conventions": {
+    "ticket_id": "TKT-########",
+    "user_id": "USR-########",
+    "article_id": "ART-####",
+    "order_id": "ORD-########",
+    "line_item_id": "LIN-########",
+    "shipment_id": "SHP-########",
+    "customer_id": "CUS-########",
+    "membership_id": "MEM-########",
+    "rma_id": "RMA-########",
+    "product_sku": "SKU-########",
+    "transaction_id": "TXN-########",
+    "refund_id": "RFD-########",
+    "promo_id": "PRM-########",
+    "discount_app_id": "DSC-########",
+    "contract_id": "WCT-########",
+    "claim_id": "WCL-########",
+    "job_id": "JOB-########",
+    "tracking_number": "TRK-############"
+  },
+  "tables": [
+    {
+      "name": "tickets",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "subject", "type": "string", "required": true},
+        {"name": "description", "type": "string", "required": true},
+        {"name": "status", "type": "enum.ticket_status", "required": true, "default": "new"},
+        {"name": "priority", "type": "enum.ticket_priority", "required": true, "default": "normal"},
+        {"name": "type", "type": "enum.ticket_type", "required": true, "default": "incident"},
+        {"name": "requester_id", "type": "string", "required": true},
+        {"name": "created_at", "type": "datetime", "required": true},
+        {"name": "updated_at", "type": "datetime", "required": true},
+        {"name": "tags", "type": "array<string>", "required": false, "default": []},
+        {"name": "order_number", "type": "string", "required": false},
+        {"name": "product_sku", "type": "string", "required": false},
+        {"name": "issue_category", "type": "enum.issue_category", "required": false},
+        {"name": "resolution_type", "type": "enum.resolution_type", "required": false},
+        {"name": "rma_number", "type": "string", "required": false},
+        {"name": "refund_amount", "type": "decimal", "required": false},
+        {"name": "root_cause", "type": "enum.root_cause", "required": false},
+        {"name": "installation_service_id", "type": "string", "required": false}
+      ],
+      "indexes": [["requester_id"], ["status"], ["order_number"], ["created_at"]],
+      "writeable_by": []
+    },
+    {
+      "name": "users",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "phone", "type": "string", "required": false},
+        {"name": "customer_tier", "type": "enum.customer_tier", "required": true, "default": "standard"},
+        {"name": "lifetime_value", "type": "decimal", "required": true, "default": 0},
+        {"name": "total_orders", "type": "integer", "required": true, "default": 0},
+        {"name": "customer_score", "type": "integer", "required": true, "default": 50},
+        {"name": "behavioral_segment", "type": "enum.behavioral_segment", "required": true, "default": "opportunist"}
+      ],
+      "indexes": [["email"], ["customer_tier"]],
+      "writeable_by": []
+    },
+    {
+      "name": "articles",
+      "sor": "Zendesk",
+      "fields": [
+        {"name": "id", "type": "integer", "pk": true, "required": true},
+        {"name": "title", "type": "string", "required": true},
+        {"name": "body", "type": "string", "required": true},
+        {"name": "created_at", "type": "string", "required": true},
+        {"name": "updated_at", "type": "string", "required": true}
+      ],
+      "indexes": [["title"]],
+      "writeable_by": [],
+      "seed_data": [
+        {
+          "id": 10001,
+          "title": "Return Policy and Eligibility Windows",
+          "body": "<h2>Return Windows by Customer Tier</h2><p><strong>Standard customers:</strong> 60 days from delivery date for most products.</p><p><strong>TechHome Plus members:</strong> 90 days from delivery date.</p><p><strong>VIP customers:</strong> 90 days from delivery date.</p><h2>Special Rules</h2><p><strong>Defective items:</strong> All customers can return defective products within 60 days of delivery, regardless of tier.</p><p><strong>Refurbished products:</strong> Can ONLY be returned if defective. Returns for change of preference or buyer's remorse are not accepted on Certified Refurbished items.</p><h2>Opened vs Unopened</h2><p>Both opened and unopened items can be returned within the applicable window. However, opened items may be subject to a restocking fee (see our Restocking Fees article).</p>",
+          "created_at": "2024-01-15T10:00:00Z",
+          "updated_at": "2024-01-15T10:00:00Z"
+        },
+        {
+          "id": 10002,
+          "title": "Restocking Fees and Return Shipping Costs",
+          "body": "<h2>Restocking Fees</h2><p><strong>Standard customers:</strong> 15% restocking fee applies to opened items when returning for non-defect reasons (e.g., change of mind, ordered wrong item).</p><p><strong>TechHome Plus members:</strong> Restocking fee is waived.</p><p><strong>VIP customers:</strong> Restocking fee is waived.</p><p><strong>Defective items:</strong> No restocking fee applies regardless of customer tier.</p><h2>Return Shipping Costs</h2><p><strong>Small items:</strong> $8.99 return shipping fee (deducted from refund) for non-defect returns.</p><p><strong>Defective items:</strong> Free return shipping label provided.</p><p><strong>Plus and VIP members:</strong> Free return shipping on all returns.</p><h2>Major Appliances</h2><p><strong>Removal fee:</strong> $50 fee applies for non-defect returns of installed major appliances to cover technician removal costs.</p>",
+          "created_at": "2024-01-15T10:30:00Z",
+          "updated_at": "2024-01-15T10:30:00Z"
+        },
+        {
+          "id": 10003,
+          "title": "Reward Points Program Rules and Restrictions",
+          "body": "<h2>Earning Points</h2><p><strong>TechHome Plus members:</strong> Earn 5% back in reward points on all eligible purchases.</p><p><strong>Standard customers:</strong> Do not earn reward points.</p><h2>Redemption Restrictions</h2><p>Reward points <strong>CANNOT</strong> be redeemed on the following products:</p><ul><li>Apple products (iPhone, iPad, MacBook, Apple Watch, AirPods, etc.)</li><li>Laptops priced over $1,500</li><li>Premium appliance brands (Sub-Zero, Wolf, Miele)</li><li>Products already on clearance (discounted more than 30% off regular price)</li></ul><h2>Discount Stacking</h2><p>Reward points <strong>cannot be combined</strong> with percentage-based promotional discount codes. The system will automatically apply whichever discount provides the greater savings.</p><p>Reward points <strong>can be combined</strong> with TechHome Plus member exclusive pricing.</p>",
+          "created_at": "2024-01-15T11:00:00Z",
+          "updated_at": "2024-01-15T11:00:00Z"
+        },
+        {
+          "id": 10004,
+          "title": "Installation Services and Workmanship Warranty",
+          "body": "<h2>Installation Service Pricing</h2><p><strong>Major appliances - Basic installation:</strong> $99-$149 depending on appliance type. Includes FREE delivery, unpacking, placement, connection to existing hookups, and packaging removal.</p><p><strong>Major appliances - Advanced installation:</strong> $199-$350 for installations requiring new electrical work, gas line installation, venting modifications, or other specialized work.</p><p><strong>TV wall mounting:</strong> $99, includes free delivery.</p><p><strong>Without installation service:</strong> Standard shipping charges apply ($35-$75 for major appliances depending on zone).</p><h2>What's Included in Basic Installation</h2><ul><li>Free delivery to your home</li><li>Unpacking and placement in desired location</li><li>Connection to existing water, electrical, or gas hookups</li><li>Basic leveling and testing</li><li>Packaging removal</li></ul><h2>90-Day Workmanship Warranty</h2><p>All installation services include a 90-day workmanship warranty covering:</p><ul><li>Installation errors or improper connections</li><li>Damage caused during the installation process</li><li>Issues resulting from technician workmanship</li></ul><p><strong>Not covered:</strong> Product defects, normal wear and tear, or customer-caused damage after installation completion.</p>",
+          "created_at": "2024-01-15T11:30:00Z",
+          "updated_at": "2024-01-15T11:30:00Z"
+        },
+        {
+          "id": 10005,
+          "title": "Warranty Coverage Periods by Product Category",
+          "body": "<h2>Manufacturer Warranties</h2><p><strong>Electronics (laptops, tablets, phones, cameras, etc.):</strong> 1 year from date of purchase.</p><p><strong>Major appliances (refrigerators, washers, dryers, dishwashers, ovens):</strong> 3 years from date of purchase.</p><p><strong>Small appliances and other products:</strong> 1 year from date of purchase.</p><h2>Extended Warranty Options</h2><p>Available at checkout for most products:</p><ul><li><strong>3-year extended warranty:</strong> Extends coverage for defects in materials and workmanship for an additional 3 years beyond manufacturer warranty.</li><li><strong>5-year extended warranty:</strong> Extends coverage for defects in materials and workmanship for an additional 5 years beyond manufacturer warranty.</li></ul><h2>Protection Plans</h2><p>Available for select electronics and premium products:</p><ul><li>Covers defects in materials and workmanship</li><li>Also covers accidental damage including drops, spills, and electrical surges</li><li>Available in 2-year or 3-year terms</li></ul><p><strong>Note:</strong> Items outside the return window (60 or 90 days) but within warranty coverage should be processed as warranty claims, not returns.</p>",
+          "created_at": "2024-01-15T12:00:00Z",
+          "updated_at": "2024-01-15T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "sor": "OMS",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "order_date", "type": "datetime", "required": true},
+        {"name": "status", "type": "enum.order_status", "required": true, "default": "pending_payment"},
+        {"name": "subtotal_amount", "type": "decimal", "required": true},
+        {"name": "discount_amount", "type": "decimal", "required": true, "default": 0},
+        {"name": "points_used", "type": "integer", "required": true, "default": 0},
+        {"name": "points_value", "type": "decimal", "required": true, "default": 0},
+        {"name": "shipping_cost", "type": "decimal", "required": true, "default": 0},
+        {"name": "total_amount", "type": "decimal", "required": true},
+        {"name": "shipping_address_line1", "type": "string", "required": true},
+        {"name": "shipping_address_city", "type": "string", "required": true},
+        {"name": "shipping_address_state", "type": "string", "required": true},
+        {"name": "shipping_address_zip", "type": "string", "required": true},
+        {"name": "shipping_speed", "type": "enum.shipping_speed", "required": true, "default": "standard"},
+        {"name": "fulfillment_type", "type": "enum.fulfillment_type", "required": true, "default": "warehouse"},
+        {"name": "installation_service_id", "type": "string", "required": false}
+      ],
+      "indexes": [["customer_id"], ["status"], ["order_date"]],
+      "writeable_by": []
+    },
+    {
+      "name": "order_line_items",
+      "sor": "OMS",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "sku", "type": "string", "required": true},
+        {"name": "product_name", "type": "string", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "base_price", "type": "decimal", "required": true},
+        {"name": "discount_amount", "type": "decimal", "required": true, "default": 0},
+        {"name": "final_price", "type": "decimal", "required": true}
+      ],
+      "indexes": [["order_id"], ["sku"]],
+      "writeable_by": []
+    },
+    {
+      "name": "shipments",
+      "sor": "OMS",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "carrier", "type": "string", "required": true},
+        {"name": "tracking_number", "type": "string", "required": true},
+        {"name": "ship_date", "type": "datetime", "required": true},
+        {"name": "estimated_delivery_date", "type": "datetime", "required": true},
+        {"name": "actual_delivery_date", "type": "datetime", "required": false}
+      ],
+      "indexes": [["order_id"], ["tracking_number"]],
+      "writeable_by": []
+    },
+    {
+      "name": "customer_profiles",
+      "sor": "CDP",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "email", "type": "string", "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "phone", "type": "string", "required": false},
+        {"name": "registration_date", "type": "datetime", "required": true},
+        {"name": "customer_tier", "type": "enum.customer_tier", "required": true, "default": "standard"},
+        {"name": "lifetime_value", "type": "decimal", "required": true, "default": 0},
+        {"name": "total_orders", "type": "integer", "required": true, "default": 0},
+        {"name": "customer_score", "type": "integer", "required": true, "default": 50},
+        {"name": "behavioral_segment", "type": "enum.behavioral_segment", "required": true, "default": "opportunist"},
+        {"name": "acquisition_source", "type": "string", "required": false},
+        {"name": "discount_usage_rate", "type": "decimal", "required": true, "default": 0}
+      ],
+      "indexes": [["email"], ["customer_tier"], ["customer_score"]],
+      "writeable_by": []
+    },
+    {
+      "name": "membership_records",
+      "sor": "CDP",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "membership_type", "type": "string", "required": true, "default": "plus"},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "end_date", "type": "datetime", "required": true},
+        {"name": "status", "type": "string", "required": true, "default": "active"},
+        {"name": "points_balance", "type": "integer", "required": true, "default": 0}
+      ],
+      "indexes": [["customer_id"], ["status"]],
+      "writeable_by": []
+    },
+    {
+      "name": "rma_records",
+      "sor": "RMS",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "line_item_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "return_reason", "type": "enum.rma_return_reason", "required": true},
+        {"name": "is_defective", "type": "boolean", "required": true},
+        {"name": "status", "type": "enum.rma_status", "required": true, "default": "pending"},
+        {"name": "created_date", "type": "datetime", "required": true},
+        {"name": "refund_amount", "type": "decimal", "required": true},
+        {"name": "restocking_fee", "type": "decimal", "required": true, "default": 0},
+        {"name": "return_shipping_cost", "type": "decimal", "required": true, "default": 0},
+        {"name": "removal_fee", "type": "decimal", "required": true, "default": 0}
+      ],
+      "indexes": [["order_id"], ["customer_id"], ["status"]],
+      "writeable_by": []
+    },
+    {
+      "name": "inventory_records",
+      "sor": "Inventory",
+      "fields": [
+        {"name": "sku", "type": "string", "pk": true, "required": true},
+        {"name": "available_quantity", "type": "integer", "required": true},
+        {"name": "reserved_quantity", "type": "integer", "required": true, "default": 0},
+        {"name": "warehouse_location", "type": "string", "required": false},
+        {"name": "restock_date", "type": "datetime", "required": false},
+        {"name": "expected_restock_quantity", "type": "integer", "required": false}
+      ],
+      "indexes": [["sku"], ["available_quantity"]],
+      "writeable_by": []
+    },
+    {
+      "name": "products",
+      "sor": "Inventory",
+      "fields": [
+        {"name": "sku", "type": "string", "pk": true, "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "category", "type": "enum.product_category", "required": true},
+        {"name": "brand", "type": "string", "required": true},
+        {"name": "base_price", "type": "decimal", "required": true},
+        {"name": "weight_lbs", "type": "decimal", "required": true},
+        {"name": "is_refurbished", "type": "boolean", "required": true, "default": false},
+        {"name": "warranty_period_days", "type": "integer", "required": true},
+        {"name": "points_redemption_eligible", "type": "boolean", "required": true, "default": true},
+        {"name": "requires_installation", "type": "boolean", "required": true, "default": false}
+      ],
+      "indexes": [["sku"], ["category"], ["brand"]],
+      "writeable_by": []
+    },
+    {
+      "name": "payment_transactions",
+      "sor": "Payment",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "status", "type": "enum.payment_status", "required": true, "default": "pending_authorization"},
+        {"name": "payment_method", "type": "string", "required": true},
+        {"name": "transaction_date", "type": "datetime", "required": true}
+      ],
+      "indexes": [["order_id"], ["customer_id"], ["status"]],
+      "writeable_by": []
+    },
+    {
+      "name": "refunds",
+      "sor": "Payment",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "transaction_id", "type": "string", "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "reason", "type": "string", "required": true},
+        {"name": "status", "type": "string", "required": true, "default": "pending"},
+        {"name": "refund_date", "type": "datetime", "required": true}
+      ],
+      "indexes": [["transaction_id"], ["order_id"], ["customer_id"]],
+      "writeable_by": []
+    },
+    {
+      "name": "active_promotions",
+      "sor": "Promotions",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "promo_code", "type": "string", "required": true},
+        {"name": "discount_type", "type": "enum.discount_type", "required": true},
+        {"name": "discount_value", "type": "decimal", "required": true},
+        {"name": "stackable_with_points", "type": "boolean", "required": true, "default": false},
+        {"name": "stackable_with_loyalty", "type": "boolean", "required": true, "default": true},
+        {"name": "excluded_skus", "type": "array<string>", "required": false, "default": []},
+        {"name": "valid_from", "type": "datetime", "required": true},
+        {"name": "valid_until", "type": "datetime", "required": true}
+      ],
+      "indexes": [["promo_code"], ["valid_from"], ["valid_until"]],
+      "writeable_by": []
+    },
+    {
+      "name": "discount_applications",
+      "sor": "Promotions",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "promo_code_used", "type": "string", "required": false},
+        {"name": "points_used", "type": "integer", "required": true, "default": 0},
+        {"name": "loyalty_discount_applied", "type": "boolean", "required": true, "default": false},
+        {"name": "total_discount_amount", "type": "decimal", "required": true},
+        {"name": "stacking_rule_applied", "type": "string", "required": false}
+      ],
+      "indexes": [["order_id"]],
+      "writeable_by": []
+    },
+    {
+      "name": "warranty_contracts",
+      "sor": "Warranty",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "sku", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "warranty_type", "type": "enum.warranty_type", "required": true},
+        {"name": "start_date", "type": "datetime", "required": true},
+        {"name": "end_date", "type": "datetime", "required": true},
+        {"name": "coverage_details", "type": "string", "required": true}
+      ],
+      "indexes": [["order_id"], ["customer_id"], ["sku"]],
+      "writeable_by": []
+    },
+    {
+      "name": "warranty_claims",
+      "sor": "Warranty",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "contract_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "claim_date", "type": "datetime", "required": true},
+        {"name": "issue_description", "type": "string", "required": true},
+        {"name": "status", "type": "enum.warranty_claim_status", "required": true, "default": "pending"},
+        {"name": "resolution", "type": "string", "required": false}
+      ],
+      "indexes": [["contract_id"], ["customer_id"], ["status"]],
+      "writeable_by": []
+    },
+    {
+      "name": "installation_jobs",
+      "sor": "Installation",
+      "fields": [
+        {"name": "id", "type": "string", "pk": true, "required": true},
+        {"name": "order_id", "type": "string", "required": true},
+        {"name": "customer_id", "type": "string", "required": true},
+        {"name": "service_type", "type": "enum.installation_service_type", "required": true},
+        {"name": "scheduled_date", "type": "datetime", "required": true},
+        {"name": "technician_id", "type": "string", "required": false},
+        {"name": "status", "type": "enum.installation_job_status", "required": true, "default": "scheduled"},
+        {"name": "completion_date", "type": "datetime", "required": false},
+        {"name": "workmanship_warranty_end", "type": "datetime", "required": false},
+        {"name": "service_cost", "type": "decimal", "required": true}
+      ],
+      "indexes": [["order_id"], ["customer_id"], ["status"], ["scheduled_date"]],
+      "writeable_by": []
+    },
+    {
+      "name": "carrier_tracking",
+      "sor": "Shipping",
+      "fields": [
+        {"name": "tracking_number", "type": "string", "pk": true, "required": true},
+        {"name": "shipment_id", "type": "string", "required": true},
+        {"name": "carrier", "type": "string", "required": true},
+        {"name": "status", "type": "enum.tracking_status", "required": true, "default": "pending"},
+        {"name": "current_location", "type": "string", "required": false},
+        {"name": "estimated_delivery", "type": "datetime", "required": true},
+        {"name": "last_update", "type": "datetime", "required": true}
+      ],
+      "indexes": [["tracking_number"], ["shipment_id"], ["status"]],
+      "writeable_by": []
+    }
+  ]
+}

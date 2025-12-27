@@ -1,0 +1,148 @@
+{
+  "test_case_id": "TC-004",
+  "metadata": {
+    "audience": "QA Manager",
+    "category": "Quality Control"
+  },
+  "user_prompt": "What's our ISO 9001 compliance status? Show me any non-conformities or audit findings.",
+  "expected_high_level_answer": "ISO 9001 compliance status: 94.5% compliant with 2 minor non-conformities. Audit findings include documentation gaps in calibration records and incomplete training records for 3 operators. Corrective actions are in progress.",
+  "intent": "Compliance Verification",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "search_sharepoint_knowledge"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse request for ISO 9001 compliance status and audit findings",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data(analysis_type='compliance', standard='ISO9001')",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "compliance",
+            "standard": "ISO9001"
+          },
+          "response": {
+            "status": "mostly_compliant",
+            "standard": "ISO9001:2015",
+            "compliance_percentage": 94.5,
+            "non_conformities": 2,
+            "non_conformity_type": "minor",
+            "audit_findings": [
+              {
+                "finding": "Documentation gap in calibration records",
+                "clause": "7.1.5",
+                "status": "corrective_action_in_progress"
+              },
+              {
+                "finding": "Training records incomplete for 3 operators",
+                "clause": "7.2",
+                "status": "corrective_action_in_progress"
+              }
+            ],
+            "last_audit_date": "2025-05-15",
+            "next_surveillance": "2025-08-15"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call search_sharepoint_knowledge(query='ISO 9001 non-conformity corrective actions')",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "ISO 9001 non-conformity corrective actions"
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "Corrective Action Plan - Calibration Records",
+                "relevance": 0.95,
+                "summary": "Action plan to address calibration documentation gaps",
+                "url": "sharepoint/quality/CAP-2025-017.pdf",
+                "status": "in_progress",
+                "due_date": "2025-07-30"
+              },
+              {
+                "title": "Training Records Update Initiative",
+                "relevance": 0.9,
+                "summary": "Plan to complete operator training documentation",
+                "url": "sharepoint/training/TRI-2025-023.pdf",
+                "status": "in_progress",
+                "due_date": "2025-07-15"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize compliance status and corrective actions",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "compliance",
+        "standard": "ISO9001"
+      },
+      "response": {
+        "status": "mostly_compliant",
+        "standard": "ISO9001:2015",
+        "compliance_percentage": 94.5,
+        "non_conformities": 2,
+        "non_conformity_type": "minor",
+        "audit_findings": [
+          {
+            "finding": "Documentation gap in calibration records",
+            "clause": "7.1.5",
+            "status": "corrective_action_in_progress"
+          },
+          {
+            "finding": "Training records incomplete for 3 operators",
+            "clause": "7.2",
+            "status": "corrective_action_in_progress"
+          }
+        ],
+        "last_audit_date": "2025-05-15",
+        "next_surveillance": "2025-08-15"
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "ISO 9001 non-conformity corrective actions"
+      },
+      "response": {
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "Corrective Action Plan - Calibration Records",
+            "relevance": 0.95,
+            "summary": "Action plan to address calibration documentation gaps",
+            "url": "sharepoint/quality/CAP-2025-017.pdf",
+            "status": "in_progress",
+            "due_date": "2025-07-30"
+          },
+          {
+            "title": "Training Records Update Initiative",
+            "relevance": 0.9,
+            "summary": "Plan to complete operator training documentation",
+            "url": "sharepoint/training/TRI-2025-023.pdf",
+            "status": "in_progress",
+            "due_date": "2025-07-15"
+          }
+        ]
+      }
+    }
+  ]
+}

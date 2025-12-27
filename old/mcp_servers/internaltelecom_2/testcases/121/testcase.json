@@ -1,0 +1,100 @@
+{
+  "test_case_id": "TC-121",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "CSR Escalation Support"
+  },
+  "user_prompt": "Customer ACME Corp (CUST-102938) says their new fiber service isn't working. What's the hold up?",
+  "expected_high_level_answer": "Found an active order for 'Business Fiber 1G', but the service is not yet provisioned in the billing system. Ticket INC0123479 has been created for the provisioning team to fix this.",
+  "intent": "CSR Escalation Support",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Query_Billing_System",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer name \"ACME Corp\" from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-102938', include_services=True).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Billing_System(customer_id='CUST-102938', query_type='account_status', date_range={'start': '2024-05-01', 'end': '2024-06-15'}).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description=\"Active order for 'Business Fiber 1G' found for ACME Corp (CUST-102938), but service not provisioned in billing system. Immediate provisioning required.\", assignment_group='Fiber Provisioning', affected_ci=['Business Fiber 1G - ACME Corp']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response with ticket number (INC0123479) and summarize the provisioning gap for the customer.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-102938",
+        "include_services": true
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-102938",
+          "name": "ACME Corp",
+          "services": [
+            {
+              "type": "Business Fiber 1G",
+              "status": "active"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "CUST-102938",
+        "query_type": "account_status",
+        "date_range": {
+          "start": "2024-05-01",
+          "end": "2024-06-15"
+        }
+      },
+      "response": {
+        "customer_id": "CUST-102938",
+        "details": {
+          "invoices": [],
+          "payments": []
+        }
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Active order for 'Business Fiber 1G' found for ACME Corp (CUST-102938), but service not provisioned in billing system. Immediate provisioning required.",
+        "assignment_group": "Fiber Provisioning",
+        "affected_ci": ["Business Fiber 1G - ACME Corp"]
+      },
+      "response": {
+        "ticket_number": "INC0123479",
+        "status": "created",
+        "assigned_to": "Fiber Provisioning",
+        "assignment_group": "Fiber Provisioning",
+        "affected_ci": ["Business Fiber 1G - ACME Corp"],
+        "description": "Active order for 'Business Fiber 1G' found for ACME Corp (CUST-102938), but service not provisioned in billing system. Immediate provisioning required."
+      }
+    }
+  ]
+}

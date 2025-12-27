@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-017",
+  "metadata": {
+    "audience": "Cashier",
+    "category": "Order Processing"
+  },
+  "user_prompt": "Customer wants to use expired coupon CPN-2847395",
+  "expected_high_level_answer": "Coupon CPN-2847395 expired 11/15/2024. System cannot override. Suggest current promotion: 15% off same category with code SAVE15 (valid through 12/31).",
+  "intent": "Expired Coupon Override",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_POS_Transactions"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse coupon code CPN-2847395 from the customer request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_POS_Transactions(filters={'coupon_code': 'CPN-2847395'}, date_range={'validation': True}, store_id='2145', include_voids=False) to check coupon usage and status in the POS system.",
+        "tool_call": {
+          "tool": "Query_POS_Transactions",
+          "parameters": {
+            "filters": {
+              "coupon_code": "CPN-2847395"
+            },
+            "date_range": {
+              "validation": true
+            },
+            "store_id": "2145",
+            "include_voids": false
+          },
+          "response": {
+            "transactions": [
+              {
+                "trans_id": "T9823475982",
+                "amount": 299.99,
+                "payment_type": "credit_card",
+                "timestamp": "2024-11-14T16:35:12",
+                "flags": [
+                  "coupon_attempted",
+                  "coupon_expired",
+                  "coupon_CPN-2847395",
+                  "category_electronics"
+                ]
+              },
+              {
+                "trans_id": "T9823475990",
+                "amount": 129.99,
+                "payment_type": "debit_card",
+                "timestamp": "2024-11-16T13:28:44",
+                "flags": [
+                  "category_electronics"
+                ]
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.252Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_POS_Transactions",
+      "parameters": {
+        "filters": {
+          "coupon_code": "CPN-2847395"
+        },
+        "date_range": {
+          "validation": true
+        },
+        "store_id": "2145",
+        "include_voids": false
+      },
+      "response": {
+        "transactions": [
+          {
+            "trans_id": "T9823475982",
+            "amount": 299.99,
+            "payment_type": "credit_card",
+            "timestamp": "2024-11-14T16:35:12",
+            "flags": [
+              "coupon_attempted",
+              "coupon_expired",
+              "coupon_CPN-2847395",
+              "category_electronics"
+            ]
+          },
+          {
+            "trans_id": "T9823475990",
+            "amount": 129.99,
+            "payment_type": "debit_card",
+            "timestamp": "2024-11-16T13:28:44",
+            "flags": [
+              "category_electronics"
+            ]
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.252Z",
+        "success": true
+      }
+    }
+  ]
+}

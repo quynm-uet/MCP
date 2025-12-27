@@ -1,0 +1,118 @@
+{
+  "test_case_id": "TC-090",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "I'm switching to a work number next month. Can you schedule cancellation for my mobile line on account ACM-102398? I'd like it effective July 1st, 2024. Also, can you show me my current billing so I know what's due before the cancellation?",
+  "expected_high_level_answer": "Your line is scheduled for cancellation on July 1. You won\u2019t be billed beyond that date.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Schedule_Service_Change",
+      "Get_Billing_CurrentInvoice"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID 'ACM-102398', requested change type 'cancellation', effective date '2024-07-01', and target service 'mobile_line' from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Schedule_Service_Change(account_id='ACM-102398', change_type='cancellation', effective_date='2024-07-01', services=['mobile_line']).",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACM-102398",
+            "change_type": "cancellation",
+            "effective_date": "2024-07-01",
+            "services": [
+              "mobile_line"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCN-482913",
+            "confirmation": "Service line for ACME Manufacturing account ACM-102398 will be cancelled effective July 1, 2024, per user request. No additional usage or charges will accrue after this date.",
+            "reminder_set": true,
+            "billing_preview": {
+              "final_bill_date": "2024-07-01",
+              "final_amount_due": 0.0,
+              "final_statement_url": "https://billing.acme-mfg.com/account/ACM-102398/final-statement-20240701.pdf"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Get_Billing_CurrentInvoice(account_id='ACM-102398', billing_cycle='current').",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "ACM-102398",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-7721349",
+            "amount_due": 75.0,
+            "due_date": "2024-06-30",
+            "balance": 0.0,
+            "charges": [
+              {
+                "description": "Mobile service for line 2 (Work Number Transition)",
+                "amount": 75.0,
+                "service_period": "2024-06-01 to 2024-06-30"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose response confirming cancellation scheduled for July 1, 2024, with no further billing after that date, and provide current billing details."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACM-102398",
+        "change_type": "cancellation",
+        "effective_date": "2024-07-01",
+        "services": [
+          "mobile_line"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCN-482913",
+        "confirmation": "Service line for ACME Manufacturing account ACM-102398 will be cancelled effective July 1, 2024, per user request. No additional usage or charges will accrue after this date.",
+        "reminder_set": true,
+        "billing_preview": {
+          "final_bill_date": "2024-07-01",
+          "final_amount_due": 0.0,
+          "final_statement_url": "https://billing.acme-mfg.com/account/ACM-102398/final-statement-20240701.pdf"
+        }
+      }
+    },
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "ACM-102398",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-7721349",
+        "amount_due": 75.0,
+        "due_date": "2024-06-30",
+        "balance": 0.0,
+        "charges": [
+          {
+            "description": "Mobile service for line 2 (Work Number Transition)",
+            "amount": 75.0,
+            "service_period": "2024-06-01 to 2024-06-30"
+          }
+        ]
+      }
+    }
+  ]
+}

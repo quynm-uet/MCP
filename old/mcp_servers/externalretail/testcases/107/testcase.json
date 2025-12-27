@@ -1,0 +1,149 @@
+{
+  "test_case_id": "TC-107",
+  "metadata": {
+    "audience": "Customer",
+    "category": "Product Discovery"
+  },
+  "user_prompt": "Recommend me gifts under $30 that are organic, handmade, and vegan",
+  "expected_high_level_answer": "Here are some organic, handmade, and vegan gifts under $30: Lavender Soy Candle - $22, Vegan Lip Balm Set - $18, Organic Herbal Tea Sampler - $25",
+  "intent": "Get Product Recommendations",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Product_Recommendations",
+      "Search_Inventory_Products"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract filters and price range",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Call recommendations engine",
+        "tool_call": {
+          "tool": "Get_Product_Recommendations",
+          "parameters": {
+            "price_from": 0,
+            "price_to": 30,
+            "embedding": [],
+            "limit": 5,
+            "recommendation_type": "category_based"
+          },
+          "response": {
+            "skus": [
+              "CANDLE-LAVSOY-22",
+              "LIPBALM-VEGAN-SET18",
+              "TEA-ORGHERB-SAMP25"
+            ],
+            "timestamp": "2025-06-19T18:00:15.681Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Refine results via inventory match",
+        "tool_call": {
+          "tool": "Search_Inventory_Products",
+          "parameters": {
+            "product_name": "",
+            "sku": "CANDLE-LAVSOY-22",
+            "location": "",
+            "color": "",
+            "size": "",
+            "limit": 10,
+            "offset": 0
+          },
+          "response": {
+            "inventory": [
+              {
+                "product_name": "Lavender Soy Candle",
+                "sku": "CANDLE-LAVSOY-22",
+                "location": "Warehouse A - Organic Gifts Section",
+                "quantity": 45,
+                "price": 22
+              },
+              {
+                "product_name": "Vegan Lip Balm Set",
+                "sku": "LIPBALM-VEGAN-SET18",
+                "location": "Warehouse B - Vegan Care Aisle",
+                "quantity": 32,
+                "price": 18
+              },
+              {
+                "product_name": "Organic Herbal Tea Sampler",
+                "sku": "TEA-ORGHERB-SAMP25",
+                "location": "Warehouse C - Tea and Wellness",
+                "quantity": 27,
+                "price": 25
+              }
+            ],
+            "timestamp": "2025-06-19T18:00:15.681Z",
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Product_Recommendations",
+      "parameters": {
+        "price_from": 0,
+        "price_to": 30,
+        "embedding": [],
+        "limit": 5,
+        "recommendation_type": "similar_items"
+      },
+      "response": {
+        "skus": [
+          "CANDLE-LAVSOY-22",
+          "LIPBALM-VEGAN-SET18",
+          "TEA-ORGHERB-SAMP25"
+        ],
+        "timestamp": "2025-06-19T18:00:15.681Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Search_Inventory_Products",
+      "parameters": {
+        "product_name": "",
+        "sku": "CANDLE-LAVSOY-22",
+        "location": "",
+        "color": "",
+        "size": "",
+        "limit": 10,
+        "offset": 0
+      },
+      "response": {
+        "inventory": [
+          {
+            "product_name": "Lavender Soy Candle",
+            "sku": "CANDLE-LAVSOY-22",
+            "location": "Warehouse A - Organic Gifts Section",
+            "quantity": 45,
+            "price": 22
+          },
+          {
+            "product_name": "Vegan Lip Balm Set",
+            "sku": "LIPBALM-VEGAN-SET18",
+            "location": "Warehouse B - Vegan Care Aisle",
+            "quantity": 32,
+            "price": 18
+          },
+          {
+            "product_name": "Organic Herbal Tea Sampler",
+            "sku": "TEA-ORGHERB-SAMP25",
+            "location": "Warehouse C - Tea and Wellness",
+            "quantity": 27,
+            "price": 25
+          }
+        ],
+        "timestamp": "2025-06-19T18:00:15.681Z",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "test_case_id": "TC-029",
+  "metadata": {
+    "audience": "External",
+    "category": "Plan & Pricing"
+  },
+  "user_prompt": "I am in the military service and need to suspend my line for 3 months while I am abroad. My account is ACC12345678.",
+  "expected_high_level_answer": "Line suspended until June 15th under military policy. No charges apply. Let us know if this should be a different type of suspension.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Update_Account_Services",
+      "Schedule_Service_Change",
+      "Check_Account_Eligibility"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID ACC12345678 and determine user requested a 3-month suspension while abroad, under military eligibility."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Check_Account_Eligibility(account_id='ACC12345678', eligibility_type='military').",
+        "tool_call": {
+          "tool": "Check_Account_Eligibility",
+          "parameters": {
+            "account_id": "ACC12345678",
+            "eligibility_type": "military"
+          },
+          "response": {
+            "eligible": true,
+            "eligibility_reason": "Account holder is confirmed as active-duty military, eligible for military suspension policy under company guidelines.",
+            "required_documents": [
+              "Active Duty Orders"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACC12345678', action='add', service_id='MILITARY_SUSPEND', effective_date='2024-03-15').",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACC12345678",
+            "action": "add",
+            "service_id": "MILITARY_SUSPEND",
+            "effective_date": "2024-03-15"
+          },
+          "response": {
+            "confirmation_id": "MIL_SUSPEND_98237719",
+            "status": "Service suspension active",
+            "effective_date": "2024-03-15",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Schedule_Service_Change(account_id='ACC12345678', change_type='reactivate', effective_date='2024-06-15', services=['MOBILE_LINE_1']).",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACC12345678",
+            "change_type": "reactivate",
+            "effective_date": "2024-06-15",
+            "services": [
+              "MOBILE_LINE_1"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCHED_REACT_26481937",
+            "confirmation": "Line scheduled for automatic reactivation on 2024-06-15 per military suspension policy. Notification will be sent 3 days prior.",
+            "reminder_set": true,
+            "billing_preview": {
+              "reactivation_date": "2024-06-15",
+              "next_bill_estimate": 42.99,
+              "suspension_period": "2024-03-15 to 2024-06-14",
+              "estimated_savings": 42.99,
+              "note": "No charges during military suspension period"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response to user confirming line suspension under military policy through June 15, 2024, stating no charges apply during suspension, and that the line will automatically reactivate, with billing resuming on June"
+      },
+      {
+        "step_number": 6,
+        "description": "15."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Account_Eligibility",
+      "parameters": {
+        "account_id": "ACC12345678",
+        "eligibility_type": "military"
+      },
+      "response": {
+        "eligible": true,
+        "eligibility_reason": "Account holder is confirmed as active-duty military, eligible for military suspension policy under company guidelines.",
+        "required_documents": [
+          "Active Duty Orders"
+        ]
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACC12345678",
+        "action": "add",
+        "service_id": "MILITARY_SUSPEND",
+        "effective_date": "2024-03-15"
+      },
+      "response": {
+        "confirmation_id": "MIL_SUSPEND_98237719",
+        "status": "Service suspension active",
+        "effective_date": "2024-03-15",
+        "billing_impact": 0
+      }
+    },
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACC12345678",
+        "change_type": "reactivate",
+        "effective_date": "2024-06-15",
+        "services": [
+          "MOBILE_LINE_1"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCHED_REACT_26481937",
+        "confirmation": "Line scheduled for automatic reactivation on 2024-06-15 per military suspension policy. Notification will be sent 3 days prior.",
+        "reminder_set": true,
+        "billing_preview": {
+          "reactivation_date": "2024-06-15",
+          "next_bill_estimate": 42.99,
+          "suspension_period": "2024-03-15 to 2024-06-14",
+          "estimated_savings": 42.99,
+          "note": "No charges during military suspension period"
+        }
+      }
+    }
+  ]
+}

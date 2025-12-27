@@ -1,0 +1,133 @@
+{
+  "test_case_id": "TC-088",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Service Plan Lookup"
+  },
+  "user_prompt": "We're exploring a new 'Pro Gamer' package for residential customers in Boston, promising sub-20ms latency. Check the network metrics for one of our test customers (CUST-TEST-02110) in the 02110 zip code area to verify if our network consistently meets that target over the last 30 days. Also, find what other residential plans we offer in Boston with 'low latency' features. If it's feasible, log a ticket for the 'Product Strategy' group to evaluate this.",
+  "expected_high_level_answer": "The network in that area shows an average latency of 14ms, which is well within the required SLA. We currently offer one other plan, 'Fiber Ultimate', that lists 'low latency' as a feature. A ticket INC0123460 for the Product Strategy group to begin formal evaluation is created.",
+  "intent": "Service Plan Lookup",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_NetworkMetrics_KPI",
+      "Search_ProductCatalog_Plans",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the test customer ID ('CUST-TEST-02110'), target location (Boston, zip code '02110'), latency SLA requirement (sub-20ms), and new plan name ('Pro Gamer') from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_NetworkMetrics_KPI(customer_id='CUST-TEST-02110', metrics=['latency', 'packet_loss', 'jitter', 'uptime'], period='last_30_days') to retrieve network performance data for the test customer.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Search_ProductCatalog_Plans(customer_type='residential', features=['low latency'], region='Boston') to identify existing residential plans in Boston featuring low latency.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P3', description=\"Evaluate feasibility of launching a new 'Pro Gamer' residential internet plan in Boston (zip 02110) with a sub-20ms latency SLA. Current average latency in area: 14ms. Existing relevant plan: Fiber Ultimate (ID: RES-BOS-ULT1000).\", assignment_group='Product Strategy', affected_ci=['Boston Network Node - 02110']) to formally request evaluation.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose a response including network metrics, relevant existing plan(s), and confirmation of the Product Strategy ticket creation.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_NetworkMetrics_KPI",
+      "parameters": {
+        "customer_id": "CUST-TEST-02110",
+        "metrics": [
+          "latency",
+          "packet_loss",
+          "jitter",
+          "uptime"
+        ],
+        "period": "last_30_days"
+      },
+      "response": {
+        "metrics": [
+          {
+            "name": "latency",
+            "value": 14,
+            "unit": "ms",
+            "sla_target": 25,
+            "compliant": true
+          },
+          {
+            "name": "packet_loss",
+            "value": 0.01,
+            "unit": "%",
+            "sla_target": 0.1,
+            "compliant": true
+          },
+          {
+            "name": "jitter",
+            "value": 2.1,
+            "unit": "ms",
+            "sla_target": 5,
+            "compliant": true
+          },
+          {
+            "name": "uptime",
+            "value": 99.99,
+            "unit": "%",
+            "sla_target": 99.95,
+            "compliant": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_ProductCatalog_Plans",
+      "parameters": {
+        "customer_type": "residential",
+        "features": [
+          "low latency"
+        ],
+        "region": "Boston"
+      },
+      "response": {
+        "plans": [
+          {
+            "id": "RES-BOS-ULT1000",
+            "name": "Fiber Ultimate",
+            "price": 120,
+            "features": [
+              "1 Gbps symmetric speeds",
+              "Ultra low latency gaming",
+              "Priority bandwidth allocation",
+              "Free modem and router",
+              "No data caps"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P3",
+        "description": "Evaluate feasibility of launching a new 'Pro Gamer' residential internet plan in Boston (zip 02110) with a sub-20ms latency SLA. Current average latency in area: 14ms. Existing relevant plan: Fiber Ultimate (ID: RES-BOS-ULT1000).",
+        "assignment_group": "Product Strategy",
+        "affected_ci": [
+          "Boston Network Node - 02110"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123460",
+        "status": "created",
+        "assigned_to": "Product Strategy"
+      }
+    }
+  ]
+}

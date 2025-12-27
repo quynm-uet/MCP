@@ -1,0 +1,237 @@
+{
+  "test_case_id": "TC-020",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Security Audit Trial"
+  },
+  "user_prompt": "Verify GDPR compliance for customer data retention in billing system for customer CUST-TELECOM-89431",
+  "expected_high_level_answer": "Consider clarifying if \"auto-purge\" failure is due to policy configuration or system issue, e.g.: \u201cAuto-purge configured but suspended due to policy override: Manual review required.",
+  "intent": "Security Audit Trial",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Billing_System",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID CUST-TELECOM-89431 and the compliance scope for GDPR data retention from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Billing_System(customer_id='CUST-TELECOM-89431', query_type='retention_policy_status', date_range={'start': '2023-05-01', 'end': '2024-05-25'}).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs(query=\"customer_id=CUST-TELECOM-89431 AND (event LIKE '%purge%' OR event LIKE '%GDPR retention check%' OR event LIKE '%manual%')\", index='billing-system-prod-telecom', timerange='last 12 months', limit=100).",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Correlate billing system data and Splunk logs to determine whether auto-purge was suspended due to policy override or system issue.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response indicating retention policy status and reason for any auto-purge suspension, referencing Telecom compliance procedures if applicable.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "CUST-TELECOM-89431",
+            "query_type": "retention_policy_status",
+            "date_range": {
+              "start": "2023-05-01",
+              "end": "2024-05-25"
+            }
+          },
+          "response": {
+            "customer_id": "CUST-TELECOM-89431",
+            "details": {
+              "invoices": [
+                {
+                  "id": "INV-202305001",
+                  "date": "2023-05-12",
+                  "amount": 124.5
+                },
+                {
+                  "id": "INV-202306014",
+                  "date": "2023-06-15",
+                  "amount": 98.2
+                },
+                {
+                  "id": "INV-202307008",
+                  "date": "2023-07-16",
+                  "amount": 110.45
+                },
+                {
+                  "id": "INV-202308022",
+                  "date": "2023-08-10",
+                  "amount": 99
+                }
+              ],
+              "payments": [
+                {
+                  "id": "PMT-202305020",
+                  "date": "2023-05-15",
+                  "amount": 124.5
+                },
+                {
+                  "id": "PMT-202306018",
+                  "date": "2023-06-17",
+                  "amount": 98.2
+                },
+                {
+                  "id": "PMT-202307014",
+                  "date": "2023-07-19",
+                  "amount": 110.45
+                },
+                {
+                  "id": "PMT-202308025",
+                  "date": "2023-08-13",
+                  "amount": 99
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "customer_id=CUST-TELECOM-89431 AND (event LIKE '%purge%' OR event LIKE '%GDPR retention check%' OR event LIKE '%manual%')",
+            "index": "billing-system-prod-telecom",
+            "timerange": "last 12 months",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-05-25T02:21:14Z",
+                "source": "billing-system.prod-telecom-1",
+                "event": "Auto-purge scheduled for customer_id CUST-TELECOM-89431 suspended: Policy override (retention extended for regulatory review)",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-05-25T02:21:15Z",
+                "source": "billing-system.prod-telecom-1",
+                "event": "GDPR retention check: Manual review flagged for CUST-TELECOM-89431. Retention expiry passed; awaiting compliance officer decision.",
+                "severity": "info"
+              },
+              {
+                "timestamp": "2024-05-25T02:21:16Z",
+                "source": "billing-system.prod-telecom-1",
+                "event": "User action: Compliance_Officer123 manually suspended auto-purge for CUST-TELECOM-89431 due to pending legal inquiry.",
+                "severity": "notice"
+              }
+            ],
+            "count": 3
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "CUST-TELECOM-89431",
+        "query_type": "retention_policy_status",
+        "date_range": {
+          "start": "2023-05-01",
+          "end": "2024-05-25"
+        }
+      },
+      "response": {
+        "customer_id": "CUST-TELECOM-89431",
+        "details": {
+          "invoices": [
+            {
+              "id": "INV-202305001",
+              "date": "2023-05-12",
+              "amount": 124.5
+            },
+            {
+              "id": "INV-202306014",
+              "date": "2023-06-15",
+              "amount": 98.2
+            },
+            {
+              "id": "INV-202307008",
+              "date": "2023-07-16",
+              "amount": 110.45
+            },
+            {
+              "id": "INV-202308022",
+              "date": "2023-08-10",
+              "amount": 99
+            }
+          ],
+          "payments": [
+            {
+              "id": "PMT-202305020",
+              "date": "2023-05-15",
+              "amount": 124.5
+            },
+            {
+              "id": "PMT-202306018",
+              "date": "2023-06-17",
+              "amount": 98.2
+            },
+            {
+              "id": "PMT-202307014",
+              "date": "2023-07-19",
+              "amount": 110.45
+            },
+            {
+              "id": "PMT-202308025",
+              "date": "2023-08-13",
+              "amount": 99
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "customer_id=CUST-TELECOM-89431 AND (event LIKE '%purge%' OR event LIKE '%GDPR retention check%' OR event LIKE '%manual%')",
+        "index": "billing-system-prod-telecom",
+        "timerange": "last 12 months",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-05-25T02:21:14Z",
+            "source": "billing-system.prod-telecom-1",
+            "event": "Auto-purge scheduled for customer_id CUST-TELECOM-89431 suspended: Policy override (retention extended for regulatory review)",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-05-25T02:21:15Z",
+            "source": "billing-system.prod-telecom-1",
+            "event": "GDPR retention check: Manual review flagged for CUST-TELECOM-89431. Retention expiry passed; awaiting compliance officer decision.",
+            "severity": "info"
+          },
+          {
+            "timestamp": "2024-05-25T02:21:16Z",
+            "source": "billing-system.prod-telecom-1",
+            "event": "User action: Compliance_Officer123 manually suspended auto-purge for CUST-TELECOM-89431 due to pending legal inquiry.",
+            "severity": "notice"
+          }
+        ],
+        "count": 3
+      }
+    }
+  ]
+}

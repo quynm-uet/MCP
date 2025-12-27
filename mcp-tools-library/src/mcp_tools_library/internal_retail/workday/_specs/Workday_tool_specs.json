@@ -1,0 +1,248 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Workday connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Employees, TimeOffRequests).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from a Workday table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "get_item",
+        "get_items",
+        "create_item",
+        "update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "get_tables",
+      "summary": "List all logical tables available in this Workday connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., Employees, TimeOffRequests, BenefitsEnrollments). Use this to discover available data containers.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["Employees", "TimeOffRequests", "BenefitsEnrollments", "Departments", "TimeEntries", "TimeCorrectionRequests"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "get_tables()"
+    },
+    {
+      "function_name": "get_item",
+      "summary": "Retrieve a single item from a table by unique identifier or filter.",
+      "description": "Reads one record from a specified table by its unique id or by a simple filter. Optionally limit returned columns using 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Employees",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "EMP-00123",
+          "explanation": "Unique identifier of the record."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["name", "title", "start_date", "employment_status", "base_salary", "pay_frequency"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "employee_id": "EMP-00123",
+            "name": "Jane Doe",
+            "title": "Analyst",
+            "employment_status": "Active"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "get_item(table='Employees', id='EMP-00123', select=[\"employee_id\",\"name\",\"title\",\"employment_status\"])"
+    },
+    {
+      "function_name": "get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering and optional projection via 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "TimeOffRequests",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "team_id": "TEAM-001",
+            "date_range": "next_week",
+            "status": ["submitted", "approved"]
+          },
+          "explanation": "Filter object; supports equality and simple list operators for fields like status."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["employee_id", "start_date", "end_date", "status"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "orderBy",
+          "type": "string",
+          "required": false,
+          "example": "start_date asc",
+          "explanation": "Ordering expression."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "employee_id": "EMP-00123",
+              "start_date": "2025-05-05",
+              "end_date": "2025-05-09",
+              "status": "submitted"
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "get_items(table='TimeOffRequests', filter={\"team_id\":\"TEAM-001\",\"date_range\":\"next_week\",\"status\":[\"submitted\",\"approved\"]}, select=[\"employee_id\",\"start_date\",\"end_date\",\"status\"])"
+    },
+    {
+      "function_name": "create_item",
+      "summary": "Create a new record in a specified table.",
+      "description": "Inserts a new item into the target table using the provided field values.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "TimeCorrectionRequests",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "employee_id": "EMP-00123",
+            "time_entry_id": "TE-0001",
+            "site_id": "DC-NV",
+            "codes": ["MBMISS-ADJ"],
+            "hours": { "REG": 8.0, "OT15": 2.2, "OT20": 0.0 },
+            "reason": "Missed meal",
+            "supporting_attachment_link": "https://contoso.sharepoint.com/...",
+            "approver_id": "SUP-009"
+          },
+          "explanation": "Field values for the new record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "TCR-10001",
+          "explanation": "Identifier of the created item, if available."
+        }
+      ],
+      "example_call": "create_item(table='TimeOffRequests', item={\"employee_id\":\"EMP-00123\",\"type\":\"PTO\",\"start_date\":\"2025-12-17\",\"end_date\":\"2025-12-18\",\"days\":2,\"approver_id\":\"MAN-001\",\"approver_chain\":[\"MAN-001\",\"CX-OPS-DIR\",\"HRBP\"],\"exception_note\":\"Blackout exception per CX addendum\"})"
+    },
+    {
+      "function_name": "update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'filter' (recommended for parity with existing flows) or by 'id'. Provide the fields to update in 'item'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Employees",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "employee_id": "EMP-00123"
+          },
+          "explanation": "Filter identifying the record to update."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "EMP-00123",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "tax_withholding_state": "TX",
+            "status": "pending",
+            "qle_type": "Birth"
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [],
+      "example_call": "update_item(table='BenefitsEnrollments', filter={\"employee_id\":\"EMP-00123\",\"status\":\"initiated\"}, item={\"status\":\"pending\",\"qle_type\":\"Birth\"})"
+    }
+  ]
+}
+

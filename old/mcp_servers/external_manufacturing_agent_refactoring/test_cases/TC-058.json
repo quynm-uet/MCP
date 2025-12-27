@@ -1,0 +1,308 @@
+{
+  "test_case_id": "TC-058",
+  "user_prompt": "Can we get samples of SKU-1234 and SKU-5678 to test out?",
+  "expected_high_level_answer": "Absolutely, we can send out 2 units each of SKU-1234 and SKU-5678 for your evaluation. Please confirm your shipping address, and we'll arrange standard shipping (3–5 business days). Let us know if you have any special requirements!",
+  "meta": {
+    "audience": "Partner",
+    "category": "Product Information"
+  },
+  "intent": "Request product samples",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_WMS_Inventory",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "SKU-1234",
+            "SKU-5678"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": true,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "SKU-1234",
+              "gtin": "00001234000012",
+              "description": "Precision Motor Assembly",
+              "available_qty": 320,
+              "reserved_qty": 45,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-45781",
+                  "qty": 100,
+                  "eta": "2024-06-25"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME Main Distribution Center",
+                  "zone": "SAMPLES",
+                  "bin": "SMP-A12",
+                  "qty": 24,
+                  "lot_number": "LOT-20240610"
+                },
+                {
+                  "warehouse": "ACME Main Distribution Center",
+                  "zone": "BULK",
+                  "bin": "BULK-B24",
+                  "qty": 296,
+                  "lot_number": "LOT-20240607"
+                }
+              ],
+              "reorder_point": 200,
+              "safety_stock": 50,
+              "abc_class": "A"
+            },
+            {
+              "sku": "SKU-5678",
+              "gtin": "00005678000098",
+              "description": "Advanced Sensor Module",
+              "available_qty": 210,
+              "reserved_qty": 37,
+              "quarantine_qty": 5,
+              "incoming": [
+                {
+                  "po_number": "PO-46202",
+                  "qty": 60,
+                  "eta": "2024-06-29"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME Main Distribution Center",
+                  "zone": "SAMPLES",
+                  "bin": "SMP-C03",
+                  "qty": 16,
+                  "lot_number": "LOT-20240612"
+                },
+                {
+                  "warehouse": "ACME Main Distribution Center",
+                  "zone": "BULK",
+                  "bin": "BULK-C30",
+                  "qty": 194,
+                  "lot_number": "LOT-20240609"
+                }
+              ],
+              "reorder_point": 120,
+              "safety_stock": 35,
+              "abc_class": "B"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "SAMPLE-ORDER-20240614"
+          },
+          "carrier_code": "AMEX",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "ACME245718923",
+          "carrier": {
+            "name": "ACME Express Logistics",
+            "scac": "AMEX",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "ACME Main Distribution Center",
+            "city": "Columbus",
+            "country": "USA",
+            "coordinates": {
+              "lat": 39.9612,
+              "lng": -82.9988
+            }
+          },
+          "eta": "2024-06-17T17:00:00-04:00",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 3.2,
+            "pieces": 4,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-14T09:23:00-04:00",
+              "location": "ACME Main Distribution Center, Columbus, USA",
+              "status": "picked_up",
+              "details": "Shipment picked up by ACME Express Logistics"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "SKU-1234",
+          "SKU-5678"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": true,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "SKU-1234",
+            "gtin": "00001234000012",
+            "description": "Precision Motor Assembly",
+            "available_qty": 320,
+            "reserved_qty": 45,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-45781",
+                "qty": 100,
+                "eta": "2024-06-25"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME Main Distribution Center",
+                "zone": "SAMPLES",
+                "bin": "SMP-A12",
+                "qty": 24,
+                "lot_number": "LOT-20240610"
+              },
+              {
+                "warehouse": "ACME Main Distribution Center",
+                "zone": "BULK",
+                "bin": "BULK-B24",
+                "qty": 296,
+                "lot_number": "LOT-20240607"
+              }
+            ],
+            "reorder_point": 200,
+            "safety_stock": 50,
+            "abc_class": "A"
+          },
+          {
+            "sku": "SKU-5678",
+            "gtin": "00005678000098",
+            "description": "Advanced Sensor Module",
+            "available_qty": 210,
+            "reserved_qty": 37,
+            "quarantine_qty": 5,
+            "incoming": [
+              {
+                "po_number": "PO-46202",
+                "qty": 60,
+                "eta": "2024-06-29"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME Main Distribution Center",
+                "zone": "SAMPLES",
+                "bin": "SMP-C03",
+                "qty": 16,
+                "lot_number": "LOT-20240612"
+              },
+              {
+                "warehouse": "ACME Main Distribution Center",
+                "zone": "BULK",
+                "bin": "BULK-C30",
+                "qty": 194,
+                "lot_number": "LOT-20240609"
+              }
+            ],
+            "reorder_point": 120,
+            "safety_stock": 35,
+            "abc_class": "B"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "SAMPLE-ORDER-20240614"
+        },
+        "carrier_code": "AMEX",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "ACME245718923",
+        "carrier": {
+          "name": "ACME Express Logistics",
+          "scac": "AMEX",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "ACME Main Distribution Center",
+          "city": "Columbus",
+          "country": "USA",
+          "coordinates": {
+            "lat": 39.9612,
+            "lng": -82.9988
+          }
+        },
+        "eta": "2024-06-17T17:00:00-04:00",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 3.2,
+          "pieces": 4,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-14T09:23:00-04:00",
+            "location": "ACME Main Distribution Center, Columbus, USA",
+            "status": "picked_up",
+            "details": "Shipment picked up by ACME Express Logistics"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

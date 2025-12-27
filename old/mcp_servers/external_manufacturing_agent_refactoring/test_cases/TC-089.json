@@ -1,0 +1,232 @@
+{
+  "test_case_id": "TC-089",
+  "user_prompt": "Need IATF 16949 third-party lab tests for our auto parts.",
+  "expected_high_level_answer": "No problem. We can set up IATF 16949 tests with SGS Labs (ISO/IEC 17025 accredited). Covers tensile, hardness, PMI, and PPAP Level 3. Usually 5-day turnaround, $2,450. Results include GR&R and Cpk.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Quality & Compliance"
+  },
+  "intent": "Request certified third-party testing",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_LIMS_Certificate",
+      "Update_Dynamics_Pricing"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query LIMS for CoA and material test certificates",
+        "tool_call": {
+          "tool": "Query_LIMS_Certificate"
+        },
+        "parameters": {
+          "lot_number": "ACME-AP-20240615-22",
+          "material_code": "A3912-HT",
+          "test_standards": [
+            "ASTM E8",
+            "ASTM E18",
+            "ASTM E1479"
+          ],
+          "date_range": {
+            "from": "2024-06-15",
+            "to": "2024-06-21"
+          },
+          "include_raw_data": true
+        },
+        "response": {
+          "certificate_id": "CoA-238119",
+          "lot_number": "ACME-AP-20240615-22",
+          "material": {
+            "code": "A3912-HT",
+            "description": "High-tensile steel, automotive bracket",
+            "grade": "SAE J2340 440Y"
+          },
+          "manufacture_date": "2024-06-15",
+          "expiry_date": "2029-06-15",
+          "test_results": [
+            {
+              "test_name": "Tensile Strength",
+              "method": "ASTM E8",
+              "specification": {
+                "min": 440,
+                "max": 700,
+                "unit": "MPa"
+              },
+              "result": {
+                "value": 512,
+                "unit": "MPa"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Hardness",
+              "method": "ASTM E18",
+              "specification": {
+                "min": 25,
+                "max": 35,
+                "unit": "HRC"
+              },
+              "result": {
+                "value": 29,
+                "unit": "HRC"
+              },
+              "pass": true
+            },
+            {
+              "test_name": "Positive Material Identification (PMI)",
+              "method": "ASTM E1479",
+              "specification": {
+                "min": 98,
+                "max": 102,
+                "unit": "%"
+              },
+              "result": {
+                "value": 99.3,
+                "unit": "%"
+              },
+              "pass": true
+            }
+          ],
+          "overall_status": "pass",
+          "certified_by": {
+            "name": "J. Hernandez",
+            "title": "SGS Lead Metallurgical Chemist",
+            "signature_date": "2024-06-21"
+          },
+          "pdf_url": "https://certs.sgs.com/CoA/238119_ACME-A3912-HT_PPAP3.pdf",
+          "blockchain_hash": "0xa384fa912be9b8e3e1a2a99ea101c87bdaf3b13e"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "product_id": "A3912-HT",
+          "new_price": 2450,
+          "currency": "USD",
+          "discount_rate": 0,
+          "effective_date": "2024-06-21",
+          "customer_id": "ACME",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "lab_test_price",
+            "turnaround_time",
+            "included_services"
+          ],
+          "message": "SGS Labs IATF 16949 tests (tensile, hardness, PMI) with PPAP Level 3, GR&R and Cpk analysis, updated for ACME Manufacturing. 5-day TAT. Total price: $2,450.",
+          "timestamp": "2024-06-21T14:18:05Z"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_LIMS_Certificate",
+      "parameters": {
+        "lot_number": "ACME-AP-20240615-22",
+        "material_code": "A3912-HT",
+        "test_standards": [
+          "ASTM E8",
+          "ASTM E18",
+          "ASTM E1479"
+        ],
+        "date_range": {
+          "from": "2024-06-15",
+          "to": "2024-06-21"
+        },
+        "include_raw_data": true
+      },
+      "response": {
+        "certificate_id": "CoA-238119",
+        "lot_number": "ACME-AP-20240615-22",
+        "material": {
+          "code": "A3912-HT",
+          "description": "High-tensile steel, automotive bracket",
+          "grade": "SAE J2340 440Y"
+        },
+        "manufacture_date": "2024-06-15",
+        "expiry_date": "2029-06-15",
+        "test_results": [
+          {
+            "test_name": "Tensile Strength",
+            "method": "ASTM E8",
+            "specification": {
+              "min": 440,
+              "max": 700,
+              "unit": "MPa"
+            },
+            "result": {
+              "value": 512,
+              "unit": "MPa"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Hardness",
+            "method": "ASTM E18",
+            "specification": {
+              "min": 25,
+              "max": 35,
+              "unit": "HRC"
+            },
+            "result": {
+              "value": 29,
+              "unit": "HRC"
+            },
+            "pass": true
+          },
+          {
+            "test_name": "Positive Material Identification (PMI)",
+            "method": "ASTM E1479",
+            "specification": {
+              "min": 98,
+              "max": 102,
+              "unit": "%"
+            },
+            "result": {
+              "value": 99.3,
+              "unit": "%"
+            },
+            "pass": true
+          }
+        ],
+        "overall_status": "pass",
+        "certified_by": {
+          "name": "J. Hernandez",
+          "title": "SGS Lead Metallurgical Chemist",
+          "signature_date": "2024-06-21"
+        },
+        "pdf_url": "https://certs.sgs.com/CoA/238119_ACME-A3912-HT_PPAP3.pdf",
+        "blockchain_hash": "0xa384fa912be9b8e3e1a2a99ea101c87bdaf3b13e"
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "product_id": "A3912-HT",
+        "new_price": 2450,
+        "currency": "USD",
+        "discount_rate": 0,
+        "effective_date": "2024-06-21",
+        "customer_id": "ACME",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "lab_test_price",
+          "turnaround_time",
+          "included_services"
+        ],
+        "message": "SGS Labs IATF 16949 tests (tensile, hardness, PMI) with PPAP Level 3, GR&R and Cpk analysis, updated for ACME Manufacturing. 5-day TAT. Total price: $2,450.",
+        "timestamp": "2024-06-21T14:18:05Z"
+      }
+    }
+  ]
+}

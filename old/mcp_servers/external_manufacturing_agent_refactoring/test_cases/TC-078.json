@@ -1,0 +1,281 @@
+{
+  "test_case_id": "TC-078",
+  "user_prompt": "For Q3 planning, what's component availability look like for SKUs X, Y, and Z?",
+  "expected_high_level_answer": "For Q3, SKUs X and Y look good. SKU Z might be a bit tight late Q3 due to a supplier shutdown, so best to order that one early. Our S&OP team can chat more detailed forecasts with your planner.",
+  "meta": {
+    "audience": "Partner",
+    "category": "Supply Chain Visibility"
+  },
+  "intent": "Long-range component availability",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Query_MES_ProductionProgress",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "ORD-123411",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "ORD-123411",
+          "status": "confirmed",
+          "creation_date": "2024-05-15T09:02:00Z",
+          "items": [
+            {
+              "sku": "SKU-X",
+              "quantity": 8000,
+              "unit_price": 17.5,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-Y",
+              "quantity": 9500,
+              "unit_price": 22.35,
+              "uom": "EA"
+            },
+            {
+              "sku": "SKU-Z",
+              "quantity": 5000,
+              "unit_price": 19.9,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Query Manufacturing Execution System for real-time production progress",
+        "tool_call": {
+          "tool": "Query_MES_ProductionProgress"
+        },
+        "parameters": {
+          "order_id": "ALRT-24680",
+          "work_center": "SUPPLIER-Z-LINE-1",
+          "plant": "Michigan",
+          "include_oee": true
+        },
+        "response": {
+          "order_id": "ALRT-24680",
+          "routing_step": "Material Planning",
+          "operation": "Supplier Lead-Time Review",
+          "progress_percentage": 100,
+          "cycle_time_actual": 45,
+          "cycle_time_standard": 30,
+          "estimated_completion": "2024-06-10T13:30:00Z",
+          "oee_metrics": {
+            "availability": 0.98,
+            "performance": 0.96,
+            "quality": 0.99
+          },
+          "bottlenecks": [
+            {
+              "work_center": "SUPPLIER-Z-LINE-1",
+              "wait_time": 72
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "ORD-123411"
+          },
+          "carrier_code": "LPFG",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "ACME-TMS-98311",
+          "carrier": {
+            "name": "LogistiPro Freight",
+            "scac": "LPFG",
+            "mode": "ltl"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "Central Midwest Hub",
+            "city": "St. Louis",
+            "country": "USA",
+            "coordinates": {
+              "lat": 38.6272,
+              "lng": -90.1978
+            }
+          },
+          "eta": "2024-07-08T16:00:00Z",
+          "actual_delivery": null,
+          "service_level": "2-Day",
+          "dimensions": {
+            "weight": 3100,
+            "pieces": 56,
+            "pallets": 7
+          },
+          "events": [
+            {
+              "timestamp": "2024-07-06T07:12:00Z",
+              "location": "East Plant Dock 3",
+              "status": "picked_up",
+              "details": "Freight picked up at ACME East Plant"
+            },
+            {
+              "timestamp": "2024-07-07T15:22:00Z",
+              "location": "Central Midwest Hub",
+              "status": "in_transit",
+              "details": "Arrived at central cross-dock"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "ORD-123411",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "ORD-123411",
+        "status": "confirmed",
+        "creation_date": "2024-05-15T09:02:00Z",
+        "items": [
+          {
+            "sku": "SKU-X",
+            "quantity": 8000,
+            "unit_price": 17.5,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-Y",
+            "quantity": 9500,
+            "unit_price": 22.35,
+            "uom": "EA"
+          },
+          {
+            "sku": "SKU-Z",
+            "quantity": 5000,
+            "unit_price": 19.9,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Query_MES_ProductionProgress",
+      "parameters": {
+        "order_id": "ALRT-24680",
+        "work_center": "SUPPLIER-Z-LINE-1",
+        "plant": "Michigan",
+        "include_oee": true
+      },
+      "response": {
+        "order_id": "ALRT-24680",
+        "routing_step": "Material Planning",
+        "operation": "Supplier Lead-Time Review",
+        "progress_percentage": 100,
+        "cycle_time_actual": 45,
+        "cycle_time_standard": 30,
+        "estimated_completion": "2024-06-10T13:30:00Z",
+        "oee_metrics": {
+          "availability": 0.98,
+          "performance": 0.96,
+          "quality": 0.99
+        },
+        "bottlenecks": [
+          {
+            "work_center": "SUPPLIER-Z-LINE-1",
+            "wait_time": 72
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "ORD-123411"
+        },
+        "carrier_code": "LPFG",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "ACME-TMS-98311",
+        "carrier": {
+          "name": "LogistiPro Freight",
+          "scac": "LPFG",
+          "mode": "ltl"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "Central Midwest Hub",
+          "city": "St. Louis",
+          "country": "USA",
+          "coordinates": {
+            "lat": 38.6272,
+            "lng": -90.1978
+          }
+        },
+        "eta": "2024-07-08T16:00:00Z",
+        "actual_delivery": null,
+        "service_level": "2-Day",
+        "dimensions": {
+          "weight": 3100,
+          "pieces": 56,
+          "pallets": 7
+        },
+        "events": [
+          {
+            "timestamp": "2024-07-06T07:12:00Z",
+            "location": "East Plant Dock 3",
+            "status": "picked_up",
+            "details": "Freight picked up at ACME East Plant"
+          },
+          {
+            "timestamp": "2024-07-07T15:22:00Z",
+            "location": "Central Midwest Hub",
+            "status": "in_transit",
+            "details": "Arrived at central cross-dock"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}

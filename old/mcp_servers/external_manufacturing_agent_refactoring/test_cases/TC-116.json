@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-116",
+  "user_prompt": "I'd like to return item DEF3312. Please start the RMA process",
+  "expected_high_level_answer": "RMA cannot be initiated for DEF3312 as the batch is flagged non-compliant in QMS. Please escalate via service team.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Failed RMA Due to Missing Compliance"
+  },
+  "intent": "Customer Failed RMA Due to Missing Compliance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_ServiceNow_RMA",
+      "Check_QMS_Compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "DEF3312",
+          "reason": "Return of part related to case DEF3312; requires RMA processing for defective or incorrect item.",
+          "priority": "urgent",
+          "case_type": "refund_request"
+        },
+        "response": {
+          "case_id": "DEF3312",
+          "status": "Created",
+          "return_label_url": "https://portal.acme-mfg.com/rma/labels/RMA-52487.pdf",
+          "date_created": "2024-06-11",
+          "customer": "ACME Manufacturing",
+          "return_address": "ACME Manufacturing Returns Center, 1520 Parkway Dr, Building 4, Austin, TX 78754, USA"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Verify compliance with quality standards and certifications",
+        "tool_call": {
+          "tool": "Check_QMS_Compliance"
+        },
+        "parameters": {
+          "part": [
+            "DEF3312"
+          ],
+          "standard": [
+            "ISO 9001:2015"
+          ],
+          "scope": "Production and assembly of industrial fasteners"
+        },
+        "response": {
+          "compliance_status": false,
+          "certificates": [
+            {
+              "standard": "ISO 9001:2015",
+              "certificate_number": "ACME-QMS-2245",
+              "valid_until": "2025-03-31",
+              "scope": "Production and assembly of industrial fasteners"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "DEF3312",
+        "reason": "Return of part related to case DEF3312; requires RMA processing for defective or incorrect item.",
+        "priority": "urgent",
+        "case_type": "refund_request"
+      },
+      "response": {
+        "case_id": "DEF3312",
+        "status": "Created",
+        "return_label_url": "https://portal.acme-mfg.com/rma/labels/RMA-52487.pdf",
+        "date_created": "2024-06-11",
+        "customer": "ACME Manufacturing",
+        "return_address": "ACME Manufacturing Returns Center, 1520 Parkway Dr, Building 4, Austin, TX 78754, USA"
+      }
+    },
+    {
+      "tool": "Check_QMS_Compliance",
+      "parameters": {
+        "part": [
+          "DEF3312"
+        ],
+        "standard": [
+          "ISO 9001:2015"
+        ],
+        "scope": "Production and assembly of industrial fasteners"
+      },
+      "response": {
+        "compliance_status": false,
+        "certificates": [
+          {
+            "standard": "ISO 9001:2015",
+            "certificate_number": "ACME-QMS-2245",
+            "valid_until": "2025-03-31",
+            "scope": "Production and assembly of industrial fasteners"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Concur connector.",
+      "fields": {
+        "tables": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Users, TravelRequests, CorporateCardTransactions, ExpenseItems).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from a Concur table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "get_item",
+        "get_items",
+        "create_item",
+        "update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "get_tables",
+      "summary": "List all logical tables available in this Concur connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., Users, TravelRequests, CorporateCardTransactions, ExpenseItems). Use this to discover available data containers.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "tables",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["Users", "TravelRequests", "CorporateCardTransactions", "ExpenseItems"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "get_tables()"
+    },
+    {
+      "function_name": "get_item",
+      "summary": "Retrieve a single item from a table by unique identifier.",
+      "description": "Reads one record from a specified table by its unique id. Optionally limit returned columns using 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "TravelRequests",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "REQ-000123",
+          "explanation": "Unique identifier of the record (e.g., request_id, item id)."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["user_id", "destinations", "dates.start", "dates.end", "status"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "request_id": "REQ-000123",
+            "user_id": "USER-00123",
+            "destinations": ["Vancouver, BC"],
+            "dates.start": "2025-12-01",
+            "dates.end": "2025-12-05",
+            "status": "Draft"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "get_item(table='TravelRequests', id='REQ-000123', select=[\"user_id\",\"destinations\",\"dates.start\",\"dates.end\",\"status\"])"
+    },
+    {
+      "function_name": "get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering and optional projection via 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Users",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "email": "user@example.com"
+          },
+          "explanation": "Filter object for equality/list operators depending on field."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["user_id", "email"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "orderBy",
+          "type": "string",
+          "required": false,
+          "example": "post_date desc",
+          "explanation": "Ordering expression."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "items",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "user_id": "USER-00123",
+              "email": "user@example.com"
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "get_items(table='CorporateCardTransactions', filter={\"user_id\":\"USER-00123\",\"matched_report_id\":null}, select=[\"txn_id\",\"post_date\",\"amount\",\"merchant\"])"
+    },
+    {
+      "function_name": "create_item",
+      "summary": "Create a new record in a specified table.",
+      "description": "Inserts a new item into the target table using the provided field values.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "TravelRequests",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "user_id": "USER-00123",
+            "destinations": ["Mexico City, MX"],
+            "dates": { "start": "2025-08-10", "end": "2025-08-12" },
+            "purpose": "Vendor meetings",
+            "cost_estimate": 18000,
+            "approver_id": "USER-CFO-01",
+            "status": "Draft"
+          },
+          "explanation": "Field values for the new record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "REQ-001234",
+          "explanation": "Identifier of the created item, if available."
+        }
+      ],
+      "example_call": "create_item(table='TravelRequests', item={\"user_id\":\"USER-00123\",\"destinations\":[\"Mexico City, MX\"],\"dates\":{\"start\":\"2025-08-10\",\"end\":\"2025-08-12\"},\"purpose\":\"Vendor meetings\",\"cost_estimate\":18000,\"status\":\"Draft\"})"
+    },
+    {
+      "function_name": "update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'filter' or by 'id'. Provide the fields to update in 'item'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "CorporateCardTransactions",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "txn_id": "TXN-123"
+          },
+          "explanation": "Filter identifying the record to update."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "REQ-001234",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "status": "Submitted",
+            "approver_id": "USER-CFO-01",
+            "dispute_status": "pending",
+            "dispute_reason": "CARD_NOT_PRESENT",
+            "notes": "ATM cash advance exception",
+            "receipt_link": "https://contoso.sharepoint.com/..."
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [],
+      "example_call": "update_item(table='TravelRequests', filter={\"request_id\":\"REQ-001234\"}, item={\"status\":\"Submitted\"})"
+    }
+  ]
+}
+

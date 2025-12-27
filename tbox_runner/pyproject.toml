@@ -1,0 +1,50 @@
+[project]
+name = "tbox-runner"
+version = "0.1.0"
+description = "TBox Runner Module"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Project M Team" }
+]
+dependencies = [
+    "fastmcp>=2.10",
+    "thinkingbox",
+    "PyYAML",
+    "PyJWT",
+    "mcp_core",
+    "external_retail_server_v3"
+]
+
+[project.scripts]
+tbox-runner = "tbox_runner.main:main"
+generate-ms-llm-proxy-jwt-key = "tbox_runner.cli_tools:generate_ms_llm_proxy_jwt_key_cli"
+calculate-stats-json = "tbox_runner.cli_tools:calculate_stats_json_cli"
+generate-results-json = "tbox_runner.cli_tools:generate_results_json_cli"
+tbox-retry-analyze = "tbox_runner.retry_handler:cli_analyze"
+tbox-retry-merge = "tbox_runner.retry_handler:cli_merge"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+sources = ["src"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/README.md",
+]
+
+[[tool.uv.index]]
+name = "toloka-azure"
+url = "https://pkgs.dev.azure.com/toloka/_packaging/Python/pypi/simple/"
+
+[tool.uv.sources]
+thinkingbox = { git = "ssh://git@github.com/toloka-partners/ms-thinking-box.git", rev="toloka-proxy-mcp"}
+mcp_core = { path = "../mcp_core", editable = true }
+external_retail_server_v3 = { path = "../mcp_servers/external_retail_server_v3", editable = true }

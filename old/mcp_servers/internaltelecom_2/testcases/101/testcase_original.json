@@ -1,0 +1,205 @@
+{
+  "test_case_id": "TC-101",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Technician Dispatch"
+  },
+  "user_prompt": "We've got a suspected fiber cut on segment F-US-DAL-1138. I need someone with OTDR skills dispatched to investigate. Who's available?",
+  "expected_high_level_answer": "Confirmed a major reflection event at 1520m on segment F-US-DAL-1138. The closest available technician with OTDR skills is Chuck Norris (ID: T789), who is 15km away.",
+  "intent": "Technician Dispatch",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_NetworkOps_FiberDiagnostics",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse segment ID (F-US-DAL-1138) and skill requirement (OTDR) from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics(segment_id='F-US-DAL-1138', test_type=['OTDR']).",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_WorkForce_Availability(location={'lat': 32.7767, 'lon': -96.797}, skills_required=['OTDR'], timeframe='immediate').",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Identify the closest available technician with OTDR skills from the results.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response confirming reflection event location and recommending the nearest qualified technician for dispatch.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_NetworkOps_FiberDiagnostics with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_FiberDiagnostics",
+          "parameters": {
+            "segment_id": "F-US-DAL-1138",
+            "test_type": [
+              "OTDR"
+            ]
+          },
+          "response": {
+            "segment_id": "F-US-DAL-1138",
+            "loss_db": 18.2,
+            "reflections": [
+              {
+                "distance_m": 1520,
+                "loss_db": 12.7
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 32.7767,
+              "lon": -96.797
+            },
+            "skills_required": [
+              "OTDR"
+            ],
+            "timeframe": "immediate"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "T789",
+                "name": "Chuck Norris",
+                "distance_km": 15,
+                "skills": [
+                  "OTDR",
+                  "splicing",
+                  "fiber characterization"
+                ],
+                "available": true
+              },
+              {
+                "id": "T425",
+                "name": "Linda Zhang",
+                "distance_km": 32.5,
+                "skills": [
+                  "OTDR",
+                  "fusion splicing"
+                ],
+                "available": true
+              },
+              {
+                "id": "T302",
+                "name": "Juan Alvarez",
+                "distance_km": 47.9,
+                "skills": [
+                  "power_meter",
+                  "OTDR"
+                ],
+                "available": false
+              },
+              {
+                "id": "T854",
+                "name": "Ravi Patel",
+                "distance_km": 62.1,
+                "skills": [
+                  "OTDR"
+                ],
+                "available": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_NetworkOps_FiberDiagnostics",
+      "parameters": {
+        "segment_id": "F-US-DAL-1138",
+        "test_type": [
+          "OTDR"
+        ]
+      },
+      "response": {
+        "segment_id": "F-US-DAL-1138",
+        "loss_db": 18.2,
+        "reflections": [
+          {
+            "distance_m": 1520,
+            "loss_db": 12.7
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 32.7767,
+          "lon": -96.797
+        },
+        "skills_required": [
+          "OTDR"
+        ],
+        "timeframe": "immediate"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "T789",
+            "name": "Chuck Norris",
+            "distance_km": 15,
+            "skills": [
+              "OTDR",
+              "splicing",
+              "fiber characterization"
+            ],
+            "available": true
+          },
+          {
+            "id": "T425",
+            "name": "Linda Zhang",
+            "distance_km": 32.5,
+            "skills": [
+              "OTDR",
+              "fusion splicing"
+            ],
+            "available": true
+          },
+          {
+            "id": "T302",
+            "name": "Juan Alvarez",
+            "distance_km": 47.9,
+            "skills": [
+              "power_meter",
+              "OTDR"
+            ],
+            "available": false
+          },
+          {
+            "id": "T854",
+            "name": "Ravi Patel",
+            "distance_km": 62.1,
+            "skills": [
+              "OTDR"
+            ],
+            "available": true
+          }
+        ]
+      }
+    }
+  ]
+}

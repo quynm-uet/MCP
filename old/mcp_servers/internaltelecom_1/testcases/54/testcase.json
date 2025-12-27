@@ -1,0 +1,168 @@
+{
+  "test_case_id": "TC-054",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "We're getting a flood of complaints about mobile data issues in the Dallas downtown area, zip 75201. Check if there's a known outage. If not, see if tower DAL-C-007 is showing high packet loss or latency in the last hour. If it is, open a P1 ticket for it.",
+  "expected_high_level_answer": "There are no registered outages in zip 75201. However, tower DAL-C-007 is showing a critical packet loss of 12%. I have created a P1 priority ticket, INC0123460, assigned to Network Operations, with DAL-C-007 as the affected component.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Check_Service_Outage_By_Location",
+      "Get_NetworkOps_TowerStatus",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse zip code (75201) and tower ID (DAL-C-007) from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Check_Service_Outage_By_Location(zip_code='75201', service_type='mobile_data') to check for any known outages in the Dallas downtown area.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Get_NetworkOps_TowerStatus(tower_ids=['DAL-C-007'], metrics=['packet_loss', 'latency', 'throughput'], timerange='PT1H') to retrieve network performance metrics for tower DAL-C-007 in the last hour.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "If critical packet loss or high latency is detected, invoke Create_ServiceNow_Ticket(priority='P1', description='Critical packet loss (12%) and high latency detected at tower DAL-C-007 in Dallas downtown (zip 75201). Multiple user complaints regarding mobile data issues.', assignment_group='Network Operations', affected_ci=['DAL-C-007']) to create a P1 priority incident ticket.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing the absence of registered outages, the degraded status of tower DAL-C-007, and confirmation of P1 ticket INC0123460 creation assigned to Network Operations.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Check_Service_Outage_By_Location with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Service_Outage_By_Location",
+          "parameters": {
+            "location": {
+              "address": null,
+              "zip_code": "75201"
+            },
+            "service_type": "mobile_data"
+          },
+          "response": {
+            "outages": []
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Get_NetworkOps_TowerStatus with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_NetworkOps_TowerStatus",
+          "parameters": {
+            "tower_ids": [
+              "DAL-C-007"
+            ],
+            "metrics": [
+              "packet_loss",
+              "latency",
+              "throughput"
+            ],
+            "timerange": "PT1H"
+          },
+          "response": {
+            "towers": [
+              {
+                "id": "DAL-C-007",
+                "status": "degraded",
+                "metrics": {
+                  "packet_loss": 12,
+                  "latency": 210
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Critical packet loss (12%) and high latency detected at tower DAL-C-007 in Dallas downtown (zip 75201). Multiple user complaints regarding mobile data issues.",
+            "assignment_group": "Network Operations",
+            "affected_ci": [
+              "DAL-C-007"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123460",
+            "status": "created",
+            "assigned_to": "Network Operations"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": null,
+          "zip_code": "75201"
+        },
+        "service_type": "mobile_data"
+      },
+      "response": {
+        "outages": []
+      }
+    },
+    {
+      "tool": "Get_NetworkOps_TowerStatus",
+      "parameters": {
+        "tower_ids": [
+          "DAL-C-007"
+        ],
+        "metrics": [
+          "packet_loss",
+          "latency",
+          "throughput"
+        ],
+        "timerange": "PT1H"
+      },
+      "response": {
+        "towers": [
+          {
+            "id": "DAL-C-007",
+            "status": "degraded",
+            "metrics": {
+              "packet_loss": 12,
+              "latency": 210
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Critical packet loss (12%) and high latency detected at tower DAL-C-007 in Dallas downtown (zip 75201). Multiple user complaints regarding mobile data issues.",
+        "assignment_group": "Network Operations",
+        "affected_ci": [
+          "DAL-C-007"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123460",
+        "status": "created",
+        "assigned_to": "Network Operations"
+      }
+    }
+  ]
+}

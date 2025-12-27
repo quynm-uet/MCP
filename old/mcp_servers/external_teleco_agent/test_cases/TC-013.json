@@ -1,0 +1,162 @@
+{
+  "test_case_id": "TC-013",
+  "metadata": {
+    "audience": "External",
+    "category": "Account Management"
+  },
+  "user_prompt": "Why is my bill $40 higher than usual?",
+  "expected_high_level_answer": "We noticed $38.50 in international roaming charges from your recent trip to Canada. For future travel, our Travel Pass can help you avoid extra fees.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Billing_CurrentInvoice",
+      "Query_Usage_DataMetrics"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse account ID TLC-002 and identify the user's question relates to a higher current bill amount."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Billing_CurrentInvoice(account_id='TLC-002', billing_cycle='current') to retrieve the current invoice details for TechLink Corp.",
+        "tool_call": {
+          "tool": "Get_Billing_CurrentInvoice",
+          "parameters": {
+            "account_id": "TLC-002",
+            "billing_cycle": "current"
+          },
+          "response": {
+            "invoice_id": "INV-TLC-20240601",
+            "amount_due": 174.85,
+            "due_date": "2024-06-25",
+            "balance": 174.85,
+            "charges": [
+              {
+                "description": "Monthly Plan Charge",
+                "amount": 120.0,
+                "category": "plan"
+              },
+              {
+                "description": "International Roaming - Canada (May 2024)",
+                "amount": 38.5,
+                "category": "roaming"
+              },
+              {
+                "description": "Equipment Protection Fee",
+                "amount": 10.0,
+                "category": "protection"
+              },
+              {
+                "description": "Federal/State Taxes & Surcharges",
+                "amount": 6.35,
+                "category": "tax"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Query_Usage_DataMetrics(account_id='TLC-002', metric_type='mobile_data', period='cycle') to obtain mobile data usage and identify any roaming activities for the current billing cycle.",
+        "tool_call": {
+          "tool": "Query_Usage_DataMetrics",
+          "parameters": {
+            "account_id": "TLC-002",
+            "metric_type": "mobile_data",
+            "period": "cycle"
+          },
+          "response": {
+            "usage_amount": 2.3,
+            "usage_unit": "GB",
+            "limit": 5,
+            "percentage_used": 46,
+            "trending": {
+              "roaming_usage": true,
+              "domestic_usage": 1.7,
+              "international_usage": 0.6,
+              "detail": {
+                "country": "Canada",
+                "start_date": "2024-05-20",
+                "end_date": "2024-05-24",
+                "data_used_mb": 600,
+                "charges_incurred": 38.5
+              }
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Analyze billing and usage data to identify the source of the increased charges—specifically international roaming from Canada."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose a response explaining the $38.50 international roaming charge and suggest TechLink Corp consider Travel Pass options to minimize future fees."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Billing_CurrentInvoice",
+      "parameters": {
+        "account_id": "TLC-002",
+        "billing_cycle": "current"
+      },
+      "response": {
+        "invoice_id": "INV-TLC-20240601",
+        "amount_due": 174.85,
+        "due_date": "2024-06-25",
+        "balance": 174.85,
+        "charges": [
+          {
+            "description": "Monthly Plan Charge",
+            "amount": 120.0,
+            "category": "plan"
+          },
+          {
+            "description": "International Roaming - Canada (May 2024)",
+            "amount": 38.5,
+            "category": "roaming"
+          },
+          {
+            "description": "Equipment Protection Fee",
+            "amount": 10.0,
+            "category": "protection"
+          },
+          {
+            "description": "Federal/State Taxes & Surcharges",
+            "amount": 6.35,
+            "category": "tax"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Usage_DataMetrics",
+      "parameters": {
+        "account_id": "TLC-002",
+        "metric_type": "mobile_data",
+        "period": "cycle"
+      },
+      "response": {
+        "usage_amount": 2.3,
+        "usage_unit": "GB",
+        "limit": 5,
+        "percentage_used": 46,
+        "trending": {
+          "roaming_usage": true,
+          "domestic_usage": 1.7,
+          "international_usage": 0.6,
+          "detail": {
+            "country": "Canada",
+            "start_date": "2024-05-20",
+            "end_date": "2024-05-24",
+            "data_used_mb": 600,
+            "charges_incurred": 38.5
+          }
+        }
+      }
+    }
+  ]
+}

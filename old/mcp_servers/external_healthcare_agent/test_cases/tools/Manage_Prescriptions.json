@@ -1,0 +1,143 @@
+{
+  "tool_name": "Manage_Prescriptions",
+  "input_json_schema": {
+    "member_id": "string",
+    "action": "string",
+    "prescription_details": {
+      "prescription_name": "string",
+      "prescription_id": "string",
+      "pharmacy": {
+        "name": "string",
+        "address": "string",
+        "phone": "string",
+        "pharmacy_id": "string"
+      },
+      "days_supply": "string",
+      "prescribing_provider": "string",
+      "quantity": "string"
+    }
+  },
+  "output_json_schema": {
+    "prescription_id": "string",
+    "status": "string",
+    "pharmacy_info": "object",
+    "pickup_date": "date",
+    "copay": "decimal"
+  },
+  "test_cases": [
+    {
+      "tool_name": "Manage_Prescriptions",
+      "test_case_id": "TC-010",
+      "input": {
+        "member_id": "A928374",
+        "action": "refill",
+        "prescription_details": {
+          "prescription_name": "Metformin",
+          "prescription_id": "RX-2024-9923",
+          "pharmacy": {
+            "name": "CVS Pharmacy",
+            "address": "123 Market St, San Francisco, CA 94103",
+            "phone": "(415) 555-0182",
+            "pharmacy_id": "CVS-MKT-SF-001"
+          }
+        }
+      },
+      "output": {
+        "prescription_id": "RX-2024-9923",
+        "status": "Refill requested",
+        "prescription_details": {
+        "pharmacy_info": {
+          "name": "CVS Pharmacy",
+          "address": "123 Market St, San Francisco, CA 94103",
+          "phone": "(415) 555-0182",
+          "pharmacy_id": "CVS-MKT-SF-001"
+        },
+        "pickup_date": "2024-06-05",
+        "copay": 10.0
+      }
+      }
+    },
+    {
+      "tool_name": "Manage_Prescriptions",
+      "test_case_id": "TC-030",
+      "input": {
+        "member_id": "M12456789",
+        "action": "initiate_prescription",
+        "prescription_details": {
+          "prescription_name": "Nicotine Transdermal System (21mg/24hr patches)",
+          "prescription_id": "RX54321",
+          "quantity": 30,
+          "days_supply": 30,
+          "prescribing_provider": "Dr. Sarah Kim, MD",
+          "pharmacy": {
+            "name": "CareFirst Mail Order Pharmacy",
+            "address": "200 Wellness Ave, Healthtown, NY 10009",
+            "phone": "1-877-555-1234",
+            "pharmacy_id": "CARE12345"
+          }
+        }
+      },
+      "output": {
+        "prescription_id": "RX54321",
+        "status": "processing",
+        "pharmacy_info": {
+          "name": "CareFirst Mail Order Pharmacy",
+          "address": {
+            "street": "200 Wellness Ave",
+            "city": "Healthtown",
+            "state": "NY",
+            "zip": "10009"
+          },
+          "phone": "1-877-555-1234",
+          "pharmacy_url": "https://portal.carefirstpharmacy.com/prescriptions/RX54321"
+        },
+        "pickup_date": null,
+        "copay": 0.0,
+        "shipment": {
+          "carrier": "FedEx",
+          "tracking_number": "784596321012",
+          "ship_date": "2024-06-13",
+          "expected_delivery": "2024-06-14"
+        },
+        "prescription_details": {
+          "medication": "Nicotine Transdermal System (21mg/24hr patches)",
+          "quantity": 30,
+          "days_supply": 30,
+          "prescribing_provider": "Dr. Sarah Kim, MD"
+        }
+      }
+    },
+    {
+      "tool_name": "Manage_Prescriptions",
+      "test_case_id": "TC-044",
+      "input": {
+        "member_id": "M123456789",
+        "action": "transfer",
+        "prescription_details": {
+          "prescription_name": "Metformin",
+          "prescription_id": "RX01938472,RX01938473,RX01938474",
+          "pharmacy": {
+            "name": "OptumRx Mail Order Pharmacy",
+            "address": "2300 Main Street, Suite 400, Irvine, CA 92614",
+            "phone": "1-800-562-6223",
+            "pharmacy_id": "OPTUM12345"
+          },
+          "days_supply": "90"
+        }
+      },
+      "output": {
+        "prescription_id": "RX01938472,RX01938473,RX01938474",
+        "status": "transfer_initiated",
+        "pharmacy_info": {
+          "pharmacy_name": "OptumRx Mail Order Pharmacy",
+          "pharmacy_id": "OPTUM12345",
+          "address": "2300 Main Street, Suite 400, Irvine, CA 92614",
+          "contact_number": "1-800-562-6223",
+          "website": "https://www.optumrx.com/"
+        },
+        "pickup_date": "2024-03-12",
+        "copay": 45.0
+      }
+    }
+  ]
+}

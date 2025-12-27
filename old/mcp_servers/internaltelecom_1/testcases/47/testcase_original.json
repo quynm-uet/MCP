@@ -1,0 +1,399 @@
+{
+  "test_case_id": "TC-047",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Correlate customer complaints in ZIP 94105 with network events",
+  "expected_high_level_answer": "23 complaints match power outage at GT-3A-201. Backup power failed. Generator dispatch in progress",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Check_Service_Outage_By_Location"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse ZIP code 94105 from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=CustomerCarePortal OR source=CallCenter OR source=MobileApp AND zip_code=94105 AND (event=\"service outage\" OR event=\"no signal\" OR event=\"internet down\" OR event=\"loss of connectivity\" OR event=\"outage detected\" OR event=\"unable to access VPN\" OR event=\"dropped calls\" OR event=\"no cellular service\" OR event=\"WiFi down\" OR event=\"loss of signal\" OR event=\"internet outage\" OR event=\"connectivity issue\" OR event=\"service unavailable\" OR event=\"unable to make calls\" OR event=\"no data\" OR event=\"total blackout\" OR event=\"unable to connect\" OR event=\"signal lost\" OR event=\"call failures\" OR event=\"internet interruption\" OR event=\"cannot access service\" OR event=\"frequent disconnects\" OR event=\"outage ongoing\")', index='telecom_customer_complaints', timerange='2024-06-07T09:00:00Z to 2024-06-07T11:00:00Z', limit=100)",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Check_Service_Outage_By_Location(location={'zip_code': '94105'}, service_type='power')",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Correlate customer complaints in ZIP 94105 with network power outage events to identify root cause.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Summarize findings, including matching complaints, outage details (e.g., GT-3A-201 power outage), backup power failure, and generator dispatch status.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=CustomerCarePortal OR source=CallCenter OR source=MobileApp AND zip_code=94105 AND (event=\"service outage\" OR event=\"no signal\" OR event=\"internet down\" OR event=\"loss of connectivity\" OR event=\"outage detected\" OR event=\"unable to access VPN\" OR event=\"dropped calls\" OR event=\"no cellular service\" OR event=\"WiFi down\" OR event=\"loss of signal\" OR event=\"internet outage\" OR event=\"connectivity issue\" OR event=\"service unavailable\" OR event=\"unable to make calls\" OR event=\"no data\" OR event=\"total blackout\" OR event=\"unable to connect\" OR event=\"signal lost\" OR event=\"call failures\" OR event=\"internet interruption\" OR event=\"cannot access service\" OR event=\"frequent disconnects\" OR event=\"outage ongoing\")",
+            "index": "telecom_customer_complaints",
+            "timerange": "2024-06-07T09:00:00Z to 2024-06-07T11:00:00Z",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-07T09:31:12Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: service outage reported at 345 Howard St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T09:34:10Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: no signal, office at 401 Mission St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T09:39:08Z",
+                "source": "MobileApp",
+                "event": "Customer complaint: internet down, 221 Main St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T09:42:54Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: loss of connectivity, 180 Howard St, ZIP 94105",
+                "severity": "Medium"
+              },
+              {
+                "timestamp": "2024-06-07T09:46:30Z",
+                "source": "CallCenter",
+                "event": "Customer complaint: outage detected, 575 Market St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T09:48:23Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: unable to access VPN, 50 Fremont St, ZIP 94105",
+                "severity": "Medium"
+              },
+              {
+                "timestamp": "2024-06-07T09:50:11Z",
+                "source": "MobileApp",
+                "event": "Customer complaint: dropped calls, 101 2nd St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T09:53:05Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: no cellular service, 199 Fremont St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T09:55:33Z",
+                "source": "CallCenter",
+                "event": "Customer complaint: WiFi down, 100 1st St, ZIP 94105",
+                "severity": "Medium"
+              },
+              {
+                "timestamp": "2024-06-07T10:01:23Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: loss of signal, 500 Howard St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:03:12Z",
+                "source": "MobileApp",
+                "event": "Customer complaint: internet outage, 55 2nd St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:08:44Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: connectivity issue, 250 Howard St, ZIP 94105",
+                "severity": "Medium"
+              },
+              {
+                "timestamp": "2024-06-07T10:13:29Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: service unavailable, 388 Market St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:15:20Z",
+                "source": "CallCenter",
+                "event": "Customer complaint: unable to make calls, 425 Market St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:17:11Z",
+                "source": "MobileApp",
+                "event": "Customer complaint: no data, 100 Spear St, ZIP 94105",
+                "severity": "Medium"
+              },
+              {
+                "timestamp": "2024-06-07T10:22:10Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: total blackout, 315 Montgomery St, ZIP 94105",
+                "severity": "Critical"
+              },
+              {
+                "timestamp": "2024-06-07T10:27:38Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: unable to connect, 181 2nd St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:31:59Z",
+                "source": "MobileApp",
+                "event": "Customer complaint: signal lost, 333 Market St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:35:14Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: call failures, 360 Spear St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:39:28Z",
+                "source": "CallCenter",
+                "event": "Customer complaint: internet interruption, 425 Mission St, ZIP 94105",
+                "severity": "Medium"
+              },
+              {
+                "timestamp": "2024-06-07T10:45:11Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: cannot access service, 221 Howard St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:48:42Z",
+                "source": "MobileApp",
+                "event": "Customer complaint: frequent disconnects, 201 Mission St, ZIP 94105",
+                "severity": "High"
+              },
+              {
+                "timestamp": "2024-06-07T10:50:02Z",
+                "source": "CustomerCarePortal",
+                "event": "Customer complaint: outage ongoing, 101 Mission St, ZIP 94105",
+                "severity": "Critical"
+              }
+            ],
+            "count": 23
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Check_Service_Outage_By_Location with the provided parameters.",
+        "tool_call": {
+          "tool": "Check_Service_Outage_By_Location",
+          "parameters": {
+            "location": {
+              "address": "",
+              "zip_code": "94105"
+            },
+            "service_type": "power"
+          },
+          "response": {
+            "outages": [
+              {
+                "outage_id": "GT-3A-201",
+                "status": "Ongoing",
+                "type": "Power Outage",
+                "start_time": "2024-06-07T09:28:00Z",
+                "estimated_end_time": "2024-06-07T13:00:00Z"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=CustomerCarePortal OR source=CallCenter OR source=MobileApp AND zip_code=94105 AND (event=\"service outage\" OR event=\"no signal\" OR event=\"internet down\" OR event=\"loss of connectivity\" OR event=\"outage detected\" OR event=\"unable to access VPN\" OR event=\"dropped calls\" OR event=\"no cellular service\" OR event=\"WiFi down\" OR event=\"loss of signal\" OR event=\"internet outage\" OR event=\"connectivity issue\" OR event=\"service unavailable\" OR event=\"unable to make calls\" OR event=\"no data\" OR event=\"total blackout\" OR event=\"unable to connect\" OR event=\"signal lost\" OR event=\"call failures\" OR event=\"internet interruption\" OR event=\"cannot access service\" OR event=\"frequent disconnects\" OR event=\"outage ongoing\")",
+        "index": "telecom_customer_complaints",
+        "timerange": "2024-06-07T09:00:00Z to 2024-06-07T11:00:00Z",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-07T09:31:12Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: service outage reported at 345 Howard St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T09:34:10Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: no signal, office at 401 Mission St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T09:39:08Z",
+            "source": "MobileApp",
+            "event": "Customer complaint: internet down, 221 Main St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T09:42:54Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: loss of connectivity, 180 Howard St, ZIP 94105",
+            "severity": "Medium"
+          },
+          {
+            "timestamp": "2024-06-07T09:46:30Z",
+            "source": "CallCenter",
+            "event": "Customer complaint: outage detected, 575 Market St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T09:48:23Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: unable to access VPN, 50 Fremont St, ZIP 94105",
+            "severity": "Medium"
+          },
+          {
+            "timestamp": "2024-06-07T09:50:11Z",
+            "source": "MobileApp",
+            "event": "Customer complaint: dropped calls, 101 2nd St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T09:53:05Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: no cellular service, 199 Fremont St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T09:55:33Z",
+            "source": "CallCenter",
+            "event": "Customer complaint: WiFi down, 100 1st St, ZIP 94105",
+            "severity": "Medium"
+          },
+          {
+            "timestamp": "2024-06-07T10:01:23Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: loss of signal, 500 Howard St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:03:12Z",
+            "source": "MobileApp",
+            "event": "Customer complaint: internet outage, 55 2nd St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:08:44Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: connectivity issue, 250 Howard St, ZIP 94105",
+            "severity": "Medium"
+          },
+          {
+            "timestamp": "2024-06-07T10:13:29Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: service unavailable, 388 Market St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:15:20Z",
+            "source": "CallCenter",
+            "event": "Customer complaint: unable to make calls, 425 Market St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:17:11Z",
+            "source": "MobileApp",
+            "event": "Customer complaint: no data, 100 Spear St, ZIP 94105",
+            "severity": "Medium"
+          },
+          {
+            "timestamp": "2024-06-07T10:22:10Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: total blackout, 315 Montgomery St, ZIP 94105",
+            "severity": "Critical"
+          },
+          {
+            "timestamp": "2024-06-07T10:27:38Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: unable to connect, 181 2nd St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:31:59Z",
+            "source": "MobileApp",
+            "event": "Customer complaint: signal lost, 333 Market St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:35:14Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: call failures, 360 Spear St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:39:28Z",
+            "source": "CallCenter",
+            "event": "Customer complaint: internet interruption, 425 Mission St, ZIP 94105",
+            "severity": "Medium"
+          },
+          {
+            "timestamp": "2024-06-07T10:45:11Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: cannot access service, 221 Howard St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:48:42Z",
+            "source": "MobileApp",
+            "event": "Customer complaint: frequent disconnects, 201 Mission St, ZIP 94105",
+            "severity": "High"
+          },
+          {
+            "timestamp": "2024-06-07T10:50:02Z",
+            "source": "CustomerCarePortal",
+            "event": "Customer complaint: outage ongoing, 101 Mission St, ZIP 94105",
+            "severity": "Critical"
+          }
+        ],
+        "count": 23
+      }
+    },
+    {
+      "tool": "Check_Service_Outage_By_Location",
+      "parameters": {
+        "location": {
+          "address": "",
+          "zip_code": "94105"
+        },
+        "service_type": "power"
+      },
+      "response": {
+        "outages": [
+          {
+            "outage_id": "GT-3A-201",
+            "status": "Ongoing",
+            "type": "Power Outage",
+            "start_time": "2024-06-07T09:28:00Z",
+            "estimated_end_time": "2024-06-07T13:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}

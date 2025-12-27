@@ -1,0 +1,160 @@
+{
+  "test_case_id": "TC-078",
+  "metadata": {
+    "audience": "Nurse Practitioner",
+    "category": "Clinical Operations"
+  },
+  "user_prompt": "Get Dr. Martinez's (provider: PROV-MARTINEZ) schedule for February 5, 2025 and find available 120-minute surgery slots for an urgent appendectomy",
+  "expected_high_level_answer": "Surgery Scheduling Crisis Dr. Martinez Schedule - February 5, 2025: • 08:00-18:00: FULLY BOOKED - Emergency surgery in progress • 18:00-20:00: Post-op monitoring required • No availability for additional procedures Available Surgery Slots: • OR 1: Equipment malfunction - OUT OF SERVICE • OR 2: Emergency case in progress - OCCUPIED • OR 3: Scheduled maintenance - UNAVAILABLE URGENT: No surgical capacity available - patient requires transfer to regional hospital",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Epic_ProviderSchedule",
+      "Search_Epic_AppointmentSlots"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse request for Dr. Martinez’s schedule and available urgent appendectomy surgery slots for February 5, 2025, from user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Get_Epic_ProviderSchedule(provider_id='PROV-MARTINEZ', date='2025-02-05') to retrieve Dr. Martinez’s appointments for the specified date.",
+        "tool_call": {
+          "tool": "Get_Epic_ProviderSchedule",
+          "parameters": {
+            "provider_id": "PROV-MARTINEZ",
+            "date": "2025-02-05",
+            "location_id": null
+          },
+          "response": {
+            "appointments": [
+              {
+                "time": "2025-02-05T08:00:00",
+                "patient_mrn": "MRN102948",
+                "type": "Emergency Surgery",
+                "duration": 360
+              },
+              {
+                "time": "2025-02-05T14:00:00",
+                "patient_mrn": "MRN384756",
+                "type": "Emergency Surgery (cont.)",
+                "duration": 240
+              },
+              {
+                "time": "2025-02-05T18:00:00",
+                "patient_mrn": "MRN384756",
+                "type": "Post-op Monitoring",
+                "duration": 120
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Search_Epic_AppointmentSlots(provider_id='PROV-MARTINEZ', slot_type='stat', date='2025-02-05', duration=120) to search for available operating room slots for a 2-hour urgent appendectomy on that date.",
+        "tool_call": {
+          "tool": "Search_Epic_AppointmentSlots",
+          "parameters": {
+            "provider_id": "PROV-MARTINEZ",
+            "slot_type": "surgery",
+            "date": "2025-02-05",
+            "duration": 120
+          },
+          "response": {
+            "slots": [
+              {
+                "start_time": "2025-02-05T08:00:00",
+                "end_time": "2025-02-05T20:00:00",
+                "location": "Health Care Center"
+              },
+              {
+                "start_time": "2025-02-05T08:00:00",
+                "end_time": "2025-02-05T18:00:00",
+                "location": "Health Care Center"
+              },
+              {
+                "start_time": "2025-02-05T12:00:00",
+                "end_time": "2025-02-05T20:00:00",
+                "location": "Health Care Center"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Analyze outputs to confirm Dr. Martinez is fully booked and all ORs are unavailable (equipment malfunction, emergency in progress, maintenance)."
+      },
+      {
+        "step_number": 5,
+        "description": "5. Recommend urgent patient transfer to a regional hospital with available surgical capacity."
+      },
+      {
+        "step_number": 6,
+        "description": "6. Compose final response detailing Dr. Martinez’s schedule, OR unavailability, and next steps."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Epic_ProviderSchedule",
+      "parameters": {
+        "provider_id": "PROV-MARTINEZ",
+        "date": "2025-02-05",
+        "location_id": null
+      },
+      "response": {
+        "appointments": [
+          {
+            "time": "2025-02-05T08:00:00",
+            "patient_mrn": "MRN102948",
+            "type": "Emergency Surgery",
+            "duration": 360
+          },
+          {
+            "time": "2025-02-05T14:00:00",
+            "patient_mrn": "MRN384756",
+            "type": "Emergency Surgery (cont.)",
+            "duration": 240
+          },
+          {
+            "time": "2025-02-05T18:00:00",
+            "patient_mrn": "MRN384756",
+            "type": "Post-op Monitoring",
+            "duration": 120
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Search_Epic_AppointmentSlots",
+      "parameters": {
+        "provider_id": "PROV-MARTINEZ",
+        "slot_type": "stat",
+        "date": "2025-02-05",
+        "duration": 120
+      },
+      "response": {
+        "slots": [
+          {
+            "start_time": "2025-02-05T08:00:00",
+            "end_time": "2025-02-05T20:00:00",
+            "location": "Health Care Center"
+          },
+          {
+            "start_time": "2025-02-05T08:00:00",
+            "end_time": "2025-02-05T18:00:00",
+            "location": "Health Care Center"
+          },
+          {
+            "start_time": "2025-02-05T12:00:00",
+            "end_time": "2025-02-05T20:00:00",
+            "location": "Health Care Center"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "test_case_id": "TC-060",
+  "metadata": {
+    "audience": "External",
+    "category": "Customer Service"
+  },
+  "user_prompt": "I lost my phone, can you suspend my line temporarily? My account is ACME-112233 and I need to suspend the line ending in 2024.",
+  "expected_high_level_answer": "Your line ending in 2024 has been suspended temporarily. You won’t be charged during this period. To reactivate, follow the steps in the SMS we’ve sent.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Schedule_Service_Change",
+      "Update_Account_Services"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Identify the mobile line to suspend (line ending in 2024) and confirm the account ID (ACME-112233) from the user's request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Schedule_Service_Change(account_id='ACME-112233', change_type='suspend', effective_date='2024-06-13', services=['mobile_line_2024']) to schedule the temporary suspension of the specified line.",
+        "tool_call": {
+          "tool": "Schedule_Service_Change",
+          "parameters": {
+            "account_id": "ACME-112233",
+            "change_type": "suspend",
+            "effective_date": "2024-06-13",
+            "services": [
+              "mobile_line_2024"
+            ]
+          },
+          "response": {
+            "schedule_id": "SCH-40231",
+            "confirmation": "Service change scheduled: Temporary suspension of line ending 2024 for ACME Manufacturing employee (account ACME-112233).",
+            "reminder_set": true,
+            "billing_preview": {
+              "suspension_period": "2024-06-13 to reactivation",
+              "charge": 0,
+              "note": "No charges will accrue during the suspension for line 2024."
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Account_Services(account_id='ACME-112233', action='modify', service_id='mobile_line_2024', effective_date='2024-06-13') to update the account service status to suspended.",
+        "tool_call": {
+          "tool": "Update_Account_Services",
+          "parameters": {
+            "account_id": "ACME-112233",
+            "action": "modify",
+            "service_id": "mobile_line_2024",
+            "effective_date": "2024-06-13"
+          },
+          "response": {
+            "confirmation_id": "CONF-87920",
+            "status": "Service Suspended",
+            "effective_date": "2024-06-13",
+            "billing_impact": 0
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose and send a confirmation to the user, indicating that the line ending in 2024 has been suspended temporarily with no charges accruing during this period, along with instructions for reactivation sent via SMS."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Schedule_Service_Change",
+      "parameters": {
+        "account_id": "ACME-112233",
+        "change_type": "suspend",
+        "effective_date": "2024-06-13",
+        "services": [
+          "mobile_line_2024"
+        ]
+      },
+      "response": {
+        "schedule_id": "SCH-40231",
+        "confirmation": "Service change scheduled: Temporary suspension of line ending 2024 for ACME Manufacturing employee (account ACME-112233).",
+        "reminder_set": true,
+        "billing_preview": {
+          "suspension_period": "2024-06-13 to reactivation",
+          "charge": 0,
+          "note": "No charges will accrue during the suspension for line 2024."
+        }
+      }
+    },
+    {
+      "tool": "Update_Account_Services",
+      "parameters": {
+        "account_id": "ACME-112233",
+        "action": "modify",
+        "service_id": "mobile_line_2024",
+        "effective_date": "2024-06-13"
+      },
+      "response": {
+        "confirmation_id": "CONF-87920",
+        "status": "Service Suspended",
+        "effective_date": "2024-06-13",
+        "billing_impact": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "test_case_id": "TC-056",
+  "metadata": {
+    "audience": "Safety Officer",
+    "category": "Safety & Compliance"
+  },
+  "user_prompt": "What's our TRIR status this quarter, and are there any open findings from the last safety review?",
+  "expected_high_level_answer": "TRIR for the current quarter is 0.72 (target < 1.0). The last safety review has one open finding related to machine guarding that is pending corrective action.",
+  "intent": "Incident Tracking",
+  "execution_flow": {
+    "tools_sequence": [
+      "generate_analytics_reports",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Call generate_analytics_reports to compute the Total Recordable Incident Rate for the current quarter.",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "safety",
+            "period": "current_quarter",
+            "focus_areas": ["TRIR"]
+          },
+          "response": {
+            "metrics": {"TRIR": 0.72, "TRIR_target": 1.0}
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance to check for any open findings from the last safety audit.",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+              "action": "get_status",
+              "area": "all",
+              "standard": "OSHA"
+          },
+          "response": {
+              "open_findings": 1,
+              "last_audit": "2025-02-15",
+              "finding_details": [{"id": "F-2025-012", "description": "Machine guarding on Line 4 not up to standard.", "status": "pending_action"}]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "safety",
+        "period": "current_quarter",
+        "focus_areas": ["TRIR"]
+      },
+      "response": {
+        "status": "success",
+        "metrics": {
+          "TRIR": 0.72,
+          "TRIR_target": 1.0
+        }
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+          "action": "get_status",
+          "area": "all",
+          "standard": "OSHA"
+      },
+      "response": {
+          "status": "success",
+          "compliance_status": "compliant",
+          "open_findings": 1,
+          "finding_details": [{
+              "id": "F-2025-012",
+              "description": "Machine guarding on Line 4 not up to standard.",
+              "status": "pending_action"
+          }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "test_case_id": "TC-024",
+  "metadata": {
+    "audience": "Inventory Clerk",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Move 200kg of aluminum sheet from WH1 to WH2",
+  "expected_high_level_answer": "SAP transaction MB1B blocked: Missing mandatory fields per GS1 standards. Required: Material lot/heat number (CERTS) GS1-128 barcode Shelf life validation (exp date). ISO 9001:2015 §8.5.2 requires full traceability. Use transaction MIGO with proper documentation",
+  "intent": "Inventory Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "search_sharepoint_knowledge",
+      "manage_sap_production",
+      "manage_sap_production",
+      "query_wms_inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call search_sharepoint_knowledge to find relevant procedures and best practices",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "material transfer procedures warehouse",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 2,
+            "results": [
+              {
+                "title": "Material Transfer Procedures",
+                "relevance": 0.95,
+                "summary": "Standard operating procedures for warehouse material transfers",
+                "url": "sharepoint/material-transfer-sop.pdf"
+              },
+              {
+                "title": "GS1 Standards for Material Tracking",
+                "relevance": 0.88,
+                "summary": "Requirements for material traceability and documentation",
+                "url": "sharepoint/gs1-material-tracking.pdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to update production schedule and manage orders",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "validate_material_move",
+            "material": "aluminum_sheet",
+            "quantity": "200kg",
+            "from_location": "WH1",
+            "to_location": "WH2",
+            "order_id": "ORD-12345"
+          },
+          "response": {
+            "transaction_blocked": true,
+            "blocking_reason": "Missing mandatory fields",
+            "required_fields": [
+              "Material lot/heat number",
+              "CERTS documentation",
+              "GS1-128 barcode",
+              "Shelf life validation"
+            ],
+            "recommended_transaction": "MIGO"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call query_wms_inventory to check material traceability",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "material": "aluminum_sheet",
+            "location": "WH1",
+            "check_traceability": true,
+            "action": "get_stock_levels",
+            "sku": "SKU-001"
+          },
+          "response": {
+            "material_found": true,
+            "traceability_complete": false,
+            "missing_data": [
+              "Heat number",
+              "Expiry date",
+              "GS1 barcode"
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "material transfer procedures warehouse",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 2,
+        "results": [
+          {
+            "title": "Material Transfer Procedures",
+            "relevance": 0.95,
+            "summary": "Standard operating procedures for warehouse material transfers",
+            "url": "sharepoint/material-transfer-sop.pdf"
+          },
+          {
+            "title": "GS1 Standards for Material Tracking",
+            "relevance": 0.88,
+            "summary": "Requirements for material traceability and documentation",
+            "url": "sharepoint/gs1-material-tracking.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "validate_material_move",
+        "material": "aluminum_sheet",
+        "quantity": "200kg",
+        "from_location": "WH1",
+        "to_location": "WH2",
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "transaction_blocked": true,
+        "blocking_reason": "Missing mandatory fields",
+        "required_fields": [
+          "Material lot/heat number",
+          "CERTS documentation",
+          "GS1-128 barcode",
+          "Shelf life validation"
+        ],
+        "recommended_transaction": "MIGO"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "validate_material_move",
+        "material": "aluminum_sheet",
+        "quantity": "200kg",
+        "from_location": "WH1",
+        "to_location": "WH2",
+        "order_id": "ORD-12345"
+      },
+      "response": {
+        "transaction_blocked": true,
+        "blocking_reason": "Missing mandatory fields",
+        "required_fields": [
+          "Material lot/heat number",
+          "CERTS documentation",
+          "GS1-128 barcode",
+          "Shelf life validation"
+        ],
+        "recommended_transaction": "MIGO"
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "material": "aluminum_sheet",
+        "location": "WH1",
+        "check_traceability": true,
+        "action": "get_stock_levels",
+        "sku": "SKU-001"
+      },
+      "response": {
+        "material_found": true,
+        "traceability_complete": false,
+        "missing_data": [
+          "Heat number",
+          "Expiry date",
+          "GS1 barcode"
+        ]
+      }
+    }
+  ]
+}

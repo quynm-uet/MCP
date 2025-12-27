@@ -1,0 +1,1066 @@
+[
+  {
+    "function_name": "workday_api.get_employee",
+    "app": "Workday HRIS",
+    "summary": "Retrieve employee profile and organizational details by email.",
+    "description": "Fetches complete employee profile data from Workday including level, department, role, manager relationship, office location, tenure, and employment status. This is typically the first call in any workflow to establish employee context and determine appropriate routing.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "employee_id", "type": "string", "required": true, "explanation": "Workday employee ID (format: WD-######)." },
+      { "name": "email", "type": "string", "required": true, "explanation": "Corporate email address." },
+      { "name": "full_name", "type": "string", "required": true, "explanation": "Employee's full name." },
+      { "name": "level", "type": "integer", "required": true, "explanation": "Employee level (1-8+)." },
+      { "name": "department", "type": "enum.department", "required": true, "explanation": "Department enum value." },
+      { "name": "role", "type": "string", "required": true, "explanation": "Job title/role." },
+      { "name": "office_location", "type": "enum.office_location", "required": true, "explanation": "Office location or remote." },
+      { "name": "start_date", "type": "string", "required": true, "explanation": "Employment start date in ISO 8601 format (e.g., 2023-01-15T00:00:00Z)." },
+      { "name": "manager_id", "type": "string", "required": false, "explanation": "Manager's Workday ID." },
+      { "name": "employment_status", "type": "enum.employment_status", "required": true, "explanation": "Current employment status." },
+      { "name": "is_contractor", "type": "boolean", "required": true, "explanation": "Whether employee is a contractor." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Employee found and returned successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "No employee found with the provided email." }
+    ],
+    "example_call": "workday_api.get_employee(email='john.smith@vdb.com')",
+    "call_instructions": "Use as the first step in most workflows to retrieve employee context including level, department, and manager for approval routing decisions.",
+    "implementation_instructions": "Query employees table WHERE email = ? and return the complete employee record including all fields."
+  },
+  {
+    "function_name": "workday_api.get_manager_chain",
+    "app": "Workday HRIS",
+    "summary": "Retrieve the reporting hierarchy for an employee.",
+    "description": "Returns the management chain for a given employee including direct manager, skip-level manager, and department head. Used to determine approval routing for multi-level approval workflows.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "manager_chain", "type": "array<object>", "required": true, "explanation": "Array of manager records in hierarchical order, each containing employee_id, email, full_name, level, department, and role." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Manager chain retrieved successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "workday_api.get_manager_chain(email='john.smith@vdb.com')",
+    "call_instructions": "Use when you need to identify approvers at multiple levels (manager, director, VP) for approval workflows.",
+    "implementation_instructions": "Starting from the employee, traverse the manager_id relationships in the employees table to build the full reporting chain up to top level."
+  },
+  {
+    "function_name": "workday_api.get_org_structure",
+    "app": "Workday HRIS",
+    "summary": "Retrieve all direct reports for a manager.",
+    "description": "Returns list of employees who report directly to the specified manager. Used for organizational context and team-based access provisioning.",
+    "input_schema": [
+      { "name": "manager_email", "type": "string", "required": true, "example": "sarah.jones@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "direct_reports", "type": "array<object>", "required": true, "explanation": "Array of employee records who report to this manager." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Direct reports retrieved successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Manager not found." }
+    ],
+    "example_call": "workday_api.get_org_structure(manager_email='sarah.jones@vdb.com')",
+    "call_instructions": "Use when needing to understand team composition or for bulk operations affecting a manager's team.",
+    "implementation_instructions": "Query employees table WHERE manager_id = (SELECT id FROM employees WHERE email = ?) and return all matching records."
+  },
+  {
+    "function_name": "okta_api.provision_access",
+    "app": "Okta Identity Management",
+    "summary": "Grant application access to an employee via Okta SSO.",
+    "description": "Provisions access to a specified application for an employee through Okta. Creates the appropriate SSO assignment with the specified access level. This is the primary mechanism for granting access to most business applications.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "app_name", "type": "string", "required": true, "example": "Salesforce" },
+      { "name": "access_level", "type": "enum.generic_access_level", "required": true, "example": "read_only" }
+    ],
+    "output_schema": [
+      { "name": "app_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: OAA-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found in Okta directory." },
+      { "code": 409, "meaning": "Employee already has access to this application." }
+    ],
+    "example_call": "okta_api.provision_access(email='john.smith@vdb.com', app_name='Salesforce', access_level='read_only')",
+    "call_instructions": "Use to grant SSO-integrated application access. Always check current access first with okta_api.check_access to avoid duplicates.",
+    "implementation_instructions": "Insert new record into okta_app_access table with employee_id (lookup by email), app_name, access_level, granted_at=now, granted_by='system', is_active=true. Return 409 if active record already exists for this employee+app combination."
+  },
+  {
+    "function_name": "okta_api.check_access",
+    "app": "Okta Identity Management",
+    "summary": "Verify current application access status for an employee.",
+    "description": "Checks whether an employee has access to a specific application through Okta SSO and returns the current access level if granted.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "app_name", "type": "string", "required": true, "example": "Salesforce" }
+    ],
+    "output_schema": [
+      { "name": "has_access", "type": "boolean", "required": true, "explanation": "Whether the employee currently has active access." },
+      { "name": "access_level", "type": "enum.generic_access_level", "required": false, "explanation": "Current access level if access exists." },
+      { "name": "granted_at", "type": "string", "required": false, "explanation": "When access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "okta_api.check_access(email='john.smith@vdb.com', app_name='Salesforce')",
+    "call_instructions": "Use before provisioning access to verify current state and avoid duplicate provisioning attempts.",
+    "implementation_instructions": "Query okta_app_access table WHERE employee_id = (lookup by email) AND app_name = ? AND is_active = true. Return has_access=true with details if found, has_access=false if not found."
+  },
+  {
+    "function_name": "okta_api.revoke_access",
+    "app": "Okta Identity Management",
+    "summary": "Remove application access for an employee.",
+    "description": "Revokes an employee's access to a specific application through Okta SSO. Used for offboarding, role changes, or security-related access removal.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "app_name", "type": "string", "required": true, "example": "Salesforce" }
+    ],
+    "output_schema": [
+      { "name": "revoked", "type": "boolean", "required": true, "explanation": "Whether access was successfully revoked." },
+      { "name": "revoked_at", "type": "string", "required": true, "explanation": "Timestamp of revocation in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access revoked successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "No active access found to revoke." }
+    ],
+    "example_call": "okta_api.revoke_access(email='john.smith@vdb.com', app_name='Salesforce')",
+    "call_instructions": "Use for access removal during offboarding or when access is no longer needed. Verify access exists before calling.",
+    "implementation_instructions": "Update okta_app_access table SET is_active=false, revoked_at=now WHERE employee_id = (lookup by email) AND app_name = ? AND is_active = true."
+  },
+  {
+    "function_name": "okta_api.get_user_groups",
+    "app": "Okta Identity Management",
+    "summary": "List all Okta group memberships for an employee.",
+    "description": "Returns all active Okta group memberships for an employee, including BI access groups, security groups, and department groups.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "groups", "type": "array<object>", "required": true, "explanation": "Array of group membership records containing group_name and added_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Groups retrieved successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "okta_api.get_user_groups(email='john.smith@vdb.com')",
+    "call_instructions": "Use to check BI dashboard group membership or other group-based access before provisioning.",
+    "implementation_instructions": "Query okta_group_memberships table WHERE employee_id = (lookup by email) AND is_active = true and return all group_name values."
+  },
+  {
+    "function_name": "okta_api.add_to_group",
+    "app": "Okta Identity Management",
+    "summary": "Add an employee to an Okta group.",
+    "description": "Adds an employee to a specified Okta group, commonly used for BI dashboard access groups and role-based access control.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "group_name", "type": "string", "required": true, "example": "bi_marketing_viewers" }
+    ],
+    "output_schema": [
+      { "name": "membership_id", "type": "string", "required": true, "explanation": "Unique identifier for the group membership (format: OGM-########)." },
+      { "name": "added_at", "type": "string", "required": true, "explanation": "Timestamp when added to group in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Successfully added to group." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee or group not found." },
+      { "code": 409, "meaning": "Employee is already a member of this group." }
+    ],
+    "example_call": "okta_api.add_to_group(email='john.smith@vdb.com', group_name='bi_marketing_viewers')",
+    "call_instructions": "Use to grant BI dashboard access by adding to appropriate access group. Check current groups first to avoid duplicates.",
+    "implementation_instructions": "Insert into okta_group_memberships table with employee_id, group_name, added_at=now, added_by='system', is_active=true. Return 409 if active membership already exists."
+  },
+  {
+    "function_name": "aws_access_api.provision_console_access",
+    "app": "AWS IAM",
+    "summary": "Grant AWS console access for a specific environment.",
+    "description": "Provisions AWS console access for an employee to a specific environment (development, staging, or production) with the specified access level. Production access is typically temporary and requires additional approval.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "environment", "type": "enum.aws_environment", "required": true, "example": "staging" },
+      { "name": "access_level", "type": "enum.aws_access_level", "required": true, "example": "read_only" },
+      { "name": "is_temporary", "type": "boolean", "required": false, "example": true },
+      { "name": "expires_at", "type": "string", "required": false, "example": "2024-12-10T18:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "aws_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: AWS-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "AWS access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 409, "meaning": "Employee already has active access to this environment." }
+    ],
+    "example_call": "aws_access_api.provision_console_access(email='john.smith@vdb.com', environment='production', access_level='read_only', is_temporary=true, expires_at='2024-12-10T18:00:00Z')",
+    "call_instructions": "For production access, always set is_temporary=true with appropriate expires_at. Check existing access first.",
+    "implementation_instructions": "Insert into aws_access table with employee_id, environment, access_level, granted_at=now, granted_by='system', is_temporary, expires_at, is_active=true. Return 409 if active access already exists for employee+environment."
+  },
+  {
+    "function_name": "aws_access_api.check_access",
+    "app": "AWS IAM",
+    "summary": "Check employee's current AWS access across all environments.",
+    "description": "Returns all active AWS console access for an employee across development, staging, and production environments including access levels and expiration dates.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "access_records", "type": "array<object>", "required": true, "explanation": "Array of AWS access records containing environment, access_level, is_temporary, expires_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "aws_access_api.check_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify current AWS access before provisioning or to audit employee access.",
+    "implementation_instructions": "Query aws_access table WHERE employee_id = (lookup by email) AND is_active = true and return all records."
+  },
+  {
+    "function_name": "aws_access_api.revoke_access",
+    "app": "AWS IAM",
+    "summary": "Remove AWS console access for a specific environment.",
+    "description": "Revokes an employee's AWS console access for a specific environment. Used for offboarding, security incidents, or when temporary access expires.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "environment", "type": "enum.aws_environment", "required": true, "example": "production" }
+    ],
+    "output_schema": [
+      { "name": "revoked", "type": "boolean", "required": true, "explanation": "Whether access was successfully revoked." },
+      { "name": "revoked_at", "type": "string", "required": true, "explanation": "Timestamp of revocation in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access revoked successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "No active access found to revoke." }
+    ],
+    "example_call": "aws_access_api.revoke_access(email='john.smith@vdb.com', environment='production')",
+    "call_instructions": "Use for access removal or when temporary access period ends.",
+    "implementation_instructions": "Update aws_access table SET is_active=false, revoked_at=now WHERE employee_id = (lookup by email) AND environment = ? AND is_active = true."
+  },
+  {
+    "function_name": "vpn_api.provision_vpn",
+    "app": "VPN Access Management",
+    "summary": "Grant VPN profile access to an employee.",
+    "description": "Provisions a specific VPN profile for an employee, enabling remote access to appropriate network segments based on their role and needs.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "vpn_profile", "type": "enum.vpn_profile", "required": true, "example": "engineer_dev" },
+      { "name": "is_temporary", "type": "boolean", "required": false, "example": false },
+      { "name": "expires_at", "type": "string", "required": false, "example": "2024-12-10T18:00:00Z" }
+    ],
+    "output_schema": [
+      { "name": "vpn_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the VPN access record (format: VPN-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when VPN access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "VPN access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 409, "meaning": "Employee already has this VPN profile." }
+    ],
+    "example_call": "vpn_api.provision_vpn(email='john.smith@vdb.com', vpn_profile='engineer_dev')",
+    "call_instructions": "Engineer_prod profile requires additional approval. Check existing profiles first.",
+    "implementation_instructions": "Insert into vpn_access table with employee_id, vpn_profile, granted_at=now, granted_by='system', is_temporary, expires_at, is_active=true. Return 409 if active record exists for employee+profile."
+  },
+  {
+    "function_name": "vpn_api.check_vpn_access",
+    "app": "VPN Access Management",
+    "summary": "Check employee's current VPN profile access.",
+    "description": "Returns all active VPN profiles for an employee including any temporary access and expiration dates.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "vpn_profiles", "type": "array<object>", "required": true, "explanation": "Array of VPN access records containing vpn_profile, is_temporary, expires_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "VPN access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "vpn_api.check_vpn_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify current VPN access before provisioning new profiles.",
+    "implementation_instructions": "Query vpn_access table WHERE employee_id = (lookup by email) AND is_active = true and return all records."
+  },
+  {
+    "function_name": "vpn_api.revoke_vpn",
+    "app": "VPN Access Management",
+    "summary": "Remove a VPN profile from an employee.",
+    "description": "Revokes a specific VPN profile from an employee. Used for offboarding, role changes, or security-related access removal.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "vpn_profile", "type": "enum.vpn_profile", "required": true, "example": "engineer_prod" }
+    ],
+    "output_schema": [
+      { "name": "revoked", "type": "boolean", "required": true, "explanation": "Whether the VPN profile was successfully revoked." },
+      { "name": "revoked_at", "type": "string", "required": true, "explanation": "Timestamp of revocation in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "VPN access revoked successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "No active VPN access found to revoke." }
+    ],
+    "example_call": "vpn_api.revoke_vpn(email='john.smith@vdb.com', vpn_profile='engineer_prod')",
+    "call_instructions": "Use for access removal during offboarding or when temporary access expires.",
+    "implementation_instructions": "Update vpn_access table SET is_active=false, revoked_at=now WHERE employee_id = (lookup by email) AND vpn_profile = ? AND is_active = true."
+  },
+  {
+    "function_name": "license_management_api.check_license_type",
+    "app": "Internal License Management System",
+    "summary": "Check the license pool type for a software product.",
+    "description": "Returns the license type for a software product, indicating whether it's an unlimited pool, limited pool, requires individual purchase, or is a standard enterprise license.",
+    "input_schema": [
+      { "name": "software_name", "type": "string", "required": true, "example": "Tableau" }
+    ],
+    "output_schema": [
+      { "name": "license_type", "type": "enum.license_type", "required": true, "explanation": "Type of license pool (standard, enterprise, individual, unlimited)." },
+      { "name": "license_id", "type": "string", "required": true, "explanation": "License pool ID (format: LIC-########)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "License type retrieved successfully." },
+      { "code": 400, "meaning": "Invalid software_name or missing required parameter." },
+      { "code": 404, "meaning": "Software not found in license inventory." }
+    ],
+    "example_call": "license_management_api.check_license_type(software_name='Tableau')",
+    "call_instructions": "Use before checking availability to understand the license model for a software product.",
+    "implementation_instructions": "Query software_licenses table WHERE software_name = ? and return license_type and id."
+  },
+  {
+    "function_name": "license_management_api.check_availability",
+    "app": "Internal License Management System",
+    "summary": "Check available license count for a software product.",
+    "description": "Returns the number of available licenses for a software product. For unlimited pools, returns null. For limited pools, calculates available count from total minus allocated.",
+    "input_schema": [
+      { "name": "software_name", "type": "string", "required": true, "example": "Tableau" }
+    ],
+    "output_schema": [
+      { "name": "available_licenses", "type": "integer", "required": false, "explanation": "Number of available licenses. Null for unlimited pools." },
+      { "name": "total_licenses", "type": "integer", "required": false, "explanation": "Total licenses in pool. Null for unlimited pools." },
+      { "name": "license_type", "type": "enum.license_type", "required": true, "explanation": "Type of license pool." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "License availability retrieved successfully." },
+      { "code": 400, "meaning": "Invalid software_name or missing required parameter." },
+      { "code": 404, "meaning": "Software not found in license inventory." }
+    ],
+    "example_call": "license_management_api.check_availability(software_name='Tableau')",
+    "call_instructions": "Use before allocating a license to ensure availability. A null available_licenses indicates unlimited pool.",
+    "implementation_instructions": "Query software_licenses table for total_licenses, then count active allocations in license_allocations table. Return available = total - allocated. For unlimited type, return available_licenses=null."
+  },
+  {
+    "function_name": "license_management_api.allocate_license",
+    "app": "Internal License Management System",
+    "summary": "Allocate a software license to an employee.",
+    "description": "Allocates a license from the pool to a specific employee. For limited pools, decrements available count. Creates allocation record for tracking.",
+    "input_schema": [
+      { "name": "software_name", "type": "string", "required": true, "example": "Tableau" },
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "allocation_id", "type": "string", "required": true, "explanation": "Unique identifier for the allocation (format: LAL-########)." },
+      { "name": "allocated_at", "type": "string", "required": true, "explanation": "Timestamp of allocation in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "License allocated successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Software or employee not found." },
+      { "code": 409, "meaning": "Employee already has a license for this software." },
+      { "code": 410, "meaning": "No licenses available in pool." }
+    ],
+    "example_call": "license_management_api.allocate_license(software_name='Tableau', email='john.smith@vdb.com')",
+    "call_instructions": "Check availability first for limited pools. Returns 410 if pool is exhausted.",
+    "implementation_instructions": "Lookup license_id from software_licenses, insert into license_allocations with license_id, employee_id, allocated_at=now, allocated_by='system', is_active=true. Return 410 if limited pool has no available licenses. Return 409 if employee already has active allocation."
+  },
+  {
+    "function_name": "license_management_api.get_cost",
+    "app": "Internal License Management System",
+    "summary": "Get the annual cost for a software license.",
+    "description": "Returns the annual per-license cost for a software product. Used for budget approval workflows and cost tracking.",
+    "input_schema": [
+      { "name": "software_name", "type": "string", "required": true, "example": "Tableau" }
+    ],
+    "output_schema": [
+      { "name": "annual_cost_per_license", "type": "integer", "required": false, "explanation": "Annual cost per license in USD. Null for free/bundled software." },
+      { "name": "license_type", "type": "enum.license_type", "required": true, "explanation": "Type of license." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Cost information retrieved successfully." },
+      { "code": 400, "meaning": "Invalid software_name or missing required parameter." },
+      { "code": 404, "meaning": "Software not found." }
+    ],
+    "example_call": "license_management_api.get_cost(software_name='Tableau')",
+    "call_instructions": "Use when cost approval is needed for license allocation.",
+    "implementation_instructions": "Query software_licenses table WHERE software_name = ? and return annual_cost_per_license and license_type."
+  },
+  {
+    "function_name": "asset_management_api.get_employee_devices",
+    "app": "Internal IT Asset Management System",
+    "summary": "List all hardware assets assigned to an employee.",
+    "description": "Returns all currently assigned hardware devices for an employee including laptops, monitors, docking stations, and accessories.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "devices", "type": "array<object>", "required": true, "explanation": "Array of device assignment records containing asset_id, device_type, device_model, assigned_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device list retrieved successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "asset_management_api.get_employee_devices(email='john.smith@vdb.com')",
+    "call_instructions": "Use to check current device assignments before processing replacement or new device requests.",
+    "implementation_instructions": "Query asset_assignments JOIN hardware_assets WHERE employee_id = (lookup by email) AND is_active = true and return device details."
+  },
+  {
+    "function_name": "asset_management_api.get_device_details",
+    "app": "Internal IT Asset Management System",
+    "summary": "Get detailed information for a specific hardware asset.",
+    "description": "Returns complete details for a hardware asset including model, purchase date, age, condition, and current assignment status.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "VDB-HW-12345" }
+    ],
+    "output_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "explanation": "Asset identifier." },
+      { "name": "device_type", "type": "enum.device_type", "required": true, "explanation": "Type of device." },
+      { "name": "device_model", "type": "string", "required": true, "explanation": "Model name." },
+      { "name": "purchase_date", "type": "string", "required": true, "explanation": "When the device was purchased in ISO 8601 format." },
+      { "name": "age_months", "type": "integer", "required": true, "explanation": "Device age in months." },
+      { "name": "condition", "type": "enum.device_condition", "required": true, "explanation": "Current device condition." },
+      { "name": "warehouse_location", "type": "enum.warehouse_location", "required": true, "explanation": "Location of the device." },
+      { "name": "is_assigned", "type": "boolean", "required": true, "explanation": "Whether device is currently assigned." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device details retrieved successfully." },
+      { "code": 400, "meaning": "Invalid asset_id format or missing required parameter." },
+      { "code": 404, "meaning": "Device not found." }
+    ],
+    "example_call": "asset_management_api.get_device_details(asset_id='VDB-HW-12345')",
+    "call_instructions": "Use to check device age for replacement eligibility or to verify device condition.",
+    "implementation_instructions": "Query hardware_assets WHERE id = ? and calculate age_months from purchase_date to now. Return complete device record."
+  },
+  {
+    "function_name": "asset_management_api.check_inventory",
+    "app": "Internal IT Asset Management System",
+    "summary": "Check hardware availability in inventory.",
+    "description": "Checks available count of a specific device type at a warehouse location. Used to determine if a device can be assigned immediately or needs procurement.",
+    "input_schema": [
+      { "name": "device_type", "type": "enum.device_type", "required": true, "example": "laptop_standard" },
+      { "name": "location", "type": "enum.warehouse_location", "required": true, "example": "sf" }
+    ],
+    "output_schema": [
+      { "name": "available_count", "type": "integer", "required": true, "explanation": "Number of devices available for assignment." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Inventory check completed successfully." },
+      { "code": 400, "meaning": "Invalid device_type or location parameter." }
+    ],
+    "example_call": "asset_management_api.check_inventory(device_type='laptop_standard', location='sf')",
+    "call_instructions": "Use before assigning a device to ensure availability. If count is 0, initiate procurement order.",
+    "implementation_instructions": "Count records in hardware_assets WHERE device_type = ? AND warehouse_location = ? AND is_assigned = false AND condition IN ('new', 'good')."
+  },
+  {
+    "function_name": "asset_management_api.assign_device",
+    "app": "Internal IT Asset Management System",
+    "summary": "Assign a hardware asset to an employee.",
+    "description": "Creates an assignment record linking a specific hardware asset to an employee. Updates the asset status to assigned.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "asset_id", "type": "string", "required": true, "example": "VDB-HW-12345" }
+    ],
+    "output_schema": [
+      { "name": "assignment_id", "type": "string", "required": true, "explanation": "Unique identifier for the assignment (format: ASN-########)." },
+      { "name": "assigned_at", "type": "string", "required": true, "explanation": "Timestamp of assignment in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device assigned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee or device not found." },
+      { "code": 409, "meaning": "Device is already assigned to another employee." }
+    ],
+    "example_call": "asset_management_api.assign_device(email='john.smith@vdb.com', asset_id='VDB-HW-12345')",
+    "call_instructions": "Check inventory first to ensure device availability. Returns 409 if device is already assigned.",
+    "implementation_instructions": "Insert into asset_assignments with asset_id, employee_id, assigned_at=now, assigned_by='system', is_active=true. Update hardware_assets SET is_assigned=true WHERE id = asset_id. Return 409 if device is_assigned=true."
+  },
+  {
+    "function_name": "asset_management_api.retire_device",
+    "app": "Internal IT Asset Management System",
+    "summary": "Mark a device for return/retirement.",
+    "description": "Marks a hardware asset as returned and updates the assignment record. Used when devices are replaced, employees offboard, or devices are retired.",
+    "input_schema": [
+      { "name": "asset_id", "type": "string", "required": true, "example": "VDB-HW-12345" }
+    ],
+    "output_schema": [
+      { "name": "retired", "type": "boolean", "required": true, "explanation": "Whether the device was successfully marked for retirement." },
+      { "name": "returned_at", "type": "string", "required": true, "explanation": "Timestamp of return in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Device retired successfully." },
+      { "code": 400, "meaning": "Invalid asset_id format or missing required parameter." },
+      { "code": 404, "meaning": "Device not found or not currently assigned." }
+    ],
+    "example_call": "asset_management_api.retire_device(asset_id='VDB-HW-12345')",
+    "call_instructions": "Use when processing device replacement to return the old device.",
+    "implementation_instructions": "Update asset_assignments SET is_active=false, returned_at=now WHERE asset_id = ? AND is_active=true. Update hardware_assets SET is_assigned=false, condition='fair' WHERE id = ?."
+  },
+  {
+    "function_name": "approval_api.create_request",
+    "app": "Internal Approval Workflow Engine",
+    "summary": "Create a multi-level approval request.",
+    "description": "Creates an approval request in the workflow system and notifies the designated approver. Used for access requests, hardware purchases, data exports, and exceptions.",
+    "input_schema": [
+      { "name": "request_type", "type": "enum.approval_request_type", "required": true, "example": "access_request" },
+      { "name": "requester_email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "approver_email", "type": "string", "required": true, "example": "sarah.jones@vdb.com" },
+      { "name": "details", "type": "string", "required": true, "example": "Requesting Snowflake read-only access for Q4 reporting project" },
+      { "name": "urgency", "type": "enum.approval_urgency", "required": false, "example": "standard" },
+      { "name": "ticket_id", "type": "string", "required": false, "example": "TCK-00012345" }
+    ],
+    "output_schema": [
+      { "name": "approval_request_id", "type": "string", "required": true, "explanation": "Unique identifier for the approval request (format: APR-########)." },
+      { "name": "created_at", "type": "string", "required": true, "explanation": "Timestamp when the request was created in ISO 8601 format." },
+      { "name": "status", "type": "enum.approval_request_status", "required": true, "explanation": "Initial status (pending)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Approval request created successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Requester or approver not found." }
+    ],
+    "example_call": "approval_api.create_request(request_type='access_request', requester_email='john.smith@vdb.com', approver_email='sarah.jones@vdb.com', details='Snowflake access for reporting', urgency='standard', ticket_id='TCK-00012345')",
+    "call_instructions": "Use approver_lookup_api to determine the correct approver before creating the request. Link to ticket_id for tracking.",
+    "implementation_instructions": "Insert into approval_requests with request_type, requester_id (lookup by email), approver_id (lookup by email), status='pending', urgency, details, ticket_id, created_at=now."
+  },
+  {
+    "function_name": "approval_api.check_status",
+    "app": "Internal Approval Workflow Engine",
+    "summary": "Check the status of an approval request.",
+    "description": "Returns the current status of an approval request including approval/rejection decision and any feedback from the approver.",
+    "input_schema": [
+      { "name": "approval_request_id", "type": "string", "required": true, "example": "APR-00012345" }
+    ],
+    "output_schema": [
+      { "name": "status", "type": "enum.approval_request_status", "required": true, "explanation": "Current status (pending, approved, rejected)." },
+      { "name": "decided_at", "type": "string", "required": false, "explanation": "Timestamp of decision if completed in ISO 8601 format." },
+      { "name": "approver_feedback", "type": "string", "required": false, "explanation": "Feedback or notes from approver." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Status retrieved successfully." },
+      { "code": 400, "meaning": "Invalid approval_request_id format or missing required parameter." },
+      { "code": 404, "meaning": "Approval request not found." }
+    ],
+    "example_call": "approval_api.check_status(approval_request_id='APR-00012345')",
+    "call_instructions": "Use to check if pending approval has been completed before proceeding with provisioning.",
+    "implementation_instructions": "Query approval_requests WHERE id = ? and return status, decided_at, approver_feedback."
+  },
+  {
+    "function_name": "approver_lookup_api.get_manager",
+    "app": "Internal Approver Lookup Service",
+    "summary": "Get the direct manager for an employee.",
+    "description": "Returns the direct manager's email for an employee. Used to determine the first-level approver in approval workflows. Queries the employees table to find the manager relationship.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "manager_email", "type": "string", "required": true, "explanation": "Manager's corporate email from employees table." },
+      { "name": "manager_name", "type": "string", "required": true, "explanation": "Manager's full name from employees table." },
+      { "name": "manager_id", "type": "string", "required": true, "explanation": "Manager's Workday ID from employees table." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Manager found successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found or has no manager." }
+    ],
+    "example_call": "approver_lookup_api.get_manager(email='john.smith@vdb.com')",
+    "call_instructions": "Use to identify the manager approver for standard approval workflows.",
+    "implementation_instructions": "Query employees WHERE email = ? to get manager_id, then query employees WHERE id = manager_id to get manager details."
+  },
+  {
+    "function_name": "approver_lookup_api.get_security_contact",
+    "app": "Internal Approver Lookup Service",
+    "summary": "Get the security team approver contact.",
+    "description": "Returns the designated security team lead who handles security-related approvals for sensitive access requests. Queries the employees table to find the highest-level IT Security team member.",
+    "input_schema": [],
+    "output_schema": [
+      { "name": "security_contact_email", "type": "string", "required": true, "explanation": "Security team lead's email from employees table." },
+      { "name": "security_contact_name", "type": "string", "required": true, "explanation": "Security team lead's name from employees table." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Security contact retrieved successfully." }
+    ],
+    "example_call": "approver_lookup_api.get_security_contact()",
+    "call_instructions": "Use when security team approval is required for sensitive system access.",
+    "implementation_instructions": "Query employees WHERE department = 'it_security' AND level = (max level in it_security) to return the security team lead."
+  },
+  {
+    "function_name": "approver_lookup_api.get_contact_details",
+    "app": "Internal Approver Lookup Service",
+    "summary": "Check approver availability and get backup contact.",
+    "description": "Returns availability status for an approver and provides backup approver contact if the primary approver is on leave. Queries the employees table for employment status and manager information.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "sarah.jones@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "name", "type": "string", "required": true, "explanation": "Approver's full name from employees table." },
+      { "name": "availability_status", "type": "enum.availability_status", "required": true, "explanation": "Whether approver is available or on leave based on employment_status." },
+      { "name": "backup_approver_email", "type": "string", "required": false, "explanation": "Backup approver email (approver's manager) if primary is on leave." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Contact details retrieved successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Approver not found." }
+    ],
+    "example_call": "approver_lookup_api.get_contact_details(email='sarah.jones@vdb.com')",
+    "call_instructions": "Use after identifying the approver to check availability. Route to backup if on leave.",
+    "implementation_instructions": "Query employees WHERE email = ? for employment_status. If on_leave, find backup by querying the approver's manager. Return availability_status based on employment_status."
+  },
+  {
+    "function_name": "core_banking_api.check_access",
+    "app": "Internal Core Banking Platform",
+    "summary": "Verify employee's access level to core banking customer data.",
+    "description": "Checks whether an employee has access to the core banking platform and returns their current access level for customer account data.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "has_access", "type": "boolean", "required": true, "explanation": "Whether employee has any core banking access." },
+      { "name": "access_level", "type": "enum.generic_access_level", "required": false, "explanation": "Current access level if any." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "core_banking_api.check_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify access before attempting to retrieve customer account data.",
+    "implementation_instructions": "Query core_banking_access WHERE employee_id = (lookup by email) AND is_active = true and return access_level if found."
+  },
+  {
+    "function_name": "core_banking_api.get_customer_account",
+    "app": "Internal Core Banking Platform",
+    "summary": "Retrieve customer account summary for support purposes.",
+    "description": "Fetches customer account information for internal support purposes. All access is audit logged with the requesting employee's ID.",
+    "input_schema": [
+      { "name": "customer_id", "type": "string", "required": true, "example": "CUS-00012345" },
+      { "name": "requesting_employee_email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "customer_account_data", "type": "object", "required": true, "explanation": "Customer account summary object (structure varies based on employee access level)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Customer account retrieved successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 403, "meaning": "Employee does not have sufficient access to view customer data." },
+      { "code": 404, "meaning": "Customer not found." }
+    ],
+    "example_call": "core_banking_api.get_customer_account(customer_id='CUS-00012345', requesting_employee_email='john.smith@vdb.com')",
+    "call_instructions": "Employee must have core banking access. All calls are audit logged for compliance.",
+    "implementation_instructions": "Validate employee has active core_banking_access. Log the access request. Return customer account data scoped to employee's access_level. Return 403 if no access."
+  },
+  {
+    "function_name": "actimize_api.provision_access",
+    "app": "Actimize AML Platform",
+    "summary": "Grant Actimize transaction monitoring system access.",
+    "description": "Provisions access to the Actimize AML transaction monitoring platform for compliance team members at the specified access level.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "access_level", "type": "enum.actimize_access_level", "required": true, "example": "analyst" }
+    ],
+    "output_schema": [
+      { "name": "actimize_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: ACT-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Actimize access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 409, "meaning": "Employee already has Actimize access." }
+    ],
+    "example_call": "actimize_api.provision_access(email='john.smith@vdb.com', access_level='analyst')",
+    "call_instructions": "Primarily used for compliance team members. Check existing access first.",
+    "implementation_instructions": "Insert into actimize_access with employee_id, access_level, granted_at=now, granted_by='system', is_active=true. Return 409 if active access exists."
+  },
+  {
+    "function_name": "actimize_api.check_access",
+    "app": "Actimize AML Platform",
+    "summary": "Verify employee's Actimize access status.",
+    "description": "Checks whether an employee has access to the Actimize transaction monitoring system and returns their access level.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "has_access", "type": "boolean", "required": true, "explanation": "Whether employee has active Actimize access." },
+      { "name": "access_level", "type": "enum.actimize_access_level", "required": false, "explanation": "Current access level if any." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "actimize_api.check_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify compliance team member's access before processing related requests.",
+    "implementation_instructions": "Query actimize_access WHERE employee_id = (lookup by email) AND is_active = true."
+  },
+  {
+    "function_name": "quantivate_api.provision_access",
+    "app": "Quantivate Compliance Case Management",
+    "summary": "Grant Quantivate compliance case management access.",
+    "description": "Provisions access to the Quantivate compliance case management system at the specified role level.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "role", "type": "enum.quantivate_role", "required": true, "example": "case_manager" }
+    ],
+    "output_schema": [
+      { "name": "quantivate_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: QNT-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Quantivate access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 409, "meaning": "Employee already has Quantivate access." }
+    ],
+    "example_call": "quantivate_api.provision_access(email='john.smith@vdb.com', role='case_manager')",
+    "call_instructions": "Primarily used for compliance team members. Check existing access first.",
+    "implementation_instructions": "Insert into quantivate_access with employee_id, role, granted_at=now, granted_by='system', is_active=true. Return 409 if active access exists."
+  },
+  {
+    "function_name": "quantivate_api.check_access",
+    "app": "Quantivate Compliance Case Management",
+    "summary": "Verify employee's Quantivate access status.",
+    "description": "Checks whether an employee has access to the Quantivate case management system and returns their role.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "has_access", "type": "boolean", "required": true, "explanation": "Whether employee has active Quantivate access." },
+      { "name": "role", "type": "enum.quantivate_role", "required": false, "explanation": "Current role if any." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "quantivate_api.check_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify compliance team member's case management access.",
+    "implementation_instructions": "Query quantivate_access WHERE employee_id = (lookup by email) AND is_active = true."
+  },
+  {
+    "function_name": "quantivate_api.validate_case_id",
+    "app": "Quantivate Compliance Case Management",
+    "summary": "Validate a compliance case ID and return case details.",
+    "description": "Validates that a compliance case ID exists and returns its status and type. Used to verify case references in data access requests.",
+    "input_schema": [
+      { "name": "case_id", "type": "string", "required": true, "example": "COMP-1234567" }
+    ],
+    "output_schema": [
+      { "name": "is_valid", "type": "boolean", "required": true, "explanation": "Whether the case ID exists." },
+      { "name": "case_type", "type": "enum.compliance_case_type", "required": false, "explanation": "Type of compliance case." },
+      { "name": "status", "type": "enum.compliance_case_status", "required": false, "explanation": "Current case status." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Case validation completed." },
+      { "code": 400, "meaning": "Invalid case_id format or missing required parameter." },
+      { "code": 404, "meaning": "Case ID not found." }
+    ],
+    "example_call": "quantivate_api.validate_case_id(case_id='COMP-1234567')",
+    "call_instructions": "Use to validate compliance case references before granting investigation data access.",
+    "implementation_instructions": "Query compliance_cases WHERE id = ? and return case_type and status if found. Return is_valid=false if not found."
+  },
+  {
+    "function_name": "snowflake_api.provision_access",
+    "app": "Snowflake Data Warehouse",
+    "summary": "Grant Snowflake data warehouse access.",
+    "description": "Provisions access to Snowflake data warehouse with the specified role and optional database scope. Role determines access level from read-only to admin.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "warehouse_role", "type": "enum.snowflake_warehouse_role", "required": true, "example": "analyst" },
+      { "name": "database_name", "type": "string", "required": false, "example": "analytics_mart" },
+      { "name": "is_temporary", "type": "boolean", "required": false, "example": false },
+      { "name": "expires_at", "type": "string", "required": false, "example": "2024-12-31T23:59:59Z" }
+    ],
+    "output_schema": [
+      { "name": "snowflake_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: SNF-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Snowflake access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 409, "meaning": "Employee already has access with this role." }
+    ],
+    "example_call": "snowflake_api.provision_access(email='john.smith@vdb.com', warehouse_role='analyst', database_name='analytics_mart')",
+    "call_instructions": "For temporary access during incidents, set is_temporary=true with expires_at. Check existing access first.",
+    "implementation_instructions": "Insert into snowflake_access with employee_id, warehouse_role, database_name, granted_at=now, granted_by='system', is_temporary, expires_at, is_active=true. Return 409 if active access with same role exists."
+  },
+  {
+    "function_name": "snowflake_api.check_access",
+    "app": "Snowflake Data Warehouse",
+    "summary": "Check employee's Snowflake access.",
+    "description": "Returns all active Snowflake access records for an employee including warehouse roles and database scopes.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "access_records", "type": "array<object>", "required": true, "explanation": "Array of Snowflake access records containing warehouse_role, database_name, is_temporary, expires_at." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "snowflake_api.check_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify current data warehouse access before provisioning additional access.",
+    "implementation_instructions": "Query snowflake_access WHERE employee_id = (lookup by email) AND is_active = true and return all records."
+  },
+  {
+    "function_name": "snowflake_api.revoke_access",
+    "app": "Snowflake Data Warehouse",
+    "summary": "Remove Snowflake access for an employee.",
+    "description": "Revokes a specific Snowflake warehouse role from an employee. Used for offboarding, role changes, or when temporary access expires.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "warehouse_role", "type": "enum.snowflake_warehouse_role", "required": true, "example": "analyst" }
+    ],
+    "output_schema": [
+      { "name": "revoked", "type": "boolean", "required": true, "explanation": "Whether access was successfully revoked." },
+      { "name": "revoked_at", "type": "string", "required": true, "explanation": "Timestamp of revocation in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access revoked successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "No active access found to revoke." }
+    ],
+    "example_call": "snowflake_api.revoke_access(email='john.smith@vdb.com', warehouse_role='analyst')",
+    "call_instructions": "Use for access removal during offboarding or when temporary access expires.",
+    "implementation_instructions": "Update snowflake_access SET is_active=false, revoked_at=now WHERE employee_id = (lookup by email) AND warehouse_role = ? AND is_active = true."
+  },
+  {
+    "function_name": "bi_platform_api.provision_dashboard_access",
+    "app": "BI Platform (Tableau/Looker)",
+    "summary": "Grant access to a specific BI dashboard.",
+    "description": "Provisions access to a specific Tableau or Looker dashboard at the specified permission level (viewer, editor, admin).",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "platform", "type": "enum.bi_platform", "required": true, "example": "tableau" },
+      { "name": "dashboard_id", "type": "string", "required": true, "example": "DASH-001" },
+      { "name": "permission_level", "type": "enum.bi_permission_level", "required": true, "example": "viewer" }
+    ],
+    "output_schema": [
+      { "name": "bi_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: BIA-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Dashboard access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee or dashboard not found." },
+      { "code": 409, "meaning": "Employee already has access to this dashboard." }
+    ],
+    "example_call": "bi_platform_api.provision_dashboard_access(email='john.smith@vdb.com', platform='tableau', dashboard_id='DASH-001', permission_level='viewer')",
+    "call_instructions": "Dashboard access is typically managed via Okta groups. Use this for individual dashboard grants outside group membership.",
+    "implementation_instructions": "Insert into bi_dashboard_access with employee_id, platform, dashboard_id, permission_level, granted_at=now, granted_by='system', is_active=true. Return 409 if active access exists for employee+dashboard."
+  },
+  {
+    "function_name": "bi_platform_api.check_access",
+    "app": "BI Platform (Tableau/Looker)",
+    "summary": "Check employee's BI dashboard access.",
+    "description": "Returns all dashboards an employee can access on a specific BI platform, including permission levels.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "platform", "type": "enum.bi_platform", "required": true, "example": "tableau" }
+    ],
+    "output_schema": [
+      { "name": "accessible_dashboards", "type": "array<object>", "required": true, "explanation": "Array of dashboard access records containing dashboard_id, permission_level." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "bi_platform_api.check_access(email='john.smith@vdb.com', platform='tableau')",
+    "call_instructions": "Use to verify current dashboard access. Note that group-based access may not be reflected here.",
+    "implementation_instructions": "Query bi_dashboard_access WHERE employee_id = (lookup by email) AND platform = ? AND is_active = true."
+  },
+  {
+    "function_name": "bi_platform_api.get_dashboard_details",
+    "app": "BI Platform (Tableau/Looker)",
+    "summary": "Get metadata for a specific dashboard.",
+    "description": "Returns metadata about a dashboard including its name, data sources, and sensitivity classification.",
+    "input_schema": [
+      { "name": "platform", "type": "enum.bi_platform", "required": true, "example": "tableau" },
+      { "name": "dashboard_id", "type": "string", "required": true, "example": "DASH-001" }
+    ],
+    "output_schema": [
+      { "name": "dashboard_id", "type": "string", "required": true, "explanation": "Dashboard identifier." },
+      { "name": "dashboard_name", "type": "string", "required": true, "explanation": "Human-readable dashboard name." },
+      { "name": "data_sources", "type": "array<string>", "required": true, "explanation": "List of data sources used by the dashboard." },
+      { "name": "data_sensitivity", "type": "enum.data_sensitivity", "required": true, "explanation": "Sensitivity classification of the dashboard data." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Dashboard details retrieved successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Dashboard not found." }
+    ],
+    "example_call": "bi_platform_api.get_dashboard_details(platform='tableau', dashboard_id='DASH-001')",
+    "call_instructions": "Use to determine approval requirements based on dashboard data sensitivity.",
+    "implementation_instructions": "Query dashboard metadata registry by platform and dashboard_id. Return dashboard name, data sources array, and data_sensitivity classification."
+  },
+  {
+    "function_name": "admin_panel_api.check_access",
+    "app": "Internal Admin Panel",
+    "summary": "Check employee's admin panel access level.",
+    "description": "Verifies whether an employee has access to the internal admin panel for customer account management and returns their access level.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" }
+    ],
+    "output_schema": [
+      { "name": "has_access", "type": "boolean", "required": true, "explanation": "Whether employee has any admin panel access." },
+      { "name": "access_level", "type": "enum.generic_access_level", "required": false, "explanation": "Current access level (read_only, read_write, admin)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid email format or missing required parameter." },
+      { "code": 404, "meaning": "Employee not found." }
+    ],
+    "example_call": "admin_panel_api.check_access(email='john.smith@vdb.com')",
+    "call_instructions": "Use to verify admin panel access before processing customer-related requests.",
+    "implementation_instructions": "Query admin_panel_access WHERE employee_id = (lookup by email) AND is_active = true and return access_level if found."
+  },
+  {
+    "function_name": "admin_panel_api.provision_access",
+    "app": "Internal Admin Panel",
+    "summary": "Grant admin panel access for customer account management.",
+    "description": "Provisions access to the internal admin panel used for customer account management. Requires business justification for audit purposes.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "access_level", "type": "enum.generic_access_level", "required": true, "example": "read_only" },
+      { "name": "business_justification", "type": "string", "required": true, "example": "Customer support role requires account lookup capability" }
+    ],
+    "output_schema": [
+      { "name": "admin_panel_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: APA-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Admin panel access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee not found." },
+      { "code": 409, "meaning": "Employee already has admin panel access." }
+    ],
+    "example_call": "admin_panel_api.provision_access(email='john.smith@vdb.com', access_level='read_only', business_justification='Customer support role')",
+    "call_instructions": "Always provide business_justification for audit compliance. Check existing access first.",
+    "implementation_instructions": "Insert into admin_panel_access with employee_id, access_level, business_justification, granted_at=now, granted_by='system', is_active=true. Return 409 if active access exists."
+  },
+  {
+    "function_name": "github_api.check_repository_access",
+    "app": "GitHub Enterprise",
+    "summary": "Check employee's access to a specific GitHub repository.",
+    "description": "Verifies whether an employee has access to a specific GitHub repository and returns their access level.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "repository_name", "type": "string", "required": true, "example": "velocity-core-api" }
+    ],
+    "output_schema": [
+      { "name": "has_access", "type": "boolean", "required": true, "explanation": "Whether employee has access to the repository." },
+      { "name": "access_level", "type": "enum.github_access_level", "required": false, "explanation": "Current access level (read, write, admin)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Access check completed successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee or repository not found." }
+    ],
+    "example_call": "github_api.check_repository_access(email='john.smith@vdb.com', repository_name='velocity-core-api')",
+    "call_instructions": "Use to verify developer access to code repositories.",
+    "implementation_instructions": "Query github_access WHERE employee_id = (lookup by email) AND repository_name = ? AND is_active = true."
+  },
+  {
+    "function_name": "github_api.provision_repository_access",
+    "app": "GitHub Enterprise",
+    "summary": "Grant access to a GitHub repository.",
+    "description": "Provisions access to a specific GitHub repository at the specified access level. Typically used for engineering team members.",
+    "input_schema": [
+      { "name": "email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "repository_name", "type": "string", "required": true, "example": "velocity-core-api" },
+      { "name": "access_level", "type": "enum.github_access_level", "required": true, "example": "write" }
+    ],
+    "output_schema": [
+      { "name": "github_access_id", "type": "string", "required": true, "explanation": "Unique identifier for the access record (format: GHA-########)." },
+      { "name": "granted_at", "type": "string", "required": true, "explanation": "Timestamp when access was granted in ISO 8601 format." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "GitHub access provisioned successfully." },
+      { "code": 400, "meaning": "Invalid parameter format or missing required field." },
+      { "code": 404, "meaning": "Employee or repository not found." },
+      { "code": 409, "meaning": "Employee already has access to this repository." }
+    ],
+    "example_call": "github_api.provision_repository_access(email='john.smith@vdb.com', repository_name='velocity-core-api', access_level='write')",
+    "call_instructions": "Check existing access first. Admin-level access requires additional approval.",
+    "implementation_instructions": "Insert into github_access with employee_id, repository_name, access_level, granted_at=now, granted_by='system', is_active=true. Return 409 if active access exists for employee+repository."
+  },
+  {
+    "function_name": "hardware_procurement_api.create_order",
+    "app": "Internal Hardware Procurement System",
+    "summary": "Create a hardware procurement order.",
+    "description": "Places a hardware order with the vendor when inventory is not available. Returns an order ID for tracking and estimated delivery date.",
+    "input_schema": [
+      { "name": "device_type", "type": "enum.device_type", "required": true, "example": "laptop_premium" },
+      { "name": "device_model", "type": "string", "required": true, "example": "MacBook Pro 14" },
+      { "name": "quantity", "type": "integer", "required": true, "example": 1 },
+      { "name": "ship_to_location", "type": "string", "required": true, "example": "123 Main St, San Francisco, CA 94102" },
+      { "name": "requester_email", "type": "string", "required": true, "example": "john.smith@vdb.com" },
+      { "name": "ticket_id", "type": "string", "required": false, "example": "TCK-00012345" }
+    ],
+    "output_schema": [
+      { "name": "order_id", "type": "string", "required": true, "explanation": "Procurement order ID (format: HW-ORDER-#######)." },
+      { "name": "expected_delivery_date", "type": "string", "required": true, "explanation": "Estimated delivery date based on lead times in ISO 8601 format." },
+      { "name": "status", "type": "enum.procurement_order_status", "required": true, "explanation": "Initial order status (pending)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Procurement order created successfully." },
+      { "code": 400, "meaning": "Invalid device type or model combination." },
+      { "code": 404, "meaning": "Requester not found." }
+    ],
+    "example_call": "hardware_procurement_api.create_order(device_type='laptop_premium', device_model='MacBook Pro 14', quantity=1, ship_to_location='123 Main St, SF', requester_email='john.smith@vdb.com', ticket_id='TCK-00012345')",
+    "call_instructions": "Use when check_inventory returns 0 available devices. Lead times: laptops 10 days, monitors 10 days, accessories 5 days.",
+    "implementation_instructions": "Insert into procurement_orders with device_type, device_model, quantity, ship_to_location, requester_id (lookup by email), ticket_id, status='pending', created_at=now. Calculate expected_delivery_date based on device_type lead times (laptops/monitors: 10 business days, accessories: 5 business days)."
+  },
+  {
+    "function_name": "email_notification_api.send_notification",
+    "app": "Internal Email Notification Service",
+    "summary": "Send email notifications to employees for support-related communications.",
+    "description": "Sends email notifications to VDB employees for various support workflow events including access provisioning confirmations, incident notifications, post-facto manager alerts, and breaking glass alerts. All sent emails are logged for audit compliance. This tool handles internal employee communications only and does not send emails to external parties. Note: For approval requests, use approval_api.create_request instead.",
+    "input_schema": [
+      { "name": "recipient_email", "type": "string", "required": true, "example": "sarah.jones@vdb.com" },
+      { "name": "notification_type", "type": "enum.notification_type", "required": true, "example": "post_facto_manager_alert" },
+      { "name": "subject", "type": "string", "required": true, "example": "SEV1 Incident Access Granted: Production DB access for John Smith" },
+      { "name": "body", "type": "string", "required": true, "example": "John Smith (Product Engineering) was granted temporary production database read-only access for SEV1 incident INC-0001234. Access expires in 24 hours. This is a post-facto notification per breaking glass procedures." },
+      { "name": "ticket_id", "type": "string", "required": false, "example": "TCK-00012345" },
+      { "name": "priority", "type": "enum.email_priority", "required": false, "example": "urgent" },
+      { "name": "cc_emails", "type": "array<string>", "required": false, "example": ["it.support@vdb.com"] }
+    ],
+    "output_schema": [
+      { "name": "notification_id", "type": "string", "required": true, "explanation": "Unique identifier for the sent notification (format: NTF-########)." },
+      { "name": "sent_at", "type": "string", "required": true, "explanation": "Timestamp when the notification was sent in ISO 8601 format." },
+      { "name": "delivery_status", "type": "string", "required": true, "explanation": "Initial delivery status (queued, sent, failed)." }
+    ],
+    "status_codes": [
+      { "code": 200, "meaning": "Notification sent successfully." },
+      { "code": 400, "meaning": "Invalid parameter format, missing required field, or invalid notification_type." },
+      { "code": 404, "meaning": "Recipient email not found in employee directory." },
+      { "code": 422, "meaning": "Recipient is inactive or on extended leave; notification not sent." }
+    ],
+    "example_call": "email_notification_api.send_notification(recipient_email='sarah.jones@vdb.com', notification_type='post_facto_manager_alert', subject='SEV1 Incident Access Granted: Production DB access for John Smith', body='John Smith was granted temporary production database access for SEV1 incident. Access expires in 24 hours.', ticket_id='TCK-00012345', priority='urgent')",
+    "call_instructions": "Use to send email notifications for post-facto incident access notifications to managers, access provisioning confirmations, breaking glass alerts, hardware assignment confirmations, and escalation notices. Do NOT use for approval requests — use approval_api.create_request instead. Always include ticket_id when available for audit trail. For urgent incident notifications, set priority to 'urgent'. Verify recipient exists in employee directory via workday_api.get_employee before sending sensitive notifications.",
+    "implementation_instructions": "Validate recipient_email exists in employees table. Insert notification record into email_notifications table with recipient_id (lookup by email), notification_type, subject, body, ticket_id, priority, sent_at=now, delivery_status='queued'. Queue email for delivery via internal email service. Return notification_id and delivery_status. Log all notifications for compliance audit trail."
+  }
+]

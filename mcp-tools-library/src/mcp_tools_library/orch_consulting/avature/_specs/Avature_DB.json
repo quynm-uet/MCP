@@ -1,0 +1,88 @@
+{
+  "Candidates": {
+    "description": "Core candidate information and recruitment pipeline tracking. Used for managing applicants through hiring stages, escalation monitoring, and referral tracking.",
+    "primary_key": { "field": "candidate_id", "required": true },
+    "foreign_keys": [
+      { "field": "requisition_id", "references": "JobRequisitions.requisition_id", "required": false },
+      { "field": "assigned_recruiter_employee_id", "references": "Workday.Employees.employee_id", "required": false },
+      { "field": "hiring_manager_employee_id", "references": "Workday.Employees.employee_id", "required": false },
+      { "field": "referrer_employee_id", "references": "Workday.Employees.employee_id", "required": false }
+    ],
+    "fields": {
+      "candidate_id": { "required": true, "description": "Unique candidate identifier in Avature." },
+      "first_name": { "required": true, "description": "Candidate first name." },
+      "last_name": { "required": true, "description": "Candidate last name." },
+      "requisition_id": { "required": false, "description": "Job requisition ID the candidate applied for." },
+      "current_stage": { "required": false, "description": "Current stage in recruitment pipeline.", "enum": ["Applied", "Phone Screen", "Technical Interview", "Manager Interview", "Partner Interview", "Offer Extended", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"] },
+      "assigned_recruiter_employee_id": { "required": false, "description": "Employee ID of assigned recruiter managing this candidate." },
+      "hiring_manager_employee_id": { "required": false, "description": "Employee ID of hiring manager for this position." },
+      "offer_extended_date": { "required": false, "description": "Date when offer was extended to candidate (ISO-8601)." },
+      "confirmed_start_date": { "required": false, "description": "Confirmed start date for accepted offers (ISO-8601)." },
+      "stage_updated_at": { "required": false, "description": "Timestamp when current_stage was last updated (ISO-8601)." },
+      "days_in_current_stage": { "required": false, "description": "Number of days candidate has been in current stage (auto-calculated)." },
+      "escalation_flag": { "required": false, "description": "Boolean flag indicating if candidate requires escalation/attention.", "enum": [true, false] },
+      "escalation_reason": { "required": false, "description": "Reason for escalation if escalation_flag is true (e.g., 'SLA exceeded', 'High-priority candidate', 'Competitor offer')." },
+      "days_overdue": { "required": false, "description": "Number of days the candidate process is overdue based on SLA targets." },
+      "referrer_employee_id": { "required": false, "description": "Employee ID of internal employee who referred this candidate." }
+    },
+    "constraints": [
+      "If current_stage='Offer Extended', offer_extended_date must be populated.",
+      "If current_stage='Offer Accepted', confirmed_start_date must be populated.",
+      "If escalation_flag=true, escalation_reason should be populated.",
+      "days_in_current_stage is calculated from stage_updated_at to current date.",
+      "assigned_recruiter_employee_id must reference an active employee in Workday.Employees with employment_status='Active'.",
+      "hiring_manager_employee_id must reference an active employee in Workday.Employees with employment_status='Active'.",
+      "referrer_employee_id must reference an active employee in Workday.Employees with employment_status='Active'."
+    ]
+  },
+  "CandidatePersonalInfo": {
+    "description": "Personal contact information for candidates. Separated for privacy and data protection compliance.",
+    "primary_key": { "field": "candidate_id", "required": true },
+    "foreign_keys": [
+      { "field": "candidate_id", "references": "Candidates.candidate_id", "required": true }
+    ],
+    "fields": {
+      "candidate_id": { "required": true, "description": "Reference to Candidates.candidate_id." },
+      "email": { "required": false, "description": "Candidate email address." },
+      "phone": { "required": false, "description": "Candidate phone number." },
+      "current_address": { "required": false, "description": "Street address." },
+      "address_city": { "required": false, "description": "City." },
+      "address_state": { "required": false, "description": "State or province." },
+      "address_zip": { "required": false, "description": "Postal/ZIP code." },
+      "address_updated_at": { "required": false, "description": "Timestamp when address was last updated (ISO-8601)." }
+    },
+    "constraints": [
+      "Access to this table is restricted to assigned recruiter only.",
+      "Personal information should be purged according to data retention policies after recruitment ends."
+    ]
+  },
+  "JobRequisitions": {
+    "description": "Open job requisitions and hiring needs. Tracks job postings, requirements, compensation, and hiring justifications.",
+    "primary_key": { "field": "requisition_id", "required": true },
+    "foreign_keys": [
+      { "field": "hiring_manager_employee_id", "references": "Workday.Employees.employee_id", "required": false },
+      { "field": "department_id", "references": "Workday.Employees.department_id", "required": false }
+    ],
+    "fields": {
+      "requisition_id": { "required": true, "description": "Unique job requisition identifier." },
+      "job_title": { "required": true, "description": "Job title for the open position (e.g., Senior Consultant, Manager, Analyst)." },
+      "department_id": { "required": false, "description": "Department ID where position will be located." },
+      "status": { "required": true, "description": "Current requisition status.", "enum": ["Open", "On Hold", "Filled", "Cancelled"] },
+      "hiring_manager_employee_id": { "required": false, "description": "Employee ID of hiring manager responsible for this requisition." },
+      "office_location": { "required": false, "description": "Primary office location for the position (e.g., New York, Boston, Remote)." },
+      (!!!)"base_salary": { "required": false, "description": "Base salary range or amount (numeric)." },
+      (!!!)"target_bonus": { "required": false, "description": "Target bonus percentage or amount (numeric)." },
+      (!!!)"benefits_package": { "required": false, "description": "Description of benefits package offered." },
+      "target_start_date": { "required": false, "description": "Target start date for new hire (ISO-8601)." },
+      "business_justification": { "required": false, "description": "Business justification for the hiring need (e.g., 'Backfill departure', 'New project growth', 'Skills gap')." },
+      "employment_type": { "required": false, "description": "Employment type for position.", "enum": ["Full-Time", "Part-Time", "Contractor", "Intern"] }
+    },
+    "constraints": [
+      "If status='Filled', the requisition should be linked to a candidate with current_stage='Offer Accepted'.",
+      "target_start_date should be in the future when requisition is created.",
+      "hiring_manager_employee_id must reference an active employee in Workday.Employees with employment_status='Active'.",
+      "department_id must reference a valid department in Workday.Employees.department_id."
+    ]
+  }
+}
+

@@ -1,0 +1,285 @@
+{
+  "test_case_id": "TC-107",
+  "metadata": {
+    "audience": "HR Business Partner",
+    "category": "Workforce Safety"
+  },
+  "user_prompt": "Report incident where operator collapsed near Furnace-2 and fetch prior incident history",
+  "expected_high_level_answer": "EHS Incident #2025-047 logged. Type: Heat Exhaustion. Medical support dispatched. 3 prior heat-related incidents in same zone since April. Safety audit scheduled.",
+  "intent": "Workforce Safety",
+  "execution_flow": {
+    "tools_sequence": [
+      "manage_ehs_compliance",
+      "search_sharepoint_knowledge",
+      "send_teams_notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call manage_ehs_compliance to create safety incident for operator heat exhaustion",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "create_incident",
+            "incident_type": "health",
+            "location": "Furnace-2",
+            "severity": "medium",
+            "area": "production_floor"
+          },
+          "response": {
+            "incident_id": "EHS-2025-047",
+            "incident_type": "health",
+            "location": "Furnace-2",
+            "severity": "medium",
+            "status": "under_investigation",
+            "reported_date": "2025-01-15T10:45:00Z",
+            "description": "Operator collapsed near Furnace-2 due to heat exhaustion during temperature check procedure",
+            "medical_support": "EMS dispatched - employee transported to clinic",
+            "corrective_actions": [
+              "Emergency cooling protocols activated",
+              "Furnace area temporarily evacuated",
+              "Safety audit scheduled for Furnace-2 zone"
+            ],
+            "prior_incidents": [
+              {
+                "date": "2024-12-08",
+                "incident_id": "EHS-2024-198",
+                "type": "Heat stress",
+                "location": "Furnace-2"
+              },
+              {
+                "date": "2024-09-22",
+                "incident_id": "EHS-2024-156",
+                "type": "Heat exhaustion",
+                "location": "Furnace-1"
+              },
+              {
+                "date": "2024-04-15",
+                "incident_id": "EHS-2024-089",
+                "type": "Heat-related illness",
+                "location": "Furnace-2"
+              }
+            ],
+            "hr_notification": {
+              "hrbp_notified": true,
+              "workers_comp_case": "WC-2025-0023"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Search SharePoint for heat stress prevention and response procedures",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "heat stress prevention furnace safety response procedures",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "Heat Stress Prevention and Response Procedures",
+                "relevance": 0.98,
+                "summary": "Comprehensive procedures for preventing heat-related illnesses including heat stress monitoring, cooling protocols, and emergency response for heat exhaustion incidents",
+                "url": "/sharepoint/ehs/heat-stress-procedures.pdf",
+                "category": "safety",
+                "department": "EHS"
+              },
+              {
+                "title": "Incident Investigation and Reporting Procedures",
+                "relevance": 0.89,
+                "summary": "Standard operating procedures for investigating safety incidents, collecting evidence, determining root causes, and implementing corrective actions",
+                "url": "/sharepoint/ehs/incident-investigation-sop.pdf",
+                "category": "sop",
+                "department": "EHS"
+              },
+              {
+                "title": "Emergency Response Procedures",
+                "relevance": 0.85,
+                "summary": "Emergency response procedures for various scenarios including fire, chemical spills, severe weather, medical emergencies, and evacuation protocols",
+                "url": "/sharepoint/ehs/emergency-response.pdf",
+                "category": "safety",
+                "department": "EHS"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Send Teams notification to HR and management about safety incident",
+        "tool_call": {
+          "tool": "send_teams_notification",
+          "parameters": {
+            "message": "Safety Incident Alert: Heat exhaustion at Furnace-2",
+            "channel": "safety_incidents",
+            "recipients": [
+              "hrbp@company.com",
+              "ehs-manager@company.com",
+              "plant-manager@company.com"
+            ],
+            "priority": "high"
+          },
+          "response": {
+            "status": "success",
+            "notification_sent": true,
+            "notification_id": "NOTIF-EHS-2025-047",
+            "recipients_notified": 12,
+            "channels": [
+              "safety_incidents",
+              "hr_escalations"
+            ],
+            "timestamp": "2025-01-15T11:15:00Z",
+            "escalated_to": [
+              "hrbp@company.com",
+              "ehs-manager@company.com",
+              "plant-manager@company.com"
+            ],
+            "incident_details": {
+              "incident_id": "EHS-2025-047",
+              "location": "Furnace-2",
+              "type": "Heat Exhaustion",
+              "medical_status": "Stable - transported to clinic",
+              "workers_comp": "WC-2025-0023"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize incident data, safety procedures, and notifications into comprehensive response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "create_incident",
+        "incident_type": "health",
+        "location": "Furnace-2",
+        "severity": "medium",
+        "area": "production_floor"
+      },
+      "response": {
+        "incident_id": "EHS-2025-047",
+        "incident_type": "health",
+        "location": "Furnace-2",
+        "severity": "medium",
+        "status": "under_investigation",
+        "reported_date": "2025-01-15T10:45:00Z",
+        "description": "Operator collapsed near Furnace-2 due to heat exhaustion during temperature check procedure",
+        "medical_support": "EMS dispatched - employee transported to clinic",
+        "corrective_actions": [
+          "Emergency cooling protocols activated",
+          "Furnace area temporarily evacuated",
+          "Safety audit scheduled for Furnace-2 zone"
+        ],
+        "prior_incidents": [
+          {
+            "date": "2024-12-08",
+            "incident_id": "EHS-2024-198",
+            "type": "Heat stress",
+            "location": "Furnace-2"
+          },
+          {
+            "date": "2024-09-22",
+            "incident_id": "EHS-2024-156",
+            "type": "Heat exhaustion",
+            "location": "Furnace-1"
+          },
+          {
+            "date": "2024-04-15",
+            "incident_id": "EHS-2024-089",
+            "type": "Heat-related illness",
+            "location": "Furnace-2"
+          }
+        ],
+        "hr_notification": {
+          "hrbp_notified": true,
+          "workers_comp_case": "WC-2025-0023"
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "heat stress prevention furnace safety response procedures",
+        "limit": 5
+      },
+      "response": {
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "Heat Stress Prevention and Response Procedures",
+            "relevance": 0.98,
+            "summary": "Comprehensive procedures for preventing heat-related illnesses including heat stress monitoring, cooling protocols, and emergency response for heat exhaustion incidents",
+            "url": "/sharepoint/ehs/heat-stress-procedures.pdf",
+            "category": "safety",
+            "department": "EHS"
+          },
+          {
+            "title": "Incident Investigation and Reporting Procedures",
+            "relevance": 0.89,
+            "summary": "Standard operating procedures for investigating safety incidents, collecting evidence, determining root causes, and implementing corrective actions",
+            "url": "/sharepoint/ehs/incident-investigation-sop.pdf",
+            "category": "sop",
+            "department": "EHS"
+          },
+          {
+            "title": "Emergency Response Procedures",
+            "relevance": 0.85,
+            "summary": "Emergency response procedures for various scenarios including fire, chemical spills, severe weather, medical emergencies, and evacuation protocols",
+            "url": "/sharepoint/ehs/emergency-response.pdf",
+            "category": "safety",
+            "department": "EHS"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "send_teams_notification",
+      "parameters": {
+        "message": "Safety Incident Alert: Heat exhaustion at Furnace-2",
+        "channel": "safety_incidents",
+        "recipients": [
+          "hrbp@company.com",
+          "ehs-manager@company.com",
+          "plant-manager@company.com"
+        ],
+        "priority": "high"
+      },
+      "response": {
+        "status": "success",
+        "notification_sent": true,
+        "notification_id": "NOTIF-EHS-2025-047",
+        "recipients_notified": 12,
+        "channels": [
+          "safety_incidents",
+          "hr_escalations"
+        ],
+        "timestamp": "2025-01-15T11:15:00Z",
+        "escalated_to": [
+          "hrbp@company.com",
+          "ehs-manager@company.com",
+          "plant-manager@company.com"
+        ],
+        "incident_details": {
+          "incident_id": "EHS-2025-047",
+          "location": "Furnace-2",
+          "type": "Heat Exhaustion",
+          "medical_status": "Stable - transported to clinic",
+          "workers_comp": "WC-2025-0023"
+        }
+      }
+    }
+  ]
+}

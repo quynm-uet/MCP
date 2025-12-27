@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-125",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Investigate and Diagnose"
+  },
+  "user_prompt": "Got a high latency alert on RTR-DAL-CORE-04. I think it's a config drift. Fix it.",
+  "expected_high_level_answer": "Confirmed config drift on RTR-DAL-CORE-04 by checking logs. The 'golden-standard-v4' config has been successfully applied.",
+  "intent": "Investigate and Diagnose",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Configure_Network_Element"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse device ID RTR-DAL-CORE-04 and suspected config drift issue from user prompt",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='source=RTR-DAL-CORE-04 (event=\"Detected configuration deviation from baseline\" OR event=\"High interface latency threshold crossed\")', index='network-ops-logs', timerange='last 2 hours', limit=10)",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Configure_Network_Element(device_id='RTR-DAL-CORE-04', config_operation='apply', config_payload={'format': 'profile', 'data': 'golden-standard-v4'})",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response confirming config drift was detected in logs and the 'golden-standard-v4' configuration was successfully applied. Include the compliance reference link: https://intranet.transcomnetworks.com/config/compliance/golden-standard-v4",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "source=RTR-DAL-CORE-04 (event=\"Detected configuration deviation from baseline\" OR event=\"High interface latency threshold crossed\")",
+            "index": "network-ops-logs",
+            "timerange": "last 2 hours",
+            "limit": 10
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-18T14:02:33Z",
+                "source": "RTR-DAL-CORE-04",
+                "event": "Detected configuration deviation from baseline: current running config differs from golden-standard-v4 hash on interfaces and routing protocols.",
+                "severity": "warning"
+              },
+              {
+                "timestamp": "2024-06-18T14:00:12Z",
+                "source": "RTR-DAL-CORE-04",
+                "event": "High interface latency threshold crossed: GigaEthernet3/0/1 - Average RTT: 210ms (Threshold: 75ms)",
+                "severity": "critical"
+              }
+            ],
+            "count": 2
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Configure_Network_Element with the provided parameters.",
+        "tool_call": {
+          "tool": "Configure_Network_Element",
+          "parameters": {
+            "device_id": "RTR-DAL-CORE-04",
+            "config_operation": "apply",
+            "config_payload": {
+              "format": "profile",
+              "data": "golden-standard-v4"
+            }
+          },
+          "response": {
+            "device_id": "RTR-DAL-CORE-04",
+            "status": "success",
+            "message": "Configuration operation completed: golden-standard-v4 profile applied. Device synchronized with golden baseline. Reference: https://intranet.transcomnetworks.com/config/compliance/golden-standard-v4",
+            "transaction_id": "TXN-20240618-18322"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "source=RTR-DAL-CORE-04 (event=\"Detected configuration deviation from baseline\" OR event=\"High interface latency threshold crossed\")",
+        "index": "network-ops-logs",
+        "timerange": "last 2 hours",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-18T14:02:33Z",
+            "source": "RTR-DAL-CORE-04",
+            "event": "Detected configuration deviation from baseline: current running config differs from golden-standard-v4 hash on interfaces and routing protocols.",
+            "severity": "warning"
+          },
+          {
+            "timestamp": "2024-06-18T14:00:12Z",
+            "source": "RTR-DAL-CORE-04",
+            "event": "High interface latency threshold crossed: GigaEthernet3/0/1 - Average RTT: 210ms (Threshold: 75ms)",
+            "severity": "critical"
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "tool": "Configure_Network_Element",
+      "parameters": {
+        "device_id": "RTR-DAL-CORE-04",
+        "config_operation": "apply",
+        "config_payload": {
+          "format": "profile",
+          "data": "golden-standard-v4"
+        }
+      },
+      "response": {
+        "device_id": "RTR-DAL-CORE-04",
+        "status": "success",
+        "message": "Configuration operation completed: golden-standard-v4 profile applied. Device synchronized with golden baseline. Reference: https://intranet.transcomnetworks.com/config/compliance/golden-standard-v4",
+        "transaction_id": "TXN-20240618-18322"
+      }
+    }
+  ]
+}

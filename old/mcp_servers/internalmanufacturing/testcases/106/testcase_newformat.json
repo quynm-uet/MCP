@@ -1,0 +1,168 @@
+{
+  "test_case_id": "TC-106",
+  "metadata": {
+    "audience": "Logistics Coordinator",
+    "category": "Warehouse Operations"
+  },
+  "user_prompt": "Locate FG Item-AL092 bins and show WMS zone details and SAP status",
+  "expected_high_level_answer": "Item-AL092 in Zone-C: Bins 18A/18B. WMS shows live occupancy 72%. SAP shows goods ready for dispatch (ASN: 22003119).",
+  "intent": "Warehouse Operations",
+  "execution_flow": {
+    "tools_sequence": [
+      "query_wms_inventory",
+      "get_sap_material_master"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call query_wms_inventory to locate FG Item-AL092 bins and zone details",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "item_type": "finished_goods",
+            "material_id": "Item-AL092",
+            "include_stock": true,
+            "location": "Zone-C",
+            "action": "get_stock_levels",
+            "sku": "SKU-001"
+          },
+          "response": {
+            "material_id": "Item-AL092",
+            "material_name": "Aluminum Extrusion Profile AL092",
+            "location": "Zone-C",
+            "total_quantity": 1840,
+            "zone_details": {
+              "zone_id": "Zone-C",
+              "zone_type": "Finished Goods Storage",
+              "occupancy_rate": 72,
+              "total_bins": 24,
+              "occupied_bins": 18
+            },
+            "bin_locations": [
+              {
+                "bin_id": "18A",
+                "quantity": 920,
+                "status": "Available",
+                "lot_number": "LOT-AL092-240815"
+              },
+              {
+                "bin_id": "18B",
+                "quantity": 920,
+                "status": "Available",
+                "lot_number": "LOT-AL092-240822"
+              }
+            ],
+            "warehouse": "WH-001"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call get_sap_material_master to get SAP status and dispatch information",
+        "tool_call": {
+          "tool": "get_sap_material_master",
+          "parameters": {
+            "material_id": "Item-AL092",
+            "include_stock": true
+          },
+          "response": {
+            "material_id": "Item-AL092",
+            "description": "Aluminum Extrusion Profile AL092",
+            "type": "Finished Good",
+            "stock_status": {
+              "stock_on_hand": 1840,
+              "available": 1840,
+              "dispatch_ready": 1600,
+              "free_stock": 240
+            },
+            "dispatch_status": "Ready for Dispatch",
+            "asn_number": "22003119",
+            "asn_status": "Generated",
+            "shipping_details": {
+              "customer_po": "PO-CUS-8834",
+              "planned_ship_date": "2025-01-16",
+              "carrier": "DHL Express"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize WMS location data and SAP status into comprehensive warehouse operations response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "item_type": "finished_goods",
+        "material_id": "Item-AL092",
+        "include_stock": true,
+        "location": "Zone-C",
+        "action": "get_stock_levels",
+        "sku": "SKU-001"
+      },
+      "response": {
+        "material_id": "Item-AL092",
+        "material_name": "Aluminum Extrusion Profile AL092",
+        "location": "Zone-C",
+        "total_quantity": 1840,
+        "zone_details": {
+          "zone_id": "Zone-C",
+          "zone_type": "Finished Goods Storage",
+          "occupancy_rate": 72,
+          "total_bins": 24,
+          "occupied_bins": 18
+        },
+        "bin_locations": [
+          {
+            "bin_id": "18A",
+            "quantity": 920,
+            "status": "Available",
+            "lot_number": "LOT-AL092-240815"
+          },
+          {
+            "bin_id": "18B",
+            "quantity": 920,
+            "status": "Available",
+            "lot_number": "LOT-AL092-240822"
+          }
+        ],
+        "warehouse": "WH-001"
+      }
+    },
+    {
+      "tool": "get_sap_material_master",
+      "parameters": {
+        "material_id": "Item-AL092",
+        "include_stock": true
+      },
+      "response": {
+        "material_id": "Item-AL092",
+        "description": "Aluminum Extrusion Profile AL092",
+        "type": "Finished Good",
+        "stock_status": {
+          "stock_on_hand": 1840,
+          "available": 1840,
+          "dispatch_ready": 1600,
+          "free_stock": 240
+        },
+        "dispatch_status": "Ready for Dispatch",
+        "asn_number": "22003119",
+        "asn_status": "Generated",
+        "shipping_details": {
+          "customer_po": "PO-CUS-8834",
+          "planned_ship_date": "2025-01-16",
+          "carrier": "DHL Express"
+        }
+      }
+    }
+  ]
+}

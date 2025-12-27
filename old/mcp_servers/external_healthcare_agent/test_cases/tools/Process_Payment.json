@@ -1,0 +1,74 @@
+{
+  "tool_name": "Process_Payment",
+  "input_json_schema": {
+    "member_id": "string",
+    "payment_info": {
+      "card_type": "string",
+      "card_last4": "string",
+      "expiry": "string",
+      "cardholder_name": "string",
+      "billing_zip": "string"
+    },
+    "payment_type": "string"
+  },
+  "output_json_schema": {
+    "transaction_id": "string",
+    "status": "string",
+    "confirmation": "string",
+    "receipt_url": "string",
+    "next_due": "object"
+  },
+  "test_cases": [
+    {
+      "tool_name": "Process_Payment",
+      "test_case_id": "TC-018",
+      "input": {
+        "member_id": "HP-2049381",
+        "payment_info": {
+          "card_type": "Visa",
+          "card_last4": "7890",
+          "expiry": "07/27",
+          "cardholder_name": "Maria L. Perez",
+          "billing_zip": "94016"
+        },
+        "payment_type": "premium"
+      },
+      "output": {
+        "transaction_id": "TXN-4738219",
+        "status": "success",
+        "confirmation": "PMT-2024-88234",
+        "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+        "next_due": {
+          "amount": 487.32,
+          "due_date": "2024-04-15",
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "tool_name": "Process_Payment",
+      "test_case_id": "TC-095",
+      "input": {
+        "member_id": "ACME12345",
+        "payment_info": {
+          "card_type": "Visa",
+          "card_last4": "4821",
+          "expiry": "04/28",
+          "cardholder_name": null,
+          "billing_zip": "11111"
+        },
+        "payment_type": "refund"
+      },
+      "output": {
+        "transaction_id": "RFN4394851",
+        "status": "Processed",
+        "confirmation": "Refund of $875.00 issued to Visa ****4821 for duplicate premium payment. Reference: PMT1235702",
+        "receipt_url": "https://billing.acmehealthcare.com/receipts/RFN4394851.pdf",
+        "next_due": {
+          "amount": "875.00",
+          "date": "2024-07-15"
+        }
+      }
+    }
+  ]
+}

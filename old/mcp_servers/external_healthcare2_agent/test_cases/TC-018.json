@@ -1,0 +1,134 @@
+{
+  "test_case_id": "TC-018",
+  "metadata": {
+    "audience": "Member",
+    "category": "Billing & Payments"
+  },
+  "user_prompt": "Pay my premium with a different card. My member ID is HP-2049381 and I want to use my Visa card ending in 7890 (expires 07/27) under the name Maria L. Perez with billing zip 94016.",
+  "expected_high_level_answer": "Payment of $487.32 processed successfully with card ending in 7890. Confirmation #PMT-2024-88234. Next due: April 15th.",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Process_Payment",
+      "Update_Member_Info"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID (HP-2049381) and new card details (Visa, ending in 7890, exp 07/27, cardholder Maria L. Perez, zip 94016) from user request."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Process_Payment(member_id='HP-2049381', payment_info={'card_type': 'Visa', 'card_last4': '7890', 'expiry': '07/27', 'cardholder_name': 'Maria L. Perez', 'billing_zip': '94016'}, payment_type='premium').",
+        "tool_call": {
+          "tool": "Process_Payment",
+          "parameters": {
+            "member_id": "HP-2049381",
+            "payment_info": {
+              "card_type": "Visa",
+              "card_last4": "7890",
+              "expiry": "07/27",
+              "cardholder_name": "Maria L. Perez",
+              "billing_zip": "94016"
+            },
+            "payment_type": "premium"
+          },
+          "response": {
+            "transaction_id": "TXN-4738219",
+            "status": "success",
+            "confirmation": "PMT-2024-88234",
+            "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+            "next_due": {
+              "amount": 487.32,
+              "due_date": "2024-04-15",
+              "currency": "USD"
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Invoke Update_Member_Info(member_id='HP-2049381', updates={'payment_method': {'card_type': 'Visa', 'card_last4': '7890', 'expiry': '07/27', 'cardholder_name': 'Maria L. Perez', 'billing_zip': '94016'}}, effective_date='2024-03-15').",
+        "tool_call": {
+          "tool": "Update_Member_Info",
+          "parameters": {
+            "member_id": "HP-2049381",
+            "updates": {
+              "payment_method": {
+                "card_type": "Visa",
+                "card_last4": "7890",
+                "expiry": "07/27",
+                "cardholder_name": "Maria L. Perez",
+                "billing_zip": "94016"
+              }
+            },
+            "effective_date": "2024-03-15"
+          },
+          "response": {
+            "update_status": "success",
+            "updated_fields": [
+              "payment_method"
+            ],
+            "confirmation_id": "UMI-443112",
+            "next_steps": []
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "4. Compose confirmation for user, including processed payment amount ($487.32), card ending, confirmation number (PMT-2024-88234), and next premium due date (April 15th), along with a link to the healthcare portal receipt (https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf)."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Process_Payment",
+      "parameters": {
+        "member_id": "HP-2049381",
+        "payment_info": {
+          "card_type": "Visa",
+          "card_last4": "7890",
+          "expiry": "07/27",
+          "cardholder_name": "Maria L. Perez",
+          "billing_zip": "94016"
+        },
+        "payment_type": "premium"
+      },
+      "response": {
+        "transaction_id": "TXN-4738219",
+        "status": "success",
+        "confirmation": "PMT-2024-88234",
+        "receipt_url": "https://payments.healthplusportal.com/receipts/PMT-2024-88234.pdf",
+        "next_due": {
+          "amount": 487.32,
+          "due_date": "2024-04-15",
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "tool": "Update_Member_Info",
+      "parameters": {
+        "member_id": "HP-2049381",
+        "updates": {
+          "payment_method": {
+            "card_type": "Visa",
+            "card_last4": "7890",
+            "expiry": "07/27",
+            "cardholder_name": "Maria L. Perez",
+            "billing_zip": "94016"
+          }
+        },
+        "effective_date": "2024-03-15"
+      },
+      "response": {
+        "update_status": "success",
+        "updated_fields": [
+          "payment_method"
+        ],
+        "confirmation_id": "UMI-443112",
+        "next_steps": []
+      }
+    }
+  ]
+}

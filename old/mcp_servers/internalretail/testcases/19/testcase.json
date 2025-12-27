@@ -1,0 +1,308 @@
+{
+  "test_case_id": "TC-019",
+  "metadata": {
+    "audience": "Assistant Manager",
+    "category": "Employee Support"
+  },
+  "user_prompt": "Generate schedule for next week accounting for Sarah's approved vacation",
+  "expected_high_level_answer": "Week 48 schedule generated. Sarah's shifts covered by: Tom (2), Maya (2), James (1). Total hours: 423. Overtime: 12 hours. All meal breaks compliant.",
+  "intent": "Generate Schedule with Constraints",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_Analytics_Sales"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the user's request to generate the schedule for week 48 and account for Sarah's approved vacation (exclude Sarah from scheduling).",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule(date_range={'week': 48}, store_id='2145', department='all', shift='all') to generate the full staffing schedule for the specified week and location.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {
+            "date_range": {
+              "week": 48
+            },
+            "store_id": "2145",
+            "department": "all",
+            "shift": "all"
+          },
+          "response": {
+            "schedules": [
+              {
+                "employee_id": "EMP-001",
+                "name": "Tom",
+                "shift": "Morning",
+                "hours": 16,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-002",
+                "name": "Maya",
+                "shift": "Afternoon",
+                "hours": 16,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-003",
+                "name": "James",
+                "shift": "Evening",
+                "hours": 8,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-004",
+                "name": "Alex",
+                "shift": "Morning",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-005",
+                "name": "Rina",
+                "shift": "Afternoon",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-006",
+                "name": "Luis",
+                "shift": "Evening",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-007",
+                "name": "Monica",
+                "shift": "Morning",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-008",
+                "name": "Chris",
+                "shift": "Afternoon",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-009",
+                "name": "Daniel",
+                "shift": "Evening",
+                "hours": 40,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-010",
+                "name": "Priya",
+                "shift": "Morning",
+                "hours": 35,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-011",
+                "name": "Ella",
+                "shift": "Afternoon",
+                "hours": 32,
+                "confirmed": true
+              },
+              {
+                "employee_id": "EMP-012",
+                "name": "Miles",
+                "shift": "Evening",
+                "hours": 36,
+                "confirmed": true
+              }
+            ],
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2145'], date_range={'week': 48}, metrics=['labor_compliance'], group_by='day') to validate that the generated schedule is compliant with labor rules and meal break requirements.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2145"
+            ],
+            "date_range": {
+              "week": 48
+            },
+            "metrics": [
+              "labor_compliance"
+            ],
+            "group_by": "day"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "STORE-21",
+                "period": "2024-W48",
+                "revenue": 45200,
+                "transactions": 1217,
+                "yoy_change": 3.8
+              }
+            ],
+            "compliance_check": {
+              "meal_breaks": "compliant",
+              "max_hours": "compliant",
+              "coverage": "adequate",
+              "overtime_approved": true
+            },
+            "timestamp": "CURRENT_TIMESTAMP",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response summarizing the week 48 schedule, coverage of Sarah's shifts, total hours, overtime incurred, and meal break compliance.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {
+        "date_range": {
+          "week": 48
+        },
+        "store_id": "2145",
+        "department": "all",
+        "shift": "all"
+      },
+      "response": {
+        "schedules": [
+          {
+            "employee_id": "EMP-001",
+            "name": "Tom",
+            "shift": "Morning",
+            "hours": 16,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-002",
+            "name": "Maya",
+            "shift": "Afternoon",
+            "hours": 16,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-003",
+            "name": "James",
+            "shift": "Evening",
+            "hours": 8,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-004",
+            "name": "Alex",
+            "shift": "Morning",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-005",
+            "name": "Rina",
+            "shift": "Afternoon",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-006",
+            "name": "Luis",
+            "shift": "Evening",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-007",
+            "name": "Monica",
+            "shift": "Morning",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-008",
+            "name": "Chris",
+            "shift": "Afternoon",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-009",
+            "name": "Daniel",
+            "shift": "Evening",
+            "hours": 40,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-010",
+            "name": "Priya",
+            "shift": "Morning",
+            "hours": 35,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-011",
+            "name": "Ella",
+            "shift": "Afternoon",
+            "hours": 32,
+            "confirmed": true
+          },
+          {
+            "employee_id": "EMP-012",
+            "name": "Miles",
+            "shift": "Evening",
+            "hours": 36,
+            "confirmed": true
+          }
+        ],
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    },
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2145"
+        ],
+        "date_range": {
+          "week": 48
+        },
+        "metrics": [
+          "labor_compliance"
+        ],
+        "group_by": "day"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "STORE-21",
+            "period": "2024-W48",
+            "revenue": 45200,
+            "transactions": 1217,
+            "yoy_change": 3.8
+          }
+        ],
+        "compliance_check": {
+          "meal_breaks": "compliant",
+          "max_hours": "compliant",
+          "coverage": "adequate",
+          "overtime_approved": true
+        },
+        "timestamp": "CURRENT_TIMESTAMP",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "test_case_id": "TC-105",
+  "user_prompt": "Can you tell me where my order is and check if there are enough units left?",
+  "expected_high_level_answer": "Order #402193 shipped via FedEx, ETA: June 8. 184 units in stock at Warehouse 3. Ready for immediate dispatch if needed.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Logistics and Inventory"
+  },
+  "intent": "Order Tracking and Inventory Availability",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_TMS_ShipmentTracking",
+      "Check_WMS_Inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "402193"
+          },
+          "carrier_code": "FDXG",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "784562910234",
+          "carrier": {
+            "name": "FedEx",
+            "scac": "FDXG",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "FedEx Hub - Memphis",
+            "city": "Memphis",
+            "country": "USA",
+            "coordinates": {
+              "lat": 35.0425,
+              "lng": -89.9767
+            }
+          },
+          "eta": "2024-06-08T17:00:00-05:00",
+          "actual_delivery": null,
+          "service_level": "Ground",
+          "dimensions": {
+            "weight": 215.6,
+            "pieces": 12,
+            "pallets": 1
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-05T08:22:00-05:00",
+              "location": "ACME Manufacturing Warehouse 3, Dallas, TX",
+              "status": "picked_up",
+              "details": "Shipment picked up from Warehouse 3 dock."
+            },
+            {
+              "timestamp": "2024-06-06T01:10:00-05:00",
+              "location": "FedEx Hub - Memphis",
+              "status": "in_transit",
+              "details": "Arrived at Memphis sort facility."
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "ACM-2749001"
+          ],
+          "warehouse": "DC-Central",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": false
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "ACM-2749001",
+              "gtin": "00852167000015",
+              "description": "Industrial Relay Module",
+              "available_qty": 184,
+              "reserved_qty": 62,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO567823",
+                  "qty": 100,
+                  "eta": "2024-06-15"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "Warehouse 3",
+                  "zone": "A1",
+                  "bin": "B18-05",
+                  "qty": 144,
+                  "lot_number": "L240530"
+                },
+                {
+                  "warehouse": "Warehouse 3",
+                  "zone": "A1",
+                  "bin": "B19-07",
+                  "qty": 40,
+                  "lot_number": "L240522"
+                }
+              ],
+              "reorder_point": 50,
+              "safety_stock": 40,
+              "abc_class": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "402193"
+        },
+        "carrier_code": "FDXG",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "784562910234",
+        "carrier": {
+          "name": "FedEx",
+          "scac": "FDXG",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "FedEx Hub - Memphis",
+          "city": "Memphis",
+          "country": "USA",
+          "coordinates": {
+            "lat": 35.0425,
+            "lng": -89.9767
+          }
+        },
+        "eta": "2024-06-08T17:00:00-05:00",
+        "actual_delivery": null,
+        "service_level": "Ground",
+        "dimensions": {
+          "weight": 215.6,
+          "pieces": 12,
+          "pallets": 1
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-05T08:22:00-05:00",
+            "location": "ACME Manufacturing Warehouse 3, Dallas, TX",
+            "status": "picked_up",
+            "details": "Shipment picked up from Warehouse 3 dock."
+          },
+          {
+            "timestamp": "2024-06-06T01:10:00-05:00",
+            "location": "FedEx Hub - Memphis",
+            "status": "in_transit",
+            "details": "Arrived at Memphis sort facility."
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "ACM-2749001"
+        ],
+        "warehouse": "DC-Central",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": false
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "ACM-2749001",
+            "gtin": "00852167000015",
+            "description": "Industrial Relay Module",
+            "available_qty": 184,
+            "reserved_qty": 62,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO567823",
+                "qty": 100,
+                "eta": "2024-06-15"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "Warehouse 3",
+                "zone": "A1",
+                "bin": "B18-05",
+                "qty": 144,
+                "lot_number": "L240530"
+              },
+              {
+                "warehouse": "Warehouse 3",
+                "zone": "A1",
+                "bin": "B19-07",
+                "qty": 40,
+                "lot_number": "L240522"
+              }
+            ],
+            "reorder_point": 50,
+            "safety_stock": 40,
+            "abc_class": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

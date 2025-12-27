@@ -1,0 +1,100 @@
+{
+  "test_case_id": "TC-081",
+  "metadata": {
+    "audience": "Authorization Specialist",
+    "category": "Revenue Cycle"
+  },
+  "user_prompt": "Create a prior authorization for cardiac catheterization for member ID M789456 and check the status of their existing auth PA-2024-8877",
+  "expected_high_level_answer": "Authorization Management NEW Authorization Created: • Auth Number: PA-2025-3344 • Approved Units: 1 • Expiration: 2025-05-01 • Service: Cardiac catheterization EXISTING Authorization Status: • Status: approved • Service: Stress test • Valid Through: 2025-03-30 • Units Approved: 1 Both authorizations active and valid for scheduling",
+  "intent": null,
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_Facets_Authorization",
+      "Get_AuthHub_Authorization"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "1. Parse member ID \"M789456\" and requested service \"cardiac catheterization\" from the user prompt."
+      },
+      {
+        "step_number": 2,
+        "description": "2. Invoke Create_Facets_Authorization(service='Cardiac catheterization', sessions=1, member_id='M789456').",
+        "tool_call": {
+          "tool": "Create_Facets_Authorization",
+          "parameters": {
+            "service": "Cardiac catheterization",
+            "cpt": null,
+            "sessions": 1,
+            "diagnosis": null,
+            "member_id": "M789456"
+          },
+          "response": {
+            "auth_number": "PA-2025-3344",
+            "approved_units": 1,
+            "expiration": "2025-05-01"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "3. Parse existing authorization ID \"PA-2024-8877\" from the user prompt."
+      },
+      {
+        "step_number": 4,
+        "description": "4. Invoke Get_AuthHub_Authorization(auth_id='PA-2024-8877', include_clinical=False).",
+        "tool_call": {
+          "tool": "Get_AuthHub_Authorization",
+          "parameters": {
+            "auth_id": "PA-2024-8877",
+            "include_clinical": false
+          },
+          "response": {
+            "authorization": {
+              "status": "approved",
+              "service": "Stress test",
+              "valid_through": "2025-03-30",
+              "units_approved": 1
+            }
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "5. Compose response summarizing the new authorization details for cardiac catheterization and the status of the existing stress test authorization, confirming both are active and valid for scheduling."
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_Facets_Authorization",
+      "parameters": {
+        "service": "Cardiac catheterization",
+        "cpt": null,
+        "sessions": 1,
+        "diagnosis": null,
+        "member_id": "M789456"
+      },
+      "response": {
+        "auth_number": "PA-2025-3344",
+        "approved_units": 1,
+        "expiration": "2025-05-01"
+      }
+    },
+    {
+      "tool": "Get_AuthHub_Authorization",
+      "parameters": {
+        "auth_id": "PA-2024-8877",
+        "include_clinical": false
+      },
+      "response": {
+        "authorization": {
+          "status": "approved",
+          "service": "Stress test",
+          "valid_through": "2025-03-30",
+          "units_approved": 1
+        }
+      }
+    }
+  ]
+}

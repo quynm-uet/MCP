@@ -1,0 +1,106 @@
+{
+  "test_case_id": "TC-080",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Infrastructure Documentation"
+  },
+  "user_prompt": "I've just physically replaced a line card in router BR-ATL-02. Before I make it live, do a quick sanity check on its redundant peer, BR-ATL-01. Just check the logs for any critical errors in the last 15 mins. If it's clean, log a P4 change ticket for the hardware swap.",
+  "expected_high_level_answer": "The sanity check on the peer router, BR-ATL-01, shows no critical errors in the last 15 minutes. It appears stable. As requested, ticket INC0123462 with P4 priority to document the hardware swap on BR-ATL-02 is created.",
+  "intent": "Infrastructure Documentation",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse the target router ID (BR-ATL-02), its redundant peer (BR-ATL-01), and the request for a sanity check prior to making the new line card live.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query='host=BR-ATL-01 AND severity=CRITICAL', index='network-device-logs', timerange='last 15 minutes', limit=100) to check for any critical errors on BR-ATL-01 in the past 15 minutes.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "If no critical errors are found on BR-ATL-01, invoke Create_ServiceNow_Ticket(priority='P4', description='Line card hardware replacement performed on router BR-ATL-02 after validating redundant peer BR-ATL-01 for critical errors. No critical issues detected in past 15 minutes. Documenting swap as per maintenance protocols.', assignment_group='Core Network Operations', affected_ci=['BR-ATL-02']) to log the hardware replacement.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Confirm the creation of the ServiceNow ticket (INC0123462) and report the outcome, indicating the peer is stable and the hardware swap is documented per Telecom maintenance procedures.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "host=BR-ATL-01 AND severity=CRITICAL",
+            "index": "network-device-logs",
+            "timerange": "last 15 minutes",
+            "limit": 100
+          },
+          "response": {
+            "results": [],
+            "count": 0
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P4",
+            "description": "Line card hardware replacement performed on router BR-ATL-02 after validating redundant peer BR-ATL-01 for critical errors. No critical issues detected in past 15 minutes. Documenting swap as per maintenance protocols.",
+            "assignment_group": "Core Network Operations",
+            "affected_ci": [
+              "BR-ATL-02"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123462",
+            "status": "created",
+            "assigned_to": "core-network-ops@telecomco.com"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "host=BR-ATL-01 AND severity=CRITICAL",
+        "index": "network-device-logs",
+        "timerange": "last 15 minutes",
+        "limit": 100
+      },
+      "response": {
+        "results": [],
+        "count": 0
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P4",
+        "description": "Line card hardware replacement performed on router BR-ATL-02 after validating redundant peer BR-ATL-01 for critical errors. No critical issues detected in past 15 minutes. Documenting swap as per maintenance protocols.",
+        "assignment_group": "Core Network Operations",
+        "affected_ci": [
+          "BR-ATL-02"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123462",
+        "status": "created",
+        "assigned_to": "core-network-ops@telecomco.com"
+      }
+    }
+  ]
+}

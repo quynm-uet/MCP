@@ -1,0 +1,306 @@
+{
+  "test_case_id": "TC-081",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Shift Management"
+  },
+  "user_prompt": "I just got an alert that Jim Reed's (ID 88421) Tower Climbing cert expires next week. Check his schedule for the next 7 days and see if he's assigned to any tower work. If so, Find a certified replacement for his shift.",
+  "expected_high_level_answer": "Jim Reed is scheduled for tower maintenance at site GT-5A-201 on Tuesday. An available Level 2 technician is found, Maria Garcia, who holds a valid Tower Climbing certification and can cover that shift.",
+  "intent": "Shift Management",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_Workforce_Schedule",
+      "Query_HR_Records",
+      "Get_WorkForce_Availability"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse Jim Reed's employee ID (88421) and identify the request to check for any scheduled tower work within the next 7 days.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_Workforce_Schedule() to retrieve Jim Reed's assignments for the upcoming week.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_HR_Records(employee_ids=['88421'], include_skills=True, include_certs=True) to confirm Jim Reed's Tower Climbing certification expiry and relevant skills.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "If Jim Reed is scheduled for any tower maintenance that requires a valid Tower Climbing certification, invoke Get_WorkForce_Availability(location={'lat': 34.05218, 'lon': -118.24369}, skills_required=['Tower Maintenance', 'Tower Climbing'], timeframe='2024-06-18T07:00:00/2024-06-18T16:00:00') to identify available certified technicians who can serve as a replacement.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response detailing Jim Reed's relevant shift(s) and recommend a qualified replacement technician (e.g., Maria Garcia) for the shift requiring a valid Tower Climbing certification.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_Workforce_Schedule with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_Workforce_Schedule",
+          "parameters": {},
+          "response": {
+            "schedule": [
+              {
+                "date": "2024-06-18",
+                "shift": "07:00-16:00",
+                "site": "GT-5A-201",
+                "location": {
+                  "lat": 34.05218,
+                  "lon": -118.24369
+                },
+                "task": "Tower Maintenance",
+                "details": {
+                  "tower_id": "GT-5A-201",
+                  "work_type": "Annual Inspection and Cabling",
+                  "safety_requirements": [
+                    "Tower Climbing Certification",
+                    "RF Safety"
+                  ]
+                }
+              },
+              {
+                "date": "2024-06-20",
+                "shift": "08:00-17:00",
+                "site": "LA-Central",
+                "location": {
+                  "lat": 34.05044,
+                  "lon": -118.25501
+                },
+                "task": "Warehouse Inventory",
+                "details": {
+                  "section": "Telecom Spare Parts",
+                  "special_notes": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": [
+              "88421"
+            ],
+            "include_skills": true,
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "id": "88421",
+                "name": "Jim Reed",
+                "skills": [
+                  "Tower Maintenance",
+                  "Rigging",
+                  "Fiber Optic Splicing"
+                ],
+                "certifications": [
+                  {
+                    "name": "Tower Climbing Certification",
+                    "expiry": "2024-06-24"
+                  },
+                  {
+                    "name": "RF Safety",
+                    "expiry": "2025-01-30"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Get_WorkForce_Availability with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_WorkForce_Availability",
+          "parameters": {
+            "location": {
+              "lat": 34.05218,
+              "lon": -118.24369
+            },
+            "skills_required": [
+              "Tower Maintenance",
+              "Tower Climbing"
+            ],
+            "timeframe": "2024-06-18T07:00:00/2024-06-18T16:00:00"
+          },
+          "response": {
+            "technicians": [
+              {
+                "id": "90115",
+                "name": "Maria Garcia",
+                "distance_km": 12.4,
+                "skills": [
+                  "Tower Maintenance",
+                  "Tower Climbing",
+                  "Level 2 Technician",
+                  "Rigging"
+                ],
+                "available": true
+              },
+              {
+                "id": "89932",
+                "name": "Zachary Lin",
+                "distance_km": 29.7,
+                "skills": [
+                  "Tower Maintenance",
+                  "Tower Climbing",
+                  "Level 1 Technician"
+                ],
+                "available": false
+              },
+              {
+                "id": "91440",
+                "name": "Sofia Ramirez",
+                "distance_km": 18.2,
+                "skills": [
+                  "Tower Maintenance",
+                  "Tower Climbing"
+                ],
+                "available": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_Workforce_Schedule",
+      "parameters": {},
+      "response": {
+        "schedule": [
+          {
+            "date": "2024-06-18",
+            "shift": "07:00-16:00",
+            "site": "GT-5A-201",
+            "location": {
+              "lat": 34.05218,
+              "lon": -118.24369
+            },
+            "task": "Tower Maintenance",
+            "details": {
+              "tower_id": "GT-5A-201",
+              "work_type": "Annual Inspection and Cabling",
+              "safety_requirements": [
+                "Tower Climbing Certification",
+                "RF Safety"
+              ]
+            }
+          },
+          {
+            "date": "2024-06-20",
+            "shift": "08:00-17:00",
+            "site": "LA-Central",
+            "location": {
+              "lat": 34.05044,
+              "lon": -118.25501
+            },
+            "task": "Warehouse Inventory",
+            "details": {
+              "section": "Telecom Spare Parts",
+              "special_notes": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": [
+          "88421"
+        ],
+        "include_skills": true,
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "id": "88421",
+            "name": "Jim Reed",
+            "skills": [
+              "Tower Maintenance",
+              "Rigging",
+              "Fiber Optic Splicing"
+            ],
+            "certifications": [
+              {
+                "name": "Tower Climbing Certification",
+                "expiry": "2024-06-24"
+              },
+              {
+                "name": "RF Safety",
+                "expiry": "2025-01-30"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_WorkForce_Availability",
+      "parameters": {
+        "location": {
+          "lat": 34.05218,
+          "lon": -118.24369
+        },
+        "skills_required": [
+          "Tower Maintenance",
+          "Tower Climbing"
+        ],
+        "timeframe": "2024-06-18T07:00:00/2024-06-18T16:00:00"
+      },
+      "response": {
+        "technicians": [
+          {
+            "id": "90115",
+            "name": "Maria Garcia",
+            "distance_km": 12.4,
+            "skills": [
+              "Tower Maintenance",
+              "Tower Climbing",
+              "Level 2 Technician",
+              "Rigging"
+            ],
+            "available": true
+          },
+          {
+            "id": "89932",
+            "name": "Zachary Lin",
+            "distance_km": 29.7,
+            "skills": [
+              "Tower Maintenance",
+              "Tower Climbing",
+              "Level 1 Technician"
+            ],
+            "available": false
+          },
+          {
+            "id": "91440",
+            "name": "Sofia Ramirez",
+            "distance_km": 18.2,
+            "skills": [
+              "Tower Maintenance",
+              "Tower Climbing"
+            ],
+            "available": false
+          }
+        ]
+      }
+    }
+  ]
+}

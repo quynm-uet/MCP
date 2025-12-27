@@ -1,0 +1,419 @@
+{
+  "test_case_id": "TC-046",
+  "user_prompt": "Wrong items received - need immediate replacement",
+  "expected_high_level_answer": "Shipping error SE-2024-445 logged. Incorrect items: full credit issued. Correct items located in warehouse, shipping today priority overnight. Return label for wrong items sent. Arrival by 10 AM tomorrow. RCA initiated.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Management"
+  },
+  "intent": "Handle Shipping Error",
+  "execution_flow": {
+    "tools_sequence": [
+      "Create_QMS_NonConformance",
+      "Update_Dynamics_Pricing",
+      "Check_WMS_Inventory",
+      "Get_TMS_ShipmentTracking",
+      "Process_ServiceNow_RMA"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Create quality non-conformance report per ISO 9001:2015",
+        "tool_call": {
+          "tool": "Create_QMS_NonConformance"
+        },
+        "parameters": {
+          "classification": "critical",
+          "source": "customer",
+          "reference": {
+            "type": "shipment",
+            "id": "SH-119870"
+          },
+          "defect_qty": 1,
+          "sample_size": 1,
+          "defect_description": "Customer received incorrect item(s): ACME Hydraulic Valve, 2\" (SKU B-88644) instead of Turbo Pump Assembly (SKU A-91751) on order ORD-118244.",
+          "spec_requirement": "Order must fulfill exactly ACME Turbo Pump Assembly, Model TPA500, SKU A-91751.",
+          "actual_result": "ACME Hydraulic Valve, 2\", SKU B-88644 received.",
+          "detection_method": "visual"
+        },
+        "response": {
+          "ncr_number": "NCR-2024-02465",
+          "created_date": "2024-06-18T08:22:19Z",
+          "status": "containment",
+          "assigned_to": {
+            "name": "Linda Gomez",
+            "department": "Quality Assurance",
+            "email": "lgomez@acme-mfg.com"
+          },
+          "response_due": "2024-06-20T17:00:00Z",
+          "containment_actions": [
+            {
+              "action": "Issue immediate replacement and initiate recall of wrong items",
+              "completed": false,
+              "date": "2024-06-18T08:22:19Z"
+            }
+          ],
+          "d8_required": true,
+          "cost_impact": 5120.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Update pricing discounts and credit in financial system",
+        "tool_call": {
+          "tool": "Update_Dynamics_Pricing"
+        },
+        "parameters": {
+          "product_id": "A-91751",
+          "new_price": 0,
+          "currency": "USD",
+          "discount_rate": 100,
+          "effective_date": "2024-06-18",
+          "customer_id": "CUST-44521",
+          "apply_credit_limit": false
+        },
+        "response": {
+          "status": "success",
+          "updated_fields": [
+            "credit_issued",
+            "order_status"
+          ],
+          "message": "Full credit issued for order ORD-118244 due to shipping error SE-2024-445.",
+          "timestamp": "2024-06-18T08:23:11Z"
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "A-91751"
+          ],
+          "warehouse": "DC-Central",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": true
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "A-91751",
+              "gtin": "10651234000098",
+              "description": "ACME Turbo Pump Assembly, Model TPA500",
+              "available_qty": 38,
+              "reserved_qty": 2,
+              "quarantine_qty": 0,
+              "incoming": [],
+              "locations": [
+                {
+                  "warehouse": "ACME WH-Dallas",
+                  "zone": "A3",
+                  "bin": "A3-42",
+                  "qty": 20,
+                  "lot_number": "LT-TPA-20240601"
+                },
+                {
+                  "warehouse": "ACME WH-Dallas",
+                  "zone": "A3",
+                  "bin": "A3-46",
+                  "qty": 18,
+                  "lot_number": "LT-TPA-20240515"
+                }
+              ],
+              "reorder_point": 10,
+              "safety_stock": 5,
+              "abc_class": "A"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "ORD-118244"
+          },
+          "carrier_code": "UPSX",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z3F159A0423342856",
+          "carrier": {
+            "name": "UPS",
+            "scac": "UPSX",
+            "mode": "parcel"
+          },
+          "status": "picked_up",
+          "current_location": {
+            "facility": "UPS Dallas Hub",
+            "city": "Dallas",
+            "country": "USA",
+            "coordinates": {
+              "lat": 32.8968,
+              "lng": -97.037
+            }
+          },
+          "eta": "2024-06-19T10:00:00Z",
+          "actual_delivery": null,
+          "service_level": "Next Day",
+          "dimensions": {
+            "weight": 12.4,
+            "pieces": 1,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-18T08:55:07Z",
+              "location": "ACME WH-Dallas",
+              "status": "picked_up",
+              "details": "Package collected by UPS driver"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          },
+          "return_label": {
+            "url": "https://portal.acme-mfg.com/returns/labels/RMA-412752.pdf",
+            "items": [
+              {
+                "sku": "B-88644",
+                "description": "ACME Hydraulic Valve, 2",
+                "qty": 1
+              }
+            ],
+            "original_shipment_id": "SH-119870"
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Process Return Merchandise Authorization and service requests",
+        "tool_call": {
+          "tool": "Process_ServiceNow_RMA"
+        },
+        "parameters": {
+          "case_id": "RMA-20240611-0322",
+          "reason": "Return of part related to case RMA-20240611-0322; requires RMA processing for defective or incorrect item.",
+          "case_type": "refund_request"
+        },
+        "response": {
+          "case_id": "RMA-20240611-0322",
+          "case_type": "refund_request",
+          "rma_number": "RMA-20240613-0217",
+          "status": "Created",
+          "asn_id": "RET-005",
+          "logged_date": "2024-06-13T13:05:00Z",
+          "receiving_status": "Alerted",
+          "receiving_facility": "ACME Receiving Dock B",
+          "linked_shipment": "RET-005",
+          "inbound_return_type": "defective_goods"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Create_QMS_NonConformance",
+      "parameters": {
+        "classification": "critical",
+        "source": "customer",
+        "reference": {
+          "type": "shipment",
+          "id": "SH-119870"
+        },
+        "defect_qty": 1,
+        "sample_size": 1,
+        "defect_description": "Customer received incorrect item(s): ACME Hydraulic Valve, 2\" (SKU B-88644) instead of Turbo Pump Assembly (SKU A-91751) on order ORD-118244.",
+        "spec_requirement": "Order must fulfill exactly ACME Turbo Pump Assembly, Model TPA500, SKU A-91751.",
+        "actual_result": "ACME Hydraulic Valve, 2\", SKU B-88644 received.",
+        "detection_method": "visual"
+      },
+      "response": {
+        "ncr_number": "NCR-2024-02465",
+        "created_date": "2024-06-18T08:22:19Z",
+        "status": "containment",
+        "assigned_to": {
+          "name": "Linda Gomez",
+          "department": "Quality Assurance",
+          "email": "lgomez@acme-mfg.com"
+        },
+        "response_due": "2024-06-20T17:00:00Z",
+        "containment_actions": [
+          {
+            "action": "Issue immediate replacement and initiate recall of wrong items",
+            "completed": false,
+            "date": "2024-06-18T08:22:19Z"
+          }
+        ],
+        "d8_required": true,
+        "cost_impact": 5120.0
+      }
+    },
+    {
+      "tool": "Update_Dynamics_Pricing",
+      "parameters": {
+        "product_id": "A-91751",
+        "new_price": 0,
+        "currency": "USD",
+        "discount_rate": 100,
+        "effective_date": "2024-06-18",
+        "customer_id": "CUST-44521",
+        "apply_credit_limit": false
+      },
+      "response": {
+        "status": "success",
+        "updated_fields": [
+          "credit_issued",
+          "order_status"
+        ],
+        "message": "Full credit issued for order ORD-118244 due to shipping error SE-2024-445.",
+        "timestamp": "2024-06-18T08:23:11Z"
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "A-91751"
+        ],
+        "warehouse": "DC-Central",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": true
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "A-91751",
+            "gtin": "10651234000098",
+            "description": "ACME Turbo Pump Assembly, Model TPA500",
+            "available_qty": 38,
+            "reserved_qty": 2,
+            "quarantine_qty": 0,
+            "incoming": [],
+            "locations": [
+              {
+                "warehouse": "ACME WH-Dallas",
+                "zone": "A3",
+                "bin": "A3-42",
+                "qty": 20,
+                "lot_number": "LT-TPA-20240601"
+              },
+              {
+                "warehouse": "ACME WH-Dallas",
+                "zone": "A3",
+                "bin": "A3-46",
+                "qty": 18,
+                "lot_number": "LT-TPA-20240515"
+              }
+            ],
+            "reorder_point": 10,
+            "safety_stock": 5,
+            "abc_class": "A"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "ORD-118244"
+        },
+        "carrier_code": "UPSX",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z3F159A0423342856",
+        "carrier": {
+          "name": "UPS",
+          "scac": "UPSX",
+          "mode": "parcel"
+        },
+        "status": "picked_up",
+        "current_location": {
+          "facility": "UPS Dallas Hub",
+          "city": "Dallas",
+          "country": "USA",
+          "coordinates": {
+            "lat": 32.8968,
+            "lng": -97.037
+          }
+        },
+        "eta": "2024-06-19T10:00:00Z",
+        "actual_delivery": null,
+        "service_level": "Next Day",
+        "dimensions": {
+          "weight": 12.4,
+          "pieces": 1,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-18T08:55:07Z",
+            "location": "ACME WH-Dallas",
+            "status": "picked_up",
+            "details": "Package collected by UPS driver"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        },
+        "return_label": {
+          "url": "https://portal.acme-mfg.com/returns/labels/RMA-412752.pdf",
+          "items": [
+            {
+              "sku": "B-88644",
+              "description": "ACME Hydraulic Valve, 2",
+              "qty": 1
+            }
+          ],
+          "original_shipment_id": "SH-119870"
+        }
+      }
+    },
+    {
+      "tool": "Process_ServiceNow_RMA",
+      "parameters": {
+        "case_id": "RMA-20240611-0322",
+        "reason": "Return of part related to case RMA-20240611-0322; requires RMA processing for defective or incorrect item.",
+        "case_type": "refund_request"
+      },
+      "response": {
+        "case_id": "RMA-20240611-0322",
+        "case_type": "refund_request",
+        "rma_number": "RMA-20240613-0217",
+        "status": "Created",
+        "asn_id": "RET-005",
+        "logged_date": "2024-06-13T13:05:00Z",
+        "receiving_status": "Alerted",
+        "receiving_facility": "ACME Receiving Dock B",
+        "linked_shipment": "RET-005",
+        "inbound_return_type": "defective_goods"
+      }
+    }
+  ]
+}

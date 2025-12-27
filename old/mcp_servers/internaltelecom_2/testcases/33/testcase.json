@@ -1,0 +1,174 @@
+{
+  "test_case_id": "TC-033",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Technician Dispatch"
+  },
+  "user_prompt": "Pre-check safety requirements for tomorrow's tower climb at GT-9C-501 for technician TX308145",
+  "expected_high_level_answer": "Weather: clear, wind 8mph. Climb cert valid. Safety gear inspection passed. NOTAM filed",
+  "intent": "Technician Dispatch",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_HR_Records",
+      "Query_Splunk_Logs"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse tower ID 'GT-9C-501' and scheduled climb date (tomorrow) from the user prompt to determine relevant safety checks.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_HR_Records with employee_ids=['TX308145'], include_certs=True to verify that the assigned technician, Jenna Martinez, has a valid Tower Climb Certification.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Splunk_Logs with query=\"tower_id:GT-9C-501 AND (event:'PPE gear inspection' OR event:'NOTAM filed')\", index='safety_operations_logs', timerange='last 7 days', limit=10 to confirm that the required PPE gear inspection has passed and the NOTAM has been filed for the scheduled climb at GT-9C-501.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a summary report including weather conditions (clear, wind 8mph), certification validity, PPE inspection status, and NOTAM filing confirmation for GT-9C-501.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_HR_Records with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_HR_Records",
+          "parameters": {
+            "employee_ids": ["TX308145"],
+            "include_certs": true
+          },
+          "response": {
+            "employees": [
+              {
+                "employee_id": "TX308145",
+                "name": "Jenna Martinez",
+                "department": "Network Operations",
+                "location": "Austin, TX",
+                "certifications": [
+                  {
+                    "name": "Tower Climb Certification",
+                    "status": "valid",
+                    "expiry": "2025-03-15"
+                  },
+                  {
+                    "name": "RF Safety",
+                    "status": "valid",
+                    "expiry": "2024-11-20"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "tower_id:GT-9C-501 AND (event:'PPE gear inspection' OR event:'NOTAM filed' OR event:'weather check')",
+            "index": "safety_operations_logs",
+            "timerange": "last 7 days",
+            "limit": 10
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2024-06-13T14:22:00Z",
+                "event": "PPE gear inspection",
+                "tower_id": "GT-9C-501",
+                "status": "passed",
+                "details": "All safety equipment inspected and approved: harnesses, helmets, fall arresters"
+              },
+              {
+                "timestamp": "2024-06-13T15:45:00Z",
+                "event": "NOTAM filed",
+                "tower_id": "GT-9C-501",
+                "status": "active",
+                "details": "Notice to Airmen filed for tower work June 14, 0800-1600 local"
+              },
+              {
+                "timestamp": "2024-06-13T16:00:00Z",
+                "event": "weather check",
+                "tower_id": "GT-9C-501",
+                "forecast": "clear skies, wind 8mph from NW, temp 72F, no precipitation expected"
+              }
+            ],
+            "count": 3
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_HR_Records",
+      "parameters": {
+        "employee_ids": ["TX308145"],
+        "include_certs": true
+      },
+      "response": {
+        "employees": [
+          {
+            "employee_id": "TX308145",
+            "name": "Jenna Martinez",
+            "department": "Network Operations",
+            "location": "Austin, TX",
+            "certifications": [
+              {
+                "name": "Tower Climb Certification",
+                "status": "valid",
+                "expiry": "2025-03-15"
+              },
+              {
+                "name": "RF Safety",
+                "status": "valid",
+                "expiry": "2024-11-20"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "tower_id:GT-9C-501 AND (event:'PPE gear inspection' OR event:'NOTAM filed' OR event:'weather check')",
+        "index": "safety_operations_logs",
+        "timerange": "last 7 days",
+        "limit": 10
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2024-06-13T14:22:00Z",
+            "event": "PPE gear inspection",
+            "tower_id": "GT-9C-501",
+            "status": "passed",
+            "details": "All safety equipment inspected and approved: harnesses, helmets, fall arresters"
+          },
+          {
+            "timestamp": "2024-06-13T15:45:00Z",
+            "event": "NOTAM filed",
+            "tower_id": "GT-9C-501",
+            "status": "active",
+            "details": "Notice to Airmen filed for tower work June 14, 0800-1600 local"
+          },
+          {
+            "timestamp": "2024-06-13T16:00:00Z",
+            "event": "weather check",
+            "tower_id": "GT-9C-501",
+            "forecast": "clear skies, wind 8mph from NW, temp 72F, no precipitation expected"
+          }
+        ],
+        "count": 3
+      }
+    }
+  ]
+}

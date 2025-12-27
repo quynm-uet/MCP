@@ -1,0 +1,104 @@
+{
+  "test_case_id": "TC-102",
+  "user_prompt": "I'd like an update on order ORD56789, please. Is it still on track for delivery, or are there any unforeseen delays?",
+  "expected_high_level_answer": "Your order ORD56789 is confirmed. We regret to inform you there is a slight delay in shipment. We will send you an updated estimated delivery date via email shortly.",
+  "meta": {
+    "audience": "Customer",
+    "category": "Order Status with Shipment Delay Notification"
+  },
+  "intent": "Order Status and Shipment Delay",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Analyze_Logistics_Disruption"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "ORD56789",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "ORD56789",
+          "status": "shipped",
+          "creation_date": "2024-06-10T09:12:00Z",
+          "items": [
+            {
+              "sku": "SKU-14522",
+              "quantity": 120,
+              "unit_price": 42.75,
+              "uom": "EA"
+            }
+          ],
+          "holds": []
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Analyze regional/global supply chain disruptions and suggest mitigation",
+        "tool_call": {
+          "tool": "Analyze_Logistics_Disruption"
+        },
+        "parameters": {
+          "region": "Louisville",
+          "product_ids": [
+            "SKU-14522"
+          ],
+          "urgency_level": "standard"
+        },
+        "response": {
+          "delay_reason": "Regional carrier strike impacting outbound shipments from ACME Manufacturing's Louisville Distribution Center.",
+          "avg_delay_days": 2,
+          "mitigation_plan": "ACME is rerouting affected shipments through Nashville and expediting via alternate logistics partners. Customers will receive updated tracking once rerouted.",
+          "force_majeure": false
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "ORD56789",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "ORD56789",
+        "status": "shipped",
+        "creation_date": "2024-06-10T09:12:00Z",
+        "items": [
+          {
+            "sku": "SKU-14522",
+            "quantity": 120,
+            "unit_price": 42.75,
+            "uom": "EA"
+          }
+        ],
+        "holds": []
+      }
+    },
+    {
+      "tool": "Analyze_Logistics_Disruption",
+      "parameters": {
+        "region": "Louisville",
+        "product_ids": [
+          "SKU-14522"
+        ],
+        "urgency_level": "standard"
+      },
+      "response": {
+        "delay_reason": "Regional carrier strike impacting outbound shipments from ACME Manufacturing's Louisville Distribution Center.",
+        "avg_delay_days": 2,
+        "mitigation_plan": "ACME is rerouting affected shipments through Nashville and expediting via alternate logistics partners. Customers will receive updated tracking once rerouted.",
+        "force_majeure": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "test_case_id": "TC-009",
+  "metadata": {
+    "audience": "New Employee",
+    "category": "Employee Support"
+  },
+  "user_prompt": "I can't find the training module for POS system",
+  "expected_high_level_answer": "No POS training module assigned to your profile. Escalating to HR to enroll you. Meanwhile, shadow training available with Sarah Chen today 2-4 PM.",
+  "intent": "Missing Training Module",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_LMS_Completion",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse employee profile and detect request for POS training module.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_LMS_Completion(employee_ids=['current_user'], training_type='POS', date_range={'all': True}, certification='POS_basic') to check for assigned POS training.",
+        "tool_call": {
+          "tool": "Query_LMS_Completion",
+          "parameters": {
+            "employee_ids": [
+              "current_user"
+            ],
+            "training_type": "POS",
+            "date_range": {
+              "all": true
+            },
+            "certification": "POS_basic"
+          },
+          "response": {
+            "completion_data": [],
+            "error": "No POS training module assigned to employee profile",
+            "timestamp": "2025-06-23T17:22:50.251Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='LMS-MODULE', issue_description='Missing POS training assignment for new retail associate', priority='high', location='HR') to escalate the missing module assignment to HR and obtain alternative arrangements.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "LMS-MODULE",
+            "issue_description": "Missing POS training assignment for new retail associate",
+            "priority": "high",
+            "location": "HR"
+          },
+          "response": {
+            "ticket_id": "HR-TKT-30815",
+            "status": "created",
+            "technician_assigned": "HR_Admin",
+            "eta": "2024-06-12T16:00:00Z",
+            "instructions": "Shadow training available with Sarah Chen in Training Room B today from 2:00 PM to 4:00 PM. Please report to the HR desk at 1:50 PM for sign-in.",
+            "timestamp": "2025-06-23T17:22:50.251Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response: Inform user no POS training module is currently assigned, an escalation ticket has been created with HR (HR-TKT-30815), and shadow training is available with Sarah Chen in Training Room B today from 2:00 PM to 4:00 PM (with instructions to report to the HR desk at 1:50 PM for sign-in).",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_LMS_Completion",
+      "parameters": {
+        "employee_ids": [
+          "current_user"
+        ],
+        "training_type": "POS",
+        "date_range": {
+          "all": true
+        },
+        "certification": "POS_basic"
+      },
+      "response": {
+        "completion_data": [],
+        "error": "No POS training module assigned to employee profile",
+        "timestamp": "2025-06-23T17:22:50.251Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "LMS-MODULE",
+        "issue_description": "Missing POS training assignment for new retail associate",
+        "priority": "high",
+        "location": "HR"
+      },
+      "response": {
+        "ticket_id": "HR-TKT-30815",
+        "status": "created",
+        "technician_assigned": "HR_Admin",
+        "eta": "2024-06-12T16:00:00Z",
+        "instructions": "Shadow training available with Sarah Chen in Training Room B today from 2:00 PM to 4:00 PM. Please report to the HR desk at 1:50 PM for sign-in.",
+        "timestamp": "2025-06-23T17:22:50.251Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "test_case_id": "TC-014",
+  "metadata": {
+    "audience": "Process Engineer",
+    "category": "Production Planning"
+  },
+  "user_prompt": "Analyze cycle time variation at Assembly Station 5 using VSM - need Yamazumi chart",
+  "expected_high_level_answer": "Station 5 cycle time: μ=4.2min (Takt: 4.0min) σ=0.31min. Yamazumi shows 18s NVA in fixture positioning. SMED opportunity: quick-change locating pins. Line balance loss: 5%. Recommend standardized work update SW-AS5-Rev7. Andon frequency: 3.2/shift for material",
+  "intent": "Process Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "get_mes_production_data",
+      "generate_analytics_reports",
+      "search_sharepoint_knowledge",
+      "analyze_quality_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user request to identify Assembly Station 5 cycle time analysis and Yamazumi chart requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call get_mes_production_data to retrieve cycle time metrics for Assembly Station 5",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "ASSEMBLY-LINE-01",
+            "equipment_id": "STATION-05",
+            "timeframe": "current_shift",
+            "analysis_type": "cycle_time"
+          },
+          "response": {
+            "station_id": "STATION-05",
+            "cycle_time": {
+              "mean": 4.2,
+              "std_dev": 0.31,
+              "unit": "minutes",
+              "samples": 120
+            },
+            "takt_time": 4.0,
+            "time_breakdown": {
+              "value_added": 3.7,
+              "non_value_added": 0.5,
+              "nva_details": {
+                "fixture_positioning": 0.3,
+                "material_handling": 0.15,
+                "waiting": 0.05
+              }
+            },
+            "andon_events": {
+              "total_per_shift": 3.2,
+              "primary_reason": "Material shortage",
+              "secondary_reason": "Quality check"
+            },
+            "line_balance": {
+              "efficiency": 95,
+              "loss_percent": 5
+            }
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call generate_analytics_reports to create Yamazumi chart and VSM analysis",
+        "tool_call": {
+          "tool": "generate_analytics_reports",
+          "parameters": {
+            "report_type": "yamazumi_chart",
+            "line_id": "ASSEMBLY-LINE-01",
+            "analysis_period": "current_shift"
+          },
+          "response": {
+            "yamazumi_chart": {
+              "total_cycle_time": 4.2,
+              "value_added_time": 3.7,
+              "non_value_added_time": 0.5,
+              "nva_breakdown": [
+                {
+                  "activity": "Fixture positioning",
+                  "time_seconds": 18,
+                  "category": "Setup",
+                  "improvement_potential": "High"
+                },
+                {
+                  "activity": "Material handling",
+                  "time_seconds": 9,
+                  "category": "Motion"
+                },
+                {
+                  "activity": "Waiting",
+                  "time_seconds": 3,
+                  "category": "Wait"
+                }
+              ]
+            },
+            "smed_opportunities": [
+              {
+                "opportunity": "Quick-change locating pins",
+                "current_time": 18,
+                "potential_time": 5,
+                "investment": "Low",
+                "roi_weeks": 8
+              }
+            ],
+            "vsm_metrics": {
+              "process_efficiency": 88.1,
+              "first_pass_yield": 98.5
+            }
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call search_sharepoint_knowledge to find standardized work documents",
+        "tool_call": {
+          "tool": "search_sharepoint_knowledge",
+          "parameters": {
+            "query": "Assembly Station 5 standardized work SMED",
+            "doc_type": "work_instructions",
+            "limit": 5
+          },
+          "response": {
+            "documents_found": 3,
+            "results": [
+              {
+                "title": "Standardized Work AS5 Rev7",
+                "document_id": "SW-AS5-Rev7",
+                "last_updated": "2025-05-15",
+                "summary": "Latest revision includes quick-change fixture updates"
+              },
+              {
+                "title": "SMED Implementation Guide - Assembly",
+                "document_id": "SMED-ASSY-001",
+                "relevance": "High",
+                "key_points": [
+                  "Quick-change pins",
+                  "Color-coded fixtures",
+                  "Shadow boards"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Call analyze_quality_data to check process capability",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "process_capability",
+            "line_id": "ASSEMBLY-LINE-01",
+            "product_id": "STATION-05",
+            "date_range": "current"
+          },
+          "response": {
+            "process_capability": {
+              "cp": 1.61,
+              "cpk": 1.29,
+              "sigma_level": 3.87
+            },
+            "statistical_control": {
+              "in_control": true,
+              "western_electric_violations": 0
+            },
+            "variation_sources": [
+              {
+                "source": "Fixture positioning",
+                "contribution_percent": 45
+              },
+              {
+                "source": "Operator variation",
+                "contribution_percent": 30
+              },
+              {
+                "source": "Material variation",
+                "contribution_percent": 25
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Synthesize VSM analysis, Yamazumi findings, and improvement recommendations",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "ASSEMBLY-LINE-01",
+        "equipment_id": "STATION-05",
+        "timeframe": "current_shift",
+        "analysis_type": "cycle_time"
+      },
+      "response": {
+        "status": "success",
+        "station_id": "STATION-05",
+        "cycle_time": {
+          "mean": 4.2,
+          "std_dev": 0.31,
+          "unit": "minutes",
+          "samples": 120
+        },
+        "takt_time": 4.0,
+        "time_breakdown": {
+          "value_added": 3.7,
+          "non_value_added": 0.5,
+          "nva_details": {
+            "fixture_positioning": 0.3,
+            "material_handling": 0.15,
+            "waiting": 0.05
+          }
+        },
+        "andon_events": {
+          "total_per_shift": 3.2,
+          "primary_reason": "Material shortage",
+          "secondary_reason": "Quality check"
+        },
+        "line_balance": {
+          "efficiency": 95,
+          "loss_percent": 5
+        }
+      }
+    },
+    {
+      "tool": "generate_analytics_reports",
+      "parameters": {
+        "report_type": "yamazumi_chart",
+        "line_id": "ASSEMBLY-LINE-01",
+        "analysis_period": "current_shift"
+      },
+      "response": {
+        "status": "success",
+        "yamazumi_chart": {
+          "total_cycle_time": 4.2,
+          "value_added_time": 3.7,
+          "non_value_added_time": 0.5,
+          "nva_breakdown": [
+            {
+              "activity": "Fixture positioning",
+              "time_seconds": 18,
+              "category": "Setup",
+              "improvement_potential": "High"
+            },
+            {
+              "activity": "Material handling",
+              "time_seconds": 9,
+              "category": "Motion"
+            },
+            {
+              "activity": "Waiting",
+              "time_seconds": 3,
+              "category": "Wait"
+            }
+          ]
+        },
+        "smed_opportunities": [
+          {
+            "opportunity": "Quick-change locating pins",
+            "current_time": 18,
+            "potential_time": 5,
+            "investment": "Low",
+            "roi_weeks": 8
+          }
+        ],
+        "vsm_metrics": {
+          "process_efficiency": 88.1,
+          "first_pass_yield": 98.5
+        }
+      }
+    },
+    {
+      "tool": "search_sharepoint_knowledge",
+      "parameters": {
+        "query": "Assembly Station 5 standardized work SMED",
+        "doc_type": "work_instructions",
+        "limit": 5
+      },
+      "response": {
+        "status": "success",
+        "documents_found": 3,
+        "results": [
+          {
+            "title": "Standardized Work AS5 Rev7",
+            "document_id": "SW-AS5-Rev7",
+            "last_updated": "2025-05-15",
+            "summary": "Latest revision includes quick-change fixture updates"
+          },
+          {
+            "title": "SMED Implementation Guide - Assembly",
+            "document_id": "SMED-ASSY-001",
+            "relevance": "High",
+            "key_points": [
+              "Quick-change pins",
+              "Color-coded fixtures",
+              "Shadow boards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "process_capability",
+        "line_id": "ASSEMBLY-LINE-01",
+        "product_id": "STATION-05",
+        "date_range": "current"
+      },
+      "response": {
+        "status": "success",
+        "process_capability": {
+          "cp": 1.61,
+          "cpk": 1.29,
+          "sigma_level": 3.87
+        },
+        "statistical_control": {
+          "in_control": true,
+          "western_electric_violations": 0
+        },
+        "variation_sources": [
+          {
+            "source": "Fixture positioning",
+            "contribution_percent": 45
+          },
+          {
+            "source": "Operator variation",
+            "contribution_percent": 30
+          },
+          {
+            "source": "Material variation",
+            "contribution_percent": 25
+          }
+        ]
+      }
+    }
+  ]
+}

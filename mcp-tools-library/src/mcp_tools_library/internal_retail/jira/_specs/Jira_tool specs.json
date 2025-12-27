@@ -1,0 +1,241 @@
+{
+  "data_models": [
+    {
+      "model_name": "TableList",
+      "description": "List of available logical tables (entities) in the Jira connector.",
+      "fields": {
+        "value": {
+          "type": "list",
+          "item_type": "string",
+          "description": "Array of table names (e.g., Tickets, Projects, Users).",
+          "required": true
+        }
+      },
+      "used_in_functions": [
+        "get_tables"
+      ]
+    },
+    {
+      "model_name": "Item",
+      "description": "Generic item record returned from a Jira table.",
+      "fields": {
+        "dynamicProperties": {
+          "type": "object",
+          "description": "All fields for the item as key/value pairs, based on table schema.",
+          "required": false
+        }
+      },
+      "used_in_functions": [
+        "get_item",
+        "get_items",
+        "create_item",
+        "update_item"
+      ]
+    }
+  ],
+  "tool_specifications": [
+    {
+      "function_name": "get_tables",
+      "summary": "List all logical tables available in this Jira connector.",
+      "description": "Returns the set of tables (entities) supported by this connector (e.g., Tickets). Use this to discover available data containers.",
+      "input_schema": [],
+      "output_schema": [
+        {
+          "name": "value",
+          "type": "array",
+          "item_type": "string",
+          "required": true,
+          "example": ["Tickets"],
+          "explanation": "Array of table names."
+        }
+      ],
+      "example_call": "get_tables()"
+    },
+    {
+      "function_name": "get_item",
+      "summary": "Retrieve a single item from a table by unique identifier.",
+      "description": "Reads one record from a specified table by its unique id. Optionally limit returned columns using 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "TCK-12345",
+          "explanation": "Unique identifier of the record."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["ticket_id", "status", "summary"],
+          "explanation": "Optional list of columns to return."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "item",
+          "type": "Item",
+          "required": true,
+          "example": {
+            "ticket_id": "TCK-12345",
+            "status": "Open",
+            "summary": "Linux VPN client request"
+          },
+          "explanation": "The retrieved item."
+        }
+      ],
+      "example_call": "get_item(table='Tickets', id='TCK-12345', select=['ticket_id','status','summary'])"
+    },
+    {
+      "function_name": "get_items",
+      "summary": "Query items from a table using filters.",
+      "description": "Returns a list of records from the specified table. Supports flexible filtering and optional projection via 'select'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "requester_email": "user@example.com",
+            "category_in": ["Access","MFA","VPN"],
+            "status_in": ["New","Open"]
+          },
+          "explanation": "Filter object; supports equality and simple operators such as *_in."
+        },
+        {
+          "name": "select",
+          "type": "array",
+          "item_type": "string",
+          "required": false,
+          "example": ["ticket_id"],
+          "explanation": "Optional list of columns to return."
+        },
+        {
+          "name": "top",
+          "type": "integer",
+          "required": false,
+          "example": 50,
+          "explanation": "Maximum number of items to return."
+        },
+        {
+          "name": "orderBy",
+          "type": "string",
+          "required": false,
+          "example": "created_at desc",
+          "explanation": "Ordering expression."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "value",
+          "type": "array",
+          "item_type": "Item",
+          "required": true,
+          "example": [
+            {
+              "ticket_id": "TCK-20001"
+            }
+          ],
+          "explanation": "Array of matching items."
+        }
+      ],
+      "example_call": "get_items(table='Tickets', filter={\"requester_email\":\"user@example.com\",\"status_in\":[\"New\",\"Open\"]}, select=[\"ticket_id\"], top=10)"
+    },
+    {
+      "function_name": "create_item",
+      "summary": "Create a new record in a specified table.",
+      "description": "Inserts a new item into the target table using the provided field values.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "type": "incident",
+            "category": "Network/VPN",
+            "summary": "Linux VPN client request",
+            "description": "email body...",
+            "requester_id": "EMP-001",
+            "priority": "P3"
+          },
+          "explanation": "Field values for the new record."
+        }
+      ],
+      "output_schema": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "TCK-30001",
+          "explanation": "Identifier of the created item, if available."
+        }
+      ],
+      "example_call": "create_item(table='Tickets', item={\"type\":\"request\",\"category\":\"Hardware\",\"summary\":\"Replacement laptop\",\"description\":\"context\",\"priority\":\"P3\"})"
+    },
+    {
+      "function_name": "update_item",
+      "summary": "Update one or more fields for a record in a table.",
+      "description": "Updates an existing item. Identify the target via 'filter' (recommended for parity with existing flows) or by 'id'. Provide the fields to update in 'item'.",
+      "input_schema": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "example": "Tickets",
+          "explanation": "Target table name."
+        },
+        {
+          "name": "filter",
+          "type": "object",
+          "required": false,
+          "example": {
+            "ticket_id": "TCK-20001"
+          },
+          "explanation": "Filter identifying the record to update."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "example": "TCK-20001",
+          "explanation": "Unique identifier of the record (alternative to 'filter')."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "example": {
+            "status": "In Progress",
+            "comments": "MFA reset initiated; VPN profile steps sent."
+          },
+          "explanation": "Fields to update on the record."
+        }
+      ],
+      "output_schema": [],
+      "example_call": "update_item(table='Tickets', filter={\"ticket_id\":\"TCK-20001\"}, item={\"status\":\"In Progress\",\"comments\":\"Updated.\"})"
+    }
+  ]
+}
+

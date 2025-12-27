@@ -1,0 +1,126 @@
+{
+  "test_case_id": "TC-003",
+  "metadata": {
+    "audience": "Quality Engineer",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Show me the quality metrics and defect rate analysis for Widget-X production line",
+  "expected_high_level_answer": "Widget-X quality metrics: Defect rate is 0.8% (8000 PPM), Cpk is 1.45 indicating good process capability. SPC analysis shows the process is in control with an improving trend.",
+  "intent": "Defect Trend Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "get_mes_production_data"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Extract product name (Widget-X) from user query",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data(analysis_type='defects', product_id='Widget-X')",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "defects",
+            "product_id": "Widget-X",
+            "metrics": [
+              "defect_rate",
+              "ppm",
+              "cpk"
+            ]
+          },
+          "response": {
+            "status": "success",
+            "product_id": "Widget-X",
+            "defect_rate": 0.8,
+            "defect_rate_percentage": "0.8%",
+            "ppm": 8000,
+            "cpk": 1.45,
+            "trend": "improving",
+            "control_status": "in_control",
+            "total_units_analyzed": 10000,
+            "defective_units": 80
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call get_mes_production_data(line_id='Widget-X-Line', metrics=['spc_status'])",
+        "tool_call": {
+          "tool": "get_mes_production_data",
+          "parameters": {
+            "line_id": "Widget-X-Line",
+            "metrics": [
+              "spc_status",
+              "process_capability"
+            ]
+          },
+          "response": {
+            "line_id": "Widget-X-Line",
+            "spc_status": "in_control",
+            "process_capability": {
+              "cpk": 1.45,
+              "control_limits_met": true,
+              "trend": "improving"
+            },
+            "current_product": "Widget-X"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize quality metrics and SPC analysis",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "defects",
+        "product_id": "Widget-X",
+        "metrics": [
+          "defect_rate",
+          "ppm",
+          "cpk"
+        ]
+      },
+      "response": {
+        "status": "success",
+        "product_id": "Widget-X",
+        "defect_rate": 0.8,
+        "defect_rate_percentage": "0.8%",
+        "ppm": 8000,
+        "cpk": 1.45,
+        "trend": "improving",
+        "control_status": "in_control",
+        "total_units_analyzed": 10000,
+        "defective_units": 80
+      }
+    },
+    {
+      "tool": "get_mes_production_data",
+      "parameters": {
+        "line_id": "Widget-X-Line",
+        "metrics": [
+          "spc_status",
+          "process_capability"
+        ]
+      },
+      "response": {
+        "line_id": "Widget-X-Line",
+        "spc_status": "in_control",
+        "process_capability": {
+          "cpk": 1.45,
+          "control_limits_met": true,
+          "trend": "improving"
+        },
+        "current_product": "Widget-X"
+      }
+    }
+  ]
+}

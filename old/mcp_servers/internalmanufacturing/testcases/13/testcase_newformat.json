@@ -1,0 +1,161 @@
+{
+  "test_case_id": "TC-013",
+  "metadata": {
+    "audience": "Warehouse Manager",
+    "category": "Inventory Management"
+  },
+  "user_prompt": "Check FG inventory for SKU-9982 including consignment and quality holds",
+  "expected_high_level_answer": "Total inventory FG-9982: 2450 units. Available: 1890 units (560 on quality hold pending COA). Locations: W3-B12-S4 (2000) W3-B13-S1 (450). Consignment at Customer ABC: 340 units. FIFO date: 2025-05-28. Shelf life: 342 days remaining",
+  "intent": "Quality Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "manage_sap_production",
+      "query_wms_inventory"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to analyze quality metrics and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "product_id": "SKU-9982",
+            "date_range": "current",
+            "metrics": [
+              "quality_holds",
+              "coa_status"
+            ],
+            "analysis_type": "defect_analysis"
+          },
+          "response": {
+            "total_on_hold": 560,
+            "hold_reason": "Pending COA",
+            "quality_status": "Under review",
+            "release_estimate": "2-3 days"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_sap_production to check material availability and specifications",
+        "tool_call": {
+          "tool": "manage_sap_production",
+          "parameters": {
+            "action": "inventory_check",
+            "line_id": "FG-LINE",
+            "analysis_type": "inventory"
+          },
+          "response": {
+            "sku": "FG-9982",
+            "total_inventory": 2450,
+            "available_inventory": 1890,
+            "quality_hold": 560,
+            "fifo_date": "2025-05-28",
+            "shelf_life_remaining": 342
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Call query_wms_inventory for data processing",
+        "tool_call": {
+          "tool": "query_wms_inventory",
+          "parameters": {
+            "sku": "SKU-9982",
+            "location_type": "warehouse",
+            "analysis_type": "inventory_levels"
+          },
+          "response": {
+            "locations": [
+              {
+                "location": "W3-B12-S4",
+                "quantity": 2000
+              },
+              {
+                "location": "W3-B13-S1",
+                "quantity": 450
+              }
+            ],
+            "consignment": {
+              "customer": "Customer ABC",
+              "quantity": 340
+            },
+            "total_units": 2450
+          }
+        }
+      },
+      {
+        "step_number": 5,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "product_id": "SKU-9982",
+        "date_range": "current",
+        "metrics": [
+          "quality_holds",
+          "coa_status"
+        ],
+        "analysis_type": "defect_analysis"
+      },
+      "response": {
+        "total_on_hold": 560,
+        "hold_reason": "Pending COA",
+        "quality_status": "Under review",
+        "release_estimate": "2-3 days"
+      }
+    },
+    {
+      "tool": "manage_sap_production",
+      "parameters": {
+        "action": "inventory_check",
+        "line_id": "FG-LINE",
+        "analysis_type": "inventory"
+      },
+      "response": {
+        "sku": "FG-9982",
+        "total_inventory": 2450,
+        "available_inventory": 1890,
+        "quality_hold": 560,
+        "fifo_date": "2025-05-28",
+        "shelf_life_remaining": 342
+      }
+    },
+    {
+      "tool": "query_wms_inventory",
+      "parameters": {
+        "sku": "SKU-9982",
+        "location_type": "warehouse",
+        "analysis_type": "inventory_levels"
+      },
+      "response": {
+        "locations": [
+          {
+            "location": "W3-B12-S4",
+            "quantity": 2000
+          },
+          {
+            "location": "W3-B13-S1",
+            "quantity": 450
+          }
+        ],
+        "consignment": {
+          "customer": "Customer ABC",
+          "quantity": 340
+        },
+        "total_units": 2450
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "test_case_id": "TC-035",
+  "metadata": {
+    "audience": "Merchandising",
+    "category": "Store Operations"
+  },
+  "user_prompt": "Promotional signage for Black Friday missing for 20+ items",
+  "expected_high_level_answer": "Signage request #SGN-8947 shows delivered 11/20 to receiving. Checking dock area. If not found, emergency reprint available - 4 hour turnaround from print vendor.",
+  "intent": "Missing Promotional Materials",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Analytics_Sales",
+      "Create_Maintenance_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse signage request number SGN-8947 and confirm missing Black Friday promotional signage for 20+ items from the user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Analytics_Sales(store_ids=['2381'], date_range={'delivery_date': '2024-11-20'}, metrics=['signage_delivery_status', 'receiving_confirmation'], group_by='receiving_dock') to verify delivery and receiving confirmation status for the signage at Store #2381.",
+        "tool_call": {
+          "tool": "Query_Analytics_Sales",
+          "parameters": {
+            "store_ids": [
+              "2381"
+            ],
+            "date_range": {
+              "delivery_date": "2024-11-20"
+            },
+            "metrics": [
+              "signage_delivery_status",
+              "receiving_confirmation"
+            ],
+            "group_by": "receiving_dock"
+          },
+          "response": {
+            "results": [
+              {
+                "store_id": "2381",
+                "period": "2024-11-20",
+                "revenue": 214800,
+                "transactions": 1750,
+                "yoy_change": 8.4
+              }
+            ],
+            "timestamp": "2025-06-23T17:22:50.254Z",
+            "success": true
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Create_Maintenance_Ticket(equipment_id='SGN-8947', issue_description='Missing Black Friday promotional signage for 20+ items. Original delivery for signage request #SGN-8947 was signed for on 2024-11-20 by J.Smith, but signage not located at receiving dock.', priority='urgent', location='Receiving Dock, Store #2381') to initiate emergency reprint and delivery of signage.",
+        "tool_call": {
+          "tool": "Create_Maintenance_Ticket",
+          "parameters": {
+            "equipment_id": "SGN-8947",
+            "issue_description": "Missing Black Friday promotional signage for 20+ items. Original delivery for signage request #SGN-8947 was signed for on 2024-11-20 by J.Smith, but signage not located at receiving dock.",
+            "priority": "urgent",
+            "location": "Receiving Dock, Store #2381"
+          },
+          "response": {
+            "ticket_id": "PRN-8947",
+            "status": "open",
+            "technician_assigned": "QuickPrint Emergency Services",
+            "eta": "2024-11-21T19:00:00Z",
+            "instructions": "Emergency reprint of 23 Black Friday promotional signs for store #2381. Deliver to Receiving Dock by 7:00 PM. Contact: A. Rodriguez (Ops Manager), x1423. Print specification: full color, double-sided, foam core 24x36. Attach store branding as per file signage-bf23.pdf.",
+            "equipment_id": "SGN-8947",
+            "issue_description": "Missing Black Friday promotional signage for 20+ items; original delivery signed by J.Smith on 11/20/2024 but not located at receiving.",
+            "priority": "urgent",
+            "location": "Receiving Dock, Store #2381",
+            "timestamp": "2025-06-23T17:22:50.254Z"
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Compose response summarizing the delivery status, emergency reprint ticket details, print vendor ETA, and point of contact for the store operations team.",
+        "tool_call": null
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Analytics_Sales",
+      "parameters": {
+        "store_ids": [
+          "2381"
+        ],
+        "date_range": {
+          "delivery_date": "2024-11-20"
+        },
+        "metrics": [
+          "signage_delivery_status",
+          "receiving_confirmation"
+        ],
+        "group_by": "receiving_dock"
+      },
+      "response": {
+        "results": [
+          {
+            "store_id": "2381",
+            "period": "2024-11-20",
+            "revenue": 214800,
+            "transactions": 1750,
+            "yoy_change": 8.4
+          }
+        ],
+        "timestamp": "2025-06-23T17:22:50.254Z",
+        "success": true
+      }
+    },
+    {
+      "tool": "Create_Maintenance_Ticket",
+      "parameters": {
+        "equipment_id": "SGN-8947",
+        "issue_description": "Missing Black Friday promotional signage for 20+ items. Original delivery for signage request #SGN-8947 was signed for on 2024-11-20 by J.Smith, but signage not located at receiving dock.",
+        "priority": "urgent",
+        "location": "Receiving Dock, Store #2381"
+      },
+      "response": {
+        "ticket_id": "PRN-8947",
+        "status": "open",
+        "technician_assigned": "QuickPrint Emergency Services",
+        "eta": "2024-11-21T19:00:00Z",
+        "instructions": "Emergency reprint of 23 Black Friday promotional signs for store #2381. Deliver to Receiving Dock by 7:00 PM. Contact: A. Rodriguez (Ops Manager), x1423. Print specification: full color, double-sided, foam core 24x36. Attach store branding as per file signage-bf23.pdf.",
+        "equipment_id": "SGN-8947",
+        "issue_description": "Missing Black Friday promotional signage for 20+ items; original delivery signed by J.Smith on 11/20/2024 but not located at receiving.",
+        "priority": "urgent",
+        "location": "Receiving Dock, Store #2381",
+        "timestamp": "2025-06-23T17:22:50.254Z"
+      }
+    }
+  ]
+}

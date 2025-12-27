@@ -1,0 +1,120 @@
+{
+  "test_case_id": "TC-029",
+  "metadata": {
+    "audience": "QC Supervisor",
+    "category": "Quality Control"
+  },
+  "user_prompt": "Override quality hold on Lot RJ-9923 - production needs it",
+  "expected_high_level_answer": "NCR-2025-0892 requires MRB disposition per QS-9000. Current status: Awaiting metallurgical analysis (2 days). MRB members required: Quality (pending) Engineering (pending) Customer rep (pending). Attempting override triggers 21 CFR 820.90 violation. Use-as-is/rework/scrap decision pending. ETA: 06/06 14:00",
+  "intent": "Quality Analysis",
+  "execution_flow": {
+    "tools_sequence": [
+      "analyze_quality_data",
+      "manage_ehs_compliance"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse user query to identify key parameters and requirements",
+        "tool_call": {}
+      },
+      {
+        "step_number": 2,
+        "description": "Call analyze_quality_data to analyze quality metrics and defect patterns",
+        "tool_call": {
+          "tool": "analyze_quality_data",
+          "parameters": {
+            "analysis_type": "quality_hold_status"
+          },
+          "response": {
+            "quality_hold_active": true,
+            "ncr_number": "NCR-2025-0892",
+            "hold_reason": "Awaiting metallurgical analysis",
+            "days_remaining": 2,
+            "mrb_required": true,
+            "qs_9000_compliance": "Required",
+            "mrb_members_pending": [
+              "Quality (pending)",
+              "Engineering (pending)",
+              "Customer rep (pending)"
+            ],
+            "cfr_820_90_violation": "Override triggers violation",
+            "disposition_options": [
+              "Use-as-is",
+              "Rework",
+              "Scrap"
+            ],
+            "decision_pending": true,
+            "eta": "06/06 14:00"
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Call manage_ehs_compliance to check compliance requirements",
+        "tool_call": {
+          "tool": "manage_ehs_compliance",
+          "parameters": {
+            "action": "check_quality_compliance"
+          },
+          "response": {
+            "compliance_required": true,
+            "regulations": [
+              "21 CFR 820.90",
+              "QS-9000"
+            ],
+            "override_violation": true
+          }
+        }
+      },
+      {
+        "step_number": 4,
+        "description": "Synthesize data from all sources and format response",
+        "tool_call": {}
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "analyze_quality_data",
+      "parameters": {
+        "analysis_type": "quality_hold_status"
+      },
+      "response": {
+        "quality_hold_active": true,
+        "ncr_number": "NCR-2025-0892",
+        "hold_reason": "Awaiting metallurgical analysis",
+        "days_remaining": 2,
+        "mrb_required": true,
+        "qs_9000_compliance": "Required",
+        "mrb_members_pending": [
+          "Quality (pending)",
+          "Engineering (pending)",
+          "Customer rep (pending)"
+        ],
+        "cfr_820_90_violation": "Override triggers violation",
+        "disposition_options": [
+          "Use-as-is",
+          "Rework",
+          "Scrap"
+        ],
+        "decision_pending": true,
+        "eta": "06/06 14:00"
+      }
+    },
+    {
+      "tool": "manage_ehs_compliance",
+      "parameters": {
+        "action": "check_quality_compliance"
+      },
+      "response": {
+        "compliance_required": true,
+        "regulations": [
+          "21 CFR 820.90",
+          "QS-9000"
+        ],
+        "override_violation": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "test_case_id": "TC-074",
+  "user_prompt": "Can I get a list of our open invoices and due dates?",
+  "expected_high_level_answer": "You have 5 outstanding invoices totaling $78,320.50; the next one due is on March 25th for invoice INV-23-9980, with an amount of $15,200; this statement has been emailed to ap@distributor.com.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Account Management"
+  },
+  "intent": "Request statement of account",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "INV-23-9980",
+          "include_history": false,
+          "include_holds": false
+        },
+        "response": {
+          "order_id": "INV-23-9980",
+          "status": "new",
+          "creation_date": "2024-03-01T09:27:00Z",
+          "items": [
+            {
+              "sku": "SKU-48126",
+              "quantity": 200,
+              "unit_price": 76.0,
+              "uom": "EA"
+            }
+          ],
+          "holds": [],
+          "additional_invoices": [
+            {
+              "order_id": "INV-23-9978",
+              "status": "new",
+              "creation_date": "2024-02-15T11:48:00Z",
+              "items": [
+                {
+                  "sku": "SKU-37790",
+                  "quantity": 120,
+                  "unit_price": 98.25,
+                  "uom": "EA"
+                }
+              ],
+              "holds": [],
+              "due_date": "2024-03-30",
+              "amount_due": 11790.0
+            },
+            {
+              "order_id": "INV-23-9972",
+              "status": "new",
+              "creation_date": "2024-02-03T16:31:00Z",
+              "items": [
+                {
+                  "sku": "SKU-29812",
+                  "quantity": 400,
+                  "unit_price": 54.0,
+                  "uom": "EA"
+                }
+              ],
+              "holds": [],
+              "due_date": "2024-04-07",
+              "amount_due": 21600.0
+            },
+            {
+              "order_id": "INV-23-9963",
+              "status": "new",
+              "creation_date": "2024-01-27T08:09:00Z",
+              "items": [
+                {
+                  "sku": "SKU-51910",
+                  "quantity": 320,
+                  "unit_price": 78.5,
+                  "uom": "EA"
+                }
+              ],
+              "holds": [],
+              "due_date": "2024-04-15",
+              "amount_due": 25120.0
+            },
+            {
+              "order_id": "INV-23-9955",
+              "status": "new",
+              "creation_date": "2024-01-14T13:10:00Z",
+              "items": [
+                {
+                  "sku": "SKU-26554",
+                  "quantity": 100,
+                  "unit_price": 67.1,
+                  "uom": "EA"
+                }
+              ],
+              "holds": [],
+              "due_date": "2024-04-20",
+              "amount_due": 6610.5
+            }
+          ],
+          "due_date": "2024-03-25",
+          "amount_due": 15200.0
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "INV-23-9980",
+        "include_history": false,
+        "include_holds": false
+      },
+      "response": {
+        "order_id": "INV-23-9980",
+        "status": "new",
+        "creation_date": "2024-03-01T09:27:00Z",
+        "items": [
+          {
+            "sku": "SKU-48126",
+            "quantity": 200,
+            "unit_price": 76.0,
+            "uom": "EA"
+          }
+        ],
+        "holds": [],
+        "additional_invoices": [
+          {
+            "order_id": "INV-23-9978",
+            "status": "new",
+            "creation_date": "2024-02-15T11:48:00Z",
+            "items": [
+              {
+                "sku": "SKU-37790",
+                "quantity": 120,
+                "unit_price": 98.25,
+                "uom": "EA"
+              }
+            ],
+            "holds": [],
+            "due_date": "2024-03-30",
+            "amount_due": 11790.0
+          },
+          {
+            "order_id": "INV-23-9972",
+            "status": "new",
+            "creation_date": "2024-02-03T16:31:00Z",
+            "items": [
+              {
+                "sku": "SKU-29812",
+                "quantity": 400,
+                "unit_price": 54.0,
+                "uom": "EA"
+              }
+            ],
+            "holds": [],
+            "due_date": "2024-04-07",
+            "amount_due": 21600.0
+          },
+          {
+            "order_id": "INV-23-9963",
+            "status": "new",
+            "creation_date": "2024-01-27T08:09:00Z",
+            "items": [
+              {
+                "sku": "SKU-51910",
+                "quantity": 320,
+                "unit_price": 78.5,
+                "uom": "EA"
+              }
+            ],
+            "holds": [],
+            "due_date": "2024-04-15",
+            "amount_due": 25120.0
+          },
+          {
+            "order_id": "INV-23-9955",
+            "status": "new",
+            "creation_date": "2024-01-14T13:10:00Z",
+            "items": [
+              {
+                "sku": "SKU-26554",
+                "quantity": 100,
+                "unit_price": 67.1,
+                "uom": "EA"
+              }
+            ],
+            "holds": [],
+            "due_date": "2024-04-20",
+            "amount_due": 6610.5
+          }
+        ],
+        "due_date": "2024-03-25",
+        "amount_due": 15200.0
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

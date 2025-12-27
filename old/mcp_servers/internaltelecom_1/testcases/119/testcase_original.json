@@ -1,0 +1,180 @@
+{
+  "test_case_id": "TC-119",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Billing Dispute Resolution"
+  },
+  "user_prompt": "CUST-404 called, says their new fiber plan is offline. Check their account and billing status before I send a truck.",
+  "expected_high_level_answer": "CUST-404 has the 'Business Fiber 1G' service, but billing shows 'payment pending' and the service is not active. This is a provisioning issue. Ticket INC0123477 created for the Billing team.",
+  "intent": "Billing Dispute Resolution",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_CRM_CustomerInfo",
+      "Query_Billing_System",
+      "Create_ServiceNow_Ticket"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse customer ID 'CUST-404' from the user request.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Get_CRM_CustomerInfo(customer_id='CUST-404', include_services=True, include_billing=True) to retrieve account details, active services, and billing status.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Query_Billing_System(customer_id='CUST-404', query_type='billing_status', date_range={'start': '2024-05-01', 'end': '2024-06-11'}) to obtain detailed invoice and payment history.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Invoke Create_ServiceNow_Ticket(priority='P1', description='Customer Smithson Technologies LLC (CUST-404) reports that their new Business Fiber 1G service is offline. CRM and billing systems show service status as inactive with payment pending (invoice INV-20240601-11289, amount $523.75 unpaid, no recent payments). Provisioning appears blocked due to billing status. Please investigate and resolve activation. No truck dispatch scheduled pending resolution.', assignment_group='Billing Provisioning Team', affected_ci=['Business Fiber 1G - CUST-404']) to escalate the provisioning issue.",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Compose response summarizing findings: service is inactive due to pending payment, no dispatch scheduled, and billing ticket (INC0123477) created for resolution.",
+        "tool_call": null
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Get_CRM_CustomerInfo with the provided parameters.",
+        "tool_call": {
+          "tool": "Get_CRM_CustomerInfo",
+          "parameters": {
+            "customer_id": "CUST-404",
+            "include_services": true,
+            "include_billing": true
+          },
+          "response": {
+            "customer": {
+              "id": "CUST-404",
+              "name": "Smithson Technologies LLC",
+              "services": [
+                {
+                  "type": "Business Fiber 1G",
+                  "status": "inactive"
+                }
+              ],
+              "balance": 523.75
+            }
+          }
+        }
+      },
+      {
+        "step_number": 7,
+        "description": "Invoke Query_Billing_System with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Billing_System",
+          "parameters": {
+            "customer_id": "CUST-404",
+            "query_type": "billing_status",
+            "date_range": {
+              "start": "2024-05-01",
+              "end": "2024-06-11"
+            }
+          },
+          "response": {
+            "customer_id": "CUST-404",
+            "details": {
+              "invoices": [
+                {
+                  "id": "INV-20240601-11289",
+                  "date": "2024-06-01",
+                  "amount": 523.75
+                }
+              ],
+              "payments": []
+            }
+          }
+        }
+      },
+      {
+        "step_number": 8,
+        "description": "Invoke Create_ServiceNow_Ticket with the provided parameters.",
+        "tool_call": {
+          "tool": "Create_ServiceNow_Ticket",
+          "parameters": {
+            "priority": "P1",
+            "description": "Customer Smithson Technologies LLC (CUST-404) reports that their new Business Fiber 1G service is offline. CRM and billing systems show service status as inactive with payment pending (invoice INV-20240601-11289, amount $523.75 unpaid, no recent payments). Provisioning appears blocked due to billing status. Please investigate and resolve activation. No truck dispatch scheduled pending resolution.",
+            "assignment_group": "Billing Provisioning Team",
+            "affected_ci": [
+              "Business Fiber 1G - CUST-404"
+            ]
+          },
+          "response": {
+            "ticket_number": "INC0123477",
+            "status": "created",
+            "assigned_to": "Billing Provisioning Team"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_CRM_CustomerInfo",
+      "parameters": {
+        "customer_id": "CUST-404",
+        "include_services": true,
+        "include_billing": true
+      },
+      "response": {
+        "customer": {
+          "id": "CUST-404",
+          "name": "Smithson Technologies LLC",
+          "services": [
+            {
+              "type": "Business Fiber 1G",
+              "status": "inactive"
+            }
+          ],
+          "balance": 523.75
+        }
+      }
+    },
+    {
+      "tool": "Query_Billing_System",
+      "parameters": {
+        "customer_id": "CUST-404",
+        "query_type": "billing_status",
+        "date_range": {
+          "start": "2024-05-01",
+          "end": "2024-06-11"
+        }
+      },
+      "response": {
+        "customer_id": "CUST-404",
+        "details": {
+          "invoices": [
+            {
+              "id": "INV-20240601-11289",
+              "date": "2024-06-01",
+              "amount": 523.75
+            }
+          ],
+          "payments": []
+        }
+      }
+    },
+    {
+      "tool": "Create_ServiceNow_Ticket",
+      "parameters": {
+        "priority": "P1",
+        "description": "Customer Smithson Technologies LLC (CUST-404) reports that their new Business Fiber 1G service is offline. CRM and billing systems show service status as inactive with payment pending (invoice INV-20240601-11289, amount $523.75 unpaid, no recent payments). Provisioning appears blocked due to billing status. Please investigate and resolve activation. No truck dispatch scheduled pending resolution.",
+        "assignment_group": "Billing Provisioning Team",
+        "affected_ci": [
+          "Business Fiber 1G - CUST-404"
+        ]
+      },
+      "response": {
+        "ticket_number": "INC0123477",
+        "status": "created",
+        "assigned_to": "Billing Provisioning Team"
+      }
+    }
+  ]
+}

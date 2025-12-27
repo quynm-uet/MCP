@@ -1,0 +1,123 @@
+{
+  "test_case_id": "TC-021",
+  "user_prompt": "Download our Q4 2023 invoices for audit",
+  "expected_high_level_answer": "Q4 2023 invoices compiled: 47 invoices totaling $1,234,567. ZIP file (24MB) contains PDFs and consolidated Excel summary. Download link sent to accounting@distributor.com, expires in 7 days.",
+  "meta": {
+    "audience": "Distributor",
+    "category": "Account Management"
+  },
+  "intent": "Generate Financial Reports",
+  "execution_flow": {
+    "tools_sequence": [
+      "Get_SAP_OrderStatus",
+      "Generate_PowerBI_Report",
+      "Send_Exchange_Notification"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Retrieve real-time order status and details from SAP S/4HANA",
+        "tool_call": {
+          "tool": "Get_SAP_OrderStatus"
+        },
+        "parameters": {
+          "order_id": "ORD-28217",
+          "include_history": false,
+          "include_holds": true
+        },
+        "response": {
+          "order_id": "ORD-28217",
+          "status": "confirmed",
+          "creation_date": "2024-06-18T10:25:00Z"
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Generate and export business intelligence reports",
+        "tool_call": {
+          "tool": "Generate_PowerBI_Report"
+        },
+        "parameters": {
+          "report_type": "financial_summary",
+          "period": "Q4-2023",
+          "metrics": [
+            "consolidated_summary",
+            "currency",
+            "invoice_count",
+            "total_amount"
+          ],
+          "format": "excel",
+          "data": {
+            "type": "invoices"
+          }
+        },
+        "response": {
+          "report_id": "PBI-Q4INV-2023-002",
+          "url": "https://intranet.acme-mfg.com/reports/finance/Q4_2023_invoices_summary.xlsx",
+          "file_size": "3MB",
+          "expiration": "2024-07-12T23:59:59Z",
+          "insights": {
+            "consolidated_summary": true,
+            "currency": "USD",
+            "invoice_count": 47,
+            "total_amount": 1234567.0
+          }
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Send email notifications with attachments via Exchange",
+        "tool_call": {
+          "tool": "Send_Exchange_Notification"
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Get_SAP_OrderStatus",
+      "parameters": {
+        "order_id": "ORD-28217",
+        "include_history": false,
+        "include_holds": true
+      },
+      "response": {
+        "order_id": "ORD-28217",
+        "status": "confirmed",
+        "creation_date": "2024-06-18T10:25:00Z"
+      }
+    },
+    {
+      "tool": "Generate_PowerBI_Report",
+      "parameters": {
+        "report_type": "financial_summary",
+        "period": "Q4-2023",
+        "metrics": [
+          "consolidated_summary",
+          "currency",
+          "invoice_count",
+          "total_amount"
+        ],
+        "format": "excel",
+        "data": {
+          "type": "invoices"
+        }
+      },
+      "response": {
+        "report_id": "PBI-Q4INV-2023-002",
+        "url": "https://intranet.acme-mfg.com/reports/finance/Q4_2023_invoices_summary.xlsx",
+        "file_size": "3MB",
+        "expiration": "2024-07-12T23:59:59Z",
+        "insights": {
+          "consolidated_summary": true,
+          "currency": "USD",
+          "invoice_count": 47,
+          "total_amount": 1234567.0
+        }
+      }
+    },
+    {
+      "tool": "Send_Exchange_Notification"
+    }
+  ]
+}

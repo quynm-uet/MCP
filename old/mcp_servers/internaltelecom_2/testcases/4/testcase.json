@@ -1,0 +1,330 @@
+{
+  "test_case_id": "TC-004",
+  "metadata": {
+    "audience": "Team Member",
+    "category": "Cell Tower Maintenance"
+  },
+  "user_prompt": "Generate MTTR report for all P1 incidents last quarter",
+  "expected_high_level_answer": "Retrieved 12 P1 incident events from Q4 2023 (6 incidents total). MTTR report generated and available at https://reports.mtnl-telecom.com/incidents/mttr-q4-2023-p1.pdf. Report includes analysis of incidents from core switches, billing systems, transmission hubs, datacenters, HSS nodes, and RF sites.",
+  "intent": "Cell Tower Maintenance",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_Splunk_Logs",
+      "Generate_Analytics_Report"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Parse requested time range (\"last quarter\" = 2023-10-01T00:00:00Z to 2023-12-31T23:59:59Z) and metrics (MTTR for all P1 incidents) from user prompt.",
+        "tool_call": null
+      },
+      {
+        "step_number": 2,
+        "description": "Invoke Query_Splunk_Logs(query=\"severity=P1 AND (event LIKE '%incident%' OR event LIKE '%outage%' OR event LIKE '%failure%')\", index=\"telecom-incidents-prod\", timerange=\"2023-10-01T00:00:00Z to 2023-12-31T23:59:59Z\", limit=100) to retrieve incident logs matching P1 severity for the specified quarter.",
+        "tool_call": null
+      },
+      {
+        "step_number": 3,
+        "description": "Invoke Generate_Analytics_Report(report_type='MTTR', data={'incidents': [{'incident_id': 'core-switch-mtnl-mumbai-20231007', 'opened': '2023-10-07T03:10:12Z', 'closed': '2023-10-07T04:53:21Z', 'system': 'core-switch-mtnl-mumbai'}, {'incident_id': 'bss-server-tower-pune-20231112', 'opened': '2023-11-12T22:30:44Z', 'closed': '2023-11-12T23:46:13Z', 'system': 'bss-server-tower-pune'}, {'incident_id': 'transmission-hub-delhi-ncr-20231218', 'opened': '2023-12-18T10:05:15Z', 'closed': '2023-12-18T13:14:57Z', 'system': 'transmission-hub-delhi-ncr'}, {'incident_id': 'datacenter-chennai-rack03-20231229', 'opened': '2023-12-29T19:40:22Z', 'closed': '2023-12-29T22:06:49Z', 'system': 'datacenter-chennai-rack03'}, {'incident_id': 'hss-node-blr-east-20231121', 'opened': '2023-11-21T06:18:09Z', 'closed': '2023-11-21T09:01:15Z', 'system': 'hss-node-blr-east'}, {'incident_id': 'rf-site-mumbai-central-20231205', 'opened': '2023-12-05T02:16:27Z', 'closed': '2023-12-05T03:19:19Z', 'system': 'rf-site-mumbai-central'}], 'sla_target_hours': 4}, format=['pdf']) to calculate MTTR and generate a formatted PDF report.",
+        "tool_call": null
+      },
+      {
+        "step_number": 4,
+        "description": "Compose a response summarizing the MTTR, SLA achievement, and provide the download link to the generated report (e.g., https://reports.mtnl-telecom.com/incidents/mttr-q4-2023-p1.pdf).",
+        "tool_call": null
+      },
+      {
+        "step_number": 5,
+        "description": "Invoke Query_Splunk_Logs with the provided parameters.",
+        "tool_call": {
+          "tool": "Query_Splunk_Logs",
+          "parameters": {
+            "query": "severity=P1 AND (event LIKE '%incident%' OR event LIKE '%outage%' OR event LIKE '%failure%')",
+            "index": "telecom-incidents-prod",
+            "timerange": "2023-10-01T00:00:00Z to 2023-12-31T23:59:59Z",
+            "limit": 100
+          },
+          "response": {
+            "results": [
+              {
+                "timestamp": "2023-10-07T03:10:12Z",
+                "source": "core-switch-mtnl-mumbai",
+                "event": "Network outage detected, escalation to P1",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-10-07T04:53:21Z",
+                "source": "core-switch-mtnl-mumbai",
+                "event": "P1 incident resolved, services restored",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-11-12T22:30:44Z",
+                "source": "bss-server-tower-pune",
+                "event": "Billing system down, major impact, P1 declared",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-11-12T23:46:13Z",
+                "source": "bss-server-tower-pune",
+                "event": "P1 incident resolved, system operational",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-12-18T10:05:15Z",
+                "source": "transmission-hub-delhi-ncr",
+                "event": "Fiber cut, region-wide outage, escalated to P1",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-12-18T13:14:57Z",
+                "source": "transmission-hub-delhi-ncr",
+                "event": "P1 incident resolved, service restored after repairs",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-12-29T19:40:22Z",
+                "source": "datacenter-chennai-rack03",
+                "event": "Power supply failure, P1 incident triggered",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-12-29T22:06:49Z",
+                "source": "datacenter-chennai-rack03",
+                "event": "P1 incident resolved, backup systems online",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-11-21T06:18:09Z",
+                "source": "hss-node-blr-east",
+                "event": "Subscriber authentication failure, P1 incident started",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-11-21T09:01:15Z",
+                "source": "hss-node-blr-east",
+                "event": "P1 incident closed, node services restored",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-12-05T02:16:27Z",
+                "source": "rf-site-mumbai-central",
+                "event": "Base station software crash, P1 event opened",
+                "severity": "P1"
+              },
+              {
+                "timestamp": "2023-12-05T03:19:19Z",
+                "source": "rf-site-mumbai-central",
+                "event": "P1 incident resolved, patch applied",
+                "severity": "P1"
+              }
+            ],
+            "count": 12
+          }
+        }
+      },
+      {
+        "step_number": 6,
+        "description": "Invoke Generate_Analytics_Report with the provided parameters.",
+        "tool_call": {
+          "tool": "Generate_Analytics_Report",
+          "parameters": {
+            "report_type": "MTTR",
+            "data": {
+              "incidents": [
+                {
+                  "incident_id": "core-switch-mtnl-mumbai-20231007",
+                  "opened": "2023-10-07T03:10:12Z",
+                  "closed": "2023-10-07T04:53:21Z",
+                  "system": "core-switch-mtnl-mumbai"
+                },
+                {
+                  "incident_id": "bss-server-tower-pune-20231112",
+                  "opened": "2023-11-12T22:30:44Z",
+                  "closed": "2023-11-12T23:46:13Z",
+                  "system": "bss-server-tower-pune"
+                },
+                {
+                  "incident_id": "transmission-hub-delhi-ncr-20231218",
+                  "opened": "2023-12-18T10:05:15Z",
+                  "closed": "2023-12-18T13:14:57Z",
+                  "system": "transmission-hub-delhi-ncr"
+                },
+                {
+                  "incident_id": "datacenter-chennai-rack03-20231229",
+                  "opened": "2023-12-29T19:40:22Z",
+                  "closed": "2023-12-29T22:06:49Z",
+                  "system": "datacenter-chennai-rack03"
+                },
+                {
+                  "incident_id": "hss-node-blr-east-20231121",
+                  "opened": "2023-11-21T06:18:09Z",
+                  "closed": "2023-11-21T09:01:15Z",
+                  "system": "hss-node-blr-east"
+                },
+                {
+                  "incident_id": "rf-site-mumbai-central-20231205",
+                  "opened": "2023-12-05T02:16:27Z",
+                  "closed": "2023-12-05T03:19:19Z",
+                  "system": "rf-site-mumbai-central"
+                }
+              ],
+              "sla_target_hours": 4
+            },
+            "format": [
+              "pdf"
+            ]
+          },
+          "response": {
+            "report_url": "https://reports.mtnl-telecom.com/incidents/mttr-q4-2023-p1.pdf",
+            "generated_at": "2024-01-02T11:26:35Z",
+            "expires_at": "2024-07-02T11:26:35Z"
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_Splunk_Logs",
+      "parameters": {
+        "query": "severity=P1 AND (event LIKE '%incident%' OR event LIKE '%outage%' OR event LIKE '%failure%')",
+        "index": "telecom-incidents-prod",
+        "timerange": "2023-10-01T00:00:00Z to 2023-12-31T23:59:59Z",
+        "limit": 100
+      },
+      "response": {
+        "results": [
+          {
+            "timestamp": "2023-10-07T03:10:12Z",
+            "source": "core-switch-mtnl-mumbai",
+            "event": "Network outage detected, escalation to P1",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-10-07T04:53:21Z",
+            "source": "core-switch-mtnl-mumbai",
+            "event": "P1 incident resolved, services restored",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-11-12T22:30:44Z",
+            "source": "bss-server-tower-pune",
+            "event": "Billing system down, major impact, P1 declared",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-11-12T23:46:13Z",
+            "source": "bss-server-tower-pune",
+            "event": "P1 incident resolved, system operational",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-12-18T10:05:15Z",
+            "source": "transmission-hub-delhi-ncr",
+            "event": "Fiber cut, region-wide outage, escalated to P1",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-12-18T13:14:57Z",
+            "source": "transmission-hub-delhi-ncr",
+            "event": "P1 incident resolved, service restored after repairs",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-12-29T19:40:22Z",
+            "source": "datacenter-chennai-rack03",
+            "event": "Power supply failure, P1 incident triggered",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-12-29T22:06:49Z",
+            "source": "datacenter-chennai-rack03",
+            "event": "P1 incident resolved, backup systems online",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-11-21T06:18:09Z",
+            "source": "hss-node-blr-east",
+            "event": "Subscriber authentication failure, P1 incident started",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-11-21T09:01:15Z",
+            "source": "hss-node-blr-east",
+            "event": "P1 incident closed, node services restored",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-12-05T02:16:27Z",
+            "source": "rf-site-mumbai-central",
+            "event": "Base station software crash, P1 event opened",
+            "severity": "P1"
+          },
+          {
+            "timestamp": "2023-12-05T03:19:19Z",
+            "source": "rf-site-mumbai-central",
+            "event": "P1 incident resolved, patch applied",
+            "severity": "P1"
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "tool": "Generate_Analytics_Report",
+      "parameters": {
+        "report_type": "MTTR",
+        "data": {
+          "incidents": [
+            {
+              "incident_id": "core-switch-mtnl-mumbai-20231007",
+              "opened": "2023-10-07T03:10:12Z",
+              "closed": "2023-10-07T04:53:21Z",
+              "system": "core-switch-mtnl-mumbai"
+            },
+            {
+              "incident_id": "bss-server-tower-pune-20231112",
+              "opened": "2023-11-12T22:30:44Z",
+              "closed": "2023-11-12T23:46:13Z",
+              "system": "bss-server-tower-pune"
+            },
+            {
+              "incident_id": "transmission-hub-delhi-ncr-20231218",
+              "opened": "2023-12-18T10:05:15Z",
+              "closed": "2023-12-18T13:14:57Z",
+              "system": "transmission-hub-delhi-ncr"
+            },
+            {
+              "incident_id": "datacenter-chennai-rack03-20231229",
+              "opened": "2023-12-29T19:40:22Z",
+              "closed": "2023-12-29T22:06:49Z",
+              "system": "datacenter-chennai-rack03"
+            },
+            {
+              "incident_id": "hss-node-blr-east-20231121",
+              "opened": "2023-11-21T06:18:09Z",
+              "closed": "2023-11-21T09:01:15Z",
+              "system": "hss-node-blr-east"
+            },
+            {
+              "incident_id": "rf-site-mumbai-central-20231205",
+              "opened": "2023-12-05T02:16:27Z",
+              "closed": "2023-12-05T03:19:19Z",
+              "system": "rf-site-mumbai-central"
+            }
+          ],
+          "sla_target_hours": 4
+        },
+        "format": [
+          "pdf"
+        ]
+      },
+      "response": {
+        "report_url": "https://reports.mtnl-telecom.com/incidents/mttr-q4-2023-p1.pdf",
+        "generated_at": "2024-01-02T11:26:35Z",
+        "expires_at": "2024-07-02T11:26:35Z"
+      }
+    }
+  ]
+}

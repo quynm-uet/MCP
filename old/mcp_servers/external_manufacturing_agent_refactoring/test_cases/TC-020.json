@@ -1,0 +1,409 @@
+{
+  "test_case_id": "TC-020",
+  "user_prompt": "Installation failed with error 'mounting bracket incompatible'",
+  "expected_high_level_answer": "Mounting bracket compatibility issue identified. Your unit (Rev B) requires bracket MB-4500-B, not MB-4500-A. Correct bracket shipping today via overnight delivery. Installation support available at 1-800-ACME-TEC",
+  "meta": {
+    "audience": "Customer",
+    "category": "Technical Support"
+  },
+  "intent": "Resolve Installation Error",
+  "execution_flow": {
+    "tools_sequence": [
+      "Query_PLM_Specifications",
+      "Check_WMS_Inventory",
+      "Get_TMS_ShipmentTracking"
+    ],
+    "detailed_steps": [
+      {
+        "step_number": 1,
+        "description": "Query Product Lifecycle Management for engineering data",
+        "tool_call": {
+          "tool": "Query_PLM_Specifications"
+        },
+        "parameters": {
+          "part_number": "ACME-UNIT-9000",
+          "revision": "B",
+          "spec_category": "mechanical",
+          "include_bom": false,
+          "cad_format": "PDF"
+        },
+        "response": {
+          "specifications": [
+            {
+              "part_number": "MB-4500-B",
+              "revision": "B",
+              "description": "Mounting Bracket for ACME Rev B Units",
+              "specifications": {
+                "dimensions": {
+                  "length": 200,
+                  "width": 75,
+                  "height": 40,
+                  "unit": "mm"
+                },
+                "weight": {
+                  "value": 1.2,
+                  "unit": "kg"
+                },
+                "material": {
+                  "grade": "316L",
+                  "finish": "Powder coated",
+                  "hardness": "HB 230"
+                },
+                "tolerances": {
+                  "general": "ISO 2768-m",
+                  "critical": [
+                    {
+                      "dimension": "Mounting hole center",
+                      "tolerance": "±0.005"
+                    }
+                  ]
+                },
+                "mtbf": 500000,
+                "operating_temp": {
+                  "min": -20,
+                  "max": 80,
+                  "unit": "°C"
+                }
+              },
+              "documents": [
+                {
+                  "type": "drawing",
+                  "url": "https://intranet.acme-mfg.com/docs/drawings/MB-4500-B_revB.pdf",
+                  "revision": "B",
+                  "release_date": "2023-10-12"
+                },
+                {
+                  "type": "datasheet",
+                  "url": "https://intranet.acme-mfg.com/docs/datasheets/MB-4500-B_datasheet.pdf",
+                  "revision": "B",
+                  "release_date": "2023-10-15"
+                }
+              ],
+              "compliance": [
+                {
+                  "standard": "RoHS",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/certs/RoHS_MB-4500-B.pdf"
+                },
+                {
+                  "standard": "CE",
+                  "status": "compliant",
+                  "certificate": "https://intranet.acme-mfg.com/certs/CE_MB-4500-B.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 2,
+        "description": "Check Warehouse Management System for multi-location inventory",
+        "tool_call": {
+          "tool": "Check_WMS_Inventory"
+        },
+        "parameters": {
+          "sku": [
+            "MB-4500-B"
+          ],
+          "warehouse": "ALL",
+          "include_incoming": false,
+          "include_vmi": false,
+          "lot_controlled": false
+        },
+        "response": {
+          "inventory": [
+            {
+              "sku": "MB-4500-B",
+              "gtin": "00887829045008",
+              "description": "Mounting Bracket for ACME Rev B Units",
+              "available_qty": 27,
+              "reserved_qty": 2,
+              "quarantine_qty": 0,
+              "incoming": [
+                {
+                  "po_number": "PO-109234",
+                  "qty": 50,
+                  "eta": "2024-06-12"
+                }
+              ],
+              "locations": [
+                {
+                  "warehouse": "ACME Main DC",
+                  "zone": "A3",
+                  "bin": "B16",
+                  "qty": 25,
+                  "lot_number": "LB240605"
+                },
+                {
+                  "warehouse": "ACME Regional Hub",
+                  "zone": "R2",
+                  "bin": "E04",
+                  "qty": 2,
+                  "lot_number": "LB240604"
+                }
+              ],
+              "reorder_point": 5,
+              "safety_stock": 10,
+              "abc_class": "B"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 3,
+        "description": "Get multi-modal shipment tracking with geolocation",
+        "tool_call": {
+          "tool": "Get_TMS_ShipmentTracking"
+        },
+        "parameters": {
+          "reference": {
+            "type": "order",
+            "value": "SO-284192"
+          },
+          "carrier_code": "UPSN",
+          "include_pod": false,
+          "include_customs": false
+        },
+        "response": {
+          "tracking_number": "1Z2345W68901647208",
+          "carrier": {
+            "name": "UPS",
+            "scac": "UPSN",
+            "mode": "parcel"
+          },
+          "status": "in_transit",
+          "current_location": {
+            "facility": "UPS Air Hub",
+            "city": "Louisville",
+            "country": "USA",
+            "coordinates": {
+              "lat": 38.1744,
+              "lng": -85.7364
+            }
+          },
+          "eta": "2024-06-07T10:30:00-04:00",
+          "actual_delivery": null,
+          "service_level": "Next Day",
+          "dimensions": {
+            "weight": 1.3,
+            "pieces": 1,
+            "pallets": 0
+          },
+          "events": [
+            {
+              "timestamp": "2024-06-06T16:15:00-04:00",
+              "location": "ACME Main DC",
+              "status": "picked_up",
+              "details": "Shipment collected by UPS"
+            },
+            {
+              "timestamp": "2024-06-06T20:00:00-04:00",
+              "location": "Louisville, KY",
+              "status": "in_transit",
+              "details": "Arrived at UPS Air Hub"
+            }
+          ],
+          "pod": {
+            "signature": "",
+            "timestamp": "",
+            "image_url": ""
+          },
+          "customs": {
+            "status": "",
+            "cleared_date": ""
+          }
+        }
+      }
+    ]
+  },
+  "tool_interactions": [
+    {
+      "tool": "Query_PLM_Specifications",
+      "parameters": {
+        "part_number": "ACME-UNIT-9000",
+        "revision": "B",
+        "spec_category": "mechanical",
+        "include_bom": false,
+        "cad_format": "PDF"
+      },
+      "response": {
+        "specifications": [
+          {
+            "part_number": "MB-4500-B",
+            "revision": "B",
+            "description": "Mounting Bracket for ACME Rev B Units",
+            "specifications": {
+              "dimensions": {
+                "length": 200,
+                "width": 75,
+                "height": 40,
+                "unit": "mm"
+              },
+              "weight": {
+                "value": 1.2,
+                "unit": "kg"
+              },
+              "material": {
+                "grade": "316L",
+                "finish": "Powder coated",
+                "hardness": "HB 230"
+              },
+              "tolerances": {
+                "general": "ISO 2768-m",
+                "critical": [
+                  {
+                    "dimension": "Mounting hole center",
+                    "tolerance": "±0.005"
+                  }
+                ]
+              },
+              "mtbf": 500000,
+              "operating_temp": {
+                "min": -20,
+                "max": 80,
+                "unit": "°C"
+              }
+            },
+            "documents": [
+              {
+                "type": "drawing",
+                "url": "https://intranet.acme-mfg.com/docs/drawings/MB-4500-B_revB.pdf",
+                "revision": "B",
+                "release_date": "2023-10-12"
+              },
+              {
+                "type": "datasheet",
+                "url": "https://intranet.acme-mfg.com/docs/datasheets/MB-4500-B_datasheet.pdf",
+                "revision": "B",
+                "release_date": "2023-10-15"
+              }
+            ],
+            "compliance": [
+              {
+                "standard": "RoHS",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/certs/RoHS_MB-4500-B.pdf"
+              },
+              {
+                "standard": "CE",
+                "status": "compliant",
+                "certificate": "https://intranet.acme-mfg.com/certs/CE_MB-4500-B.pdf"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Check_WMS_Inventory",
+      "parameters": {
+        "sku": [
+          "MB-4500-B"
+        ],
+        "warehouse": "ALL",
+        "include_incoming": false,
+        "include_vmi": false,
+        "lot_controlled": false
+      },
+      "response": {
+        "inventory": [
+          {
+            "sku": "MB-4500-B",
+            "gtin": "00887829045008",
+            "description": "Mounting Bracket for ACME Rev B Units",
+            "available_qty": 27,
+            "reserved_qty": 2,
+            "quarantine_qty": 0,
+            "incoming": [
+              {
+                "po_number": "PO-109234",
+                "qty": 50,
+                "eta": "2024-06-12"
+              }
+            ],
+            "locations": [
+              {
+                "warehouse": "ACME Main DC",
+                "zone": "A3",
+                "bin": "B16",
+                "qty": 25,
+                "lot_number": "LB240605"
+              },
+              {
+                "warehouse": "ACME Regional Hub",
+                "zone": "R2",
+                "bin": "E04",
+                "qty": 2,
+                "lot_number": "LB240604"
+              }
+            ],
+            "reorder_point": 5,
+            "safety_stock": 10,
+            "abc_class": "B"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "Get_TMS_ShipmentTracking",
+      "parameters": {
+        "reference": {
+          "type": "order",
+          "value": "SO-284192"
+        },
+        "carrier_code": "UPSN",
+        "include_pod": false,
+        "include_customs": false
+      },
+      "response": {
+        "tracking_number": "1Z2345W68901647208",
+        "carrier": {
+          "name": "UPS",
+          "scac": "UPSN",
+          "mode": "parcel"
+        },
+        "status": "in_transit",
+        "current_location": {
+          "facility": "UPS Air Hub",
+          "city": "Louisville",
+          "country": "USA",
+          "coordinates": {
+            "lat": 38.1744,
+            "lng": -85.7364
+          }
+        },
+        "eta": "2024-06-07T10:30:00-04:00",
+        "actual_delivery": null,
+        "service_level": "Next Day",
+        "dimensions": {
+          "weight": 1.3,
+          "pieces": 1,
+          "pallets": 0
+        },
+        "events": [
+          {
+            "timestamp": "2024-06-06T16:15:00-04:00",
+            "location": "ACME Main DC",
+            "status": "picked_up",
+            "details": "Shipment collected by UPS"
+          },
+          {
+            "timestamp": "2024-06-06T20:00:00-04:00",
+            "location": "Louisville, KY",
+            "status": "in_transit",
+            "details": "Arrived at UPS Air Hub"
+          }
+        ],
+        "pod": {
+          "signature": "",
+          "timestamp": "",
+          "image_url": ""
+        },
+        "customs": {
+          "status": "",
+          "cleared_date": ""
+        }
+      }
+    }
+  ]
+}
