@@ -1,0 +1,825 @@
+{
+    "data_models": [
+      {
+        "model_name": "Hotel",
+        "description": "Represents a hotel with its basic information, amenities, location, and pricing details.",
+        "fields": {
+          "hotel_id": {
+            "type": "string",
+            "description": "Unique identifier for the hotel."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the hotel."
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed description of the hotel and its features."
+          },
+          "address": {
+            "type": "Address",
+            "description": "Physical address of the hotel."
+          },
+          "star_rating": {
+            "type": "int",
+            "description": "Hotel star rating (1-5 stars)."
+          },
+          "amenities": {
+            "type": "list",
+            "item_type": "string",
+            "description": "List of hotel amenities (e.g., 'wifi', 'pool', 'gym', 'spa')."
+          },
+          "room_types": {
+            "type": "list",
+            "item_type": "RoomType",
+            "description": "Available room types at the hotel."
+          },
+          "contact_info": {
+            "type": "ContactInfo",
+            "description": "Hotel contact information including phone and email."
+          },
+          "images": {
+            "type": "list",
+            "item_type": "string",
+            "description": "URLs of hotel images."
+          }
+        },
+        "used_in_functions": [
+          "list_hotels",
+          "get_hotel"
+        ]
+      },
+      {
+        "model_name": "RoomType",
+        "description": "Represents a specific room type with its features and pricing.",
+        "fields": {
+          "room_type_id": {
+            "type": "string",
+            "description": "Unique identifier for the room type."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the room type (e.g., 'Standard', 'Deluxe', 'Suite')."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the room type and its features."
+          },
+          "max_occupancy": {
+            "type": "int",
+            "description": "Maximum number of guests that can stay in this room type."
+          },
+          "bed_type": {
+            "type": "string",
+            "description": "Type of bed(s) in the room (e.g., 'King', 'Queen', 'Twin')."
+          },
+          "amenities": {
+            "type": "list",
+            "item_type": "string",
+            "description": "Room-specific amenities (e.g., 'balcony', 'ocean_view', 'minibar')."
+          },
+          "base_price": {
+            "type": "float",
+            "description": "Base price per night for this room type."
+          },
+          "size_sqm": {
+            "type": "int",
+            "description": "Room size in square meters."
+          }
+        },
+        "used_in_functions": [
+          "list_hotels",
+          "get_hotel",
+          "check_availability",
+          "book_hotel"
+        ]
+      },
+      {
+        "model_name": "Availability",
+        "description": "Represents room availability for a specific hotel and date range.",
+        "fields": {
+          "hotel_id": {
+            "type": "string",
+            "description": "Identifier of the hotel."
+          },
+          "room_type_id": {
+            "type": "string",
+            "description": "Identifier of the room type."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format."
+          },
+          "available_rooms": {
+            "type": "int",
+            "description": "Number of rooms available for this room type on this date."
+          },
+          "price_per_night": {
+            "type": "float",
+            "description": "Price per night for this room type on this date."
+          },
+          "is_available": {
+            "type": "boolean",
+            "description": "Whether the room type is available on this date."
+          }
+        },
+        "used_in_functions": [
+          "check_availability"
+        ]
+      },
+      {
+        "model_name": "Booking",
+        "description": "Represents a hotel reservation with guest details, dates, and payment information.",
+        "fields": {
+          "booking_id": {
+            "type": "string",
+            "description": "Unique identifier for the booking."
+          },
+          "hotel_id": {
+            "type": "string",
+            "description": "Identifier of the hotel."
+          },
+          "room_type_id": {
+            "type": "string",
+            "description": "Identifier of the booked room type."
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Identifier of the user who made the booking."
+          },
+          "guest_details": {
+            "type": "GuestDetails",
+            "description": "Information about the guest(s) staying."
+          },
+          "check_in_date": {
+            "type": "string",
+            "description": "Check-in date in YYYY-MM-DD format."
+          },
+          "check_out_date": {
+            "type": "string",
+            "description": "Check-out date in YYYY-MM-DD format."
+          },
+          "number_of_guests": {
+            "type": "int",
+            "description": "Number of guests staying."
+          },
+          "total_price": {
+            "type": "float",
+            "description": "Total price for the entire stay."
+          },
+          "booking_status": {
+            "type": "enum",
+            "values": [
+              "confirmed",
+              "pending",
+              "cancelled",
+              "completed"
+            ],
+            "description": "Current status of the booking."
+          },
+          "payment_details": {
+            "type": "PaymentDetails",
+            "description": "Payment information for the booking."
+          },
+          "special_requests": {
+            "type": "string",
+            "description": "Special requests or notes for the hotel."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Timestamp when the booking was created."
+          }
+        },
+        "used_in_functions": [
+          "book_hotel",
+          "list_bookings"
+        ]
+      },
+      {
+        "model_name": "Address",
+        "description": "Represents a physical address with location details.",
+        "fields": {
+          "street": {
+            "type": "string",
+            "description": "Street address."
+          },
+          "city": {
+            "type": "string",
+            "description": "City name."
+          },
+          "state": {
+            "type": "string",
+            "description": "State or province."
+          },
+          "country": {
+            "type": "string",
+            "description": "Country name."
+          },
+          "postal_code": {
+            "type": "string",
+            "description": "Postal or ZIP code."
+          },
+          "coordinates": {
+            "type": "Coordinates",
+            "description": "Geographic coordinates of the address."
+          }
+        },
+        "used_in_functions": [
+          "list_hotels",
+          "get_hotel"
+        ]
+      },
+      {
+        "model_name": "Coordinates",
+        "description": "Represents geographic coordinates (latitude and longitude).",
+        "fields": {
+          "latitude": {
+            "type": "float",
+            "description": "Latitude coordinate."
+          },
+          "longitude": {
+            "type": "float",
+            "description": "Longitude coordinate."
+          }
+        },
+        "used_in_functions": [
+          "list_hotels",
+          "get_hotel"
+        ]
+      },
+      {
+        "model_name": "ContactInfo",
+        "description": "Represents contact information for a hotel.",
+        "fields": {
+          "phone": {
+            "type": "string",
+            "description": "Primary phone number."
+          },
+          "email": {
+            "type": "string",
+            "description": "Primary email address."
+          },
+          "website": {
+            "type": "string",
+            "description": "Hotel website URL."
+          }
+        },
+        "used_in_functions": [
+          "list_hotels",
+          "get_hotel"
+        ]
+      },
+      {
+        "model_name": "GuestDetails",
+        "description": "Represents guest information for a booking.",
+        "fields": {
+          "primary_guest": {
+            "type": "Guest",
+            "description": "Information about the primary guest."
+          },
+          "additional_guests": {
+            "type": "list",
+            "item_type": "Guest",
+            "description": "Information about additional guests."
+          }
+        },
+        "used_in_functions": [
+          "book_hotel"
+        ]
+      },
+      {
+        "model_name": "Guest",
+        "description": "Represents an individual guest's information.",
+        "fields": {
+          "first_name": {
+            "type": "string",
+            "description": "Guest's first name."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Guest's last name."
+          },
+          "email": {
+            "type": "string",
+            "description": "Guest's email address."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Guest's phone number."
+          },
+          "date_of_birth": {
+            "type": "string",
+            "description": "Guest's date of birth in YYYY-MM-DD format."
+          }
+        },
+        "used_in_functions": [
+          "book_hotel"
+        ]
+      },
+      {
+        "model_name": "PaymentDetails",
+        "description": "Represents payment information for a booking.",
+        "fields": {
+          "payment_method": {
+            "type": "enum",
+            "values": [
+              "credit_card",
+              "debit_card",
+              "paypal",
+              "bank_transfer"
+            ],
+            "description": "Method of payment used."
+          },
+          "card_last_four": {
+            "type": "string",
+            "description": "Last four digits of the payment card."
+          },
+          "payment_status": {
+            "type": "enum",
+            "values": [
+              "pending",
+              "completed",
+              "failed",
+              "refunded"
+            ],
+            "description": "Status of the payment."
+          },
+          "transaction_id": {
+            "type": "string",
+            "description": "Unique identifier for the payment transaction."
+          }
+        },
+        "used_in_functions": [
+          "book_hotel"
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "list_hotels",
+        "description": "Retrieves a list of hotels based on search criteria including location, dates, and filters.",
+        "parameters": [
+          {
+            "name": "location",
+            "type": "string",
+            "required": false,
+            "example": "New York",
+            "explanation": "City, state, or country to search for hotels in."
+          },
+          {
+            "name": "check_in_date",
+            "type": "string",
+            "required": false,
+            "example": "2024-03-15",
+            "explanation": "Check-in date in YYYY-MM-DD format."
+          },
+          {
+            "name": "check_out_date",
+            "type": "string",
+            "required": false,
+            "example": "2024-03-18",
+            "explanation": "Check-out date in YYYY-MM-DD format."
+          },
+          {
+            "name": "guests",
+            "type": "int",
+            "required": false,
+            "example": 2,
+            "explanation": "Number of guests."
+          },
+          {
+            "name": "min_star_rating",
+            "type": "int",
+            "required": false,
+            "example": 4,
+            "explanation": "Minimum star rating filter (1-5)."
+          },
+          {
+            "name": "max_price_per_night",
+            "type": "float",
+            "required": false,
+            "example": 200.0,
+            "explanation": "Maximum price per night filter."
+          },
+          {
+            "name": "amenities",
+            "type": "array",
+            "item_type": "string",
+            "required": false,
+            "example": ["wifi", "pool", "gym"],
+            "explanation": "List of required amenities."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "required": false,
+            "example": 20,
+            "explanation": "Maximum number of hotels to return."
+          }
+        ],
+        "returns": [
+          {
+            "name": "hotels",
+            "type": "array",
+            "item_type": "Hotel",
+            "required": true,
+            "example": [
+              {
+                "hotel_id": "HOTEL-001",
+                "name": "Grand Plaza Hotel",
+                "description": "Luxury hotel in downtown with excellent amenities",
+                "star_rating": 5,
+                "amenities": ["wifi", "pool", "gym", "spa"],
+                "base_price": 299.99
+              }
+            ],
+            "explanation": "List of hotels matching the search criteria."
+          },
+          {
+            "name": "total_count",
+            "type": "int",
+            "required": true,
+            "example": 15,
+            "explanation": "Total number of hotels matching the criteria."
+          }
+        ],
+        "status_codes": [
+          {
+            "code": 200,
+            "meaning": "Hotels retrieved successfully."
+          },
+          {
+            "code": 400,
+            "meaning": "Invalid input parameters (invalid date format, negative values, etc.)."
+          },
+          {
+            "code": 500,
+            "meaning": "Server error during hotel search."
+          }
+        ],
+        "example_call": "list_hotels(location='Paris', check_in_date='2024-03-15', check_out_date='2024-03-18', guests=2, min_star_rating=4, max_price_per_night=300.0, amenities=['wifi', 'pool'])",
+        "call_instructions": "Call list_hotels when a user wants to search for hotels based on location, dates, and preferences. Use this function to find available hotels that match the user's criteria including location, check-in/check-out dates, number of guests, star rating, price range, and required amenities. The function will return a list of hotels with their basic information and availability for the specified dates.",
+        "implementation_instructions": "Define a function that accepts search parameters including location, dates, guest count, and filters. Search the hotel database for hotels matching the criteria. Filter by location (city, state, or country), check availability for the specified dates, apply star rating and price filters, and ensure required amenities are present. Return the matching hotels with their details and a total count of results."
+      },
+      {
+        "name": "get_hotel",
+        "description": "Retrieves detailed information about a specific hotel by its ID.",
+        "parameters": [
+          {
+            "name": "hotel_id",
+            "type": "string",
+            "required": true,
+            "example": "HOTEL-001",
+            "explanation": "Unique identifier of the hotel to retrieve."
+          }
+        ],
+        "returns": [
+          {
+            "name": "hotel",
+            "type": "Hotel",
+            "required": true,
+            "example": {
+              "hotel_id": "HOTEL-001",
+              "name": "Grand Plaza Hotel",
+              "description": "Luxury hotel in downtown with excellent amenities and services",
+              "address": {
+                "street": "123 Main Street",
+                "city": "New York",
+                "state": "NY",
+                "country": "USA",
+                "postal_code": "10001"
+              },
+              "star_rating": 5,
+              "amenities": ["wifi", "pool", "gym", "spa", "restaurant"],
+              "room_types": [
+                {
+                  "room_type_id": "ROOM-001",
+                  "name": "Standard Room",
+                  "max_occupancy": 2,
+                  "base_price": 299.99
+                }
+              ],
+              "contact_info": {
+                "phone": "+1-555-123-4567",
+                "email": "info@grandplaza.com"
+              }
+            },
+            "explanation": "Detailed information about the requested hotel."
+          }
+        ],
+        "status_codes": [
+          {
+            "code": 200,
+            "meaning": "Hotel details retrieved successfully."
+          },
+          {
+            "code": 404,
+            "meaning": "Hotel not found with the specified ID."
+          },
+          {
+            "code": 500,
+            "meaning": "Server error during hotel retrieval."
+          }
+        ],
+        "example_call": "get_hotel(hotel_id='HOTEL-001')",
+        "call_instructions": "Call get_hotel when a user wants to see detailed information about a specific hotel. Use this function to retrieve comprehensive details about a hotel including its amenities, room types, contact information, and location details.",
+        "implementation_instructions": "Define a function that accepts a hotel_id parameter. Look up the hotel in the database using the provided ID. Return the complete hotel information including all details like address, amenities, room types, and contact information. Handle cases where the hotel ID doesn't exist."
+      },
+      {
+        "name": "check_availability",
+        "description": "Checks room availability for a specific hotel and date range.",
+        "parameters": [
+          {
+            "name": "hotel_id",
+            "type": "string",
+            "required": true,
+            "example": "HOTEL-001",
+            "explanation": "Unique identifier of the hotel."
+          },
+          {
+            "name": "check_in_date",
+            "type": "string",
+            "required": true,
+            "example": "2024-03-15",
+            "explanation": "Check-in date in YYYY-MM-DD format."
+          },
+          {
+            "name": "check_out_date",
+            "type": "string",
+            "required": true,
+            "example": "2024-03-18",
+            "explanation": "Check-out date in YYYY-MM-DD format."
+          },
+          {
+            "name": "guests",
+            "type": "int",
+            "required": true,
+            "example": 2,
+            "explanation": "Number of guests."
+          },
+          {
+            "name": "room_type_id",
+            "type": "string",
+            "required": false,
+            "example": "ROOM-001",
+            "explanation": "Specific room type to check availability for (optional)."
+          }
+        ],
+        "returns": [
+          {
+            "name": "availability",
+            "type": "array",
+            "item_type": "Availability",
+            "required": true,
+            "example": [
+              {
+                "hotel_id": "HOTEL-001",
+                "room_type_id": "ROOM-001",
+                "date": "2024-03-15",
+                "available_rooms": 5,
+                "price_per_night": 299.99,
+                "is_available": true
+              }
+            ],
+            "explanation": "Availability information for each date in the requested range."
+          },
+          {
+            "name": "total_available_rooms",
+            "type": "int",
+            "required": true,
+            "example": 5,
+            "explanation": "Total number of available rooms across all dates."
+          },
+          {
+            "name": "is_available",
+            "type": "boolean",
+            "required": true,
+            "example": true,
+            "explanation": "Whether rooms are available for the entire requested period."
+          }
+        ],
+        "status_codes": [
+          {
+            "code": 200,
+            "meaning": "Availability checked successfully."
+          },
+          {
+            "code": 400,
+            "meaning": "Invalid input parameters (invalid date format, past dates, etc.)."
+          },
+          {
+            "code": 404,
+            "meaning": "Hotel not found with the specified ID."
+          },
+          {
+            "code": 500,
+            "meaning": "Server error during availability check."
+          }
+        ],
+        "example_call": "check_availability(hotel_id='HOTEL-001', check_in_date='2024-03-15', check_out_date='2024-03-18', guests=2, room_type_id='ROOM-001')",
+        "call_instructions": "Call check_availability when a user wants to verify if rooms are available at a specific hotel for their desired dates. Use this function to check room availability for a hotel, date range, and number of guests. Optionally specify a particular room type to check availability for that specific type.",
+        "implementation_instructions": "Define a function that accepts hotel_id, check-in/check-out dates, guest count, and optional room_type_id. Check the availability database for the specified hotel and date range. If a specific room type is requested, check availability for that type only; otherwise, check all available room types. Return availability information for each date in the range, total available rooms, and whether the entire period is available."
+      },
+      {
+        "name": "book_hotel",
+        "description": "Creates a hotel reservation with guest details and payment information.",
+        "parameters": [
+          {
+            "name": "hotel_id",
+            "type": "string",
+            "required": true,
+            "example": "HOTEL-001",
+            "explanation": "Unique identifier of the hotel to book."
+          },
+          {
+            "name": "room_type_id",
+            "type": "string",
+            "required": true,
+            "example": "ROOM-001",
+            "explanation": "Unique identifier of the room type to book."
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "required": true,
+            "example": "USER-123",
+            "explanation": "Unique identifier of the user making the booking."
+          },
+          {
+            "name": "check_in_date",
+            "type": "string",
+            "required": true,
+            "example": "2024-03-15",
+            "explanation": "Check-in date in YYYY-MM-DD format."
+          },
+          {
+            "name": "check_out_date",
+            "type": "string",
+            "required": true,
+            "example": "2024-03-18",
+            "explanation": "Check-out date in YYYY-MM-DD format."
+          },
+          {
+            "name": "guest_details",
+            "type": "GuestDetails",
+            "required": true,
+            "example": {
+              "primary_guest": {
+                "first_name": "John",
+                "last_name": "Doe",
+                "email": "john.doe@email.com",
+                "phone": "+1-555-123-4567"
+              }
+            },
+            "explanation": "Information about the guest(s) staying."
+          },
+          {
+            "name": "payment_details",
+            "type": "PaymentDetails",
+            "required": true,
+            "example": {
+              "payment_method": "credit_card",
+              "card_last_four": "1234",
+              "payment_status": "completed"
+            },
+            "explanation": "Payment information for the booking."
+          },
+          {
+            "name": "special_requests",
+            "type": "string",
+            "required": false,
+            "example": "Late check-in requested",
+            "explanation": "Special requests or notes for the hotel."
+          }
+        ],
+        "returns": [
+          {
+            "name": "booking",
+            "type": "Booking",
+            "required": true,
+            "example": {
+              "booking_id": "BOOK-001",
+              "hotel_id": "HOTEL-001",
+              "room_type_id": "ROOM-001",
+              "user_id": "USER-123",
+              "check_in_date": "2024-03-15",
+              "check_out_date": "2024-03-18",
+              "number_of_guests": 2,
+              "total_price": 899.97,
+              "booking_status": "confirmed",
+              "created_at": "2024-01-15T10:30:00Z"
+            },
+            "explanation": "Details of the created booking reservation."
+          },
+          {
+            "name": "confirmation_number",
+            "type": "string",
+            "required": true,
+            "example": "CONF-001-2024",
+            "explanation": "Confirmation number for the booking."
+          }
+        ],
+        "status_codes": [
+          {
+            "code": 200,
+            "meaning": "Booking created successfully."
+          },
+          {
+            "code": 400,
+            "meaning": "Invalid input parameters or booking not possible (dates in past, insufficient availability, etc.)."
+          },
+          {
+            "code": 404,
+            "meaning": "Hotel or room type not found."
+          },
+          {
+            "code": 409,
+            "meaning": "No availability for the requested dates and room type."
+          },
+          {
+            "code": 500,
+            "meaning": "Server error during booking creation."
+          }
+        ],
+        "example_call": "book_hotel(hotel_id='HOTEL-001', room_type_id='ROOM-001', user_id='USER-123', check_in_date='2024-03-15', check_out_date='2024-03-18', guest_details={'primary_guest': {'first_name': 'John', 'last_name': 'Doe', 'email': 'john.doe@email.com'}}, payment_details={'payment_method': 'credit_card', 'payment_status': 'completed'})",
+        "call_instructions": "Call book_hotel when a user wants to make a hotel reservation. Use this function to create a booking with guest details, payment information, and special requests. Ensure the hotel and room type are available for the requested dates before creating the booking.",
+        "implementation_instructions": "Define a function that accepts hotel booking parameters including hotel_id, room_type_id, user_id, dates, guest details, and payment information. First verify that the hotel and room type exist and are available for the requested dates. Calculate the total price based on the number of nights and room rate. Create a new booking record with a unique booking_id and confirmation number. Process the payment and set the booking status to 'confirmed'. Return the booking details and confirmation number."
+      },
+      {
+        "name": "list_bookings",
+        "description": "Retrieves a list of bookings for a specific user.",
+        "parameters": [
+          {
+            "name": "user_id",
+            "type": "string",
+            "required": true,
+            "example": "USER-123",
+            "explanation": "Unique identifier of the user whose bookings to retrieve."
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "values": ["confirmed", "pending", "cancelled", "completed"],
+            "required": false,
+            "example": "confirmed",
+            "explanation": "Filter bookings by status (optional)."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "required": false,
+            "example": 10,
+            "explanation": "Maximum number of bookings to return."
+          }
+        ],
+        "returns": [
+          {
+            "name": "bookings",
+            "type": "array",
+            "item_type": "Booking",
+            "required": true,
+            "example": [
+              {
+                "booking_id": "BOOK-001",
+                "hotel_id": "HOTEL-001",
+                "room_type_id": "ROOM-001",
+                "user_id": "USER-123",
+                "check_in_date": "2024-03-15",
+                "check_out_date": "2024-03-18",
+                "number_of_guests": 2,
+                "total_price": 899.97,
+                "booking_status": "confirmed",
+                "created_at": "2024-01-15T10:30:00Z"
+              }
+            ],
+            "explanation": "List of bookings for the specified user."
+          },
+          {
+            "name": "total_count",
+            "type": "int",
+            "required": true,
+            "example": 5,
+            "explanation": "Total number of bookings for the user."
+          }
+        ],
+        "status_codes": [
+          {
+            "code": 200,
+            "meaning": "Bookings retrieved successfully."
+          },
+          {
+            "code": 404,
+            "meaning": "User not found or no bookings exist for the user."
+          },
+          {
+            "code": 500,
+            "meaning": "Server error during booking retrieval."
+          }
+        ],
+        "example_call": "list_bookings(user_id='USER-123', status='confirmed', limit=10)",
+        "call_instructions": "Call list_bookings when a user wants to view their hotel reservations. Use this function to retrieve all bookings for a specific user, optionally filtered by booking status. This is useful for users to see their booking history and current reservations.",
+        "implementation_instructions": "Define a function that accepts user_id and optional status filter and limit parameters. Query the bookings database for all bookings associated with the specified user_id. If a status filter is provided, only return bookings with that status. Apply the limit if specified. Return the list of bookings with their details and a total count of matching bookings."
+      }
+    ]
+  }
+  
